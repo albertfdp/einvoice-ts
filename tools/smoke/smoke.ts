@@ -102,13 +102,14 @@ console.log('ok @einvoice-ts/core runtime primitives');
 `,
 );
 
-// The umbrella's flows, end to end, including both subpaths.
+// The umbrella's flows, end to end, including its subpaths.
 runModule(
   project,
   'einvoice-flows.mjs',
   `import { createInvoice, parse, serialize, validateXml } from 'einvoice-ts';
 import { isTaxCategoryCode } from 'einvoice-ts/codelists';
 import { toXPath } from 'einvoice-ts/schema';
+import { readUbl } from 'einvoice-ts/ubl';
 
 function check(condition, message) {
   if (!condition) throw new Error(message);
@@ -167,7 +168,19 @@ check(!mutated.ok && brCo16 !== undefined, 'validateXml missed BR-CO-16: ' + mut
 check(brCo16.xpath === toXPath(['legalMonetaryTotal', 'payableAmount'], 'Invoice'), 'BR-CO-16 at ' + brCo16.xpath);
 
 check(isTaxCategoryCode('S') && !isTaxCategoryCode('X'), 'isTaxCategoryCode from ./codelists');
-console.log('ok einvoice-ts create, serialize, parse and validateXml');
+
+const oioubl = parse(\`<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+  xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
+  xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+  <cbc:CustomizationID>OIOUBL-2.02</cbc:CustomizationID>
+  <cac:PaymentMeans>
+    <cbc:PaymentMeansCode>31</cbc:PaymentMeansCode>
+    <cbc:PaymentDueDate>2026-12-01</cbc:PaymentDueDate>
+  </cac:PaymentMeans>
+</Invoice>\`);
+const dueDate = readUbl(oioubl).paymentMeans?.[0]?.paymentDueDate;
+check(dueDate === '2026-12-01', 'readUbl from ./ubl read the due date ' + dueDate);
+console.log('ok einvoice-ts create, serialize, parse, validateXml and readUbl');
 `,
 );
 
