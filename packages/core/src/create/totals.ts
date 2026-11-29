@@ -41,6 +41,9 @@ const HUNDRED = Decimal.from(100);
 /** The values of `cbc:ChargeIndicator` that mean "charge"; anything else is an allowance. */
 const CHARGE_VALUES = new Set(['1', 'true']);
 
+/** The XML whitespace (space, tab, CR, LF) an `xs:boolean` strips from both ends. */
+const XML_WHITESPACE_ENDS = /^[\t\n\r ]+|[\t\n\r ]+$/g;
+
 /** A line of either document kind while the builder works on it. */
 type DraftLine = DraftCreditNoteLine | DraftInvoiceLine;
 
@@ -383,13 +386,14 @@ function sameCategory(left: SourceCategory, right: SourceCategory): boolean {
 }
 
 /**
- * Whether an allowance or charge is a charge (BT-21 `cbc:ChargeIndicator`).
+ * Whether an allowance or charge is a charge (BT-21 `cbc:ChargeIndicator`), read as the Schematron
+ * reads the `xs:boolean`: whitespace around the value does not count, so `' true '` is a charge.
  *
  * @param chargeIndicator - BT-21/BT-27/BT-28, the indicator as the document states it.
  * @returns `true` for a charge, `false` for an allowance.
  */
 function isCharge(chargeIndicator: string): boolean {
-  return CHARGE_VALUES.has(chargeIndicator);
+  return CHARGE_VALUES.has(chargeIndicator.replace(XML_WHITESPACE_ENDS, ''));
 }
 
 /**

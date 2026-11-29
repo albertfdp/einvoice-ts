@@ -34,7 +34,7 @@ input supplies, so the generator does not try to satisfy it and the check ignore
 ## Does your change touch it?
 
 ```sh
-git diff --stat 08faf0f26571bd1877e193713101d0eb1d4a9225 -- \
+git diff --stat 876b734a8c62a4e5519020d7c3a93961ad53faa8 -- \
   packages/core/src/create packages/core/src/decimal.ts packages/serializer/src \
   packages/validator/src/rules/en16931/co.ts packages/validator/src/rules/en16931/dec.ts \
   packages/validator/src/rules/en16931/vat packages/validator/src/rules/peppol/r-allowances.ts \
@@ -62,8 +62,7 @@ Schematron. Schematron reports are cached by document hash in `tools/oracle/.cac
 rerun on unchanged builder output is instant. The check sits outside the root vitest projects:
 `pnpm test`, the coverage gate and CI do not run it.
 
-A pass prints `7 passed | 2 expected fail (9)`. The two expected failures are the open finding
-below. Options:
+A pass prints `7 passed (7)`. Options:
 
 - `BUILDER_VERIFY_SEED=<n>`: explore new inputs. The default seed is fixed, so two runs at one
   commit check the same documents. A `totals.test.ts` failure prints the `BUILDER_VERIFY_SEED`
@@ -74,8 +73,8 @@ below. Options:
 ## Read a failure
 
 Each test file empties its own folder under `tools/oracle/.cache/builder-failures/` when it
-starts, and saves only failures of the property. The `it.fails` tests save nothing. So after a run,
-everything in that folder is a failure from that run.
+starts, and saves only failures of the property. So after a run, everything in that folder is a
+failure from that run.
 
 - **`totals.test.ts`** prints the smallest failing input it found, one line per problem, the file
   it saved, and the commands to replay it:
@@ -127,18 +126,6 @@ counted from 0 (`taxTotal[0].taxAmount`), and an XPath, counted from 1 (`/Invoic
    also show. If only `centFailures()` fails, the Schematron is too tolerant to see the error, so
    it is still a builder bug.
 
-## Open finding
-
-`computeTotals` treats an allowance or charge as a charge only when its `chargeIndicator` is
-exactly `'true'` or `'1'` (`isCharge` and `CHARGE_VALUES` in `totals.ts`). Both Schematron files
-read the indicator with whitespace normalised, so `' true '` is a charge to them and an allowance
-to the builder. A 10.00 freight charge written `' true '` lowers the totals by 10.00 instead of
-raising them, and BR-CO-11, BR-CO-12, BR-<category>-08 and R120 fail. `domain.ts` keeps padded
-indicators out of `builderInput()`, and both test files assert the bug with
-`it.fails('… surrounding whitespace')`. When the builder is fixed, those tests turn red. Then
-delete both `it.fails` blocks, add the padded spellings to `canonicalIndicator`, and update
-`centFailures()`, which reads `chargeIndicator === 'true'`, to the same rule.
-
 ## When the change is intended
 
 - **The builder computes a new amount, or computes one differently:** add the amount to
@@ -157,7 +144,7 @@ Then revert the break.
 
 ## Shown to fail
 
-At the sync commit, each of these breaks in the real code made the named tests fail:
+Each of these breaks in the real code made the named tests fail at the commit that added its row:
 
 | Break                                                                                    | Caught by                                                                                            |
 | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
@@ -171,6 +158,7 @@ At the sync commit, each of these breaks in the real code made the named tests f
 | a line allowance subtracted twice in `lineNet`                                           | `totals.test.ts`, `schematron.test.ts`                                                               |
 | `Decimal.round` sends negative halves away from zero (`<= -factor`)                      | `decimal.test.ts` only: ties fall inside the builder tolerances                                      |
 | the reference's `fn:round` floors instead of rounding                                    | `decimal.test.ts`, the Saxon anchor included                                                         |
+| `isCharge` reads `' true '` as an allowance (no whitespace stripped)                     | `totals.test.ts`, `schematron.test.ts` (BR-CO-11, BR-CO-12, BR-<category>-08)                        |
 
 Removing `.round(AMOUNT_SCALE)` from `lineNet` changes nothing, because `amountOf` rounds the same
 value. That break is equivalent to the original code, not a gap in the check.
@@ -182,7 +170,8 @@ categories and 1 to 6 lines. Quantities run from -100 to 1 000 000 with up to 4 
 from 0 to 10 000 000 with up to 4, and base quantities from 1 to 1000 with up to 3. Each line has
 up to 2 allowances or charges, and each document up to 3 more, stated as an amount from 0 to
 100 000.00 or as a 0 to 100 % share of a base amount. Prepaid and rounding amounts are optional,
-and so is one shaped breakdown line with an exemption reason. Rates are spelt several ways.
+and so is one shaped breakdown line with an exemption reason. Rates are spelt several ways, and
+charge indicators are `true` or `false`, bare or padded with spaces, tabs and line feeds.
 `Decimal` is checked exhaustively for unscaled values |u| ≤ 2000 at scales 0 to 4, rounding to -3
 through 5 places, and for every pair with |u| ≤ 60 at scales 0 to 3.
 
@@ -192,8 +181,7 @@ Not verified:
   (line net amounts, totals, tax amounts), and a second `TaxTotal` (tax currency, BT-111);
 - category `B` (split payment), which has no breakdown rules, and stated amounts with more than 2
   decimals, which already fail BR-DEC on the input;
-- charge indicators other than `'true'` and `'false'` (see the open finding; `'1'` and `'0'` fail
-  PEPPOL-EN16931-R043 anyway);
+- charge indicators `'1'` and `'0'`, which fail PEPPOL-EN16931-R043 anyway;
 - national rulesets (`dkRuleset`, `esFaceRuleset`): the supplier is in GB, so Peppol applies no
   national rules;
 - `Decimal.div` against Saxon beyond 18 decimals. Saxon 12 does not divide the way the
@@ -214,9 +202,8 @@ Not verified:
 | Validator rules that judge the TypeScript half: `en16931/co.ts`, `en16931/dec.ts`, `en16931/vat/template.ts`, `peppol/r-allowances.ts`, `peppol/r-lines.ts`, `peppol/r-currency.ts`                  | `totals.test.ts`                        |
 | Pinned Schematron (`spec/spec.lock.json`, peppol-bis 3.0.22) and Saxon-HE 12.10 (`tools/oracle/oracle.lock.json`)                                                                                    | `schematron.test.ts`, `decimal.test.ts` |
 
-**Sync commit:** `08faf0f26571bd1877e193713101d0eb1d4a9225` (2026-11-29). At this commit, the
-verification was confirmed to describe the covered code, and the check passed with only the open
-finding failing.
+**Sync commit:** `876b734a8c62a4e5519020d7c3a93961ad53faa8` (2026-11-29). At this commit, the
+verification was confirmed to describe the covered code, and the check passed.
 
 Move the sync commit forward only after you confirm that the verification still describes the
 covered code at the new commit. Read the diff of the covered files since the sync commit. Update

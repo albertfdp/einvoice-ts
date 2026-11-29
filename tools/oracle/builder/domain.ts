@@ -152,16 +152,15 @@ const statedAmount = decimal({ max: 100_000, maxScale: 2, min: 0 });
 /** A percentage of an allowance or charge (BT-94, BT-101, BT-138, BT-143). */
 const percentage = decimal({ max: 100, maxScale: 2, min: 0 });
 
-/** The allowance or charge indicator, as the canonical lexical form `computeTotals` reads. */
-const canonicalIndicator = fc.constantFrom('true', 'false');
+/** The allowance or charge indicator, bare or with the XML whitespace an `xs:boolean` strips. */
+const indicator = fc.constantFrom('true', 'false', ' true ', 'false\n', '\ttrue');
 
 /**
  * An allowance or charge stated by its amount, or by a percentage of a base amount.
  *
- * @param indicator - The `chargeIndicator` texts to draw from.
  * @returns The arbitrary, without the tax category a document-level one needs.
  */
-function allowanceCharge(indicator: fc.Arbitrary<string>): fc.Arbitrary<LineAllowanceChargeInput> {
+function allowanceCharge(): fc.Arbitrary<LineAllowanceChargeInput> {
   return fc.oneof(
     fc.record({
       allowanceChargeReason: fc.constant('Adjustment'),
@@ -244,25 +243,21 @@ interface ShapedFacts {
  * allowances and charges, and optionally a prepaid amount, a rounding amount and one shaped
  * breakdown line.
  *
- * @param indicator - The `chargeIndicator` texts allowances and charges are drawn with; the
- * canonical `'true'`/`'false'` unless a test widens it.
  * @returns The arbitrary.
  */
-export function builderInput(
-  indicator: fc.Arbitrary<string> = canonicalIndicator,
-): fc.Arbitrary<BuilderInput> {
+export function builderInput(): fc.Arbitrary<BuilderInput> {
   return fc
     .uniqueArray(fc.constantFrom(...CATEGORIES), { maxLength: 4, minLength: 1 })
     .chain((choices) => {
       const category = spelt(choices);
       const line = fc.record({
-        allowanceCharge: fc.array(allowanceCharge(indicator), { maxLength: 2 }),
+        allowanceCharge: fc.array(allowanceCharge(), { maxLength: 2 }),
         baseQuantity: fc.option(decimal({ max: 1000, maxScale: 3, min: 1 }), { nil: undefined }),
         category,
         price: decimal({ max: 10_000_000, maxScale: 4, min: 0 }),
         quantity: decimal({ max: 1_000_000, maxScale: 4, min: -100 }),
       });
-      const documentLevel = fc.record({ category, charge: allowanceCharge(indicator) });
+      const documentLevel = fc.record({ category, charge: allowanceCharge() });
       const shaped = fc.option(fc.record({ pick: fc.nat(), spelling: fc.nat() }), {
         nil: undefined,
       });
