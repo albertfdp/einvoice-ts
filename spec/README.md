@@ -60,9 +60,14 @@ An update prints a file-level diff, rewrites `spec.lock.json` and refreshes `spe
 it with `pnpm codegen`, review the generated diff, and add a changeset — a spec bump is a minor
 release.
 
-`.github/workflows/spec-drift.yml` runs the last command nightly against each source's `driftRef`
-(the next release's `-DEV` branch) and opens or updates an issue when upstream moved. It never
-fails the build.
+Each GitHub source's `driftRef` names how upstream publishes releases, not one release: a ref
+type and a pattern (`YYYY-QN-MR` branches for Peppol, `validation-x.y.z` tags for CEN). `--drift`
+lists the matching refs and compares the pin against the highest by its numbers, and fails when
+no ref matches.
+
+`.github/workflows/spec-drift.yml` runs the last command nightly and opens or updates an issue
+when a newer release exists or the pinned release moved. Drift never fails the run; a check that
+cannot run does, so a broken drift check shows up as a red nightly run.
 
 `GITHUB_TOKEN` is used when the environment provides one (higher GitHub rate limits); it is not
 required for these public repositories.

@@ -331,6 +331,36 @@ export function deriveCenVersion(ref: string): string | undefined {
 }
 
 /**
+ * Picks upstream's newest release out of a list of ref names: the names that match `pattern`,
+ * ordered by the numbers in them (`2027-Q2-MR` after `2026-Q4-MR`, `validation-1.3.17` after
+ * `validation-1.3.9`).
+ *
+ * @param names - Branch or tag names.
+ * @param pattern - Regular expression a release name matches.
+ * @returns The newest release, or `undefined` when no name matches.
+ * @example
+ * ```ts
+ * selectLatestRelease(['2026-Q2-MR', '2026-Q4-QA2', '2026-Q4-MR'], String.raw`^\d{4}-Q[1-4]-MR$`);
+ * // '2026-Q4-MR'
+ * ```
+ */
+export function selectLatestRelease(names: readonly string[], pattern: string): string | undefined {
+  const release = new RegExp(pattern, 'u');
+  const numbers = (name: string): number[] => (name.match(/\d+/gu) ?? []).map(Number);
+  // A number past the end of the shorter name counts as -1, so `1.3.14.2` ranks above `1.3.14`.
+  const compare = (a: string, b: string): number => {
+    const [left, right] = [numbers(a), numbers(b)];
+    const difference = left.map((value, index) => value - (right[index] ?? -1)).find(Boolean);
+    return difference ?? left.length - right.length;
+  };
+
+  return names
+    .filter((name) => release.test(name))
+    .toSorted(compare)
+    .at(-1);
+}
+
+/**
  * Resolves a `schemaLocation` reference against the file that contains it.
  *
  * @param from - Source-relative path of the referring schema.

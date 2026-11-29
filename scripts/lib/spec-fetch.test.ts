@@ -8,6 +8,7 @@ import {
   parseFetchArgs,
   requestHeaders,
   resolveRelativePath,
+  selectLatestRelease,
   selectTreePaths,
   sha256Hex,
 } from './spec-fetch.ts';
@@ -271,6 +272,43 @@ describe('deriveCenVersion', () => {
 
   it('gives up for a moving branch', () => {
     expect(deriveCenVersion('master')).toBeUndefined();
+  });
+});
+
+describe('selectLatestRelease', () => {
+  const peppol = String.raw`^\d{4}-Q[1-4]-MR$`;
+  const cen = String.raw`^validation-\d+(\.\d+)*$`;
+
+  it('picks the newest quarterly release branch and ignores the QA, DEV and hotfix branches', () => {
+    expect(
+      selectLatestRelease(
+        ['2026-Q2-MR', '2026-Q4-QA2', '2025-Q4-MR', '2026-Q4-MR', '2026-Q2-DEV-v3.0.21', 'master'],
+        peppol,
+      ),
+    ).toBe('2026-Q4-MR');
+  });
+
+  it('orders by year before quarter', () => {
+    expect(selectLatestRelease(['2026-Q4-MR', '2027-Q2-MR'], peppol)).toBe('2027-Q2-MR');
+  });
+
+  it('orders version parts as numbers, not as text', () => {
+    expect(
+      selectLatestRelease(
+        ['validation-1.3.9', 'validation-1.3.17', 'validation-1.3.14.2', 'validation-1.3.16'],
+        cen,
+      ),
+    ).toBe('validation-1.3.17');
+  });
+
+  it('ranks a longer version above its own prefix', () => {
+    expect(selectLatestRelease(['validation-1.3.14.2', 'validation-1.3.14'], cen)).toBe(
+      'validation-1.3.14.2',
+    );
+  });
+
+  it('finds nothing when no name matches', () => {
+    expect(selectLatestRelease(['master', '2026-Q4-DEV'], peppol)).toBeUndefined();
   });
 });
 

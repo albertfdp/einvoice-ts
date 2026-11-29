@@ -1,9 +1,10 @@
 name: Spec drift
 
-# Watches the moving upstream refs (each source's `driftRef` in spec/spec.lock.json: the next
-# release's -DEV branch for Peppol, master for CEN) and reports what a re-pin would change.
-# This never fails the build and never changes the pins: it opens or updates one issue so the
-# next spec upgrade is a decision, not a surprise.
+# Compares the pins with upstream's newest release (each source's `driftRef` in
+# spec/spec.lock.json: the newest `YYYY-QN-MR` branch for Peppol, the newest `validation-x.y.z`
+# tag for CEN) and reports what a re-pin would change. Drift never changes the pins: it opens or
+# updates one issue so the next spec upgrade is a decision, not a surprise. The run fails only
+# when the check or the issue update cannot run, so a broken check is a red nightly run.
 on:
   schedule:
     - cron: '17 4 * * *'
@@ -25,16 +26,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
 
-      - name: Compare the pinned artefacts against the moving refs
+      - name: Compare the pinned artefacts against the newest upstream releases
         id: drift
-        continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: pnpm spec:drift
 
       - name: Open or update the drift issue
         if: steps.drift.outputs.changed == 'true'
-        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SUMMARY: ${{ steps.drift.outputs.summary }}
@@ -46,7 +45,7 @@ jobs:
           {
             cat <<'INTRO'
           The nightly `spec-drift` run compared the pinned artefacts against each source's
-          `driftRef` (the moving upstream branch) and found differences.
+          newest upstream release (its `driftRef`) and found differences.
           INTRO
             printf '\n%s\n\n' "$SUMMARY"
             cat <<'OUTRO'

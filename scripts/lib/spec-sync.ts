@@ -29,6 +29,7 @@ import {
   isRetryableStatus,
   requestHeaders,
   resolveRelativePath,
+  selectLatestRelease,
   selectTreePaths,
   sha256Hex,
 } from './spec-fetch.ts';
@@ -359,6 +360,35 @@ async function resolveCommit(
 }
 
 /**
+ * Finds upstream's newest release ref, the one the drift check compares the pin against.
+ *
+ * @param io - The effects to use.
+ * @param source - The lock entry.
+ * @returns The name of the newest release ref.
+ * @throws {Error} When no ref matches the pattern, so a renamed release scheme fails the nightly
+ * run instead of passing it silently.
+ */
+async function resolveLatestRelease(io: SpecIo, source: GitHubSpecLockSource): Promise<string> {
+  const { pattern, refType } = source.driftRef;
+  const namespace = refType === 'branch' ? 'heads' : 'tags';
+  const refs = await getJson<{ ref: string }[]>(
+    io,
+    `https://api.github.com/repos/${source.repo}/git/matching-refs/${namespace}/`,
+  );
+  const prefix = `refs/${namespace}/`;
+  const release = selectLatestRelease(
+    refs.map(({ ref }) => ref.slice(prefix.length)),
+    pattern,
+  );
+  if (release === undefined) {
+    throw new Error(
+      `No ${refType} of ${source.repo} matches the drift pattern \`${pattern}\`; fix \`driftRef\` in spec/spec.lock.json.`,
+    );
+  }
+  return release;
+}
+
+/**
  * Lists every blob of a commit through the GitHub Trees API.
  *
  * @param io - The effects to use.
@@ -494,8 +524,8 @@ async function resolveSource(
   }
 
   const drifting = options.drift && options.ref === undefined;
-  const ref = options.ref ?? (drifting ? source.driftRef : source.ref);
-  const refType = drifting ? 'branch' : (options.refType ?? source.refType);
+  const ref = options.ref ?? (drifting ? await resolveLatestRelease(io, source) : source.ref);
+  const refType = drifting ? source.driftRef.refType : (options.refType ?? source.refType);
   const commit = await resolveCommit(io, source.repo, ref, refType);
   const resolved: GitHubSpecLockSource = { ...source, commit, ref, refType };
   const files = await collectGitHubFiles(io, resolved);
