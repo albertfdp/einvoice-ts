@@ -1007,6 +1007,67 @@ describe('the elements the model does not hold, returned as dropped', () => {
   });
 });
 
+describe('the attributes of held elements the model does not hold, returned as droppedAttributes', () => {
+  it('keeps each undeclared attribute in no namespace, in document order, at the XPath of its diagnostic', () => {
+    const xml = doc(
+      `<cbc:InvoiceTypeCode listID="urn:x" listAgencyID="320" name="t">380</cbc:InvoiceTypeCode><cac:AccountingSupplierParty colour="blue"><cac:Party><cac:PartyTaxScheme><cbc:CompanyID schemeID="DK:SE">DK1</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme></cac:Party></cac:AccountingSupplierParty>`,
+    );
+    const result = parse(xml);
+    const company =
+      '/ubl:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme[1]/cbc:CompanyID';
+
+    expect(result.droppedAttributes).toEqual([
+      {
+        name: 'listID',
+        path: ['invoiceTypeCode'],
+        value: 'urn:x',
+        xpath: '/ubl:Invoice/cbc:InvoiceTypeCode/@listID',
+      },
+      {
+        name: 'listAgencyID',
+        path: ['invoiceTypeCode'],
+        value: '320',
+        xpath: '/ubl:Invoice/cbc:InvoiceTypeCode/@listAgencyID',
+      },
+      {
+        name: 'name',
+        path: ['invoiceTypeCode'],
+        value: 't',
+        xpath: '/ubl:Invoice/cbc:InvoiceTypeCode/@name',
+      },
+      {
+        name: 'colour',
+        path: ['accountingSupplierParty'],
+        value: 'blue',
+        xpath: '/ubl:Invoice/cac:AccountingSupplierParty/@colour',
+      },
+      {
+        name: 'schemeID',
+        path: ['accountingSupplierParty', 'party', 'partyTaxScheme', 0, 'companyId'],
+        value: 'DK:SE',
+        xpath: `${company}/@schemeID`,
+      },
+    ]);
+    expect(
+      result.droppedAttributes.map(
+        (attribute) => result.diagnostics.find((issue) => issue.xpath === attribute.xpath)?.id,
+      ),
+    ).toEqual(['UBL-CR-656', 'UBL-DT-28', 'UBL-DT-18', 'EINV-XML-UNKNOWN-ATTRIBUTE', 'UBL-CR-652']);
+    expect(result.document).toMatchObject({
+      accountingSupplierParty: { party: { partyTaxScheme: [{ companyId: 'DK1' }] } },
+      invoiceTypeCode: '380',
+    });
+  });
+
+  it('leaves out declared attributes, namespace declarations, xsi: and namespaced attributes, and those of dropped elements', () => {
+    const xml = doc(
+      `<cbc:Note xmlns:x="urn:x" x:flag="y" xsi:nil="false" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">n</cbc:Note><cbc:UUID schemeID="u">1</cbc:UUID><cac:LegalMonetaryTotal><cbc:PayableAmount currencyID="EUR">1</cbc:PayableAmount></cac:LegalMonetaryTotal>`,
+    );
+
+    expect(parse(xml).droppedAttributes).toEqual([]);
+  });
+});
+
 describe('caps counted per Schematron context', () => {
   const line = (body: string, tag: 'CreditNoteLine' | 'InvoiceLine' = 'InvoiceLine'): string =>
     `<cac:${tag}><cbc:ID>1</cbc:ID>${body}</cac:${tag}>`;

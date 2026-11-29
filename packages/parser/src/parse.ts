@@ -9,6 +9,7 @@
  */
 import type {
   DocumentKind,
+  DroppedAttribute,
   DroppedRoot,
   Issue,
   IssueLocation,
@@ -68,6 +69,23 @@ export interface ParseResult<T> {
    * ```
    */
   readonly dropped: readonly DroppedRoot[];
+  /**
+   * Every attribute in no namespace of an element the model holds that the Peppol syntax does not
+   * declare there, in document order, each with the model path of its element: the attributes the
+   * model has no place for, such as OIOUBL's `schemeID="DK:SE"` on a `cbc:CompanyID`. Empty when
+   * there is none. Namespace declarations, `xsi:` attributes and attributes in a namespace are
+   * left out, and so are the attributes of a dropped element, which its record in `dropped` keeps.
+   * The diagnostics report them as before; `readUbl()` reads them, and the validator does not.
+   *
+   * @example
+   * ```ts
+   * import { parse } from 'einvoice-ts';
+   *
+   * const { droppedAttributes } = parse(xml); // an OIOUBL 2.02 invoice
+   * droppedAttributes[0]; // { name: 'schemeAgencyID', path: ['profileId'], value: '320', xpath: '/ubl:Invoice/cbc:ProfileID/@schemeAgencyID' }
+   * ```
+   */
+  readonly droppedAttributes: readonly DroppedAttribute[];
   /**
    * Where in the source XML the element an XPath names starts, as the diagnostics' `location`
    * gives it: the line and column of its start tag.
@@ -181,7 +199,7 @@ function parseUnchecked(xml: string, expected?: DocumentKind): ParseResult<Unche
   }
 
   const locator = createLocator(source);
-  const { diagnostics, document, dropped, starts } = mapDocument(
+  const { diagnostics, document, dropped, droppedAttributes, starts } = mapDocument(
     root,
     scope,
     matched.kind,
@@ -191,6 +209,7 @@ function parseUnchecked(xml: string, expected?: DocumentKind): ParseResult<Unche
     diagnostics,
     document: document as unknown as UncheckedDocument,
     dropped,
+    droppedAttributes,
     locate: createElementLocator(starts, locator),
     ok: !diagnostics.some(isFatal),
   };

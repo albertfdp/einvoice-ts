@@ -1,4 +1,5 @@
 import type {
+  DroppedAttribute,
   DroppedRoot,
   Issue,
   IssueLocation,
@@ -22,11 +23,12 @@ describe('@einvoice-ts/parser types', () => {
     expectTypeOf(parseCreditNote).returns.toEqualTypeOf<ParseResult<UncheckedCreditNote>>();
   });
 
-  it('gives a result a document, its diagnostics, the elements it dropped, whether any diagnostic is fatal and a locator', () => {
+  it('gives a result a document, its diagnostics, the elements and attributes it dropped, whether any diagnostic is fatal and a locator', () => {
     expectTypeOf<ParseResult<UncheckedInvoice>>().toEqualTypeOf<{
       readonly diagnostics: readonly Issue[];
       readonly document: UncheckedInvoice;
       readonly dropped: readonly DroppedRoot[];
+      readonly droppedAttributes: readonly DroppedAttribute[];
       readonly locate: (xpath: string) => IssueLocation | undefined;
       readonly ok: boolean;
     }>();
