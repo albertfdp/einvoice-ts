@@ -1,8 +1,7 @@
 name: Setup
 description: >-
-  pnpm (version from the root packageManager field, kept equal to the one pnpm/action-setup
-  bundles), Node (version from .nvmrc) with the pnpm store cached, frozen install, spec/vendor
-  cache keyed by spec/spec.lock.json, and spec fetch.
+  pnpm (version from the root packageManager field), Node (version from .nvmrc) with the pnpm
+  store cached, frozen install, spec/vendor cache keyed by spec/spec.lock.json, and spec fetch.
   Run actions/checkout before this action: a local composite action cannot check itself out.
 
 runs:
@@ -10,21 +9,6 @@ runs:
   steps:
     - name: Install pnpm
       uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
-    # The action installs the pnpm it bundles, then downloads `packageManager`'s version when the
-    # two differ. Dependabot bumps the action but not `packageManager`, so name the version to pin.
-    # Outside the workspace, so the bundled pnpm reports its own version instead of switching.
-    - name: packageManager pins the pnpm the action bundles
-      shell: bash
-      run: |
-        bundled=$(cd "$RUNNER_TEMP" && "$PNPM_HOME/pnpm" --version) || {
-          echo "::warning title=pnpm version::Cannot read the version pnpm/action-setup bundles."
-          exit 0
-        }
-        pinned=$(node -p "require('./package.json').packageManager.replace(/^pnpm@/, '').split('+')[0]")
-        if [ "$bundled" != "$pinned" ]; then
-          echo "::warning title=pnpm version::pnpm/action-setup bundles pnpm $bundled but packageManager pins $pinned, so each job downloads a second pnpm. Set packageManager to pnpm@$bundled and run pnpm install."
-        fi
 
     - name: Install Node
       uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
