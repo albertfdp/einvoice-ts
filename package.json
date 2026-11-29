@@ -61,6 +61,7 @@
     "eslint-plugin-jsdoc": "catalog:",
     "eslint-plugin-perfectionist": "catalog:",
     "eslint-plugin-react-hooks": "catalog:",
+    "fast-check": "catalog:",
     "lefthook": "catalog:",
     "prettier": "catalog:",
     "publint": "catalog:",
