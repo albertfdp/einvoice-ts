@@ -12,6 +12,8 @@
  */
 import { parseXml, XmlElement } from '@rgrove/parse-xml';
 
+export { propertyName } from '../../../packages/core/src/ubl/property-name.ts';
+
 /** The namespace prefixes a structure term may carry. */
 export type StructureNamespace = 'cac' | 'cbc' | 'ubl';
 
@@ -710,29 +712,6 @@ export function structuralSignature(node: ElementNode): string {
       `${child.term}[${String(child.min)}..${child.max === Infinity ? 'n' : String(child.max)}]${structuralSignature(child)}`,
   );
   return `{${children.join(',')}}`;
-}
-
-/**
- * The model property name of a UBL local name: lowerCamel with acronym normalization.
- *
- * @param local - UBL local name of an element or attribute, e.g. `CustomizationID`.
- * @returns The property name, e.g. `customizationId`.
- * @example
- * ```ts
- * propertyName('EndpointID'); // 'endpointId'
- * propertyName('currencyID'); // 'currencyId'
- * propertyName('URI'); // 'uri'
- * ```
- */
-export function propertyName(local: string): string {
-  const words = local.match(/[A-Z]+(?![a-z])|[A-Z]?[a-z0-9]+/g) ?? [local];
-  return words
-    .map((word, index) =>
-      index === 0
-        ? word.toLowerCase()
-        : `${word.charAt(0).toUpperCase()}${word.slice(1).toLowerCase()}`,
-    )
-    .join('');
 }
 
 /**
