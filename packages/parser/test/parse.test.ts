@@ -1260,6 +1260,13 @@ describe('documents the parser refuses', () => {
     ]);
   });
 
+  it('reads markup inside an entity value as part of the document type declaration', () => {
+    const doctype = `<!DOCTYPE Invoice [<!ENTITY e "]>${'<a>'.repeat(MAX_DEPTH + 1)}">]>`;
+    const xml = doc('<cbc:ID>1</cbc:ID>').replace('?>\n', `?>\n${doctype}\n`);
+
+    expect(parse(xml).document.kind).toBe('Invoice');
+  });
+
   it('counts an empty element at its own level', () => {
     const nested = (depth: number): string =>
       doc(`${'<cac:X>'.repeat(depth)}<cac:Y/>${'</cac:X>'.repeat(depth)}`);

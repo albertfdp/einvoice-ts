@@ -10,5 +10,10 @@
 the 1,000-level nesting limit as it reads. The limit, the error class (`XmlSyntaxError`) and the
 reported position are unchanged; the error message now uses `@rgrove/parse-xml`'s wording. A
 document whose document type declaration holds `]>` inside a quoted entity value is no longer
-rejected as too deep. `@rgrove/parse-xml` 5.1.0 also closes a parser differential in how a
-document type declaration's internal subset ends (GHSA-wq5m-2ff9-78fr).
+rejected as too deep.
+
+Parsing is also stricter about malformed XML. An `XmlSyntaxError` is now thrown for an XML
+declaration with a missing space or an empty `encoding` or `standalone` value, a document type
+declaration with no space before its system identifier, and a malformed internal subset.
+`@rgrove/parse-xml` 5.1.0 also closes a parser differential in where an internal subset ends
+(GHSA-wq5m-2ff9-78fr).
