@@ -4,9 +4,9 @@ import type { Invoice } from 'einvoice-ts';
 import { assertValid, parseInvoice, validate } from 'einvoice-ts';
 
 import { xml } from '../first-invoice/create.ts';
-import { document } from './parse.ts';
+import { diagnostics, document, dropped } from './parse.ts';
 
-const result = validate(document);
+const result = validate(document, { diagnostics, dropped });
 
 if (result.ok) {
   // result.document is a canonical Invoice | CreditNote from here on

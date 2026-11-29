@@ -19,6 +19,11 @@ parser never trims or converts them.
 often, `UBL-DT-*` for attributes that are not allowed) or, where no rule covers it, under this
 library's `EINV-XML-*` codes. `ok` is `false` when one of them is fatal.
 
+`dropped` lists the elements the model has no place for, each with its content: an element the
+Peppol subset forbids, one UBL does not define there, or an occurrence past the model's cap. Pass
+it to `validate()` with `diagnostics`, as below, so that the rules check that content too, as the
+official validator does.
+
 Three errors are thrown instead, because they are about the call rather than the document:
 
 | Error                      | When                                                                   |
