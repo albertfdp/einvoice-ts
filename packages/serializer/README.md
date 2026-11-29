@@ -53,7 +53,10 @@ serialize(creditNote, { indent: '\t' }); // tab-indented
   through `createInvoice()` / `createCreditNote()` from `@einvoice-ts/core` for that. A value that is
   not a string where the schema expects one - a number, a `Decimal`, a `Date`, or an object with
   neither a `value` nor a known attribute - throws a `TypeError` naming the XPath of the element,
-  rather than being written as an empty element.
+  rather than being written as an empty element. A text or attribute value that holds a character
+  XML 1.0 does not allow (a control character other than tab, line feed and carriage return,
+  `U+FFFE`, `U+FFFF`, half of a surrogate pair) throws a `RangeError` naming the XPath and the code
+  point, because no escape can write it and the output would not be well-formed.
 
 ## License
 

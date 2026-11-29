@@ -80,4 +80,6 @@ element it is missing from.
 document and writes the elements in schema order.
 It applies no defaults and computes nothing: pass the document through `createInvoice()` or
 `createCreditNote()` for that. A value that is not a string where the schema expects text, such as
-a number, throws a `TypeError` naming the element's XPath.
+a number, throws a `TypeError` naming the element's XPath. A text or attribute value that holds a
+character XML 1.0 does not allow throws a `RangeError` naming the XPath and the code point, because
+no escape can write it; `validate()` reports the same value as `EINV-XSD-LEXICAL`.

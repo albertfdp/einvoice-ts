@@ -74,4 +74,24 @@ describe('parse, serialize, parse', () => {
     expect(second.diagnostics).toEqual([]);
     expect(second.document).toEqual(first.document);
   });
+
+  it('keeps tab, line feed, carriage return, U+FFFD and a surrogate pair, in text and attributes', () => {
+    const text = ' a\u0009b\u000Ac\u000D\u000Ad\u000De\uFFFD\u{1F600} ';
+    const { document } = parse(readSpecFile('peppol-bis', 'rules/examples/base-example.xml'));
+    const edited = {
+      ...document,
+      accountingSupplierParty: {
+        ...document.accountingSupplierParty,
+        party: {
+          ...document.accountingSupplierParty?.party,
+          endpointId: { schemeId: text, value: text },
+        },
+      },
+      note: [text],
+    };
+    const second = parse(serialize(edited));
+
+    expect(second.diagnostics).toEqual([]);
+    expect(second.document).toEqual(edited);
+  });
 });
