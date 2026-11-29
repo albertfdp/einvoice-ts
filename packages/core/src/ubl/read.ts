@@ -186,16 +186,18 @@ function heldLeaf(child: LeafChild, held: unknown): unknown {
 }
 
 /**
- * A dropped leaf, in the view's shape.
+ * A dropped leaf, in the view's shape. A leaf with child elements has no text in its record and
+ * reads as `''`, as the parser holds such a leaf, so that it counts as an occurrence whether the
+ * model held it or not.
  *
  * @param child - How the view reads the leaf.
  * @param element - The dropped element.
  * @returns Its text, or `{ value: text, ...attributes }` with each attribute UBL 2.1 gives its
- *   term that the element carries; `undefined` when it has no text, because it has child elements.
+ *   term that the element carries.
  */
 function droppedLeaf(child: LeafChild, element: DroppedElement): unknown {
-  const { text } = element;
-  if (text === undefined || child.kind === 'text') {
+  const text = element.text ?? '';
+  if (child.kind === 'text') {
     return text;
   }
   const leaf: Record<string, string> = { value: text };

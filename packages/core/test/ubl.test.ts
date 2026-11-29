@@ -227,16 +227,37 @@ describe('readUbl', () => {
     expect(view.paymentMeans).toEqual([{ paymentDueDate: '2026-12-01' }]);
   });
 
-  it('ignores an element inside a leaf, and a leaf that has child elements', () => {
+  it('ignores an element inside a leaf', () => {
     const view = readUbl({
       document: invoice({ id: 'A1' }),
-      dropped: [
-        at(['id'], dropped('cbc:Note', { text: 'x' })),
-        at([], dropped('cbc:UUID', { children: [dropped('cbc:Note', { text: 'y' })] })),
-      ],
+      dropped: [at(['id'], dropped('cbc:Note', { text: 'x' }))],
     });
 
     expect(view).toEqual({ id: { value: 'A1' }, kind: 'Invoice' });
+  });
+
+  it('reads a leaf with child elements as empty, held or dropped, so the first occurrence wins', () => {
+    const inner = [dropped('cbc:Note', { text: 'x' })];
+    const view = readUbl({
+      document: invoice({ dueDate: '', id: '', paymentMeans: [{}] }),
+      dropped: [
+        at([], dropped('cbc:DueDate', { text: '2026-12-01' })),
+        at(['paymentMeans', 0], dropped('cbc:PaymentDueDate', { children: inner })),
+        at(['paymentMeans', 0], dropped('cbc:PaymentDueDate', { text: '2026-12-01' })),
+        at(
+          ['paymentMeans', 0],
+          dropped('cbc:InstructionID', { attributes: { schemeID: 's' }, children: inner }),
+        ),
+        at(['paymentMeans', 0], dropped('cbc:InstructionID', { text: '2' })),
+      ],
+    });
+
+    expect(view).toEqual({
+      dueDate: '',
+      id: { value: '' },
+      kind: 'Invoice',
+      paymentMeans: [{ instructionId: { schemeId: 's', value: '' }, paymentDueDate: '' }],
+    });
   });
 
   it('leaves out a valued leaf of the model that has no value', () => {
