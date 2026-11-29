@@ -5,7 +5,6 @@ import { parseXml } from '@rgrove/parse-xml';
 import { describe, expect, it } from 'vitest';
 
 import { readSpecFile } from '../../../scripts/lib/spec-files.ts';
-import { MAX_DEPTH } from '../src/depth.ts';
 import { createLocator } from '../src/locations.ts';
 import { mapDocument } from '../src/mapper.ts';
 import { childScope, ROOT_SCOPE } from '../src/namespaces.ts';
@@ -14,6 +13,9 @@ import { parse, parseCreditNote, parseInvoice } from '../src/parse.ts';
 const BASE = readSpecFile('peppol-bis', 'rules/examples/base-example.xml');
 const GREEK = readSpecFile('peppol-bis', 'rules/national-examples/GR/GR-base-example-correct.xml');
 const NORWEGIAN = readSpecFile('peppol-bis', 'rules/national-examples/NO/Norwegian-example-1.xml');
+
+/** The nesting limit the README documents, the document element being the first level. */
+const MAX_DEPTH = 1000;
 
 /**
  * Wraps a body in a document element that declares the three UBL namespaces.
@@ -217,7 +219,7 @@ describe('ParseResult.locate', () => {
     // deep subtrees the model drops (1.5 MB of nesting, +250 MB).
     const depth = 2000;
     const xml = doc(`<cac:Foo>${'<cbc:X>'.repeat(depth)}${'</cbc:X>'.repeat(depth)}</cac:Foo>`);
-    const root = parseXml(xml, { includeOffsets: true }).root!;
+    const root = parseXml(xml, { includeOffsets: true, maxElementDepth: Infinity }).root!;
     const { starts } = mapDocument(
       root,
       childScope(ROOT_SCOPE, root.attributes),

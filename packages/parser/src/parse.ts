@@ -25,7 +25,6 @@ import {
 } from '@einvoice-ts/core';
 import { parseXml, XmlError } from '@rgrove/parse-xml';
 
-import { checkDepth } from './depth';
 import { createElementLocator, createLocator } from './locations';
 import { mapDocument } from './mapper';
 import { childScope, resolveElement, ROOT_SCOPE } from './namespaces';
@@ -96,13 +95,21 @@ const ROOTS: readonly { kind: DocumentKind; local: string; namespace: string }[]
 const BOM = '﻿';
 
 /**
+ * How deep elements may nest, the document element counting as the first level and an empty
+ * element counting at its own level.
+ *
+ * A UBL invoice nests fewer than 20 levels, and `@rgrove/parse-xml` overflows the call stack of
+ * Node 24 between 5,000 and 8,000.
+ */
+const MAX_DEPTH = 1000;
+
+/**
  * Parses the XML, translating the underlying parser's failure into this library's error.
  *
- * `@rgrove/parse-xml` is used with its defaults, which never expand an entity and never fetch an
- * external one: a document type declaration is discarded, and a reference to an entity it defines
- * is a syntax error rather than a door into the file system. It recurses once per element, so the
- * nesting depth is checked first: a document nested deeper than `MAX_DEPTH` is a syntax error
- * rather than a stack overflow.
+ * `@rgrove/parse-xml` never expands an entity and never fetches an external one: a document type
+ * declaration is discarded, and a reference to an entity it defines is a syntax error rather than
+ * a door into the file system. It recurses once per element and stops at `MAX_DEPTH` levels rather
+ * than its default of 256, so a deeper document is a syntax error, never a stack overflow.
  *
  * @param xml - The source text, without its byte order mark.
  * @returns The parsed tree, with the offset of every node.
@@ -111,8 +118,7 @@ const BOM = '﻿';
  */
 function parseTree(xml: string): ReturnType<typeof parseXml> {
   try {
-    checkDepth(xml);
-    return parseXml(xml, { includeOffsets: true });
+    return parseXml(xml, { includeOffsets: true, maxElementDepth: MAX_DEPTH });
   } catch (error) {
     /* v8 ignore next 3 -- @preserve: parseXml throws nothing but XmlError; rethrow anything else. */
     if (!(error instanceof XmlError)) {

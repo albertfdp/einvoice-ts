@@ -47,9 +47,9 @@ entity it defines is a syntax error, so an XXE payload never reaches the file sy
 
 Elements may nest at most 1,000 levels deep, the document element being the first and an empty
 element counting at its own level. A UBL invoice nests fewer than 20. A deeper document is an
-`XmlSyntaxError` pointing at the start tag that goes past the limit: a linear scan of the text
-checks the depth before `@rgrove/parse-xml`, which recurses once per element, could overflow the
-call stack on it. Hostile input therefore never escapes `parse()` as a `RangeError`.
+`XmlSyntaxError` pointing at the start tag that goes past the limit: `@rgrove/parse-xml`, which
+recurses once per element, stops there before it could overflow the call stack. Hostile input
+therefore never escapes `parse()` as a `RangeError`.
 
 ## Structural diagnostics
 
