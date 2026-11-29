@@ -22,56 +22,56 @@ allowBuilds:
 catalog:
   '@arethetypeswrong/cli': 0.18.5
   '@changesets/changelog-github': 1.0.1
-  '@changesets/cli': 3.0.2
-  '@commitlint/cli': 21.2.2
-  '@commitlint/config-conventional': 21.2.2
+  '@changesets/cli': 3.0.3
+  '@commitlint/cli': 21.2.4
+  '@commitlint/config-conventional': 21.2.4
   '@eslint/js': 10.0.1
   '@fontsource-variable/geist': 5.3.0
-  '@formepdf/core': 0.22.0
-  '@formepdf/react': 0.22.0
+  '@formepdf/core': 0.34.1
+  '@formepdf/react': 0.34.1
   '@hookform/resolvers': 5.9.1
-  '@rgrove/parse-xml': 5.0.0
+  '@rgrove/parse-xml': 5.2.0
   '@size-limit/preset-small-lib': 13.0.3
-  '@tailwindcss/vite': 4.3.3
+  '@tailwindcss/vite': 4.3.5
   '@types/node': 22.20.2
-  '@types/react': 19.3.0
+  '@types/react': 19.3.3
   '@types/react-dom': 19.3.0
-  '@vitejs/plugin-react': 6.1.1
-  '@vitest/coverage-v8': 5.0.0
-  '@vitest/eslint-plugin': 1.6.27
+  '@vitejs/plugin-react': 6.3.0
+  '@vitest/coverage-v8': 5.1.2
+  '@vitest/eslint-plugin': 1.6.28
   class-variance-authority: 0.7.1
-  cn: 0.2.6
-  eslint: 10.10.0
+  cn: 0.5.2
+  eslint: 10.15.0
   eslint-config-prettier: 10.1.8
-  eslint-plugin-import-x: 4.17.1
+  eslint-plugin-import-x: 4.18.1
   eslint-plugin-jsdoc: 64.3.9
-  eslint-plugin-perfectionist: 5.11.0
+  eslint-plugin-perfectionist: 5.14.0
   eslint-plugin-react-hooks: 7.1.1
-  lefthook: 2.1.12
-  lucide-react: 1.44.0
-  prettier: 3.9.6
-  publint: 0.3.24
-  radix-ui: 1.6.7
-  react: 19.3.0
-  react-dom: 19.3.0
-  react-hook-form: 7.87.0
-  shadcn: 4.21.0
+  lefthook: 2.2.4
+  lucide-react: 1.81.0
+  prettier: 3.10.1
+  publint: 0.3.25
+  radix-ui: 1.8.1
+  react: 19.3.1
+  react-dom: 19.3.1
+  react-hook-form: 7.92.0
+  shadcn: 4.23.1
   size-limit: 13.0.3
-  tailwindcss: 4.3.3
-  tsdown: 0.23.0
-  tsx: 4.23.13
+  tailwindcss: 4.3.5
+  tsdown: 0.23.7
+  tsx: 4.23.15
   tw-animate-css: 1.4.0
   typedoc: 0.28.20
-  typedoc-plugin-markdown: 4.13.0
+  typedoc-plugin-markdown: 4.14.1
   typedoc-vitepress-theme: 1.1.4
   typescript: 6.0.3
-  typescript-eslint: 8.70.0
-  vite: 8.3.0
+  typescript-eslint: 8.74.0
+  vite: 8.3.8
   vite-plugin-wasm: 3.6.0
   vitepress: 1.6.4
-  vitest: 5.0.0
+  vitest: 5.1.2
   xmllint-wasm: 5.3.0
-  zod: 4.6.2
+  zod: 4.6.7
 
 # pnpm 12 gates freshly published versions behind a minimum release age, the window in which a
 # hijacked release is usually caught. These two exact pins were newer than the gate at install
