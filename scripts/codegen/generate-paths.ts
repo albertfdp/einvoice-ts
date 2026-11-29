@@ -149,6 +149,7 @@ export const generatePaths: Generator = {
   name: 'paths',
   outputs: [PATHS_FILE],
 
+  /** @inheritDoc */
   async run() {
     await writeGenerated(
       PATHS_FILE,

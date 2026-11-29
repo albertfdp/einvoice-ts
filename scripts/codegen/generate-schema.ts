@@ -235,6 +235,7 @@ export const generateSchema: Generator = {
   name: 'schema',
   outputs: Object.values(SCHEMA_FILES),
 
+  /** @inheritDoc */
   async run() {
     const provenance = specProvenance('peppol-bis');
     const written: string[] = [];

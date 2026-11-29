@@ -1020,6 +1020,7 @@ export const generateModel: Generator = {
   name: 'model',
   outputs: Object.values(MODEL_FILES),
 
+  /** @inheritDoc */
   async run() {
     const files = renderModel({
       codeLists: loadCodeListIndex(),

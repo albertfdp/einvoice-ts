@@ -1428,6 +1428,7 @@ export const generateStructural: Generator = {
   name: 'structural',
   outputs: [PARSER_GENERATED_DIR],
 
+  /** @inheritDoc */
   async run() {
     const document = readSchematron('cen');
     requireBespokeRules(document);

@@ -277,6 +277,7 @@ export const generateRuleCoverage: Generator = {
   outputs: [RULE_COVERAGE_PATH],
   reads: [SPEC_INDEX_PATH, STRUCTURAL_MESSAGES_PATH],
 
+  /** @inheritDoc */
   async run() {
     const index = JSON.parse(readFileSync(join(REPO_ROOT, SPEC_INDEX_PATH), 'utf8')) as SpecIndex;
     const { STRUCTURAL_RULES } = (await import(
