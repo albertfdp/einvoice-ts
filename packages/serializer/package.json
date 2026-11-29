@@ -12,7 +12,7 @@
     "serializer",
     "typescript"
   ],
-  "homepage": "https://github.com/albertfdp/einvoice-ts/tree/main/packages/serializer#readme",
+  "homepage": "https://albertfdp.github.io/einvoice-ts/api/@einvoice-ts/serializer/",
   "bugs": "https://github.com/albertfdp/einvoice-ts/issues",
   "repository": {
     "type": "git",
