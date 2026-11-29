@@ -16,11 +16,11 @@ import {
 } from './spec-lock.ts';
 
 const lock: SpecLock = {
-  lockfileVersion: 1,
+  lockfileVersion: 2,
   sources: {
     en16931: {
       commit: '0'.repeat(40),
-      driftRef: 'master',
+      driftRef: { pattern: '^validation-\\d+(\\.\\d+)*$', refType: 'tag' },
       files: [{ path: 'test/testfiles/a.xml', sha256: 'aa' }],
       include: ['test/testfiles/*.xml'],
       kind: 'github',
@@ -33,7 +33,7 @@ const lock: SpecLock = {
     },
     'peppol-bis': {
       commit: '1'.repeat(40),
-      driftRef: '2026-Q4-DEV',
+      driftRef: { pattern: '^\\d{4}-Q[1-4]-MR$', refType: 'branch' },
       files: [{ path: 'structure/codelist/eas.xml', sha256: 'bb' }],
       include: ['structure/codelist/*.xml'],
       kind: 'github',
@@ -135,7 +135,7 @@ describe('readSpecLock / writeSpecLock', () => {
   it('reads the committed lock by default', () => {
     const committed = readSpecLock();
 
-    expect(committed.lockfileVersion).toBe(1);
+    expect(committed.lockfileVersion).toBe(2);
     expect(Object.keys(committed.sources).toSorted()).toEqual([...SPEC_SOURCES]);
     expect(SPEC_LOCK_PATH.endsWith('/spec/spec.lock.json')).toBe(true);
   });
@@ -153,7 +153,7 @@ describe('readSpecLock / writeSpecLock', () => {
     await writeFile(path, JSON.stringify({ lockfileVersion: 99, sources: {} }), 'utf8');
 
     expect(() => readSpecLock(path)).toThrow(
-      `Unsupported spec lock format (lockfileVersion 99) at ${path}; expected 1.`,
+      `Unsupported spec lock format (lockfileVersion 99) at ${path}; expected 2.`,
     );
   });
 });

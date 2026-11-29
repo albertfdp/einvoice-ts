@@ -15,11 +15,11 @@ import {
 } from './spec-files.ts';
 
 const lock: SpecLock = {
-  lockfileVersion: 1,
+  lockfileVersion: 2,
   sources: {
     en16931: {
       commit: 'c'.repeat(40),
-      driftRef: 'master',
+      driftRef: { pattern: '^validation-\\d+(\\.\\d+)*$', refType: 'tag' },
       files: [{ path: 'test/testfiles/a.xml', sha256: '' }],
       include: ['test/testfiles/*.xml'],
       kind: 'github',
@@ -32,7 +32,7 @@ const lock: SpecLock = {
     },
     'peppol-bis': {
       commit: 'd'.repeat(40),
-      driftRef: '2026-Q4-DEV',
+      driftRef: { pattern: '^\\d{4}-Q[1-4]-MR$', refType: 'branch' },
       files: [
         { path: 'rules/sch/PEPPOL-EN16931-UBL.sch', sha256: '' },
         { path: 'structure/codelist/UNCL5305.xml', sha256: '' },

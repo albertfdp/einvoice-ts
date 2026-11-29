@@ -56,12 +56,23 @@ interface SpecLockSourceBase {
 /** What kind of ref a commit was resolved from; branches and tags may share a name. */
 export type GitHubRefType = 'branch' | 'commit' | 'tag';
 
+/**
+ * How the nightly drift check finds upstream's newest release. Upstream names each release ref
+ * after its quarter or version, so the lock records the naming rule rather than one name.
+ */
+export interface DriftRef {
+  /** Regular expression every release ref's name matches; the highest by its numbers wins. */
+  readonly pattern: string;
+  /** Whether upstream publishes its releases as branches or as tags. */
+  readonly refType: 'branch' | 'tag';
+}
+
 /** A source pinned to a commit of a GitHub repository. */
 export interface GitHubSpecLockSource extends SpecLockSourceBase {
   /** The pinned commit SHA - the actual pin. */
   readonly commit: string;
-  /** Moving branch the nightly drift check compares against (e.g. the next release's `-DEV`). */
-  readonly driftRef: string;
+  /** How the nightly drift check finds the newest upstream release to compare against. */
+  readonly driftRef: DriftRef;
   /** Path globs selecting the artefacts to fetch out of the repository tree. */
   readonly include: readonly string[];
   /** Discriminant. */
@@ -95,7 +106,7 @@ export type SpecLockSource = GitHubSpecLockSource | HttpSpecLockSource;
 /** The parsed contents of `spec/spec.lock.json`. */
 export interface SpecLock {
   /** Format version of the lock itself; bumped when the schema below changes. */
-  readonly lockfileVersion: 1;
+  readonly lockfileVersion: 2;
   /** One entry per {@link SpecSource}. */
   readonly sources: Readonly<Record<SpecSource, SpecLockSource>>;
 }
@@ -111,7 +122,7 @@ export interface SpecFileDiff {
 }
 
 /** The only lock format this repository understands. */
-const LOCKFILE_VERSION = 1;
+const LOCKFILE_VERSION = 2;
 
 /**
  * Compares two artefact lists by path and sha256.
@@ -204,7 +215,7 @@ export function readSpecLock(path: string = SPEC_LOCK_PATH): SpecLock {
     );
   }
 
-  // The file is data from disk: its `lockfileVersion` is whatever was written, not necessarily 1.
+  // The file is data from disk: its `lockfileVersion` is whatever was written, not necessarily 2.
   const lock = JSON.parse(text) as Omit<SpecLock, 'lockfileVersion'> & { lockfileVersion: number };
   if (lock.lockfileVersion !== LOCKFILE_VERSION) {
     throw new Error(
@@ -222,7 +233,7 @@ export function readSpecLock(path: string = SPEC_LOCK_PATH): SpecLock {
  * @returns Nothing.
  * @example
  * ```ts
- * await writeSpecLock({ ...lock, lockfileVersion: 1 });
+ * await writeSpecLock({ ...lock, lockfileVersion: 2 });
  * ```
  */
 export async function writeSpecLock(lock: SpecLock, path: string = SPEC_LOCK_PATH): Promise<void> {
