@@ -53,9 +53,14 @@ See `apps/demo/README.md`.
   refreshes `tools/oracle/parity-summary.json`, then run `pnpm codegen`
 - `pnpm changeset` - add a changeset; `pnpm changeset status` - what would be released
 
-Before opening a PR: `pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm coverage:check && pnpm build`, plus
-`pnpm test:demo && pnpm demo:build` when `apps/demo` or shared config changes, and
-`pnpm test:docs && pnpm docs:build` when `docs/` or a public API changes.
+CI is the full gate. Every PR runs `lint` (eslint, prettier, commitlint, `codegen:check`),
+`typecheck`, `test` (`test:coverage`, `coverage:check`, `test:demo`, `test:docs`), `build` (with
+`size` and `demo:build`), `smoke` and `docs:build`, and every PR that is not docs- or demo-only
+runs the oracle parity. Do not re-run that list locally to confirm a green CI. Before you push a
+change, run locally only the checks it touches: `pnpm lint` for lint or formatting,
+`pnpm typecheck` plus the affected package's tests for code, `pnpm test:demo` for `apps/demo`,
+`pnpm test:docs` for `docs/`, `pnpm codegen:check` for a generator. Also run what CI cannot
+check, such as the demo in a browser.
 
 ## Conventions
 
