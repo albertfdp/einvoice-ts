@@ -51,7 +51,7 @@ export interface TreeEntry {
 }
 
 const SCHEMA_LOCATION = /schemaLocation\s*=\s*"([^"]+)"/g;
-const PEPPOL_RELEASE = /release\s+(\d+\.\d+\.\d+)/;
+const PEPPOL_RELEASE = /(?:release|hotfix)\s+(\d+\.\d+\.\d+)/u;
 const CEN_VALIDATION_TAG = /^validation-(\d+\.\d+\.\d+)$/;
 
 /**
@@ -303,7 +303,7 @@ export function collectSchemaLocations(xsd: string): string[] {
 
 /**
  * Reads the Peppol BIS release number out of `PEPPOL-EN16931-UBL.sch`, whose header comment ends
- * with e.g. `Last update: 2026 May release 3.0.21.`.
+ * with e.g. `Last update: 2026 May release 3.0.21.` or `Last update: 2026 October hotfix 3.0.22.`.
  *
  * @param schematron - Source text of the Schematron.
  * @returns The release number, or `undefined` when the header does not state one.

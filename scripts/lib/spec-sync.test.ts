@@ -37,7 +37,6 @@ function makeLock(): SpecLock {
     sources: {
       en16931: {
         commit: 'c'.repeat(40),
-        driftRef: { pattern: '^validation-\\d+(\\.\\d+)*$', refType: 'tag' },
         files: [{ path: 'test/testfiles/a.xml', sha256: hash('<a/>') }],
         include: ['test/testfiles/*.xml'],
         kind: 'github',
@@ -50,7 +49,7 @@ function makeLock(): SpecLock {
       },
       'peppol-bis': {
         commit: 'd'.repeat(40),
-        driftRef: { pattern: '^\\d{4}-Q[1-4]-MR$', refType: 'branch' },
+        driftRef: { pattern: '^v?\\d+\\.\\d+\\.\\d+$', refType: 'tag' },
         files: [
           { path: 'rules/sch/PEPPOL-EN16931-UBL.sch', sha256: hash(PEPPOL_SCH) },
           { path: 'structure/codelist/eas.xml', sha256: hash('<eas/>') },
@@ -152,13 +151,7 @@ const refListing = (
   ),
 });
 
-const PEPPOL_BRANCHES = [
-  '2026-Q2-DEV-v3.0.21',
-  '2026-Q2-MR',
-  '2026-Q4-MR',
-  '2026-Q4-QA2',
-  'master',
-];
+const PEPPOL_TAGS = ['2026-Q4-MR', '3.0.21', '3.0.22', 'v3.0.20'];
 
 /**
  * Narrows a lock entry to the GitHub variant, which is the only one with a commit and a ref type.
@@ -299,13 +292,18 @@ describe('updateSpec', () => {
     expect(vendor.get('peppol-bis/structure/codelist/eas.xml')).toBe('<eas/>');
   });
 
-  it('follows --drift to the newest release branch and reports its diff and version', async () => {
+  it('follows --drift to the newest release tag and reports its diff and version', async () => {
     const moved = 'e'.repeat(40);
     const { io, urls } = makeIo({
-      ...refListing('OpenPEPPOL/peppol-bis-invoice-3', 'heads', PEPPOL_BRANCHES),
-      ...peppolResponses('2026-Q4-MR', moved, '<eas-updated/>'),
+      ...refListing('OpenPEPPOL/peppol-bis-invoice-3', 'tags', PEPPOL_TAGS),
+      [`${API}/repos/OpenPEPPOL/peppol-bis-invoice-3/git/ref/tags/3.0.22`]: JSON.stringify({
+        object: { sha: moved, type: 'commit' },
+      }),
+      [`${API}/repos/OpenPEPPOL/peppol-bis-invoice-3/git/trees/${moved}?recursive=1`]: tree,
       [`${RAW}/OpenPEPPOL/peppol-bis-invoice-3/${moved}/rules/sch/PEPPOL-EN16931-UBL.sch`]:
-        '<!-- Last update: 2026 November release 3.0.22. -->',
+        '<!-- Last update: 2026 October hotfix 3.0.22. -->',
+      [`${RAW}/OpenPEPPOL/peppol-bis-invoice-3/${moved}/structure/codelist/eas.xml`]:
+        '<eas-updated/>',
     });
 
     const result = await updateSpec(
@@ -314,22 +312,24 @@ describe('updateSpec', () => {
       io,
     );
 
-    expect(urls[1]).toBe(`${API}/repos/OpenPEPPOL/peppol-bis-invoice-3/branches/2026-Q4-MR`);
+    expect(urls[0]).toBe(`${API}/repos/OpenPEPPOL/peppol-bis-invoice-3/git/matching-refs/tags/`);
+    expect(urls[1]).toBe(`${API}/repos/OpenPEPPOL/peppol-bis-invoice-3/git/ref/tags/3.0.22`);
     expect(result.changed).toBe(true);
-    expect(result.report).toContain('### peppol-bis: 3.0.21 -> 3.0.22 (ref `2026-Q4-MR`)');
+    expect(result.report).toContain('### peppol-bis: 3.0.21 -> 3.0.22 (ref `3.0.22`)');
+    expect(githubSource(result.lock, 'peppol-bis').refType).toBe('tag');
     expect(result.report).toContain('~ structure/codelist/eas.xml');
     expect(result.lock.sources['peppol-bis'].version).toBe('3.0.22');
   });
 
   it('fails the drift check when no upstream ref matches the release pattern', async () => {
     const { io } = makeIo(
-      refListing('OpenPEPPOL/peppol-bis-invoice-3', 'heads', ['master', '2026-Q4-DEV']),
+      refListing('OpenPEPPOL/peppol-bis-invoice-3', 'tags', ['2026-Q4-MR', '3.1.0-rc1']),
     );
 
     await expect(
       updateSpec(makeLock(), parseFetchArgs(['--update', '--drift', '--source', 'peppol-bis']), io),
     ).rejects.toThrow(
-      'No branch of OpenPEPPOL/peppol-bis-invoice-3 matches the drift pattern `^\\d{4}-Q[1-4]-MR$`; fix `driftRef` in spec/spec.lock.json.',
+      'No tag of OpenPEPPOL/peppol-bis-invoice-3 matches the drift pattern `^v?\\d+\\.\\d+\\.\\d+$`; fix `driftRef` in spec/spec.lock.json.',
     );
   });
 
@@ -406,15 +406,10 @@ describe('updateSpec', () => {
     expect(urls[0]).toContain('/git/trees/');
   });
 
-  it('follows --drift to the newest release tag and resolves it as a tag', async () => {
-    const commit = '4'.repeat(40);
+  it('checks a source without a driftRef against its own pin under --drift', async () => {
+    const commit = 'c'.repeat(40);
     const { io, urls } = makeIo({
-      ...refListing('ConnectingEurope/eInvoicing-EN16931', 'tags', [
-        'validation-1.3.14.2',
-        'validation-1.3.17',
-        'validation-1.3.9',
-      ]),
-      [`${API}/repos/ConnectingEurope/eInvoicing-EN16931/git/ref/tags/validation-1.3.17`]:
+      [`${API}/repos/ConnectingEurope/eInvoicing-EN16931/git/ref/tags/validation-1.3.16`]:
         JSON.stringify({ object: { sha: commit, type: 'commit' } }),
       [`${API}/repos/ConnectingEurope/eInvoicing-EN16931/git/trees/${commit}?recursive=1`]:
         JSON.stringify({
@@ -430,23 +425,21 @@ describe('updateSpec', () => {
       io,
     );
 
-    expect(urls[0]).toBe(
-      `${API}/repos/ConnectingEurope/eInvoicing-EN16931/git/matching-refs/tags/`,
-    );
+    expect(urls.some((url) => url.includes('/matching-refs/'))).toBe(false);
+    expect(result.changed).toBe(false);
     expect(githubSource(result.lock, 'en16931')).toMatchObject({
-      commit,
-      ref: 'validation-1.3.17',
+      ref: 'validation-1.3.16',
       refType: 'tag',
-      version: '1.3.17',
+      version: '1.3.16',
     });
   });
 
   it('never writes to spec/vendor on a dry run, which is what makes --drift safe', async () => {
     const commit = '5'.repeat(40);
     const { io, vendor } = makeIo({
-      ...refListing('OpenPEPPOL/peppol-bis-invoice-3', 'heads', PEPPOL_BRANCHES),
-      [`${API}/repos/OpenPEPPOL/peppol-bis-invoice-3/branches/2026-Q4-MR`]: JSON.stringify({
-        commit: { sha: commit },
+      ...refListing('OpenPEPPOL/peppol-bis-invoice-3', 'tags', PEPPOL_TAGS),
+      [`${API}/repos/OpenPEPPOL/peppol-bis-invoice-3/git/ref/tags/3.0.22`]: JSON.stringify({
+        object: { sha: commit, type: 'commit' },
       }),
       [`${API}/repos/OpenPEPPOL/peppol-bis-invoice-3/git/trees/${commit}?recursive=1`]: tree,
       [`${RAW}/OpenPEPPOL/peppol-bis-invoice-3/${commit}/rules/sch/PEPPOL-EN16931-UBL.sch`]:

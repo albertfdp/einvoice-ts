@@ -20,7 +20,6 @@ const lock: SpecLock = {
   sources: {
     en16931: {
       commit: '0'.repeat(40),
-      driftRef: { pattern: '^validation-\\d+(\\.\\d+)*$', refType: 'tag' },
       files: [{ path: 'test/testfiles/a.xml', sha256: 'aa' }],
       include: ['test/testfiles/*.xml'],
       kind: 'github',
@@ -33,7 +32,7 @@ const lock: SpecLock = {
     },
     'peppol-bis': {
       commit: '1'.repeat(40),
-      driftRef: { pattern: '^\\d{4}-Q[1-4]-MR$', refType: 'branch' },
+      driftRef: { pattern: '^v?\\d+\\.\\d+\\.\\d+$', refType: 'tag' },
       files: [{ path: 'structure/codelist/eas.xml', sha256: 'bb' }],
       include: ['structure/codelist/*.xml'],
       kind: 'github',

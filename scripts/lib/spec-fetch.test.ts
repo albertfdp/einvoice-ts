@@ -260,6 +260,12 @@ describe('derivePeppolVersion', () => {
     ).toBe('3.0.20');
   });
 
+  it('reads the number of a hotfix release too', () => {
+    expect(
+      derivePeppolVersion('<!--\nLast update: 2026 October hotfix 3.0.22.\n -->\n<schema/>'),
+    ).toBe('3.0.22');
+  });
+
   it('gives up rather than guess when the header does not say', () => {
     expect(derivePeppolVersion('<schema/>')).toBeUndefined();
   });
@@ -276,20 +282,20 @@ describe('deriveCenVersion', () => {
 });
 
 describe('selectLatestRelease', () => {
-  const peppol = String.raw`^\d{4}-Q[1-4]-MR$`;
+  const peppol = String.raw`^v?\d+\.\d+\.\d+$`;
   const cen = String.raw`^validation-\d+(\.\d+)*$`;
 
-  it('picks the newest quarterly release branch and ignores the QA, DEV and hotfix branches', () => {
+  it('picks the newest release tag, with or without a `v`, and ignores other names', () => {
     expect(
       selectLatestRelease(
-        ['2026-Q2-MR', '2026-Q4-QA2', '2025-Q4-MR', '2026-Q4-MR', '2026-Q2-DEV-v3.0.21', 'master'],
+        ['v3.0.19', '3.0.22', 'v3.0.20', '3.0.21', '2026-Q4-MR', '3.1.0-rc1'],
         peppol,
       ),
-    ).toBe('2026-Q4-MR');
+    ).toBe('3.0.22');
   });
 
-  it('orders by year before quarter', () => {
-    expect(selectLatestRelease(['2026-Q4-MR', '2027-Q2-MR'], peppol)).toBe('2027-Q2-MR');
+  it('orders a minor release above every patch of the previous one', () => {
+    expect(selectLatestRelease(['3.0.22', '3.1.0'], peppol)).toBe('3.1.0');
   });
 
   it('orders version parts as numbers, not as text', () => {
