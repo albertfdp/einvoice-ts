@@ -445,6 +445,7 @@ export const generateRuleIndex: Generator = {
   name: 'rule-index',
   outputs: [VALIDATOR_GENERATED_DIR],
 
+  /** @inheritDoc */
   async run() {
     const provenance = specProvenance('peppol-bis');
     const parsed = SCH_SOURCES.map((source) => ({ document: readSchematron(source), source }));

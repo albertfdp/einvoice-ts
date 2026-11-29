@@ -463,6 +463,7 @@ export const generateCodeLists: Generator = {
   name: 'codelists',
   outputs: [CODE_LIST_DIR],
 
+  /** @inheritDoc */
   async run() {
     const provenance = specProvenance('peppol-bis');
     const available = new Set(

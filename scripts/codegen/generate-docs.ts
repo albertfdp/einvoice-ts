@@ -508,6 +508,7 @@ export const generateDocs: Generator = {
   outputs: [DOCS_GENERATED_DIR],
   reads: [RULE_COVERAGE_PATH],
 
+  /** @inheritDoc */
   async run() {
     const provenance = specProvenance('peppol-bis');
     const coverage = JSON.parse(

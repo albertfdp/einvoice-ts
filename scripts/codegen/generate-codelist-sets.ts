@@ -401,6 +401,7 @@ export const generateCodeListSets: Generator = {
   name: 'codelist-sets',
   outputs: [VALIDATOR_GENERATED_DIR],
 
+  /** @inheritDoc */
   async run() {
     const documents = SCH_SOURCES.map((source: SchSource) => readSchematron(source));
     const lists = collectCodeLists(documents);
