@@ -11,6 +11,8 @@ import { nodeAt, toXPath } from '@einvoice-ts/core/schema';
 
 import type { Hit, Rule, Verdict } from './rule';
 
+import { droppedXPath } from './match';
+
 /**
  * Id of the issue the engine reports when a rule throws instead of returning a verdict.
  *
@@ -206,12 +208,6 @@ export interface IssueEnvironment {
   readonly definedBy: string;
   /** Which document is being validated. */
   readonly kind: DocumentKind;
-  /**
-   * Where a hit path points: the model path and the XPath an issue carries. `validate()` resolves
-   * the paths of the hits `view.match()` finds in dropped elements, which start with an XPath.
-   * Without it, a path is a model path, rendered through the schema.
-   */
-  readonly resolve?: (path: ModelPath) => { readonly path: ModelPath; readonly xpath: string };
   /** The ruleset being run. */
   readonly ruleset: RulesetInfo;
 }
@@ -219,17 +215,19 @@ export interface IssueEnvironment {
 /**
  * The issue for a rule that failed on one of its context nodes.
  *
- * The context XPath is the hit's own `xpath` when it has one, else the XPath of its hit path.
- * The issue's `xpath` is the context XPath, or the XPath of the hit refined by `at`. Its `path`
- * and `contextPath` are model paths: the hit's, refined by `at`, or, for a hit in an element the
- * parser dropped, the path of the element the model holds it in.
+ * The context XPath is the hit's own `xpath` when it has one, else the XPath of its model path.
+ * Without an `at`, the issue's `xpath` is the context XPath and its `path` the hit's. An `at`
+ * refines a hit with its own `xpath` below that XPath (`at: ['schemeId']` on a dropped
+ * `cbc:CompanyID` is `.../cbc:CompanyID/@schemeID`), and the issue keeps the hit's `path`, which
+ * cannot name the step; it refines any other hit as the model path `[...hit.path, ...at]`.
  *
  * @param rule - The rule.
  * @param hit - The context node.
  * @param verdict - The failing verdict: `false`, or a refinement.
  * @param env - The run's shared fields.
  * @returns The issue.
- * @throws {RangeError} When the refinement's `at` does not exist in the schema.
+ * @throws {RangeError} When the refinement's `at` does not exist in the schema, or, below a hit's
+ *   own `xpath`, in the syntax under that element.
  * @example
  * ```ts
  * import { failureIssue } from '@einvoice-ts/validator';
@@ -245,25 +243,28 @@ export function failureIssue(
   env: IssueEnvironment,
 ): Issue {
   const refinement = verdict === false ? {} : verdict;
-  const resolve = env.resolve ?? ((path: ModelPath) => ({ path, xpath: toXPath(path, env.kind) }));
-  const context =
-    hit.xpath === undefined ? resolve(hit.path) : { path: hit.path, xpath: hit.xpath };
-  const target = refinement.at === undefined ? context : resolve([...hit.path, ...refinement.at]);
+  const { at } = refinement;
+  const contextXPath = hit.xpath ?? toXPath(hit.path, env.kind);
+  const path = at === undefined || hit.xpath !== undefined ? hit.path : [...hit.path, ...at];
+  let xpath = contextXPath;
+  if (at !== undefined) {
+    xpath = hit.xpath === undefined ? toXPath(path, env.kind) : droppedXPath(hit.xpath, at);
+  }
   return createIssue({
     bt: rule.bt,
-    contextPath: context.path,
-    contextXPath: context.xpath,
+    contextPath: hit.path,
+    contextXPath,
     ...(refinement.data === undefined ? {} : { data: refinement.data }),
     definedBy: env.definedBy,
     ...(rule.docsUrl === undefined ? {} : { docsUrl: rule.docsUrl }),
     family: rule.family,
     id: rule.id,
     message: rule.message,
-    path: target.path,
+    path,
     ruleset: env.ruleset,
     severity: rule.severity,
     source: 'rule',
-    xpath: target.xpath,
+    xpath,
   });
 }
 

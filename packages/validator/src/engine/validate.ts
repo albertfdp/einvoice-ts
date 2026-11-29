@@ -17,7 +17,6 @@ import type {
   DroppedRoot,
   Invoice,
   Issue,
-  ModelPath,
   RulesetInfo,
   UncheckedCreditNote,
   UncheckedDocument,
@@ -27,7 +26,6 @@ import type {
 import { DocumentKindError, isFatal, isWarning, ValidationError } from '@einvoice-ts/core';
 
 import type { RulesetComposition } from '../rulesets/define';
-import type { ResolvedHitPath } from './view';
 
 import { resolveRuleset } from '../rulesets/registry';
 import { compileRulesets } from './compile';
@@ -35,7 +33,7 @@ import { createRuleContext } from './context';
 import { failureIssue, ruleErrorIssue } from './issue';
 import { lexicalPrePass } from './lexical';
 import { normalizeSpace } from './selectors';
-import { createDocumentView, resolveHitPath } from './view';
+import { createDocumentView } from './view';
 
 /**
  * Options of {@link validate} and {@link assertValid}.
@@ -328,7 +326,6 @@ export function validate(
   const normalized = compiled.normalize === undefined ? document : compiled.normalize(document);
   const view = createDocumentView(normalized, options);
   const ctx = createRuleContext(view, options);
-  const resolve = (path: ModelPath): ResolvedHitPath => resolveHitPath(view, path);
   const lexical = lexicalPrePass(normalized, kind);
 
   const issues: Issue[] = [...lexical.issues];
@@ -337,7 +334,7 @@ export function validate(
   let rulesSkippedByLexical = 0;
   let testsSkippedByLexical = 0;
   for (const { definedBy, rule } of compiled.rules) {
-    const env = { definedBy, kind, resolve, ruleset: compiled.info };
+    const env = { definedBy, kind, ruleset: compiled.info };
     let counted = false;
     try {
       if (rule.when !== undefined && !rule.when(ctx)) {

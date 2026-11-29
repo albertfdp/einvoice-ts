@@ -1,6 +1,6 @@
 /**
  * What `DocumentView.match()` selects: the elements a Schematron context names, whether the model
- * holds them or the parser dropped them, and the XPath of a path into dropped content.
+ * holds them or the parser dropped them, and the XPath of a refinement below a dropped element.
  *
  * A pattern is a Schematron rule context without its predicates. The held side is located through
  * the runtime schema, so a pattern selects every place the schema has the element. The dropped
@@ -389,7 +389,7 @@ function heldHits(document: UncheckedDocument, selections: readonly Selection[])
 
 /**
  * The dropped elements the selections name, in document order, each shaped with the schema node
- * of its alternative and with the XPath as its path.
+ * of its alternative, at its XPath and the model path of the held element it is in.
  *
  * @param document - The document.
  * @param dropped - What the parser dropped from it.
@@ -408,6 +408,7 @@ function droppedHits(
   const hits: Hit[] = [];
   const names: string[] = [];
   const visit = (
+    root: DroppedRoot,
     element: DroppedElement,
     parent: unknown,
     parentElement?: DroppedElement,
@@ -422,11 +423,12 @@ function droppedHits(
       hits.push({
         node: shape(element, selection.twin),
         ...(parentNode === undefined ? {} : { parent: parentNode }),
-        path: [element.xpath],
+        path: root.parentPath,
+        xpath: element.xpath,
       });
     }
     for (const child of element.children) {
-      visit(child, undefined, element);
+      visit(root, child, undefined, element);
     }
     names.pop();
   };
@@ -440,7 +442,7 @@ function droppedHits(
       );
     }
     names.splice(0, names.length, ...chain);
-    visit(root, valueAt(document, root.parentPath));
+    visit(root, root, valueAt(document, root.parentPath));
   }
   return hits;
 }
@@ -470,8 +472,8 @@ export function matchPattern(
 }
 
 /**
- * The XPath of a path into dropped content: the XPath of a dropped element, then model steps
- * below it, rendered the way the syntax names them under an element of that name.
+ * The XPath of model steps below a dropped element, rendered the way the syntax names them under
+ * an element of that name.
  *
  * @param xpath - The XPath of the dropped element.
  * @param below - The model steps below it.

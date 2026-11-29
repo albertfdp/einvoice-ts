@@ -2,23 +2,17 @@
  * `DocumentView.match()` on parsed documents: the elements a Schematron context names, held by
  * the model or dropped by the parser, and the paths and XPaths their issues carry.
  */
-import type { DroppedRoot, UncheckedDocument } from '@einvoice-ts/core';
+import type { DroppedRoot, Issue } from '@einvoice-ts/core';
 import type { SchemaNode } from '@einvoice-ts/core/schema';
 
 import { creditNoteSchema, invoiceSchema } from '@einvoice-ts/core/schema';
 import { parse } from '@einvoice-ts/parser';
 import { describe, expect, it } from 'vitest';
 
-import type { DocumentView, Verdict } from '../../src/index.ts';
+import type { DocumentView, Hit, Verdict } from '../../src/index.ts';
 
 import { readSpecFile } from '../../../../scripts/lib/spec-files.ts';
-import {
-  createDocumentView,
-  createRuleContext,
-  defineRuleset,
-  rule,
-  validate,
-} from '../../src/index.ts';
+import { createDocumentView, defineRuleset, rule, validate } from '../../src/index.ts';
 
 const BASE_XML = readSpecFile('peppol-bis', 'rules/examples/base-example.xml');
 
@@ -85,24 +79,30 @@ function viewOf(xml: string): DocumentView {
   return createDocumentView(document, { dropped });
 }
 
+/** A node a probe rule's test reads. */
+interface ProbeNode {
+  readonly companyLegalForm?: unknown;
+  readonly value?: unknown;
+}
+
 /**
- * The paths and XPaths of the issues of one custom rule whose context is a pattern.
+ * The issues of one custom rule.
  *
  * @param xml - The document.
- * @param pattern - The rule's context.
+ * @param context - The rule's context: a pattern for `view.match()`, or the hits themselves.
  * @param test - The rule's test.
- * @returns The issues' context path and XPath, path and XPath.
+ * @returns The issues.
  */
-function located(
+function issuesOf(
   xml: string,
-  pattern: string,
-  test: (node: { readonly companyLegalForm?: unknown; readonly value?: unknown }) => Verdict,
-): object[] {
+  context: readonly Hit<ProbeNode>[] | string,
+  test: (node: ProbeNode) => Verdict,
+): readonly Issue[] {
   const probe = defineRuleset({
     id: 'probe',
     rules: [
       rule.custom('PROBE-R-001', {
-        context: (view) => view.match(pattern),
+        context: (view) => (typeof context === 'string' ? view.match<ProbeNode>(context) : context),
         message: 'Probe.',
         severity: 'fatal',
         test,
@@ -111,7 +111,23 @@ function located(
     version: '1.0.0',
   });
   const { diagnostics, document, dropped } = parse(xml);
-  return validate(document, { diagnostics, dropped, ruleset: [probe] }).issues.map((issue) => ({
+  return validate(document, { diagnostics, dropped, ruleset: [probe] }).issues;
+}
+
+/**
+ * The paths and XPaths of the issues of one custom rule.
+ *
+ * @param xml - The document.
+ * @param context - The rule's context: a pattern for `view.match()`, or the hits themselves.
+ * @param test - The rule's test.
+ * @returns The issues' context path and XPath, path and XPath.
+ */
+function located(
+  xml: string,
+  context: readonly Hit<ProbeNode>[] | string,
+  test: (node: ProbeNode) => Verdict,
+): object[] {
+  return issuesOf(xml, context, test).map((issue) => ({
     contextPath: issue.contextPath,
     contextXPath: issue.contextXPath,
     path: issue.path,
@@ -164,14 +180,21 @@ describe('DocumentView.match on the elements the model holds', () => {
 });
 
 describe('DocumentView.match on the elements the parser dropped', () => {
-  it('selects them by their names and their ancestors, after the held ones, each at its XPath', () => {
+  it('selects them by their names and their ancestors, after the held ones, each at its XPath in the element the model holds', () => {
     const hits = viewOf(withRegistrationCountry('XX')).match<string>(COUNTRY_CODES);
 
     expect(hits.map((hit) => hit.node)).toEqual(['GB', 'SE', 'SE', 'XX']);
+    expect(hits.map((hit) => hit.xpath)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      expect.any(String),
+    ]);
     expect(hits[3]).toEqual({
       node: 'XX',
       parent: { identificationCode: 'XX' },
-      path: [`${ADDRESS}/cac:Country/cbc:IdentificationCode`],
+      path: ['accountingSupplierParty', 'party', 'partyLegalEntity'],
+      xpath: `${ADDRESS}/cac:Country/cbc:IdentificationCode`,
     });
   });
 
@@ -181,7 +204,8 @@ describe('DocumentView.match on the elements the parser dropped', () => {
     const [held, dropped, ...rest] = viewOf(withSecondEntity(entity)).match(SELLER_ENTITY);
 
     expect(rest).toEqual([]);
-    expect(dropped?.path).toEqual([SECOND_ENTITY]);
+    expect(dropped?.path).toEqual(['accountingSupplierParty', 'party']);
+    expect(dropped?.xpath).toBe(SECOND_ENTITY);
     expect(dropped?.node).toEqual(held?.node);
     expect(dropped?.parent).toBe(held?.parent);
   });
@@ -198,9 +222,9 @@ describe('DocumentView.match on the elements the parser dropped', () => {
       'cac:TaxTotal/cac:TaxSubtotal',
     );
 
-    expect(hits.map((hit) => hit.path)).toEqual([
-      ['taxTotal', 0, 'taxSubtotal', 0],
-      ['/ubl:Invoice/cac:InvoiceLine[1]/cac:TaxTotal/cac:TaxSubtotal'],
+    expect(hits.map((hit) => [hit.path, hit.xpath])).toEqual([
+      [['taxTotal', 0, 'taxSubtotal', 0], undefined],
+      [['invoiceLine', 0], '/ubl:Invoice/cac:InvoiceLine[1]/cac:TaxTotal/cac:TaxSubtotal'],
     ]);
     expect(hits[1]?.node).toEqual(subtotal);
     expect(hits[1]?.parent).toEqual({
@@ -214,7 +238,11 @@ describe('DocumentView.match on the elements the parser dropped', () => {
       .match('cbc:IdentificationCode')
       .filter((hit) => hit.node === 'XX');
 
-    expect(code).toEqual({ node: 'XX', path: [`${ADDRESS}/cac:Country/cbc:IdentificationCode`] });
+    expect(code).toEqual({
+      node: 'XX',
+      path: ['accountingSupplierParty', 'party', 'partyLegalEntity'],
+      xpath: `${ADDRESS}/cac:Country/cbc:IdentificationCode`,
+    });
   });
 
   it('finds an element inside an extension, but never one of another namespace', () => {
@@ -224,10 +252,10 @@ describe('DocumentView.match on the elements the parser dropped', () => {
       viewOf(xml)
         .match<string>(COUNTRY_CODES)
         .slice(3)
-        .map((hit) => hit.path);
+        .map((hit) => [hit.path, hit.xpath]);
 
     expect(codes(withExtension(country('cac')))).toEqual([
-      [`${EXTENSION_CONTENT}/cac:Country/cbc:IdentificationCode`],
+      [[], `${EXTENSION_CONTENT}/cac:Country/cbc:IdentificationCode`],
     ]);
     expect(codes(withExtension(country('x')))).toEqual([]);
   });
@@ -243,7 +271,8 @@ describe('DocumentView.match on the elements the parser dropped', () => {
       readonly partyTaxScheme?: readonly { readonly companyId?: string }[];
     }>('/cac:AccountingSupplierParty/cac:Party');
 
-    expect(second?.path).toEqual(['/ubl:Invoice/cac:AccountingSupplierParty/cac:Party[2]']);
+    expect(second?.path).toEqual(['accountingSupplierParty']);
+    expect(second?.xpath).toBe('/ubl:Invoice/cac:AccountingSupplierParty/cac:Party[2]');
     expect(second?.node.partyTaxScheme?.map((each) => each.companyId)).toEqual(['A', 'B']);
   });
 
@@ -266,7 +295,11 @@ describe('DocumentView.match on the elements the parser dropped', () => {
     const view = createDocumentView({ kind: 'Invoice' }, { dropped: [country] });
 
     expect(view.match('cac:Address/cac:Country')).toEqual([
-      { node: { identificationCode: '' }, path: [xpath] },
+      {
+        node: { identificationCode: '' },
+        path: ['delivery', 'deliveryLocation', 'address'],
+        xpath,
+      },
     ]);
   });
 
@@ -345,41 +378,62 @@ describe('the issues about a dropped element', () => {
   });
 });
 
-describe('RuleContext.xpath on the path of a hit', () => {
-  const view = viewOf(withRegistrationCountry('XX'));
-  const ctx = createRuleContext(view);
-  const country = `${ADDRESS}/cac:Country`;
+describe('the issues about a hit that carries its own XPath', () => {
+  const entity: Hit<ProbeNode> = {
+    node: { value: 'X1' },
+    path: ['accountingSupplierParty', 'party'],
+    xpath: `${SECOND_ENTITY}/cbc:CompanyID`,
+  };
 
-  it('renders a model path as before, and a path into a dropped element below its XPath', () => {
-    const [, , , dropped] = view.match<string>(COUNTRY_CODES);
+  it('render a refinement below that XPath, and keep the hit path as theirs', () => {
+    expect(located(BASE_XML, [entity], () => ({ at: ['schemeId'] }))).toEqual([
+      {
+        contextPath: ['accountingSupplierParty', 'party'],
+        contextXPath: `${SECOND_ENTITY}/cbc:CompanyID`,
+        path: ['accountingSupplierParty', 'party'],
+        xpath: `${SECOND_ENTITY}/cbc:CompanyID/@schemeID`,
+      },
+    ]);
+  });
 
-    expect(ctx.xpath(['accountingSupplierParty', 'party'])).toBe(SELLER);
-    expect(ctx.xpath(dropped?.path ?? [])).toBe(`${country}/cbc:IdentificationCode`);
-    expect(ctx.xpath([country, 'identificationCode', 'value'])).toBe(
-      `${country}/cbc:IdentificationCode`,
+  it('render indexes and the steps of an element the hit does not hold yet', () => {
+    const lineTaxTotal =
+      '<cac:TaxTotal><cbc:TaxAmount currencyID="EUR">1</cbc:TaxAmount></cac:TaxTotal>';
+    const xml = insertAfter('<cbc:ID>1</cbc:ID>', lineTaxTotal);
+    const xpaths = located(xml, 'cac:TaxTotal', () => ({
+      at: ['taxSubtotal', 1, 'taxAmount', 'currencyId'],
+    })).map((issue) => (issue as { xpath: string }).xpath);
+
+    expect(xpaths.at(-1)).toBe(
+      '/ubl:Invoice/cac:InvoiceLine[1]/cac:TaxTotal/cac:TaxSubtotal[2]/cbc:TaxAmount/@currencyID',
     );
-    expect(ctx.xpath([ADDRESS])).toBe(ADDRESS);
-    expect(
-      ctx.xpath([`${ADDRESS}/cac:TaxTotal`, 'taxSubtotal', 1, 'taxAmount', 'currencyId']),
-    ).toBe(`${ADDRESS}/cac:TaxTotal/cac:TaxSubtotal[2]/cbc:TaxAmount/@currencyID`);
   });
 
-  it('refuses a step the syntax does not have there, or anything below an attribute or a value', () => {
-    expect(() => ctx.xpath([country, 'bogus'])).toThrow(RangeError);
-    expect(() => ctx.xpath([country, 'identificationCode', 'value', 'x'])).toThrow(RangeError);
-    expect(() => ctx.xpath([`${ADDRESS}/cbc:CompanyID`, 'schemeId', 0])).toThrow(RangeError);
-  });
+  it('report the rule as broken for a step the syntax does not have there, or anything below an attribute or a value', () => {
+    const broken = (at: readonly (number | string)[]): unknown[] =>
+      issuesOf(BASE_XML, [entity], () => ({ at })).map((issue) => [
+        issue.id,
+        issue.data?.['error'],
+      ]);
 
-  it('refuses an XPath outside every dropped element', () => {
-    expect(() => ctx.xpath([`${SELLER}/cbc:EndpointID`])).toThrow(RangeError);
-  });
-
-  it('renders model paths only, on a view createDocumentView did not build', () => {
-    const document: UncheckedDocument = { kind: 'Invoice' };
-    const handBuilt = { kind: 'Invoice', root: document } as unknown as DocumentView;
-
-    expect(createRuleContext(handBuilt).xpath(['dueDate'])).toBe('/ubl:Invoice/cbc:DueDate');
-    expect(() => createRuleContext(handBuilt).xpath([country])).toThrow(RangeError);
+    expect(broken(['bogus'])).toEqual([
+      [
+        'EINV-RULE-ERROR',
+        '`bogus` is neither a child nor an attribute of cbc:CompanyID in the syntax.',
+      ],
+    ]);
+    expect(broken(['value', 'x'])).toEqual([
+      [
+        'EINV-RULE-ERROR',
+        `Nothing follows an attribute or \`value\` in ${SECOND_ENTITY}/cbc:CompanyID.`,
+      ],
+    ]);
+    expect(broken(['schemeId', 0])).toEqual([
+      [
+        'EINV-RULE-ERROR',
+        `Nothing follows an attribute or \`value\` in ${SECOND_ENTITY}/cbc:CompanyID/@schemeID.`,
+      ],
+    ]);
   });
 });
 

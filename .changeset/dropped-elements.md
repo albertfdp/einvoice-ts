@@ -16,4 +16,5 @@ gets a fatal `BR-CL-14` at that code's XPath, where `validateXml()` used to retu
 next to `diagnostics`, so pass both after `parse()`. A rule selects that content with
 `DocumentView.match()`, which takes a Schematron context such as
 `'cac:Country/cbc:IdentificationCode'` and returns the elements the model holds, then the dropped
-ones in the model's shape, each dropped one with a path that starts with its XPath.
+ones in the model's shape. A dropped hit carries its XPath in `Hit.xpath` and, as `path`, the model
+path of the held element it is in, and a verdict's `at` renders below that XPath.
