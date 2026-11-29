@@ -1,5 +1,72 @@
 # @einvoice-ts/core
 
+## 0.5.0
+
+### Minor Changes
+
+- [#56](https://github.com/albertfdp/einvoice-ts/pull/56) [`8d950f5`](https://github.com/albertfdp/einvoice-ts/commit/8d950f522fa7fe9505c103adbb42ee8e9a04c286) Thanks [@albertfdp](https://github.com/albertfdp)! - Implements Peppol BIS Billing 3.0.22 (the October 2026 hotfix, tag `3.0.22`) with the EN 16931
+  Schematron 1.3.16 it embeds. Earlier versions were built on a member-review snapshot of 3.0.21
+  with CEN 1.3.15, so this also takes the changes of the final 3.0.21. `SPEC_VERSIONS` is now
+  `{ cen: '1.3.16', peppol: '3.0.22' }` and `SPEC.release` is `'2026-10'`.
+  
+  Documents that passed before can now be rejected:
+  
+  - `PEPPOL-EN16931-P0112` also restricts invoice type code 389 to German parties. Code 384 is
+    allowed between Slovak parties as well as between German ones.
+  - `DK-R-003` and `DK-R-017` are fatal instead of warnings.
+  - `BR-CO-26` no longer counts a seller identifier with scheme `SEPA` as identifying the seller.
+  - `BR-B-02` counts a standard rated VAT breakdown, not only standard rated lines, allowances and
+    charges.
+  - `BR-CL-01` moves 502 and 503 from the invoice to the credit note type codes.
+  - New fatal `UBL-SR-56`: at most one originator document reference (BT-17).
+  - `UBL-SR-23` now reads the tax representative's own `cac:PartyTaxScheme`, and `UBL-CR-674` the
+    real `cbc:PrimaryAccountNumberID/@schemeID`. Both could never fire before.
+  - Code lists: EAS drops 14 codes (0037, 0147, 0154, 0170, 0177, 0193, 0194, 0202, 0203, 0205,
+    0212, 0213, 0215, 0217) and adds 0242, 0246 and 0248. ISO 4217 drops ANG and BGN and adds XCG.
+    `EAS_CODES`, `CURRENCY_CODES` and their types follow. `PEPPOL-EN16931-CL007` also takes STN in
+    place of STD, which the CEN `BR-CL-03`..`05` lists keep.
+  - `PEPPOL-COMMON-R057` (Dutch establishment number, scheme 0217, a warning) expects 12 digits
+    instead of 20.
+  
+  Documents that were rejected before can now pass:
+  
+  - `BR-CO-25` (a due date or payment terms for a positive amount due) is withdrawn.
+  - The French profile ids `urn:peppol:france:billing:regulated` and
+    `urn:peppol:france:billing:non-regulated` are billing (`01`) profiles in `PROFILE_IDS`, so
+    `PEPPOL-EN16931-R007` accepts them.
+  - ICD adds 0246, 0247 and 0248, and the CEN currency lists add XCG.
+
+### Patch Changes
+
+- [#33](https://github.com/albertfdp/einvoice-ts/pull/33) [`9b9a643`](https://github.com/albertfdp/einvoice-ts/commit/9b9a643473dfd808f4ee36d0e1b601d99cf05d26) Thanks [@dependabot](https://github.com/apps/dependabot)! - `@einvoice-ts/parser` now depends on `@rgrove/parse-xml` 5.2.0 (was 5.0.0) and lets it enforce
+  the 1,000-level nesting limit as it reads. The limit, the error class (`XmlSyntaxError`) and the
+  reported position are unchanged; the error message now uses `@rgrove/parse-xml`'s wording. A
+  document whose document type declaration holds `]>` inside a quoted entity value is no longer
+  rejected as too deep.
+  
+  Parsing is also stricter about malformed XML. An `XmlSyntaxError` is now thrown for an XML
+  declaration with a missing space or an empty `encoding` or `standalone` value, a document type
+  declaration with no space before its system identifier, and a malformed internal subset.
+  `@rgrove/parse-xml` 5.1.0 also closes a parser differential in where an internal subset ends
+  (GHSA-wq5m-2ff9-78fr).
+
+- [#46](https://github.com/albertfdp/einvoice-ts/pull/46) [`ee0fd68`](https://github.com/albertfdp/einvoice-ts/commit/ee0fd68510d8d77a8d10fefea169821429840eba) Thanks [@albertfdp](https://github.com/albertfdp)! - A document that holds a character XML 1.0 does not allow (a control character other than tab,
+  line feed and carriage return, `U+FFFE`, `U+FFFF`, or half of a surrogate pair) in any text or
+  attribute value no longer passes `validate()` and then serializes to XML that no parser accepts.
+  
+  - `validate()` reports each such value as a fatal `EINV-XSD-LEXICAL` issue at its path, an
+    attribute value at the attribute's path. Text without a decimal, boolean or date datatype is in
+    the new `xs:string` lexical space (`LexicalSpace`), and `lexicalSpaceOf()` returns it for every
+    such leaf. The message names the code point (`U+000C`); `data.value` keeps the text as it is.
+  - `serialize()` throws a `RangeError` naming the XPath and the code point instead of writing it.
+  - `nonXmlChar()` from `@einvoice-ts/core` returns the first such code point of a string.
+
+- [#46](https://github.com/albertfdp/einvoice-ts/pull/46) [`ee0fd68`](https://github.com/albertfdp/einvoice-ts/commit/ee0fd68510d8d77a8d10fefea169821429840eba) Thanks [@albertfdp](https://github.com/albertfdp)! - `parse()` counts only space, tab, carriage return and line feed as whitespace, as XPath's
+  `normalize-space()` does. An element whose text is only `U+00A0`, `U+FEFF` or another Unicode space
+  is no longer reported as `EINV-XML-EMPTY`, so `validateXml()` no longer reports a
+  `PEPPOL-EN16931-R008` that the Schematron does not. The same text inside an aggregate is now
+  `EINV-XML-MIXED-CONTENT`.
+
 ## 0.4.1
 
 ### Patch Changes
