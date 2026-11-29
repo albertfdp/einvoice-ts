@@ -22,13 +22,8 @@ jobs:
         with:
           fetch-depth: 0 # commitlint needs origin/main
       - uses: ./.github/actions/setup
-      - name: ESLint
-        # Type-aware linting of the whole workspace peaks at about 3.2 GB resident (measured on main
-        # at 576c574 and with the docs site), right at Node's default heap limit on this runner, so
-        # any growth made it abort out of memory. 4 GB leaves headroom on the 7 GB runner.
-        env:
-          NODE_OPTIONS: --max-old-space-size=4096
-        run: pnpm eslint --max-warnings 0 .
+      - name: oxlint
+        run: pnpm oxlint
       - name: oxfmt
         run: pnpm oxfmt --check
       - name: Commit messages

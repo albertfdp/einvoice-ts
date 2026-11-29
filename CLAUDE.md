@@ -26,7 +26,7 @@ See `apps/demo/README.md`.
 ## Commands (repo root; Node 24 from `.nvmrc`, pnpm from `packageManager`)
 
 - `pnpm install` - dependencies plus git hooks (lefthook)
-- `pnpm lint` / `pnpm lint:fix` - eslint (`--max-warnings 0`) and oxfmt
+- `pnpm lint` / `pnpm lint:fix` - oxlint (warnings fail, typed rules through oxlint-tsgolint) and oxfmt
 - `pnpm typecheck` - `tsc` for dev code (`tsconfig.dev.json`) and each package's `src`
 - `pnpm test` / `pnpm test:watch` - vitest across every project except the oracle runs
 - `pnpm test:coverage` then `pnpm coverage:check` - the coverage gate: `vitest.coverage.config.ts`
@@ -53,7 +53,7 @@ See `apps/demo/README.md`.
   refreshes `tools/oracle/parity-summary.json`, then run `pnpm codegen`
 - `pnpm changeset` - add a changeset; `pnpm changeset status` - what would be released
 
-CI is the full gate. Every PR runs `lint` (eslint, oxfmt, commitlint, `codegen:check`),
+CI is the full gate. Every PR runs `lint` (oxlint, oxfmt, commitlint, `codegen:check`),
 `typecheck`, `test` (`test:coverage`, `coverage:check`, `test:demo`, `test:docs`), `build` (with
 `size` and `demo:build`), `smoke` and `docs:build`, and every PR that is not docs- or demo-only
 runs the oracle parity. Do not re-run that list locally to confirm a green CI. Before you push a
@@ -76,7 +76,7 @@ check, such as the demo in a browser.
   pre-commit guard rejects `*.generated.*` staged without a generator or `spec/spec.lock.json`
   change (`ALLOW_GENERATED=1` overrides, deliberately).
 - `packages/*/src` is isomorphic: no `node:` imports, `process`, `Buffer`, `window`, `document`
-  or `parseFloat` (eslint, `types: []` in `tsconfig.base.json` and tsdown `platform: 'neutral'`
+  or `parseFloat` (oxlint, `types: []` in `tsconfig.base.json` and tsdown `platform: 'neutral'`
   enforce it). Tests, scripts and tools may use Node (`tsconfig.dev.json`).
 - Every public export has JSDoc: summary sentence, `@example`, `@throws` where relevant
   (lint-enforced). Amounts use `Decimal`, never binary floats.
@@ -106,7 +106,7 @@ check, such as the demo in a browser.
   Generators and tests reach them through `scripts/lib/spec-files.ts`
   (`specFile`, `readSpecFile`, `listSpecFiles`, `SPEC_VERSIONS`, `specProvenance`).
 - Config: `tsconfig.base.json` (library), `tsconfig.dev.json` (tests/scripts/tools),
-  `tsdown.config.ts`, `vitest.config.ts`, `eslint.config.js`, `lefthook.yml`,
+  `tsdown.config.ts`, `vitest.config.ts`, `.oxlintrc.json`, `lefthook.yml`,
   `commitlint.config.js`, `.changeset/config.json`, `.size-limit.json`.
 - CI: `.github/workflows/ci.yml` (jobs `lint`, `typecheck`, `test`, `build`, `smoke`; Node 24
   only), `docs.yml` (API reference and site build; only on a release, called by `release.yml`

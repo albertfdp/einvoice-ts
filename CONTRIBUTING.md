@@ -12,7 +12,7 @@
 
 | Command                           | What it does                                                              |
 | --------------------------------- | ------------------------------------------------------------------------- |
-| `pnpm lint` / `lint:fix`          | ESLint (`--max-warnings 0`) and oxfmt                                     |
+| `pnpm lint` / `lint:fix`          | oxlint (warnings fail) and oxfmt                                          |
 | `pnpm typecheck`                  | `tsc` for dev code and for every workspace package                        |
 | `pnpm test` / `test:watch`        | Vitest across all projects except the Schematron oracle runs              |
 | `pnpm test:coverage`              | The library tests with v8 coverage; 100% per-file thresholds are enforced |
@@ -41,7 +41,7 @@ rule, the conformance tests and writing docs.
 
 ## Git hooks
 
-- pre-commit: `eslint --fix` and `oxfmt` on staged files, plus a guard that rejects
+- pre-commit: `oxlint --fix` and `oxfmt` on staged files, plus a guard that rejects
   hand-edited generated files (`*.generated.*`, the code-list modules and the generated reference
   pages) unless a generator or `spec/spec.lock.json` change is staged with them, or, for the rule
   coverage data, one of its inputs (see "Schematron oracle" below); `ALLOW_GENERATED=1 git commit`
@@ -66,7 +66,7 @@ rule, the conformance tests and writing docs.
   thresholds pass with nothing to check, which `pnpm coverage:check` (also in CI) rejects.
 - Never hand-edit generated code: change the generator under `scripts/codegen/`, run `pnpm codegen`.
 - `packages/*/src` is isomorphic: no `node:` imports, `process`, `Buffer`, `window`, `document` or
-  `parseFloat`. ESLint and `types: []` in `tsconfig.base.json` enforce it.
+  `parseFloat`. oxlint and `types: []` in `tsconfig.base.json` enforce it.
 - Every public export has JSDoc: a summary sentence, `@example`, and `@throws` where relevant. The API
   reference is generated from it with warnings as errors.
 - Code samples in the documentation are modules under `docs/snippets/`, never inline code.

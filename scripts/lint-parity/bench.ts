@@ -3,8 +3,7 @@
  *
  * Run with `pnpm exec tsx scripts/lint-parity/bench.ts [--setup name=ref ...] [--runs 7] [--keep]`. Each
  * setup gets a fresh scratch copy, so its first run is the cold one: a new install, as in CI, with
- * no lint cache (`pnpm lint` uses none). The remaining runs alternate the setups round by round, so
- * load drift hits every setup alike. Every run must exit 0, and each step reports how many files it
+ * no lint cache (`pnpm lint` uses none). Every run must exit 0, and each step reports how many files it
  * linted, so a fast run that skipped the work shows up. `/usr/bin/time -l` (macOS) supplies the CPU
  * time and the peak memory of each step.
  */

@@ -14,7 +14,6 @@
 
 export type { ValidateXmlOptions, XmlValidationResult } from './validate-xml';
 export { validateXml } from './validate-xml';
-// eslint-disable-next-line import-x/export -- core's PACKAGE_NAME is shadowed by the umbrella's own
 export * from '@einvoice-ts/core';
 export type {
   ParseResult,
@@ -38,7 +37,6 @@ export {
   UBL_SR_BESPOKE_IDS,
   UBL_SR_TABLE,
 } from '@einvoice-ts/parser';
-// eslint-disable-next-line import-x/export -- serializer's PACKAGE_NAME is shadowed by the umbrella's own
 export * from '@einvoice-ts/serializer';
 export type {
   AllowanceChargeSelection,
@@ -127,5 +125,4 @@ export {
  * console.log(PACKAGE_NAME); // 'einvoice-ts'
  * ```
  */
-// eslint-disable-next-line import-x/export -- a local export shadows the star re-exports' PACKAGE_NAME
 export const PACKAGE_NAME = 'einvoice-ts' as const;

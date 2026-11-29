@@ -1,12 +1,14 @@
 # Git hooks, installed by `pnpm install` through the root `prepare` script (`lefthook install`).
-# Jobs in pre-commit run sequentially on purpose: eslint --fix and oxfmt rewrite the same staged
+# Jobs in pre-commit run sequentially on purpose: oxlint --fix and oxfmt rewrite the same staged
 # files, and `stage_fixed` re-stages what they changed.
 
 pre-commit:
   jobs:
-    - name: eslint
+    - name: oxlint
       glob: '*.{js,cjs,mjs,ts,cts,mts,tsx}'
-      run: pnpm exec eslint --fix --max-warnings 0 --no-warn-ignored {staged_files}
+      # A commit that stages only ignored files, such as the vendored demo components, leaves oxlint
+      # nothing to lint.
+      run: pnpm exec oxlint --fix --no-error-on-unmatched-pattern {staged_files}
       stage_fixed: true
     - name: oxfmt
       glob: '*.{js,cjs,mjs,ts,cts,mts,tsx,css,html,json,md,yml,yaml}'

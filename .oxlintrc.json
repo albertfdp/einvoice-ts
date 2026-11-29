@@ -1,0 +1,930 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  // Every rule is listed explicitly, so no category turns on more.
+  "categories": {
+    "correctness": "off"
+  },
+  "options": {
+    "denyWarnings": true,
+    "reportUnusedDisableDirectives": "warn",
+    "typeAware": true
+  },
+  "env": {
+    "builtin": true
+  },
+  // Vitest's typecheck mode (oxlint reads settings only at the top level).
+  "settings": {
+    "vitest": {
+      "typecheck": true
+    }
+  },
+  "ignorePatterns": [
+    "**/node_modules/",
+    "**/dist/",
+    "**/coverage/",
+    "artifacts/",
+    "spec/vendor/",
+    "tools/oracle/.cache/",
+    // Conductor's per-workspace notes and scratch files: gitignored, never part of the code.
+    ".context/",
+    "docs/api/",
+    "docs/.vitepress/cache/",
+    "docs/.vitepress/dist/",
+    // Vendored into the demo by the shadcn CLI (shadcn/ui and pdfcn registries): copied, not
+    // authored here, so they keep their upstream style. oxfmt still formats them.
+    "apps/demo/src/components/pdf/",
+    "apps/demo/src/components/ui/",
+    "apps/demo/src/lib/{maybe-fixed,pdf-primitives,pdf-svg}.tsx",
+    "apps/demo/src/lib/pdf-themes/",
+    "apps/demo/src/lib/{resolve-color,utils}.ts",
+    "apps/demo/src/types/pdf-*.ts"
+  ],
+  "overrides": [
+    {
+      "files": ["**/*.{js,cjs,mjs,ts,cts,mts}", "apps/*/{src,test}/**/*.tsx"],
+      "plugins": ["typescript", "import"],
+      "jsPlugins": ["eslint-plugin-perfectionist"],
+      "rules": {
+        "constructor-super": "error",
+        "for-direction": "error",
+        "getter-return": "error",
+        "no-async-promise-executor": "error",
+        "no-case-declarations": "error",
+        "no-class-assign": "error",
+        "no-compare-neg-zero": "error",
+        "no-cond-assign": "error",
+        "no-const-assign": "error",
+        "no-constant-binary-expression": "error",
+        "no-constant-condition": "error",
+        "no-control-regex": "error",
+        "no-debugger": "error",
+        "no-delete-var": "error",
+        "no-dupe-class-members": "error",
+        "no-dupe-else-if": "error",
+        "no-dupe-keys": "error",
+        "no-duplicate-case": "error",
+        "no-empty": "error",
+        "no-empty-character-class": "error",
+        "no-empty-pattern": "error",
+        "no-empty-static-block": "error",
+        "no-ex-assign": "error",
+        "no-extra-boolean-cast": "error",
+        "no-fallthrough": "error",
+        "no-func-assign": "error",
+        "no-global-assign": "error",
+        "no-import-assign": "error",
+        "no-invalid-regexp": "error",
+        "no-irregular-whitespace": "error",
+        "no-loss-of-precision": "error",
+        "no-misleading-character-class": "error",
+        "no-new-native-nonconstructor": "error",
+        "no-nonoctal-decimal-escape": "error",
+        "no-obj-calls": "error",
+        "no-prototype-builtins": "error",
+        "no-redeclare": "error",
+        "no-regex-spaces": "error",
+        "no-self-assign": "error",
+        "no-setter-return": "error",
+        "no-shadow-restricted-names": "error",
+        "no-sparse-arrays": "error",
+        "no-this-before-super": "error",
+        "no-unassigned-vars": "error",
+        "no-undef": "error",
+        "no-unreachable": "error",
+        "no-unsafe-finally": "error",
+        "no-unsafe-negation": "error",
+        "no-unsafe-optional-chaining": "error",
+        "no-unused-labels": "error",
+        "no-unused-private-class-members": "error",
+        "no-unused-vars": "error",
+        "no-useless-assignment": "error",
+        "no-useless-backreference": "error",
+        "no-useless-catch": "error",
+        "no-useless-escape": "error",
+        "no-with": "error",
+        "preserve-caught-error": "error",
+        "require-yield": "error",
+        "use-isnan": "error",
+        "valid-typeof": "error",
+        "no-array-constructor": "error",
+        "no-implied-eval": "off",
+        "no-unused-expressions": "error",
+        "no-useless-constructor": "error",
+        "no-throw-literal": "off",
+        "prefer-promise-reject-errors": "off",
+        "require-await": "off",
+        "typescript/await-thenable": "error",
+        "typescript/ban-ts-comment": [
+          "error",
+          {
+            "minimumDescriptionLength": 10
+          }
+        ],
+        "typescript/no-array-delete": "error",
+        "typescript/no-base-to-string": "error",
+        "typescript/no-confusing-void-expression": "error",
+        "typescript/no-deprecated": "error",
+        "typescript/no-duplicate-enum-values": "error",
+        "typescript/no-duplicate-type-constituents": "error",
+        "typescript/no-dynamic-delete": "error",
+        "typescript/no-empty-object-type": "error",
+        "typescript/no-explicit-any": "error",
+        "typescript/no-extra-non-null-assertion": "error",
+        "typescript/no-extraneous-class": "error",
+        "typescript/no-floating-promises": "error",
+        "typescript/no-for-in-array": "error",
+        "typescript/no-generated-empty-object-type": "error",
+        "typescript/no-implied-eval": "error",
+        "typescript/no-invalid-void-type": "error",
+        "typescript/no-meaningless-void-operator": "error",
+        "typescript/no-misused-new": "error",
+        "typescript/no-misused-promises": "error",
+        "typescript/no-misused-spread": "error",
+        "typescript/no-mixed-enums": "error",
+        "typescript/no-namespace": "error",
+        "typescript/no-non-null-asserted-nullish-coalescing": "error",
+        "typescript/no-non-null-asserted-optional-chain": "error",
+        "typescript/no-non-null-assertion": "error",
+        "typescript/no-redundant-type-constituents": "error",
+        "typescript/no-require-imports": "error",
+        "typescript/no-this-alias": "error",
+        "typescript/no-unnecessary-boolean-literal-compare": "error",
+        "typescript/no-unnecessary-condition": "error",
+        "typescript/no-unnecessary-template-expression": "error",
+        "typescript/no-unnecessary-type-arguments": "error",
+        "typescript/no-unnecessary-type-assertion": "error",
+        "typescript/no-unnecessary-type-constraint": "error",
+        "typescript/no-unnecessary-type-conversion": "error",
+        "typescript/no-unnecessary-type-parameters": "error",
+        "typescript/no-unsafe-argument": "error",
+        "typescript/no-unsafe-assignment": "error",
+        "typescript/no-unsafe-call": "error",
+        "typescript/no-unsafe-class-instance-assignment": "error",
+        "typescript/no-unsafe-declaration-merging": "error",
+        "typescript/no-unsafe-enum-assignment": "error",
+        "typescript/no-unsafe-enum-comparison": "error",
+        "typescript/no-unsafe-function-type": "error",
+        "typescript/no-unsafe-member-access": "error",
+        "typescript/no-unsafe-return": "error",
+        "typescript/no-unsafe-unary-minus": "error",
+        "typescript/no-useless-default-assignment": "error",
+        "typescript/no-wrapper-object-types": "error",
+        "typescript/only-throw-error": "error",
+        "typescript/prefer-as-const": "error",
+        "typescript/prefer-literal-enum-member": "error",
+        "typescript/prefer-namespace-keyword": "error",
+        "typescript/prefer-promise-reject-errors": "error",
+        "typescript/prefer-reduce-type-parameter": "error",
+        "typescript/prefer-return-this-type": "error",
+        "typescript/related-getter-setter-pairs": "error",
+        "typescript/require-await": "error",
+        "typescript/restrict-plus-operands": [
+          "error",
+          {
+            "allowAny": false,
+            "allowBoolean": false,
+            "allowNullish": false,
+            "allowNumberAndString": false,
+            "allowRegExp": false
+          }
+        ],
+        "typescript/restrict-template-expressions": [
+          "error",
+          {
+            "allowAny": false,
+            "allowBoolean": false,
+            "allowNever": false,
+            "allowNullish": false,
+            "allowNumber": false,
+            "allowRegExp": false
+          }
+        ],
+        "typescript/return-await": ["error", "error-handling-correctness-only"],
+        "typescript/triple-slash-reference": "error",
+        "typescript/unbound-method": "error",
+        "typescript/unified-signatures": "error",
+        "typescript/use-unknown-in-catch-callback-variable": "error",
+        "no-empty-function": "error",
+        "typescript/adjacent-overload-signatures": "error",
+        "typescript/array-type": "error",
+        "typescript/ban-tslint-comment": "error",
+        "typescript/class-literal-property-style": "error",
+        "typescript/consistent-generic-constructors": "error",
+        "typescript/consistent-indexed-object-style": "error",
+        "typescript/consistent-type-assertions": "error",
+        "typescript/consistent-type-definitions": "error",
+        "typescript/dot-notation": "error",
+        "typescript/no-confusing-non-null-assertion": "error",
+        "typescript/no-inferrable-types": "error",
+        "typescript/non-nullable-type-assertion-style": "error",
+        "typescript/prefer-find": "error",
+        "typescript/prefer-for-of": "error",
+        "typescript/prefer-function-type": "error",
+        "typescript/prefer-includes": "error",
+        "typescript/prefer-nullish-coalescing": "error",
+        "typescript/prefer-optional-chain": "error",
+        "typescript/prefer-regexp-exec": "error",
+        "typescript/prefer-string-starts-ends-with": "error",
+        // TypeScript already checks named imports.
+        "import/named": "off",
+        "import/namespace": "error",
+        "import/default": "error",
+        "import/export": "error",
+        "import/no-named-as-default": "warn",
+        "import/no-named-as-default-member": "warn",
+        "import/no-duplicates": "warn",
+        "perfectionist/sort-variable-declarations": [
+          "error",
+          {
+            "type": "natural",
+            "order": "asc"
+          }
+        ],
+        "perfectionist/sort-intersection-types": [
+          "error",
+          {
+            "type": "natural",
+            "order": "asc"
+          }
+        ],
+        "perfectionist/sort-import-attributes": [
+          "error",
+          {
+            "type": "natural",
+            "order": "asc"
+          }
+        ],
+        "perfectionist/sort-export-attributes": [
+          "error",
+          {
+            "type": "natural",
+            "order": "asc"
+          }
+        ],
+        "perfectionist/sort-heritage-clauses": [
+          "error",
+          {
+            "type": "natural",
+            "order": "asc"
+          }
+        ],
+        "perfectionist/sort-array-includes": [
+          "error",
+          {
+            "type": "natural",
+            "order": "asc"
+          }
+        ],
+        "perfectionist/sort-named-imports": [
+          "error",
+          {
+            "type": "natural",
+            "order": "asc"
+          }
+        ],
+        "perfectionist/sort-named-exports": [
+          "error",
+          {
+            "type": "natural",
+            "order": "asc"
+          }
+        ],
+        "perfectionist/sort-object-types": [
+          "error",
+          {
+            "type": "natural",
+            "order": "asc"
+          }
+        ],
+        "perfectionist/sort-union-types": [
+          "error",
+          {
+            "type": "natural",
+            "order": "asc"
+          }
+        ],
+        "perfectionist/sort-switch-case": [
+          "error",
+          {
+            "type": "natural",
+            "order": "asc"
+          }
+        ],
+        "perfectionist/sort-decorators": [
+          "error",
+          {
+            "type": "natural",
+            "order": "asc"
+          }
+        ],
+        "perfectionist/sort-interfaces": [
+          "error",
+          {
+            "type": "natural",
+            "order": "asc"
+          }
+        ],
+        "perfectionist/sort-jsx-props": [
+          "error",
+          {
+            "type": "natural",
+            "order": "asc"
+          }
+        ],
+        // Alphabetical module members hurt reading order (callers above callees); everything else
+        // perfectionist sorts (imports, exports, objects, interfaces, unions, ...) stays on.
+        "perfectionist/sort-modules": "off",
+        "perfectionist/sort-classes": [
+          "error",
+          {
+            "type": "natural",
+            "order": "asc"
+          }
+        ],
+        "perfectionist/sort-exports": [
+          "error",
+          {
+            "type": "natural",
+            "order": "asc"
+          }
+        ],
+        // A blank line or a comment starts a new group, so intentional key order can be kept.
+        "perfectionist/sort-objects": [
+          "error",
+          {
+            "partitionByComment": true,
+            "partitionByNewLine": true,
+            "type": "natural"
+          }
+        ],
+        "perfectionist/sort-enums": [
+          "error",
+          {
+            "type": "natural",
+            "order": "asc"
+          }
+        ],
+        "perfectionist/sort-sets": [
+          "error",
+          {
+            "type": "natural",
+            "order": "asc"
+          }
+        ],
+        "perfectionist/sort-maps": [
+          "error",
+          {
+            "type": "natural",
+            "order": "asc"
+          }
+        ],
+        // @oxlint/migrate leaves this rule to oxfmt's sortImports, which this repo does not enable.
+        "perfectionist/sort-imports": [
+          "error",
+          {
+            "type": "natural",
+            "order": "asc"
+          }
+        ]
+      }
+    },
+    // TypeScript checks undefined names.
+    {
+      "files": ["**/*.{ts,tsx,mts,cts}"],
+      "rules": {
+        "no-undef": "off"
+      }
+    },
+    // JSDoc. oxlint's native jsdoc plugin lacks 18 of the rules this repo used, among them
+    // require-jsdoc and tag-lines, so eslint-plugin-jsdoc runs as a JS plugin for those. Its alias
+    // is jsdoc-js because the name jsdoc belongs to the native plugin.
+    {
+      "files": ["**/*.{ts,cts,mts}"],
+      "plugins": ["jsdoc"],
+      "jsPlugins": [
+        {
+          "name": "jsdoc-js",
+          "specifier": "eslint-plugin-jsdoc"
+        }
+      ],
+      "rules": {
+        "jsdoc/check-access": "error",
+        "jsdoc/check-property-names": "error",
+        // TypeDoc tags that eslint-plugin-jsdoc accepts in TypeScript mode; the native rule does
+        // not know them.
+        "jsdoc/check-tag-names": [
+          "error",
+          {
+            "typed": true,
+            "definedTags": ["inheritDoc", "module"]
+          }
+        ],
+        "jsdoc/empty-tags": "error",
+        "jsdoc/implements-on-classes": "error",
+        "jsdoc/no-blank-blocks": "off",
+        "jsdoc/no-defaults": "error",
+        "jsdoc/require-param": "error",
+        "jsdoc/require-param-description": "error",
+        "jsdoc/require-param-name": "error",
+        "jsdoc/require-param-type": "off",
+        "jsdoc/require-property": "error",
+        "jsdoc/require-property-description": "error",
+        "jsdoc/require-property-name": "error",
+        "jsdoc/require-property-type": "off",
+        // The repo writes `@inheritDoc`; the native default exempts only lowercase `inheritdoc`.
+        "jsdoc/require-returns": [
+          "error",
+          {
+            "exemptedBy": ["inheritdoc", "inheritDoc"]
+          }
+        ],
+        "jsdoc/require-returns-description": "error",
+        "jsdoc/require-returns-type": "off",
+        "jsdoc/require-throws-description": "off",
+        "jsdoc/require-throws-type": "error",
+        "jsdoc/require-yields": "error",
+        "jsdoc/require-yields-description": "off",
+        "jsdoc/require-yields-type": "error",
+        "jsdoc-js/check-alignment": "error",
+        "jsdoc-js/check-param-names": "error",
+        "jsdoc-js/check-types": "error",
+        "jsdoc-js/check-values": "error",
+        "jsdoc-js/escape-inline-tags": "error",
+        "jsdoc-js/multiline-blocks": "error",
+        "jsdoc-js/no-multi-asterisks": "error",
+        "jsdoc-js/no-types": "error",
+        "jsdoc-js/reject-any-type": "error",
+        "jsdoc-js/reject-function-type": "error",
+        "jsdoc-js/require-next-type": "error",
+        "jsdoc-js/require-returns-check": "error",
+        "jsdoc-js/require-yields-check": "error",
+        "jsdoc-js/ts-no-empty-object-type": "error",
+        "jsdoc-js/valid-types": "error",
+        // A parameterless public constructor is API too, so it is not exempt.
+        "jsdoc-js/require-jsdoc": [
+          "error",
+          {
+            "contexts": [
+              "TSDeclareFunction",
+              "TSEnumDeclaration",
+              "TSInterfaceDeclaration",
+              "TSTypeAliasDeclaration",
+              "VariableDeclaration"
+            ],
+            "exemptEmptyConstructors": false,
+            "publicOnly": true,
+            "require": {
+              "ArrowFunctionExpression": true,
+              "ClassDeclaration": true,
+              "ClassExpression": true,
+              "FunctionDeclaration": true,
+              "FunctionExpression": true,
+              "MethodDefinition": true
+            }
+          }
+        ],
+        // One blank line between the description and the tags, none between tags.
+        "jsdoc-js/tag-lines": [
+          "error",
+          "never",
+          {
+            "startLines": 1
+          }
+        ]
+      }
+    },
+    // Plain JavaScript (config files): JSDoc types are the only types, so keep them.
+    {
+      "files": ["**/*.{js,cjs,mjs}"],
+      "plugins": ["typescript", "jsdoc"],
+      "jsPlugins": [
+        {
+          "name": "jsdoc-js",
+          "specifier": "eslint-plugin-jsdoc"
+        }
+      ],
+      "rules": {
+        "typescript/await-thenable": "off",
+        "typescript/consistent-return": "off",
+        "typescript/consistent-type-exports": "off",
+        "typescript/dot-notation": "off",
+        "typescript/no-array-delete": "off",
+        "typescript/no-base-to-string": "off",
+        "typescript/no-confusing-void-expression": "off",
+        "typescript/no-deprecated": "off",
+        "typescript/no-duplicate-type-constituents": "off",
+        "typescript/no-floating-promises": "off",
+        "typescript/no-for-in-array": "off",
+        "typescript/no-generated-empty-object-type": "off",
+        "typescript/no-implied-eval": "off",
+        "typescript/no-meaningless-void-operator": "off",
+        "typescript/no-misused-promises": "off",
+        "typescript/no-misused-spread": "off",
+        "typescript/no-mixed-enums": "off",
+        "typescript/no-redundant-type-constituents": "off",
+        "typescript/no-unnecessary-boolean-literal-compare": "off",
+        "typescript/no-unnecessary-condition": "off",
+        "typescript/no-unnecessary-qualifier": "off",
+        "typescript/no-unnecessary-template-expression": "off",
+        "typescript/no-unnecessary-type-arguments": "off",
+        "typescript/no-unnecessary-type-assertion": "off",
+        "typescript/no-unnecessary-type-conversion": "off",
+        "typescript/no-unnecessary-type-parameters": "off",
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-call": "off",
+        "typescript/no-unsafe-class-instance-assignment": "off",
+        "typescript/no-unsafe-enum-assignment": "off",
+        "typescript/no-unsafe-enum-comparison": "off",
+        "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-return": "off",
+        "typescript/no-unsafe-type-assertion": "off",
+        "typescript/no-unsafe-unary-minus": "off",
+        "typescript/no-useless-default-assignment": "off",
+        "typescript/non-nullable-type-assertion-style": "off",
+        "typescript/only-throw-error": "off",
+        "typescript/prefer-find": "off",
+        "typescript/prefer-includes": "off",
+        "typescript/prefer-nullish-coalescing": "off",
+        "typescript/prefer-optional-chain": "off",
+        "typescript/prefer-promise-reject-errors": "off",
+        "typescript/prefer-readonly": "off",
+        "typescript/prefer-readonly-parameter-types": "off",
+        "typescript/prefer-reduce-type-parameter": "off",
+        "typescript/prefer-regexp-exec": "off",
+        "typescript/prefer-return-this-type": "off",
+        "typescript/prefer-string-starts-ends-with": "off",
+        "typescript/promise-function-async": "off",
+        "typescript/related-getter-setter-pairs": "off",
+        "typescript/require-array-sort-compare": "off",
+        "typescript/require-await": "off",
+        "typescript/restrict-plus-operands": "off",
+        "typescript/restrict-template-expressions": "off",
+        "typescript/return-await": "off",
+        "typescript/strict-boolean-expressions": "off",
+        "typescript/strict-void-return": "off",
+        "typescript/switch-exhaustiveness-check": "off",
+        "typescript/unbound-method": "off",
+        "typescript/use-unknown-in-catch-callback-variable": "off",
+        "jsdoc/check-access": "error",
+        "jsdoc/check-property-names": "error",
+        "jsdoc/check-tag-names": [
+          "error",
+          {
+            "definedTags": ["inheritDoc", "module"]
+          }
+        ],
+        "jsdoc/empty-tags": "error",
+        "jsdoc/implements-on-classes": "error",
+        "jsdoc/no-blank-blocks": "off",
+        "jsdoc/no-defaults": "error",
+        "jsdoc/require-param": "error",
+        "jsdoc/require-param-description": "error",
+        "jsdoc/require-param-name": "error",
+        "jsdoc/require-param-type": "error",
+        "jsdoc/require-property": "error",
+        "jsdoc/require-property-description": "error",
+        "jsdoc/require-property-name": "error",
+        "jsdoc/require-property-type": "error",
+        "jsdoc/require-returns": [
+          "error",
+          {
+            "exemptedBy": ["inheritdoc", "inheritDoc"]
+          }
+        ],
+        "jsdoc/require-returns-description": "error",
+        "jsdoc/require-returns-type": "error",
+        "jsdoc/require-throws-description": "off",
+        "jsdoc/require-throws-type": "error",
+        "jsdoc/require-yields": "error",
+        "jsdoc/require-yields-description": "off",
+        "jsdoc/require-yields-type": "error",
+        "jsdoc-js/check-alignment": "error",
+        "jsdoc-js/check-param-names": "error",
+        "jsdoc-js/check-types": "error",
+        "jsdoc-js/check-values": "error",
+        "jsdoc-js/escape-inline-tags": "error",
+        "jsdoc-js/multiline-blocks": "error",
+        "jsdoc-js/no-multi-asterisks": "error",
+        "jsdoc-js/reject-any-type": "error",
+        "jsdoc-js/reject-function-type": "error",
+        "jsdoc-js/require-next-type": "error",
+        "jsdoc-js/require-returns-check": "error",
+        "jsdoc-js/require-yields-check": "error",
+        "jsdoc-js/ts-no-empty-object-type": "error",
+        "jsdoc-js/valid-types": "error",
+        "jsdoc-js/require-jsdoc": [
+          "error",
+          {
+            "contexts": [
+              "TSDeclareFunction",
+              "TSEnumDeclaration",
+              "TSInterfaceDeclaration",
+              "TSTypeAliasDeclaration",
+              "VariableDeclaration"
+            ],
+            "exemptEmptyConstructors": false,
+            "publicOnly": true,
+            "require": {
+              "ArrowFunctionExpression": true,
+              "ClassDeclaration": true,
+              "ClassExpression": true,
+              "FunctionDeclaration": true,
+              "FunctionExpression": true,
+              "MethodDefinition": true
+            }
+          }
+        ],
+        "jsdoc-js/tag-lines": [
+          "error",
+          "never",
+          {
+            "startLines": 1
+          }
+        ],
+        "jsdoc-js/no-undefined-types": "error"
+      }
+    },
+    {
+      "files": ["packages/*/src/**/*.ts"],
+      "plugins": ["import"],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "message": "packages/*/src must stay isomorphic (Node, Bun, Deno, browsers): no runtime-specific globals.",
+            "name": "process"
+          },
+          {
+            "message": "packages/*/src must stay isomorphic (Node, Bun, Deno, browsers): no runtime-specific globals.",
+            "name": "Buffer"
+          },
+          {
+            "message": "packages/*/src must stay isomorphic (Node, Bun, Deno, browsers): no runtime-specific globals.",
+            "name": "window"
+          },
+          {
+            "message": "packages/*/src must stay isomorphic (Node, Bun, Deno, browsers): no runtime-specific globals.",
+            "name": "document"
+          },
+          {
+            "message": "Never parse amounts into binary floats; use Decimal from @einvoice-ts/core instead.",
+            "name": "parseFloat"
+          }
+        ],
+        "no-restricted-properties": [
+          "error",
+          {
+            "message": "Never parse amounts into binary floats; use Decimal from @einvoice-ts/core instead.",
+            "object": "Number",
+            "property": "parseFloat"
+          },
+          {
+            "message": "packages/*/src must stay isomorphic (Node, Bun, Deno, browsers): no runtime-specific globals.",
+            "object": "globalThis",
+            "property": "process"
+          },
+          {
+            "message": "packages/*/src must stay isomorphic (Node, Bun, Deno, browsers): no runtime-specific globals.",
+            "object": "globalThis",
+            "property": "Buffer"
+          },
+          {
+            "message": "packages/*/src must stay isomorphic (Node, Bun, Deno, browsers): no runtime-specific globals.",
+            "object": "globalThis",
+            "property": "window"
+          },
+          {
+            "message": "packages/*/src must stay isomorphic (Node, Bun, Deno, browsers): no runtime-specific globals.",
+            "object": "globalThis",
+            "property": "document"
+          }
+        ],
+        "import/no-nodejs-modules": "error"
+      }
+    },
+    // The demo SPA (private, never published): a browser app rather than a public API, so no
+    // JSDoc.
+    {
+      "files": ["apps/demo/**/*.{ts,tsx}"],
+      "plugins": ["react", "jsdoc", "typescript"],
+      "jsPlugins": [
+        {
+          "name": "jsdoc-js",
+          "specifier": "eslint-plugin-jsdoc"
+        }
+      ],
+      "rules": {
+        "react/rules-of-hooks": "error",
+        "react/exhaustive-deps": "warn",
+        "react/static-components": "error",
+        "react/use-memo": "error",
+        "react/void-use-memo": "error",
+        "react/preserve-manual-memoization": "error",
+        "react/incompatible-library": "warn",
+        "react/immutability": "error",
+        "react/globals": "error",
+        "react/refs": "error",
+        "react/set-state-in-effect": "error",
+        "react/error-boundaries": "error",
+        "react/purity": "error",
+        "react/set-state-in-render": "error",
+        "react/unsupported-syntax": "warn",
+        "jsdoc/check-access": "off",
+        "jsdoc/check-property-names": "off",
+        "jsdoc/check-tag-names": "off",
+        "jsdoc/empty-tags": "off",
+        "jsdoc/implements-on-classes": "off",
+        "jsdoc/no-blank-blocks": "off",
+        "jsdoc/no-defaults": "off",
+        "jsdoc/require-param": "off",
+        "jsdoc/require-param-description": "off",
+        "jsdoc/require-param-name": "off",
+        "jsdoc/require-param-type": "off",
+        "jsdoc/require-property": "off",
+        "jsdoc/require-property-description": "off",
+        "jsdoc/require-property-name": "off",
+        "jsdoc/require-property-type": "off",
+        "jsdoc/require-returns": "off",
+        "jsdoc/require-returns-description": "off",
+        "jsdoc/require-returns-type": "off",
+        "jsdoc/require-throws-description": "off",
+        "jsdoc/require-throws-type": "off",
+        "jsdoc/require-yields": "off",
+        "jsdoc/require-yields-description": "off",
+        "jsdoc/require-yields-type": "off",
+        // react-hook-form field paths are template literal types (`lines.${number}.price`); wrapping
+        // the index in String() would widen them to plain strings.
+        "typescript/restrict-template-expressions": [
+          "error",
+          {
+            "allowNumber": true
+          }
+        ],
+        "jsdoc-js/check-alignment": "off",
+        "jsdoc-js/check-param-names": "off",
+        "jsdoc-js/check-types": "off",
+        "jsdoc-js/check-values": "off",
+        "jsdoc-js/escape-inline-tags": "off",
+        "jsdoc-js/multiline-blocks": "off",
+        "jsdoc-js/no-multi-asterisks": "off",
+        "jsdoc-js/no-types": "off",
+        "jsdoc-js/reject-any-type": "off",
+        "jsdoc-js/reject-function-type": "off",
+        "jsdoc-js/require-next-type": "off",
+        "jsdoc-js/require-returns-check": "off",
+        "jsdoc-js/require-yields-check": "off",
+        "jsdoc-js/ts-no-empty-object-type": "off",
+        "jsdoc-js/valid-types": "off",
+        "jsdoc-js/require-jsdoc": "off",
+        "jsdoc-js/tag-lines": "off",
+        "jsdoc-js/no-undefined-types": "off"
+      }
+    },
+    {
+      "files": [
+        "packages/*/test/**/*.ts",
+        "apps/*/test/**/*.{ts,tsx}",
+        "docs/test/**/*.ts",
+        "scripts/**/*.test.ts",
+        "tools/**/*.test.ts"
+      ],
+      "plugins": ["vitest", "typescript"],
+      "jsPlugins": [
+        {
+          "name": "jsdoc-js",
+          "specifier": "eslint-plugin-jsdoc"
+        }
+      ],
+      "rules": {
+        "vitest/expect-expect": "error",
+        "vitest/no-commented-out-tests": "error",
+        "vitest/no-conditional-expect": "error",
+        "vitest/no-disabled-tests": "warn",
+        "vitest/no-focused-tests": "error",
+        "vitest/no-identical-title": "error",
+        "vitest/no-import-node-test": "error",
+        "vitest/no-interpolation-in-snapshots": "error",
+        "vitest/no-mocks-import": "error",
+        "vitest/no-standalone-expect": "error",
+        "vitest/no-unneeded-async-expect-function": "error",
+        "vitest/prefer-called-exactly-once-with": "error",
+        "vitest/require-local-test-context-for-concurrent-snapshots": "error",
+        "vitest/valid-describe-callback": "error",
+        "vitest/valid-expect": "error",
+        "vitest/valid-expect-in-promise": "error",
+        // Native rules have no type information, so a title held in a string variable needs
+        // allowArguments; with type information the ESLint rule could tell it was a string.
+        "vitest/valid-title": [
+          "error",
+          {
+            "ignoreTypeOfDescribeName": false,
+            "allowArguments": true,
+            "disallowedWords": []
+          }
+        ],
+        "typescript/no-non-null-assertion": "off",
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-member-access": "off",
+        "jsdoc-js/require-jsdoc": "off"
+      }
+    },
+    // Documentation snippets are shown to readers as they are written: JSDoc on their exports
+    // would be noise on the page, and an invoice reads in document order (id, dates, parties,
+    // lines), not alphabetically. The VitePress config is a site config, not a public API.
+    {
+      "files": ["docs/snippets/**/*.ts", "docs/.vitepress/**/*.ts"],
+      "jsPlugins": [
+        "eslint-plugin-perfectionist",
+        {
+          "name": "jsdoc-js",
+          "specifier": "eslint-plugin-jsdoc"
+        }
+      ],
+      "rules": {
+        "perfectionist/sort-objects": "off",
+        "jsdoc-js/require-jsdoc": "off"
+      }
+    },
+    {
+      "files": ["**/*.generated.ts"],
+      "plugins": ["jsdoc", "typescript"],
+      "jsPlugins": [
+        "eslint-plugin-perfectionist",
+        {
+          "name": "jsdoc-js",
+          "specifier": "eslint-plugin-jsdoc"
+        }
+      ],
+      "rules": {
+        "jsdoc/check-access": "off",
+        "jsdoc/check-property-names": "off",
+        "jsdoc/check-tag-names": "off",
+        "jsdoc/empty-tags": "off",
+        "jsdoc/implements-on-classes": "off",
+        "jsdoc/no-blank-blocks": "off",
+        "jsdoc/no-defaults": "off",
+        "jsdoc/require-param": "off",
+        "jsdoc/require-param-description": "off",
+        "jsdoc/require-param-name": "off",
+        "jsdoc/require-param-type": "off",
+        "jsdoc/require-property": "off",
+        "jsdoc/require-property-description": "off",
+        "jsdoc/require-property-name": "off",
+        "jsdoc/require-property-type": "off",
+        "jsdoc/require-returns": "off",
+        "jsdoc/require-returns-description": "off",
+        "jsdoc/require-returns-type": "off",
+        "jsdoc/require-throws-description": "off",
+        "jsdoc/require-throws-type": "off",
+        "jsdoc/require-yields": "off",
+        "jsdoc/require-yields-description": "off",
+        "jsdoc/require-yields-type": "off",
+        "perfectionist/sort-variable-declarations": "off",
+        "perfectionist/sort-intersection-types": "off",
+        "perfectionist/sort-import-attributes": "off",
+        "perfectionist/sort-export-attributes": "off",
+        "perfectionist/sort-heritage-clauses": "off",
+        "perfectionist/sort-array-includes": "off",
+        "perfectionist/sort-named-imports": "off",
+        "perfectionist/sort-named-exports": "off",
+        "perfectionist/sort-object-types": "off",
+        "perfectionist/sort-union-types": "off",
+        "perfectionist/sort-switch-case": "off",
+        "perfectionist/sort-decorators": "off",
+        "perfectionist/sort-interfaces": "off",
+        "perfectionist/sort-jsx-props": "off",
+        "perfectionist/sort-modules": "off",
+        "perfectionist/sort-classes": "off",
+        "perfectionist/sort-exports": "off",
+        "perfectionist/sort-objects": "off",
+        "perfectionist/sort-enums": "off",
+        "perfectionist/sort-sets": "off",
+        "perfectionist/sort-maps": "off",
+        "perfectionist/sort-constructor-parameters": "off",
+        "perfectionist/sort-arrays": "off",
+        "typescript/no-duplicate-type-constituents": "off",
+        "typescript/no-redundant-type-constituents": "off",
+        "jsdoc-js/check-alignment": "off",
+        "jsdoc-js/check-param-names": "off",
+        "jsdoc-js/check-types": "off",
+        "jsdoc-js/check-values": "off",
+        "jsdoc-js/escape-inline-tags": "off",
+        "jsdoc-js/multiline-blocks": "off",
+        "jsdoc-js/no-multi-asterisks": "off",
+        "jsdoc-js/no-types": "off",
+        "jsdoc-js/reject-any-type": "off",
+        "jsdoc-js/reject-function-type": "off",
+        "jsdoc-js/require-next-type": "off",
+        "jsdoc-js/require-returns-check": "off",
+        "jsdoc-js/require-yields-check": "off",
+        "jsdoc-js/ts-no-empty-object-type": "off",
+        "jsdoc-js/valid-types": "off",
+        "jsdoc-js/require-jsdoc": "off",
+        "jsdoc-js/tag-lines": "off",
+        "jsdoc-js/no-undefined-types": "off"
+      }
+    }
+  ]
+}

@@ -168,7 +168,7 @@ export const seeds: Seed[] = [
     source: `import { missing } from './does-not-exist';\n\n${doc}export const seed: unknown = missing;\n`,
   },
   {
-    guarantee: 'import-x: no duplicate imports (warn, fails via --max-warnings 0)',
+    guarantee: 'import-x: no duplicate imports (warn level, must still fail lint)',
     path: src('duplicates'),
     rule: 'no-duplicates',
     source: `import { fractionDigits } from './decimal';\nimport { Decimal } from './decimal';\n\n${doc}export const seed = [fractionDigits, Decimal].length;\n`,
@@ -194,7 +194,7 @@ export const seeds: Seed[] = [
       "import { expect, it } from 'vitest';\n\nit.only('runs', () => {\n  expect(1).toBe(1);\n});\n",
   },
   {
-    guarantee: 'vitest: no disabled tests (warn, fails via --max-warnings 0)',
+    guarantee: 'vitest: no disabled tests (warn level, must still fail lint)',
     path: test('disabled'),
     rule: 'no-disabled-tests',
     source:
@@ -208,7 +208,7 @@ export const seeds: Seed[] = [
       "import { useState } from 'react';\n\nexport function Seed({ on }: { on: boolean }) {\n  if (on) {\n    const [value] = useState(0);\n    return <p>{value}</p>;\n  }\n  return null;\n}\n",
   },
   {
-    guarantee: 'react-hooks: exhaustive deps (warn, fails via --max-warnings 0)',
+    guarantee: 'react-hooks: exhaustive deps (warn level, must still fail lint)',
     path: demo('exhaustive-deps'),
     rule: 'exhaustive-deps',
     source:
