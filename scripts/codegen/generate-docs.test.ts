@@ -214,8 +214,8 @@ describe('renderRulesIndexPage with the committed coverage data', () => {
 
   it('says where the oracle agrees, where it saw known differences, and why a rule is not compared', () => {
     expect(row('BR-CO-10')).toMatch(/\| agrees in [1-9]\d* documents \|$/);
-    expect(row('BR-CL-14')).toMatch(
-      /\| reported in [1-9]\d* documents?; known differences: [a-z-, ]*library-bug[a-z-, ]* \|$/,
+    expect(row('BR-CL-10')).toMatch(
+      /\| reported in [1-9]\d* documents?; known differences: [a-z-, ]*dropped-element[a-z-, ]* \|$/,
     );
     expect(row('DE-R-001')).toMatch(
       /\| not implemented yet \| \d+ \| not compared<br>postponed: the national pack is still to be implemented \(https:\/\/github\.com\/[\w-]+\/einvoice-ts\/issues\/1\) \|$/,
