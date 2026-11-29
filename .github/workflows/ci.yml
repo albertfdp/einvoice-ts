@@ -19,7 +19,7 @@ jobs:
   # lockfile and spec pins. Any doubt (another tree, an API error, a re-run) runs everything.
   tested:
     name: tested
-    if: github.run_attempt == 1
+    if: github.event_name == 'push' && github.run_attempt == 1
     runs-on: ubuntu-latest
     permissions:
       actions: read
