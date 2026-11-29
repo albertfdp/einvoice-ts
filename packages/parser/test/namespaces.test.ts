@@ -89,13 +89,24 @@ describe('qualify', () => {
   it('spells a UBL namespace with the prefix the documentation uses', () => {
     expect(qualify(NS.cbc, 'ID', 'cbc:ID')).toBe('cbc:ID');
     expect(qualify(NS.cac, 'Party', 'n1:Party')).toBe('cac:Party');
-    expect(qualify(NS.invoice, 'Invoice', 'Invoice')).toBe('ubl:Invoice');
-    expect(qualify(NS.creditNote, 'CreditNote', 'CreditNote')).toBe('ubl:CreditNote');
     expect(qualify(EXT_NAMESPACE, 'UBLExtensions', 'ext:UBLExtensions')).toBe('ext:UBLExtensions');
   });
 
-  it('falls back to the name as it was written for anything else', () => {
-    expect(qualify('urn:acme', 'Thing', 'a:Thing')).toBe('a:Thing');
-    expect(qualify('', 'Thing', 'Thing')).toBe('Thing');
+  it('spells any other namespace as an EQName, whatever prefix the document uses', () => {
+    expect(qualify('urn:acme', 'Thing', 'a:Thing')).toBe('Q{urn:acme}Thing');
+    expect(qualify('urn:acme', 'Note', 'cbc:Note')).toBe('Q{urn:acme}Note');
+    expect(qualify('http://example.test/a/b', 'Thing', 'Thing')).toBe(
+      'Q{http://example.test/a/b}Thing',
+    );
+  });
+
+  it('spells an element in no namespace as an EQName with an empty URI', () => {
+    expect(qualify('', 'Thing', 'Thing')).toBe('Q{}Thing');
+    expect(qualify('', 'cac:Signature', 'q:cac:Signature')).toBe('Q{}cac:Signature');
+  });
+
+  it('spells the invoice and credit note namespaces below the document element as EQNames', () => {
+    expect(qualify(NS.invoice, 'Note', 'Note')).toBe(`Q{${NS.invoice}}Note`);
+    expect(qualify(NS.creditNote, 'Note', 'cn:Note')).toBe(`Q{${NS.creditNote}}Note`);
   });
 });

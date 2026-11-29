@@ -7,7 +7,7 @@
  * dropped, so a document always yields a model - a best-effort one - next to the list of what is
  * wrong with it.
  *
- * The structural rules are matched on the elements' qualified names (see `segmentOf`), so an
+ * The structural rules are matched on the elements' qualified names (see `qualify`), so an
  * element in a namespace the syntax does not use never matches a rule about the UBL element of the
  * same local name. A dropped element is still walked (see `walkDropped`): the Schematron runs on
  * the XML, so it sees content the model has no place for. The walk reports what the structural
@@ -44,7 +44,6 @@ import {
   qualify,
   resolveAttribute,
   resolveElement,
-  segmentOf,
   XSI_NAMESPACE,
 } from './namespaces';
 import {
@@ -164,7 +163,7 @@ interface ElementContext {
   /** The namespace declarations in force inside it. */
   readonly scope: NamespaceScope;
   /**
-   * The qualified names (see `segmentOf`) of its ancestors below the document element and of
+   * The qualified names (see `qualify`) of its ancestors below the document element and of
    * itself; empty for the document element.
    */
   readonly segments: readonly string[];
@@ -514,21 +513,15 @@ function reportIfEmpty(
  *
  * @param context - Where the walk is.
  * @param state - The walk's state.
- * @param held - Whether the model holds the element, rather than dropping it.
  * @returns The frame, with nothing counted in it yet.
  */
-function frameOf(
-  context: DroppedContext | ElementContext,
-  state: MapperState,
-  held: boolean,
-): Frame {
+function frameOf(context: DroppedContext | ElementContext, state: MapperState): Frame {
   const record = state.starts.length;
   state.starts.push([
     context.parentFrame?.record ?? -1,
     context.written,
     context.position,
     context.element.start,
-    held,
   ]);
   return {
     counts: undefined,
@@ -765,7 +758,7 @@ function mapAttributes(
       emit(state, {
         data: { attribute: name, value },
         id: CODES.unknownAttribute,
-        message: `Attribute ${name} of ${qualify(attribute.namespace, attribute.local, name)} is not part of the Peppol BIS Billing 3.0 syntax.`,
+        message: `Attribute ${name} of ${context.written} is not part of the Peppol BIS Billing 3.0 syntax.`,
         offset: context.element.start,
         path: attribute.path,
         severity: 'warning',
@@ -867,7 +860,7 @@ function placeChild(
 function mapElement(context: ElementContext, state: MapperState): unknown {
   const { element, node } = context;
   const target: Record<string, unknown> = {};
-  const frame = frameOf(context, state, true);
+  const frame = frameOf(context, state);
 
   mapAttributes(context, state, target);
 
@@ -892,7 +885,7 @@ function mapElement(context: ElementContext, state: MapperState): unknown {
     const scope = childScope(context.scope, child.attributes);
     const { local, namespace } = resolveElement(scope, child.name);
     const written = qualify(namespace, local, child.name);
-    const segments = [...context.segments, segmentOf(namespace, local, written)];
+    const segments = [...context.segments, written];
     const position = nextPosition(positions, namespace, local);
     const schemaChild = childByQName(node, namespace, local);
     const conditions: RuleConditions = {
@@ -1081,7 +1074,7 @@ function walkDropped(root: DroppedContext, state: MapperState): DroppedElement {
   const pending: DroppedStep[] = [];
   const visit = (context: DroppedContext): DroppedElement => {
     visitDropped(context, state);
-    const frame = frameOf(context, state, false);
+    const frame = frameOf(context, state);
     if (frame.required.length > 0) {
       pending.push({ leave: frame });
     }
@@ -1118,7 +1111,7 @@ function recordOf(
   leaf: boolean,
   children: readonly DroppedElement[],
 ): DroppedElement {
-  const { element, local, namespace, scope, written, xpath } = context;
+  const { element, namespace, scope, written, xpath } = context;
   const attributes: [string, string][] = [];
   for (const [name, value] of Object.entries(element.attributes)) {
     if (isNamespaceDeclaration(name)) {
@@ -1132,7 +1125,7 @@ function recordOf(
   const record = {
     attributes: attributes.length === 0 ? NO_ATTRIBUTES : Object.fromEntries(attributes),
     children,
-    name: segmentOf(namespace, local, written),
+    name: written,
     xpath,
   };
   return leaf && isUblNamespace(namespace) ? { ...record, text: directText(element) } : record;
@@ -1207,7 +1200,7 @@ function droppedChildrenOf(context: DroppedContext, frame: Frame): DroppedContex
       position,
       root: false,
       scope,
-      segments: [...context.segments, segmentOf(namespace, local, written)],
+      segments: [...context.segments, written],
       underPriceAllowance,
       written,
       xpath: placed?.xpath ?? positioned(`${context.xpath}/${written}`, position, false),

@@ -35,8 +35,9 @@ export interface DroppedElement {
   readonly children: readonly DroppedElement[];
   /**
    * Its name: in a UBL namespace, the qualified name with the prefix the Peppol documentation
-   * uses (`cac:Country`), whatever prefix the document chose; in any other namespace, the Clark
-   * name (`{urn:x}Signature`), so it never matches a UBL element of the same local name.
+   * uses (`cac:Country`), whatever prefix the document chose; in any other namespace, the EQName
+   * (`Q{urn:x}Signature`), as its XPath step spells it, so it never matches a UBL element of the
+   * same local name.
    */
   readonly name: string;
   /**

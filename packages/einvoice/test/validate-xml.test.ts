@@ -328,6 +328,30 @@ describe('validateXml gives the issues a source location', () => {
     expect(result.issues[1]?.location).toMatchObject({ column: 5, line: 11 });
   });
 
+  it('at its own element for an empty foreign element written like a UBL one (#9)', () => {
+    const xml = edit(
+      edit(BASE, TYPE_CODE, `${TYPE_CODE}\n    <cbc:Note>real</cbc:Note>`),
+      BUYER_REFERENCE,
+      `${BUYER_REFERENCE}\n    <cbc:Note xmlns:cbc="urn:x"/>`,
+    );
+    const result = validateXml(xml);
+    const foreign = positionOf(xml, '<cbc:Note xmlns');
+
+    expect(
+      result.issues.map((found) => [
+        found.id,
+        found.data?.['xpath'] ?? found.xpath,
+        found.location,
+      ]),
+    ).toEqual([
+      ['EINV-XML-UNKNOWN-ELEMENT', '/ubl:Invoice/Q{urn:x}Note', foreign],
+      ['PEPPOL-EN16931-R008', '/ubl:Invoice/Q{urn:x}Note', foreign],
+    ]);
+    expect(foreign).toMatchObject({ column: 5, line: 15 });
+    expect(parse(xml).locate('/ubl:Invoice/cbc:Note')).toEqual(positionOf(xml, '<cbc:Note>real'));
+    expect(positionOf(xml, '<cbc:Note>real')).toMatchObject({ column: 5, line: 11 });
+  });
+
   it('at contextXPath for an element the document lacks', () => {
     const xml = edit(BASE, BUYER_REFERENCE, '');
     const missing = validateXml(xml).issues.filter((found) => found.id === 'PEPPOL-EN16931-R003');
@@ -452,6 +476,31 @@ describe('validateXml reports an empty element once', () => {
       data: { xpath: '/ubl:Invoice/cbc:Foo' },
       pathString: '',
     });
+  });
+
+  it('as PEPPOL-EN16931-R008 naming an element of a namespace whose URI has slashes', () => {
+    const foo = '/ubl:Invoice/Q{http://example.test/a/b}Foo';
+    const result = validateXml(afterTypeCode('<x:Foo xmlns:x="http://example.test/a/b"/>'));
+
+    expect(summary(result.issues)).toEqual([
+      `fatal EINV-XML-UNKNOWN-ELEMENT ${foo}`,
+      `fatal PEPPOL-EN16931-R008 ${foo}`,
+    ]);
+    expect(result.issues[1]?.data).toEqual({
+      element: 'Q{http://example.test/a/b}Foo',
+      xpath: foo,
+    });
+  });
+
+  it('rejects an unbound prefix before a UBL name, as the official pipeline does', () => {
+    const result = validateXml(
+      afterTypeCode('<q:cac:Signature><cbc:ID>1</cbc:ID></q:cac:Signature>'),
+    );
+
+    expect(summary(result.fatal)).toEqual([
+      'fatal EINV-XML-UNKNOWN-ELEMENT /ubl:Invoice/Q{}cac:Signature',
+    ]);
+    expect(result.ok).toBe(false);
   });
 
   it('as PEPPOL-EN16931-R008 at its own XPath inside an occurrence the parser dropped', () => {

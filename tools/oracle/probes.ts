@@ -403,6 +403,17 @@ export const PROBES: readonly Probe[] = [
         '<x:ChargeIndicator xmlns:x="urn:x">false</x:ChargeIndicator><cbc:ChargeIndicator>true</cbc:ChargeIndicator><cbc:AllowanceChargeReason>Insurance</cbc:AllowanceChargeReason><cbc:AllowanceChargeReason>Other</cbc:AllowanceChargeReason>',
       ),
   },
+  {
+    about:
+      'UBL-DT-01 (#68): an amount inside a price allowance in another namespace is not exempt, and the location names that element as the SVRL does, Q{urn:x}AllowanceCharge',
+    name: 'price-foreign-allowance-amount',
+    xml: (base) =>
+      replaceOnce(
+        base,
+        FIRST_PRICE_AMOUNT,
+        `${FIRST_PRICE_AMOUNT}<x:AllowanceCharge xmlns:x="urn:x"><cbc:Amount currencyID="EUR">1.234</cbc:Amount></x:AllowanceCharge>`,
+      ),
+  },
 ];
 
 /**

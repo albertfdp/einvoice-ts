@@ -228,7 +228,7 @@ function countedBy(rule: UblSrRule): Candidate<UblSrRule> {
  * An anchored path must be the element's whole path from the document element; a descendant path
  * (`//`) only has to be a suffix of it.
  *
- * @param segments - Qualified names of the element and its ancestors (see `segmentOf`), from below the
+ * @param segments - Qualified names of the element and its ancestors (see `qualify`), from below the
  *   document element down.
  * @param candidate - The candidate being tried.
  * @returns Whether the candidate is about this element.
@@ -250,7 +250,7 @@ function selects<T>(segments: readonly string[], candidate: Candidate<T>): boole
  * that describes it best.
  *
  * @param candidates - The candidates to try.
- * @param segments - Qualified names of the element and its ancestors (see `segmentOf`), from below the
+ * @param segments - Qualified names of the element and its ancestors (see `qualify`), from below the
  *   document element down.
  * @returns The matching rule with the longest path, or `undefined` when none matches.
  */
@@ -320,7 +320,7 @@ function holds(special: UblCrSpecial | undefined, conditions: RuleConditions): b
 /**
  * The `UBL-CR` rule that forbids an element, if any.
  *
- * @param segments - Qualified names of the element and its ancestors (see `segmentOf`), from below the
+ * @param segments - Qualified names of the element and its ancestors (see `qualify`), from below the
  *   document element down.
  * @param conditions - What the parser knows about the element.
  * @returns The matched rule, or `undefined` when no rule is about this element.
@@ -350,7 +350,7 @@ export function matchForbiddenElement(
  * The element-specific `UBL-CR-648..679` rules are tried first; the `UBL-DT-08..28` rules forbid
  * an attribute wherever it appears, except on the elements they list.
  *
- * @param segments - Qualified names of the element and its ancestors (see `segmentOf`), from below the
+ * @param segments - Qualified names of the element and its ancestors (see `qualify`), from below the
  *   document element down.
  * @param attribute - Local name of the attribute.
  * @param conditions - What the parser knows about the element.
@@ -413,7 +413,7 @@ function applies(rule: UblSrRule, conditions: CapConditions): boolean {
  * are `VAT` and `GST` is counted by `UBL-SR-12` and by `UBL-SR-13` - and each cap counts it in its
  * own context: the ancestor as many levels up as the row's `childSegments` has names.
  *
- * @param segments - Qualified names of the element and its ancestors (see `segmentOf`), from below the
+ * @param segments - Qualified names of the element and its ancestors (see `qualify`), from below the
  *   document element down.
  * @param conditions - What the parser knows about the element and its parent. The only rules that
  *   ask for a charge indicator count a direct child of a `cac:AllowanceCharge`.
@@ -452,7 +452,7 @@ export function matchCaps(
  * Every `UBL-SR` cap with a lower bound whose context is an element: the caps to check once the
  * walk has counted everything inside it.
  *
- * @param segments - Qualified names of the element and its ancestors (see `segmentOf`), from below the
+ * @param segments - Qualified names of the element and its ancestors (see `qualify`), from below the
  *   document element down.
  * @returns The caps, empty when the element is not the context of one.
  * @example
@@ -483,7 +483,7 @@ export function matchRequiredCaps(segments: readonly string[]): readonly Require
 /**
  * The `UBL-SR` rule that caps how often an attribute may appear, if any.
  *
- * @param segments - Qualified names of the element and its ancestors (see `segmentOf`), from below the
+ * @param segments - Qualified names of the element and its ancestors (see `qualify`), from below the
  *   document element down.
  * @param attribute - Local name of the attribute.
  * @returns The matched rule, or `undefined` when no rule counts this attribute.

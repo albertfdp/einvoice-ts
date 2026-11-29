@@ -52,13 +52,15 @@ export const XML_NAMESPACE = 'http://www.w3.org/XML/1998/namespace';
  */
 export const ROOT_SCOPE: NamespaceScope = new Map([['xml', XML_NAMESPACE]]);
 
-/** The prefix each UBL namespace is spelled with in an XPath, whatever the document uses. */
+/**
+ * The prefix each UBL component namespace is spelled with in an XPath, whatever the document
+ * uses. The document element, the only element of the invoice or credit note namespace UBL has,
+ * is spelled `ubl:` by the mapper itself.
+ */
 const CANONICAL_PREFIX: ReadonlyMap<string, string> = new Map([
   [EXT_NAMESPACE, 'ext'],
   [NS.cac, 'cac'],
   [NS.cbc, 'cbc'],
-  [NS.creditNote, 'ubl'],
-  [NS.invoice, 'ubl'],
 ]);
 
 /**
@@ -174,10 +176,16 @@ export function resolveAttribute(scope: NamespaceScope, name: string): ResolvedN
 }
 
 /**
- * The name an element is written with in a diagnostic's XPath.
+ * The name an element below the document element is written with in a diagnostic's XPath, and
+ * matched with against the structural tables.
  *
- * The four UBL namespaces get the prefix the Peppol documentation uses, whatever the document
- * chose; anything else is quoted as the document wrote it, because no better name exists.
+ * The three UBL component namespaces get the prefix the Peppol documentation uses, whatever the
+ * document chose. Any other namespace is written as the EQName `Q{uri}local`, as the Schematron's
+ * SVRL writes it: the invoice and credit note namespaces too, which UBL uses for the document
+ * element only, and `Q{}local` for an element in no namespace (unprefixed outside a default
+ * namespace, or with an unbound prefix). Two elements therefore get the same name only when they
+ * have the same namespace and local name, and an EQName never matches a table row, which names
+ * UBL elements only.
  *
  * @param namespace - Namespace URI of the element.
  * @param local - Local name of the element.
@@ -189,12 +197,14 @@ export function resolveAttribute(scope: NamespaceScope, name: string): ResolvedN
  * import { NS } from '@einvoice-ts/core';
  *
  * qualify(NS.cac, 'Party', 'n1:Party'); // 'cac:Party'
+ * qualify('urn:x', 'Note', 'cbc:Note'); // 'Q{urn:x}Note'
+ * qualify('', 'Note', 'Note'); // 'Q{}Note'
  * ```
  */
 export function qualify(namespace: string, local: string, written: string): string {
   const prefix = CANONICAL_PREFIX.get(namespace);
   if (prefix === undefined) {
-    return written;
+    return `Q{${namespace}}${local}`;
   }
   // Most documents already use the canonical prefix: reuse the name instead of building it again.
   return written.length === prefix.length + 1 + local.length && written.startsWith(prefix)
@@ -203,34 +213,8 @@ export function qualify(namespace: string, local: string, written: string): stri
 }
 
 /**
- * The name an element is matched with against the structural tables, which name elements the way
- * the Schematron does: its canonical qualified name in a UBL namespace (`cbc:UUID`), and a Clark
- * name (`{urn:x}UUID`) in any other namespace, which no table row can match.
- *
- * An element in a namespace the syntax does not use, or in the wrong one of the UBL namespaces
- * (`cbc:PaymentMeans` for `cac:PaymentMeans`), is not the element a rule is about, whatever its
- * local name.
- *
- * @param namespace - Namespace URI of the element.
- * @param local - Local name of the element.
- * @param qualified - Its name as {@link qualify} writes it.
- * @returns The name to match the tables with.
- * @example
- * ```ts
- * import { NS } from '@einvoice-ts/core';
- * import { segmentOf } from './namespaces';
- *
- * segmentOf(NS.cbc, 'UUID', 'cbc:UUID'); // 'cbc:UUID'
- * segmentOf('urn:x', 'UUID', 'x:UUID'); // '{urn:x}UUID'
- * ```
- */
-export function segmentOf(namespace: string, local: string, qualified: string): string {
-  return isUblNamespace(namespace) ? qualified : `{${namespace}}${local}`;
-}
-
-/**
- * Whether a namespace is one of the UBL vocabularies: the two document elements, the aggregate
- * and basic components, and the extensions.
+ * Whether a namespace is one of the UBL component vocabularies: the aggregate and basic
+ * components, and the extensions.
  *
  * @param namespace - Namespace URI of an element.
  * @returns `true` for a UBL namespace.
