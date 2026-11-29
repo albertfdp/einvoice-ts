@@ -1,5 +1,44 @@
 # @einvoice-ts/validator
 
+## 0.5.1
+
+### Patch Changes
+
+- [#73](https://github.com/albertfdp/einvoice-ts/pull/73) [`b7d1cf9`](https://github.com/albertfdp/einvoice-ts/commit/b7d1cf99cb9c6c24389e6196c8cd2cab418b4eb9) [@albertfdp](https://github.com/albertfdp) - `PEPPOL-EN16931-R008` now reports an empty element inside an element the parser dropped at the
+  element's own XPath, as the Schematron does. Its `xpath` and `contextXPath` name the element:
+  an empty `cbc:DescriptionCode` in a third `cac:InvoicePeriod` is at
+  `/ubl:Invoice/cac:InvoicePeriod[3]/cbc:DescriptionCode`, not at the first period, and an empty
+  element the schema does not know is at its own XPath, not at the document element. Its `path`
+  stays the model path the element would have had, and `data.xpath` is unchanged. The verdict is
+  unchanged too.
+
+- [#70](https://github.com/albertfdp/einvoice-ts/pull/70) [`b4b294c`](https://github.com/albertfdp/einvoice-ts/commit/b4b294c62b742788096e5d4c05331475d7d3cfe6) [@albertfdp](https://github.com/albertfdp) - `createInvoice()` and `createCreditNote()` now read a charge indicator as the Schematron reads
+  the `xs:boolean`: spaces, tabs, carriage returns and line feeds around `true` or `1` no longer
+  change it into an allowance. A line or document charge written `' true '` now raises the line net
+  amount and the totals instead of lowering them, so the built document no longer fails BR-CO-11,
+  BR-CO-12, BR-<category>-08 and PEPPOL-EN16931-R120.
+
+- [#67](https://github.com/albertfdp/einvoice-ts/pull/67) [`876b734`](https://github.com/albertfdp/einvoice-ts/commit/876b734a8c62a4e5519020d7c3a93961ad53faa8) [@albertfdp](https://github.com/albertfdp) - `@einvoice-ts/parser` now matches `cbc:DocumentTypeCode`, `cbc:ChargeIndicator` and the
+  `cac:AllowanceCharge` of a `cac:Price` by qualified name, as the Schematron does. A child of the
+  same local name in another namespace no longer decides these rules:
+  
+  - `UBL-CR-665`, `UBL-CR-666` and `UBL-CR-673`, which depend on whether a document reference is
+    an invoiced object (`130`);
+  - `UBL-SR-30` and `UBL-SR-31`, which depend on the charge indicator;
+  - `UBL-DT-01`, which does not check the amounts of a price with an allowance.
+  
+  The verdict of such a document is unchanged, because the element in another namespace is already
+  fatal through `EINV-XML-UNKNOWN-ELEMENT`.
+
+- [#62](https://github.com/albertfdp/einvoice-ts/pull/62) [`32c420d`](https://github.com/albertfdp/einvoice-ts/commit/32c420d9e9fafb5ddd753567654733d2d8166b2b) [@albertfdp](https://github.com/albertfdp) - `@einvoice-ts/parser` now matches a supplier tax scheme and its id by qualified name, as the
+  Schematron does, when it counts `UBL-SR-12` and `UBL-SR-13`. A `cbc:TaxScheme` or other
+  wrong-namespace wrapper no longer counts as a tax scheme. A tax scheme whose id is in another
+  namespace no longer counts as VAT. Such a document no longer reports a false `UBL-SR-12`, and
+  reports `UBL-SR-13` where the Schematron does. Its verdict is unchanged, because the
+  wrong-namespace element is already fatal through `EINV-XML-UNKNOWN-ELEMENT`.
+- Updated dependencies [[`b7d1cf9`](https://github.com/albertfdp/einvoice-ts/commit/b7d1cf99cb9c6c24389e6196c8cd2cab418b4eb9), [`b4b294c`](https://github.com/albertfdp/einvoice-ts/commit/b4b294c62b742788096e5d4c05331475d7d3cfe6), [`876b734`](https://github.com/albertfdp/einvoice-ts/commit/876b734a8c62a4e5519020d7c3a93961ad53faa8), [`32c420d`](https://github.com/albertfdp/einvoice-ts/commit/32c420d9e9fafb5ddd753567654733d2d8166b2b)]:
+  - @einvoice-ts/core@0.5.1
+
 ## 0.5.0
 
 ### Minor Changes
