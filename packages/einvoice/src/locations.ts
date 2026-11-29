@@ -7,8 +7,6 @@ import type { Issue, IssueLocation } from '@einvoice-ts/core';
 /**
  * The XPaths an issue can be located at, most precise first:
  * - `data.xpath`, when a rule sets it (and it is a string), names the element the issue is about.
- *   `PEPPOL-EN16931-R008` sets it for an empty element the model does not hold, whose `xpath` is
- *   the model path the element would have had and can name another element.
  * - then its own `xpath`;
  * - then the context the rule was evaluated on, for an element the document lacks.
  *

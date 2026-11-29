@@ -13,9 +13,9 @@
  *   (`EINV-XML-MIXED-CONTENT`);
  * - an empty model element cancels at most one `EINV-XML-EMPTY` at the same XPath, the first one
  *   not cancelled yet, so that an element both sources see is reported once;
- * - every other `EINV-XML-EMPTY` is reported on its own, at the model path the parser gave it
- *   (the parent's, for an element the model does not hold) and with its own XPath in
- *   `data.xpath`, so two of them at one model path stay distinct.
+ * - every other `EINV-XML-EMPTY` is reported on its own, at the element's own XPath (also in
+ *   `data.xpath`), so two of them at one model path stay distinct. Its path stays the model path
+ *   the parser gave it (the parent's, for an element the model does not hold).
  *
  * The diagnostics are indexed once per validation, by XPath and by the XPaths of the elements they
  * sit under, so the reconciliation is linear in the model's empty elements and the diagnostics
@@ -159,6 +159,7 @@ function emptyElements(view: DocumentView, ctx: RuleContext): Hit<EmptyElementHi
       hits.push({
         node: { element: qualifiedName(diagnostic.xpath), xpath: diagnostic.xpath },
         path: diagnostic.path,
+        xpath: diagnostic.xpath,
       });
     }
   }

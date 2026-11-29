@@ -38,13 +38,7 @@ describe('withoutReportedEmptyElements', () => {
     ).toEqual([unknown]);
   });
 
-  it('drops EINV-XML-EMPTY where PEPPOL-EN16931-R008 names the element, by its data or its path', () => {
-    expect(
-      withoutReportedEmptyElements(
-        [empty],
-        [issue('PEPPOL-EN16931-R008', '/ubl:Invoice', { xpath: '/ubl:Invoice/cbc:Note' })],
-      ),
-    ).toEqual([]);
+  it('drops EINV-XML-EMPTY where PEPPOL-EN16931-R008 is reported', () => {
     expect(
       withoutReportedEmptyElements(
         [empty],
@@ -58,7 +52,8 @@ describe('withoutReportedEmptyElements', () => {
       withoutReportedEmptyElements(
         [empty],
         [
-          issue('PEPPOL-EN16931-R008', '/ubl:Invoice', { xpath: '/ubl:Invoice/cbc:UUID' }),
+          issue('PEPPOL-EN16931-R008', '/ubl:Invoice/cbc:UUID'),
+          issue('PEPPOL-EN16931-R008', '/ubl:Invoice', { xpath: '/ubl:Invoice/cbc:Note' }),
           issue('EINV-XSD-LEXICAL', '/ubl:Invoice/cbc:DueDate'),
           issue('BR-01', '/ubl:Invoice/cbc:Note'),
         ],

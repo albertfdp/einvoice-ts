@@ -576,7 +576,7 @@ describe('validate() with parser diagnostics', () => {
       path: [],
       severity: 'fatal',
       source: 'rule',
-      xpath: '/ubl:Invoice',
+      xpath: '/ubl:Invoice/cbc:UUID',
     });
     expect(assertValid(baseInvoice(), { diagnostics: [] }).id).toBe('Snippet1');
   });

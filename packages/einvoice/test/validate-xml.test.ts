@@ -444,12 +444,14 @@ describe('validateXml reports an empty element once', () => {
   it('as PEPPOL-EN16931-R008 for an element the model does not hold', () => {
     const result = validateXml(afterTypeCode('<cbc:Foo/>'));
 
-    // R008 reports it at the parent's path, with the element's own XPath in its data.
     expect(summary(result.issues)).toEqual([
       'fatal EINV-XML-UNKNOWN-ELEMENT /ubl:Invoice/cbc:Foo',
-      'fatal PEPPOL-EN16931-R008 /ubl:Invoice',
+      'fatal PEPPOL-EN16931-R008 /ubl:Invoice/cbc:Foo',
     ]);
-    expect(result.issues[1]?.data).toMatchObject({ xpath: '/ubl:Invoice/cbc:Foo' });
+    expect(result.issues[1]).toMatchObject({
+      data: { xpath: '/ubl:Invoice/cbc:Foo' },
+      pathString: '',
+    });
   });
 
   it('as PEPPOL-EN16931-R008 at its own XPath inside an occurrence the parser dropped', () => {

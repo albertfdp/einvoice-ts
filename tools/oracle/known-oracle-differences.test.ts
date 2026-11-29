@@ -95,7 +95,6 @@ describe('the known differences', () => {
 
     expect(bugs.map((entry) => entry.link).sort()).toEqual([
       'https://github.com/albertfdp/einvoice-ts/issues/5',
-      'https://github.com/albertfdp/einvoice-ts/issues/7',
       'https://github.com/albertfdp/einvoice-ts/issues/8',
     ]);
     expect(
@@ -216,25 +215,15 @@ describe('the known differences', () => {
     ).toEqual([]);
   });
 
-  it('explain R008 reporting an empty element inside a dropped element at the path the model would use', () => {
-    expect(
-      explaining(
-        difference('PEPPOL-EN16931-R008', 'location', [code(3)], [code(1)]),
-        evidence(PERIODS),
-      ),
-    ).toEqual(['library-bug']);
-    expect(
-      explaining(
-        difference('PEPPOL-EN16931-R008', 'location', [code(3)], [ROOT]),
-        evidence(PERIODS),
-      ),
-    ).toEqual(['library-bug']);
-    expect(
-      explaining(
-        difference('PEPPOL-EN16931-R008', 'location', [code(3)], [`${ROOT}/cbc:Note[1]`]),
-        evidence(PERIODS),
-      ),
-    ).toEqual([]);
+  it('do not explain R008 reporting an empty element inside a dropped element anywhere but its XPath', () => {
+    for (const ours of [code(1), ROOT]) {
+      expect(
+        explaining(
+          difference('PEPPOL-EN16931-R008', 'location', [code(3)], [ours]),
+          evidence(PERIODS),
+        ),
+      ).toEqual([]);
+    }
   });
 
   it('explain the counts the model cannot make: invoice lines in a credit note, the seller name, SEPA identifiers', () => {

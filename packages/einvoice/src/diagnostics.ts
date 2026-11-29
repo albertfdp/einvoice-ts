@@ -19,18 +19,10 @@ const EMPTY_ELEMENTS_RULE: SpecRuleId = 'PEPPOL-EN16931-R008';
  * the two issues that stand for the parser's `EINV-XML-EMPTY`.
  *
  * @param issue - A validation issue.
- * @returns The element's XPath: the issue's own for `EINV-XSD-LEXICAL`, `data.xpath` for
- *   `PEPPOL-EN16931-R008` (which reports an element the model does not hold at its parent's
- *   path) or its own when an override left it without data; `undefined` for any other issue.
+ * @returns The element's XPath, which is the issue's own; `undefined` for any other issue.
  */
 function reportedElement(issue: Issue): string | undefined {
-  if (issue.id === XSD_LEXICAL_ID) {
-    return issue.xpath;
-  }
-  if (issue.id === EMPTY_ELEMENTS_RULE) {
-    return issue.data?.['xpath'] ?? issue.xpath;
-  }
-  return undefined;
+  return issue.id === XSD_LEXICAL_ID || issue.id === EMPTY_ELEMENTS_RULE ? issue.xpath : undefined;
 }
 
 /**

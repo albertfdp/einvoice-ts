@@ -213,6 +213,10 @@ export interface IssueEnvironment {
 /**
  * The issue for a rule that failed on one of its context nodes.
  *
+ * The context XPath is the hit's own `xpath` when it has one, else the XPath of its model path.
+ * The issue's `xpath` is the context XPath, or the XPath of the refined path when the verdict
+ * has an `at`.
+ *
  * @param rule - The rule.
  * @param hit - The context node.
  * @param verdict - The failing verdict: `false`, or a refinement.
@@ -235,10 +239,11 @@ export function failureIssue(
 ): Issue {
   const refinement = verdict === false ? {} : verdict;
   const path = refinement.at === undefined ? hit.path : [...hit.path, ...refinement.at];
+  const contextXPath = hit.xpath ?? toXPath(hit.path, env.kind);
   return createIssue({
     bt: rule.bt,
     contextPath: hit.path,
-    contextXPath: toXPath(hit.path, env.kind),
+    contextXPath,
     ...(refinement.data === undefined ? {} : { data: refinement.data }),
     definedBy: env.definedBy,
     ...(rule.docsUrl === undefined ? {} : { docsUrl: rule.docsUrl }),
@@ -249,7 +254,7 @@ export function failureIssue(
     ruleset: env.ruleset,
     severity: rule.severity,
     source: 'rule',
-    xpath: toXPath(path, env.kind),
+    xpath: refinement.at === undefined ? contextXPath : toXPath(path, env.kind),
   });
 }
 
