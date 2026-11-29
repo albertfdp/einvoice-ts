@@ -2,7 +2,7 @@
   "lockfileVersion": 2,
   "sources": {
     "en16931": {
-      "commit": "b6c9e06a59812fb1a83585da40923b3678a649ad",
+      "commit": "6e35e0ab8b09eb183f7d84b282e24ef95f9f5715",
       "driftRef": { "pattern": "^validation-\\d+(\\.\\d+)*$", "refType": "tag" },
       "files": [
         {
@@ -587,7 +587,7 @@
         },
         {
           "path": "test/Invoice-unit-UBL/BR-CL-10.xml",
-          "sha256": "cb4ca34480ede094a7d31fbdacb8f818273a7147ca740b156bf44b8c4cbde6eb"
+          "sha256": "2e09b5d6db9bc2711d3a120a7b6e06e1dd710a814dfd10787250ed05e455ea19"
         },
         {
           "path": "test/Invoice-unit-UBL/BR-CL-11.xml",
@@ -647,7 +647,7 @@
         },
         {
           "path": "test/Invoice-unit-UBL/BR-CO-09.xml",
-          "sha256": "92a9d37a607d34b10c9fc24fa74f1e5fdafbd025a5107e51325cc62d874c372d"
+          "sha256": "721da04bfa6de4ec121df7ce6925de026ce212be236b1f970d3877a3ea023b87"
         },
         {
           "path": "test/Invoice-unit-UBL/BR-CO-10.xml",
@@ -843,99 +843,99 @@
         },
         {
           "path": "test/Invoice-unit-UBL/BR-IG-01.xml",
-          "sha256": "d57444e17b14b0878d1d456f79fb5d54bfc0c3ffe0da06f73a2d0f2d9f5d5d9d"
+          "sha256": "ade1b7668b1e54feaf9ac12d81ecc94804af7cae4b3db2a5cd03e921289b66f3"
         },
         {
           "path": "test/Invoice-unit-UBL/BR-IG-02.xml",
-          "sha256": "eba8e9c20902a72ca34f9744c7d423c1aaaa88b68a166bc1f814912ab3b83ca6"
+          "sha256": "e4a1281f70f065ce1f39b7fca3ba407f1b18991be8bae82842c9c80f802829ca"
         },
         {
           "path": "test/Invoice-unit-UBL/BR-IG-03.xml",
-          "sha256": "7c07e7f343a6565de17b46f68ee5e01d033ee39d5dfa1879518bc7ef95a33758"
+          "sha256": "00b06c928ec3c6b67b38fbe9e015543ce6987e144e577d8aab5b3741021411a7"
         },
         {
           "path": "test/Invoice-unit-UBL/BR-IG-04.xml",
-          "sha256": "9930333e39fc7bd32e8812d4b3bb250b859cb7beb0e22d5e506f0741b437585e"
+          "sha256": "99663b057c60999cf347657e30b7f7034e6d284ecf5bd045f7a74488d318fc0e"
         },
         {
           "path": "test/Invoice-unit-UBL/BR-IG-05.xml",
-          "sha256": "8d1b97824860b86cb72ae92e2d4f42951ed4986c7e7ad50e43714828a3f5b9d8"
+          "sha256": "27f1fb97323aedc98867971d3fe80cd98179b39006ebf7e97ca70497dae766f9"
         },
         {
           "path": "test/Invoice-unit-UBL/BR-IG-06.xml",
-          "sha256": "26cedca80fd28bb14fca502d5af9fd6858b294fa9e7835bc600059d15d82022a"
+          "sha256": "01056c9b0f84c7b8610156ebfea473499e00d9ac4bf898fb80f0c6ff4d6d0607"
         },
         {
           "path": "test/Invoice-unit-UBL/BR-IG-07.xml",
-          "sha256": "e555627669008ed04f7f9211e04285dec4cfcb100d61011947b2cd23a9e133ac"
+          "sha256": "bc1c3bef315531cf1ae43f3cc8ad03eedcb8e1728726ef9d77c4ea391573595d"
         },
         {
           "path": "test/Invoice-unit-UBL/BR-IG-08-1.xml",
-          "sha256": "8428a4c951a1aa358185599ce8aab79111ab6d4bfaa78f85b3742c45ab92d336"
+          "sha256": "9b211a0df72dcacac7ffd89909e0bf448ef07fbcc9b2b748f97aa6f30894d8c2"
         },
         {
           "path": "test/Invoice-unit-UBL/BR-IG-08-2.xml",
-          "sha256": "b925eca870f551db884514dd329c712b31c68dc89eceb6db38e8426660537919"
+          "sha256": "42eb332df60077b70197daf3018cb20df9d06a5a73f658fa1df27c01e05e6625"
         },
         {
           "path": "test/Invoice-unit-UBL/BR-IG-08-3.xml",
-          "sha256": "67b7d3419fd9710ebc9a3dd0bef09d051995a6aca38c1cfef1fec13f16f7c1cb"
+          "sha256": "7f5733b409c31359e2283b509e4bb95ef3f04600160ef08bc795be4b0d0a999a"
         },
         {
           "path": "test/Invoice-unit-UBL/BR-IG-09.xml",
-          "sha256": "c24d2d3a8798905f326572614cf4af2abbc15cb7de764f962fbb663a0fcd944e"
+          "sha256": "2646c5d89355694746e932c23c19e9d7b882cc81c49279a43fe324b04c99ea73"
         },
         {
           "path": "test/Invoice-unit-UBL/BR-IG-10.xml",
-          "sha256": "01059349064ada22bd7a4ab4e279e24761aaa07d983c772ac3029df4a7a9c8ef"
+          "sha256": "49759e25c02c8cbe7d6b9714ebf7e5230e893aa094032789b1f63e02e091230d"
         },
         {
           "path": "test/Invoice-unit-UBL/BR-IP-01.xml",
-          "sha256": "7fa4c646dadac8d640cefb5b6c14d1286e5c52f5051442d4a52a51747c4cba89"
+          "sha256": "d1ae3485c5617647d25f12ff4867b35b363acd462b7054eede5a29c838b66395"
         },
         {
           "path": "test/Invoice-unit-UBL/BR-IP-02.xml",
-          "sha256": "2c4da58b5c7cdf8b2c3891517132deaf82017d4203ce6a23892b6fc357add343"
+          "sha256": "5169b2c0936dd087f04b77f1a0afadc1a6656c50a8edcafef955f7af8f2e9c97"
         },
         {
           "path": "test/Invoice-unit-UBL/BR-IP-03.xml",
-          "sha256": "9c375742fa6870699d6c0c413f0040e7178f260b3f56902f3f1515f00321298e"
+          "sha256": "d1124a0497151efcd1589ca14f59648d2edd0b905f2cc17b02fa3ecaa6d3fea5"
         },
         {
           "path": "test/Invoice-unit-UBL/BR-IP-04.xml",
-          "sha256": "03e9bb740ef2116cfb1b3e40534c4922b0257fa056b828cc3d4c1d2dc2b6c344"
+          "sha256": "647ae8d59d19d9b7599a660cc6596d06931246eff841132855df896cdcb65e75"
         },
         {
           "path": "test/Invoice-unit-UBL/BR-IP-05.xml",
-          "sha256": "36cf281f5197677821ac671301143a72496ef0db3346e55335b9a771e677590d"
+          "sha256": "048d50e48c6e8decc94395efda1e3c291763c8d7307ade1bf3e16eb97d47d961"
         },
         {
           "path": "test/Invoice-unit-UBL/BR-IP-06.xml",
-          "sha256": "d1a9ddb395cd172edff9021a7cfa8d8a16eef16f66e280244e0064764be19c55"
+          "sha256": "28dd618991f8b07f0781b8fef8ca2024c7586cd8ec8f7c8d731249b5523ec158"
         },
         {
           "path": "test/Invoice-unit-UBL/BR-IP-07.xml",
-          "sha256": "458940a7bd06b2169456191489ce81cdc2c40566573618da7f208440e97d8a14"
+          "sha256": "19d4d671d42e59bf6e9fc7a72b46e38c48c2b0a78b67f155e87eb50ddee1fee3"
         },
         {
           "path": "test/Invoice-unit-UBL/BR-IP-08-1.xml",
-          "sha256": "85ea9582725c33d452ee37698eea68307ed13b8f3c472578156ca90fbf6ba03a"
+          "sha256": "a90450ddbe9e907e4725cb186ecb2800b72b43921ee9795b197cf4b97108f5cb"
         },
         {
           "path": "test/Invoice-unit-UBL/BR-IP-08-2.xml",
-          "sha256": "8150fd2b2c53a25b28d6827b272316380dce5c9041c284dedbea8f0f9f1711fd"
+          "sha256": "8c725641e44178c45596651286b61273aa08e8cde0bec8a0d9a32a8544e4585a"
         },
         {
           "path": "test/Invoice-unit-UBL/BR-IP-08-3.xml",
-          "sha256": "e3f2b5cec7c27469db8b77619060c3fd64a065c57885ba2d2a938d646db20177"
+          "sha256": "25f1dd4cd30a0acdfa49131134357c799e498df1a8bf8af3d1bb7a6a2bc322e9"
         },
         {
           "path": "test/Invoice-unit-UBL/BR-IP-09.xml",
-          "sha256": "98c8eddcb2dca6931970de17916e4a7b63e32faac64f7132fe81c755314f0a27"
+          "sha256": "85a35f44575f51543c5d7a5e6a041d8c59db946d62a2864e9bb8b752247943a5"
         },
         {
           "path": "test/Invoice-unit-UBL/BR-IP-10.xml",
-          "sha256": "a08917e9205c688378ac28a4aa5d20552a372b40b961062812e4d03cfd704951"
+          "sha256": "18ba9a6e03509be1e72e38eb6083fb36751853e883d1fac4dd2a372c686e7659"
         },
         {
           "path": "test/Invoice-unit-UBL/BR-O-01.xml",
@@ -1237,14 +1237,14 @@
       ],
       "kind": "github",
       "license": "EUPL-1.2",
-      "ref": "validation-1.3.16",
+      "ref": "validation-1.3.17",
       "refType": "tag",
       "repo": "ConnectingEurope/eInvoicing-EN16931",
       "title": "CEN/TC 434 EN 16931 validation artefacts (official test corpus)",
-      "version": "1.3.16"
+      "version": "1.3.17"
     },
     "peppol-bis": {
-      "commit": "f90a3914dde62b7ccb680e6442261fb5db79a8e5",
+      "commit": "c4277579a9a73398e92e098405a6dd8c6e3f4a6d",
       "driftRef": { "pattern": "^\\d{4}-Q[1-4]-MR$", "refType": "branch" },
       "files": [
         {
@@ -1257,23 +1257,23 @@
         },
         {
           "path": "rules/examples/base-creditnote-correction.xml",
-          "sha256": "08e0ad82e0dbe7e16d7533c01761843343a56954ea24881d0f7f1cce06f8879e"
+          "sha256": "fa76ef7777da0687f7238b5d952b17f929e484bf90964211add9590979e19189"
         },
         {
           "path": "rules/examples/base-example.xml",
-          "sha256": "1b7cc3ff1834c8963f2c93f30f171b58002cbf0b2c52dc8765e7e83aebb9f7c9"
+          "sha256": "3e671d14a6265082b282c8a9de7460d3420ac156df9cb6a5058b3d6a9460b535"
         },
         {
           "path": "rules/examples/base-example_profile02.xml",
-          "sha256": "97e9dd5fc1747a9a2447b38bae8d1de3317d2636714369bdd99ba7dd1fb0ee1a"
+          "sha256": "d241edcee47bd197b2f505e94585a558f8e219126a2d98bb6c4400ad7b104c8b"
         },
         {
           "path": "rules/examples/base-negative-inv-correction.xml",
-          "sha256": "000781ee8cb7794a140bb1308f7f7a2c9ded3623571b4297aef38423971ab5a4"
+          "sha256": "9127cc8971506fa38f5a48ee85cdbf0a547f9801b89059bc612a336b74116276"
         },
         {
           "path": "rules/examples/sales-order-example.xml",
-          "sha256": "cdb84e4ce1a770f6e4a8949dcbe37493bc37aeded5232b592a1a48feb221a504"
+          "sha256": "2a1f33a0e31112e37e1783fbe954786f1489edba91fe6ad17b2634d1cbc47b6d"
         },
         {
           "path": "rules/examples/vat-category-E.xml",
@@ -1301,11 +1301,11 @@
         },
         {
           "path": "rules/sch/CEN-EN16931-UBL.sch",
-          "sha256": "bdcbb7b702cce55c7f8c789bef0cb9bebf6d376140c1776e683bd6d9bc0ad331"
+          "sha256": "268d4f7a2688676695e6c69cba6fba69a6802604fee12cb544a6b30ff09555a3"
         },
         {
           "path": "rules/sch/PEPPOL-EN16931-UBL.sch",
-          "sha256": "17afcf9ed83edb577f95101f50773c5d97d3f4763a9434799631738b7e106187"
+          "sha256": "907feae87454f181cf364da757a4e33d7c48ad9b72ef316601b364696524b230"
         },
         {
           "path": "rules/unit-UBL-DE/UBL-IN_DE-R-001.xml",
@@ -1425,7 +1425,7 @@
         },
         {
           "path": "rules/unit-UBL-DK/DK_Validation_DKR003.xml",
-          "sha256": "a9ce8e8e755d20dd5c3b23a333bbe8997006c9f10870d7065ee86b5ba62e8006"
+          "sha256": "046ec03a9128e588fae58b65d1d1e63d0c55a0ad45871b55e007d5dabbb3af41"
         },
         {
           "path": "rules/unit-UBL-DK/DK_Validation_DKR004.xml",
@@ -1473,11 +1473,11 @@
         },
         {
           "path": "rules/unit-UBL-DK/DK_Validation_DKR017.xml",
-          "sha256": "9ba29b851039a02cd6c47f439833b46ce8cf1d9d36d31b7ebe6b95764273c94f"
+          "sha256": "8c3b641a3ce3bb8e7b4d1d7e887cc7d9937e78fe86c8281503dfac80eafc8cc0"
         },
         {
           "path": "rules/unit-UBL-GR/GR_Validation_GRR001.xml",
-          "sha256": "266778e1f5bc4c241abcf9264b3968e139b3c014c380f28f17416c5650841bb8"
+          "sha256": "347db552e10844820774d395888ab7fd5211f86fcf85b69038110fe04eaac6f6"
         },
         {
           "path": "rules/unit-UBL-GR/GR_Validation_GRR002.xml",
@@ -1581,7 +1581,7 @@
         },
         {
           "path": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R040.xml",
-          "sha256": "fa9b81411509f0912a5a2d09be672e12da5c85a603e76542292b694f73163567"
+          "sha256": "22d052420352149b7e836c8069bfd97d79ea3aee4d930f6e3937ccbf6f0376bb"
         },
         {
           "path": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R041.xml",
@@ -1629,19 +1629,31 @@
         },
         {
           "path": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R054.xml",
-          "sha256": "a850c5b605ea1d4f6f49f518ba137695993449439a045c8c829633c78e3c44d3"
+          "sha256": "8b05cae95f32f6263d4d43b7f573319e5cf8596e0c7a4164b74093697068c5a1"
         },
         {
           "path": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R055.xml",
-          "sha256": "b67d75edddc0285bb0728d2a425f2cd0f1e31ec62fc923ff45c9d9c64dbae41d"
+          "sha256": "ca60414ac69586d5c2a0afcaa1122d663e87b6d630d2f13474da39402198283c"
         },
         {
           "path": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R056-1.xml",
-          "sha256": "5224c46d70e7d80a6c5ee51f18cf8b128c5d22f4dfbb20f0080ef531d6e6fcc0"
+          "sha256": "9179d1a76934e8afb6dc32f6f2b07a023a2d8c34e4689682824a844e7fcd0364"
+        },
+        {
+          "path": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R056-2.xml",
+          "sha256": "caa5c908736e0cbc5aa9bfcb0fe6d1a36989b5d6e00ec229533227bad8e8e6aa"
         },
         {
           "path": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R057.xml",
-          "sha256": "8b87159185bf474c102ff2e729a18e003492ea36edfd962c09514695adea13d0"
+          "sha256": "56cbe4984994a5364643293b1208eddea61de80316265750cd4303810d3e6f1a"
+        },
+        {
+          "path": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R058.xml",
+          "sha256": "77ab7c05a96b7ff3716ea0ed8f20210b3cd1e5cd4eb8685dcc48239d88363696"
+        },
+        {
+          "path": "rules/unit-UBL-PEPPOL/PEPPOL-COMMON-R059.xml",
+          "sha256": "a3515d2d29e42aa8696ce542ac5713963ca757b3e93a91b0a66a3c7ca211fb10"
         },
         {
           "path": "rules/unit-UBL-PEPPOL/PEPPOL-EN16931-CL001.xml",
@@ -1670,6 +1682,10 @@
         {
           "path": "rules/unit-UBL-PEPPOL/PEPPOL-EN16931-F001.xml",
           "sha256": "ef3052f1dac1505322054120719e61f467f85f55a0b8b6ce284858f020341259"
+        },
+        {
+          "path": "rules/unit-UBL-PEPPOL/PEPPOL-EN16931-INFERRED-CARDINALITY.xml",
+          "sha256": "6fcc5bd10613eed50e330e196c61e2204f2f1923cf45724858668623206fac9c"
         },
         {
           "path": "rules/unit-UBL-PEPPOL/PEPPOL-EN16931-P0100.xml",
@@ -1713,7 +1729,7 @@
         },
         {
           "path": "rules/unit-UBL-PEPPOL/PEPPOL-EN16931-P0112.xml",
-          "sha256": "10c07f7eb39167967f0192cf13e6daac0e3d6fdf4668db0933ee9cf39d8eeedb"
+          "sha256": "7fc68341d240dc50373676dfb0c5ec8627ab62c106dba1a03b6b154c01ea343d"
         },
         {
           "path": "rules/unit-UBL-PEPPOL/PEPPOL-EN16931-R001.xml",
@@ -1737,7 +1753,7 @@
         },
         {
           "path": "rules/unit-UBL-PEPPOL/PEPPOL-EN16931-R007.xml",
-          "sha256": "6964b894cbad9cf1fffc2e5c6732f46d06d8cd3578c597a804bfb39a12861dd7"
+          "sha256": "2181dba440fad278255b857161b9c709b3a8a36f9c5dc89a65c2f3515bb49730"
         },
         {
           "path": "rules/unit-UBL-PEPPOL/PEPPOL-EN16931-R010.xml",
@@ -1845,7 +1861,7 @@
         },
         {
           "path": "rules/unit-UBL-SE/UBL-CN_SE-R-006.xml",
-          "sha256": "5ac72e52f7d420861db8827a501a19ad7f517cf02009b52ab77e0d7140fc9597"
+          "sha256": "50745886db69191571f63ec262fbe14666a477d7a822edfaf1feed43eda008d9"
         },
         {
           "path": "rules/unit-UBL-SE/UBL-CN_SE-R-007.xml",
@@ -1889,7 +1905,7 @@
         },
         {
           "path": "rules/unit-UBL-SE/UBL-IN_SE-R-006.xml",
-          "sha256": "326f0a1328af797a3fc7d58efa42074be701bf5c893ff34215262d752310459b"
+          "sha256": "8b04caa98cf7882a0c200c109fc5199d7145c9f21e7b93c813572c0bfc323986"
         },
         {
           "path": "rules/unit-UBL-SE/UBL-IN_SE-R-007.xml",
@@ -1920,16 +1936,24 @@
           "sha256": "ff8d6b624c942b67c16ab6e5b49d6a40529d02d5cda914719e4ea3ae329fcb52"
         },
         {
+          "path": "rules/unit-UBL-SK/UBL-IN_SK-DMF.xml",
+          "sha256": "630b12a080cb62d91e55a6ab579a57c4efe37ea56abe7fae3281e0dbdc417237"
+        },
+        {
+          "path": "rules/unit-UBL-SK/UBL-IN_SK-R-001.xml",
+          "sha256": "d153c860d242c7754310a37b3ba9787f8e79186c47d41e2778c3ffb027ec60b3"
+        },
+        {
           "path": "structure/codelist/ISO3166-1_Alpha2.xml",
-          "sha256": "de2b061f539dbec69f5b5dfa65730d60b4f60e5ba5c8a8afde5c894a10906940"
+          "sha256": "c4f2f980f5e143894e76ab9f6412b4780fb5b313ca66cfa955967acf73135603"
         },
         {
           "path": "structure/codelist/ISO4217_2015.xml",
-          "sha256": "03278ee8bcceffbc6807b0b2b66c4b65e77ec6f72c2c84924ca9e285b5df98fb"
+          "sha256": "c349388cb3c474d13db4fd6ec6c8e44dd6d8d366c7664790a0f5a4a679bb392d"
         },
         {
           "path": "structure/codelist/MimeCode.xml",
-          "sha256": "4b444d5016c2c592095141abb02041dcefceab6a9cd63df9c879351ee32fc1d2"
+          "sha256": "51c999f79dac76d6ea50f71e5ed3d4d3be0788245e7dd9e46f80dd70ef13c968"
         },
         {
           "path": "structure/codelist/SEPA.xml",
@@ -1945,7 +1969,7 @@
         },
         {
           "path": "structure/codelist/UNCL1153.xml",
-          "sha256": "8f685b714adf0c4b0d9482df683c1ee23400ca2eb014fca8148944fa79507aa4"
+          "sha256": "9aa4447f1010652f1ef3ba8b2e369956c7bbeab01bf7d662df6d657aa919efd1"
         },
         {
           "path": "structure/codelist/UNCL2005.xml",
@@ -1953,7 +1977,7 @@
         },
         {
           "path": "structure/codelist/UNCL4461.xml",
-          "sha256": "7852bc3956f9ebabb492d42b6b38c50963f0f424d61f9d2d177918bfab616fb8"
+          "sha256": "44ff6da99db0237bba41de3abf02e3ad53ac488a77b1b4a1871f3895b960192e"
         },
         {
           "path": "structure/codelist/UNCL5189.xml",
@@ -1961,11 +1985,11 @@
         },
         {
           "path": "structure/codelist/UNCL5305.xml",
-          "sha256": "bb564664715196586f948837e26895fcb7e3ab7c6c081b602187929e2383ace8"
+          "sha256": "42c711bc62a51babd88b4707be2c111f3ec6e747faec62bca0170b2a42f259af"
         },
         {
           "path": "structure/codelist/UNCL7143.xml",
-          "sha256": "fa824c82068154ecfe47897bb984a3e1c499350f680cc4d1efa2b316d8fc3d1e"
+          "sha256": "deb41879f0ad102cb2f00ec1dcf938023582a19ad9f82ed713124f8d0c5752a9"
         },
         {
           "path": "structure/codelist/UNCL7161.xml",
@@ -1973,27 +1997,27 @@
         },
         {
           "path": "structure/codelist/UNECERec20-11e.xml",
-          "sha256": "667cac64c09eaa4eaec8e98b283f42aeb2298124cde2044f8db52a39ad8c32ee"
+          "sha256": "4a15a2b6312819fecdda6610796586fcfc81d4909497e4b7600bdf050accbf94"
         },
         {
           "path": "structure/codelist/VATEX.xml",
-          "sha256": "b94449062fbd020e0c43b5bac36929e3c21225dfd9efb062276d63c9e65284c4"
+          "sha256": "9cd183cd6041a91e0cf870f640ad627bedac770830300e20323e885d596dc209"
         },
         {
           "path": "structure/codelist/eas.xml",
-          "sha256": "49e285d652769529a6ed993b9291e0e7e94b6901a8bf24d56e133d717e036b26"
+          "sha256": "fa78d9bf0aeeffa38add1e4dd9b723aff17a124a31997f694f507ef0f803ad02"
         },
         {
           "path": "structure/codelist/icd.xml",
-          "sha256": "48b85991f30ae4d5d5c9a97d42c4651c99d98b45a1d0e684198512db65bb2034"
+          "sha256": "5c4346f81e24f44f2444baa823f865e921c6b28d6dd6c06ab285b3cd5ab04717"
         },
         {
           "path": "structure/syntax/part/additional-docs.xml",
-          "sha256": "caa570d03e72ebeba28b5fd45989a67d4fdf4da758257a74c5c6460edac64dad"
+          "sha256": "087a35bb80aa6c42011bbcd0be31f3d1e408f1aab822510b78c1b3b8fcca6560"
         },
         {
           "path": "structure/syntax/part/allowance-charge.xml",
-          "sha256": "9cc81931e614d5137cf546b7546c265dc6a9aecc1533d02c3e52e932d5ab2ca5"
+          "sha256": "117c5c86dbbc569d0caf6aff967f277c605bd4744ad3af082ef1ee386cd1deea"
         },
         {
           "path": "structure/syntax/part/card-payment.xml",
@@ -2001,19 +2025,19 @@
         },
         {
           "path": "structure/syntax/part/credit-transfer.xml",
-          "sha256": "5135f387aaa7e418ccd5ae777f9b88129f78048c605da0e5e7fcf7bcbfb2809a"
+          "sha256": "6636f85ae47d4e3f3313c69ec12045ff8e90e3144d6ffaace175df83fe3a255c"
         },
         {
           "path": "structure/syntax/part/customer-party.xml",
-          "sha256": "282b219a603f05ebca107b8b6ab9ba18ca3b08c12ac46c399e701654482fc151"
+          "sha256": "ad566b5e3c4fb6143e0a420330dc4b69830740b55b1df6fd87d89dc72d149877"
         },
         {
           "path": "structure/syntax/part/delivery.xml",
-          "sha256": "ae93cc16842693337c7770a191ee9ffc7c30deae98cb9512b5d9602f8c224388"
+          "sha256": "c3ba4ed3ad4cb86035861a3b8dee3c0db3a6d56ba731ac965236ccdf4d83a781"
         },
         {
           "path": "structure/syntax/part/item.xml",
-          "sha256": "03673949eed392cb13497ffee4e48248ea53a3eb331575d8f60bf78060ba0dd0"
+          "sha256": "b37a14a2bd5872bd97670f347028212e6abe0fc230917c710e15fcbef1f5425f"
         },
         {
           "path": "structure/syntax/part/line-allowance-charge.xml",
@@ -2025,15 +2049,15 @@
         },
         {
           "path": "structure/syntax/part/monetary-totals.xml",
-          "sha256": "e1e46b35bdefabc03635bc7ac0eba81f49bb85af57001c59ff3212f02e6f83d8"
+          "sha256": "c64be10c40e7ece42e46e39c5dd29a39be95c55787a241a52b6b10136a2453c1"
         },
         {
           "path": "structure/syntax/part/payee-party.xml",
-          "sha256": "e8781edb9de2c605efad7ce8fb609b746340dd38e333d4e7e6a625e5f11e0103"
+          "sha256": "effc350dee56d9982e106d5a8e2107e496afb48a9247ba2aa550ad60c14a1dac"
         },
         {
           "path": "structure/syntax/part/payment-mandate.xml",
-          "sha256": "4d609b58b51ed9a482037f4d7ce7190873455791e7bc2b592b1a1c793ac3e375"
+          "sha256": "38fadb6d01ccdd1e7e56e6e00003f5eb9d79efb6d4ae5fe7787051888d9bdc57"
         },
         {
           "path": "structure/syntax/part/payment.xml",
@@ -2041,27 +2065,27 @@
         },
         {
           "path": "structure/syntax/part/price.xml",
-          "sha256": "92007b5e8bdece3fecb7224ca6abb615fd0e1adcc14f6cee4539cc72aa6490ab"
+          "sha256": "da124871b338257710c6f1622dcb9292dfe53736e478441c51712db126de6ab7"
         },
         {
           "path": "structure/syntax/part/supplier-party.xml",
-          "sha256": "b8427227cd35463d86f09f8244de8f988a6e3ada24eca85f9c85c1d01fdc3d69"
+          "sha256": "1e8f171bdd007abd2b06ea6a6fc1c7dea9f3f604c10b4183021fe3ecf7cc9230"
         },
         {
           "path": "structure/syntax/part/tax-total.xml",
-          "sha256": "b88208c997d6e4a2bbc577d489a280a81dca56177fab452f80b15dfbfcb904ed"
+          "sha256": "69121c31925d134e549d71bed9ea2c75bccd19ec1b4fc0cca74933f433cb8554"
         },
         {
           "path": "structure/syntax/part/taxrep-party.xml",
-          "sha256": "cc892275d82f2b9c3e83c2a09c8209f136ecdd118ea9e01786b6b4325ac6cad3"
+          "sha256": "d0f25bf48cfdc6f3e0b66b1549ad4f2b90902f0fa8f4214a9d3b63184c11a8e1"
         },
         {
           "path": "structure/syntax/ubl-creditnote.xml",
-          "sha256": "14112df9f639c4eee6e91ebacbe73aa1bbf06f3d8fa8aa6864a02583b4c99f8a"
+          "sha256": "a2ab1471886b45008088f87c72dab254dac2ca8b7d73836845b0b7016c9fff78"
         },
         {
           "path": "structure/syntax/ubl-invoice.xml",
-          "sha256": "e8b508d2b181a41748ee1431f85393c5e5b1756dbcd97535d92046c0c2f98f49"
+          "sha256": "a9113afd7c22ae8539350bb0f8122063d957db247840815d8e27900a1c644af8"
         }
       ],
       "include": [
@@ -2077,11 +2101,11 @@
       ],
       "kind": "github",
       "license": "OpenPEPPOL AISBL specification terms of use",
-      "ref": "2026-Q2-MR",
+      "ref": "2026-Q4-MR",
       "refType": "branch",
       "repo": "OpenPEPPOL/peppol-bis-invoice-3",
       "title": "Peppol BIS Billing 3.0 (structure, code lists, rules and examples)",
-      "version": "3.0.21"
+      "version": "3.0.22"
     },
     "ubl-2.1": {
       "baseUrl": "https://docs.oasis-open.org/ubl/os-UBL-2.1/xsd/",

@@ -15,7 +15,8 @@ const plain = ids('urn:cen.eu:en16931:2017'); // ['en16931']
 
 // #region profile
 const profiles = Object.keys(PROFILE_IDS);
-// ['urn:fdc:peppol.eu:2017:poacc:billing:01:1.0', 'urn:peppol:bis:billing_with_response']
+// ['urn:fdc:peppol.eu:2017:poacc:billing:01:1.0', 'urn:peppol:bis:billing_with_response',
+//  'urn:peppol:france:billing:non-regulated', 'urn:peppol:france:billing:regulated']
 // #endregion profile
 
 export { peppol, plain, profiles, suffixed };

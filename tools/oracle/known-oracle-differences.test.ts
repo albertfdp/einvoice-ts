@@ -87,6 +87,7 @@ describe('the known differences', () => {
       'NL-',
       'NO-',
       'SE-',
+      'SK-',
     ]);
   });
 
@@ -97,13 +98,12 @@ describe('the known differences', () => {
       'https://github.com/albertfdp/einvoice-ts/issues/5',
       'https://github.com/albertfdp/einvoice-ts/issues/6',
       'https://github.com/albertfdp/einvoice-ts/issues/7',
-      'https://github.com/albertfdp/einvoice-ts/issues/8',
     ]);
     expect(
       KNOWN_ORACLE_DIFFERENCES.filter((entry) => entry.allowsRejection === true).map(
         (entry) => entry.link,
       ),
-    ).toEqual(['https://github.com/albertfdp/einvoice-ts/issues/8']);
+    ).toEqual([]);
     expect(
       bugs.filter(
         (entry) => !entry.reason.includes(`tracked in #${entry.link.split('/').pop() ?? ''}`),
@@ -133,6 +133,7 @@ describe('the known differences', () => {
     expect(linkOf('NL-R-001')).toBe('https://github.com/albertfdp/einvoice-ts/issues/1');
     expect(linkOf('SE-R-013')).toBe('https://github.com/albertfdp/einvoice-ts/issues/2');
     expect(linkOf('IS-R-001')).toBe('https://github.com/albertfdp/einvoice-ts/issues/2');
+    expect(linkOf('SK-R-001')).toBe('https://github.com/albertfdp/einvoice-ts/issues/44');
     expect(explaining(difference('SE-R-013', 'missing', [ROOT]), evidence(invoice('')))).toEqual([
       'postponed-national',
     ]);
@@ -517,32 +518,18 @@ describe('the known differences', () => {
     ).toEqual([]);
   });
 
-  it('let the XSD verdict difference of a second seller legal entity through, and nothing else', () => {
-    const cardinality = (xpath: string) => ({
+  it('no longer excuse a second seller legal entity, which PEPPOL-EN16931-R221 rejects upstream too', () => {
+    const second = {
       id: 'EINV-XML-CARDINALITY',
       severity: 'fatal' as const,
-      xpath,
-    });
-    const second = cardinality(
-      '/ubl:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity[2]',
-    );
-    const found = difference('(xsd)', 'unexpected', [], ['EINV-XML-CARDINALITY']);
+      xpath: '/ubl:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity[2]',
+    };
 
-    expect(explaining(found, evidence(invoice(''), [second]))).toEqual(['library-bug']);
     expect(
       explaining(
-        found,
-        evidence(invoice(''), [second, cardinality('/ubl:Invoice/cac:InvoicePeriod[2]')]),
-      ),
-    ).toEqual([]);
-    expect(
-      explaining(
-        difference('(xsd)', 'unexpected', [], ['EINV-XML-CARDINALITY', 'EINV-XML-ORDER']),
+        difference('(xsd)', 'unexpected', [], ['EINV-XML-CARDINALITY']),
         evidence(invoice(''), [second]),
       ),
-    ).toEqual([]);
-    expect(
-      explaining(difference('(xsd)', 'missing', ['not expected']), evidence(invoice(''), [second])),
     ).toEqual([]);
   });
 

@@ -70,7 +70,7 @@ try {
 } catch (error) {
   if (error instanceof ValidationError) {
     summary = error.message;
-    // 'Validation against en16931+peppol@1.3.15+3.0.21 failed with 1 fatal issue(s): PEPPOL-EN16931-R003.'
+    // 'Validation against en16931+peppol@1.3.16+3.0.22 failed with 1 fatal issue(s): PEPPOL-EN16931-R003.'
   }
 }
 // #endregion validation-error

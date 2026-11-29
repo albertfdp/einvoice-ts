@@ -142,7 +142,8 @@ function reachable(suffix: readonly string[]): boolean {
 describe('coverage gate', () => {
   it('knows every implemented spec-family id', () => {
     const unknown = validatorIds.filter(
-      (id) => /^(BR|UBL|PEPPOL|DE|DK|GR|IS|IT|NL|NO|SE)-/.test(id) && specIndex[id] === undefined,
+      (id) =>
+        /^(BR|UBL|PEPPOL|DE|DK|GR|IS|IT|NL|NO|SE|SK)-/.test(id) && specIndex[id] === undefined,
     );
 
     expect(unknown).toEqual([]);
@@ -150,14 +151,14 @@ describe('coverage gate', () => {
   });
 
   it('counts what is implemented', () => {
-    expect(active).toHaveLength(1144);
-    expect(parserIds).toHaveLength(740);
+    expect(active).toHaveLength(1290);
+    expect(parserIds).toHaveLength(741);
     expect(validatorIds).toContain('BR-01');
     expect(validatorIds).toContain('PEPPOL-EN16931-R001');
     expect(validatorIds).toContain('DK-R-002');
   });
 
-  it('implements every active id, except the national packs postponed to #1 and #2', () => {
+  it('implements every active id, except the national packs postponed to #1, #2 and #44', () => {
     expect(unimplemented.filter((id) => !postponed.has(id))).toEqual([]);
     expect(unimplemented).toHaveLength(postponed.size);
   });
@@ -168,9 +169,11 @@ describe('coverage gate', () => {
 
       expect({ country, ids: pack.ids }).toEqual({ country, ids });
       expect(pack.ids.filter((id) => implemented.has(id))).toEqual([]);
-      expect(pack.issue).toMatch(/^https:\/\/github\.com\/albertfdp\/einvoice-ts\/issues\/(1|2)$/);
+      expect(pack.issue).toMatch(
+        /^https:\/\/github\.com\/albertfdp\/einvoice-ts\/issues\/(1|2|44)$/,
+      );
     }
-    expect(Object.keys(POSTPONED).sort()).toEqual(['DE', 'GR', 'IS', 'IT', 'NL', 'NO', 'SE']);
+    expect(Object.keys(POSTPONED).sort()).toEqual(['DE', 'GR', 'IS', 'IT', 'NL', 'NO', 'SE', 'SK']);
     expect(
       active
         .filter((id) => specIndex[id]?.family === 'national:DK')
@@ -199,7 +202,7 @@ describe('coverage gate', () => {
     const uncovered = structural.filter((id) => !implemented.has(id));
     const twice = validatorIds.filter((id) => STRUCTURAL_ID.test(id) && parserIds.includes(id));
 
-    expect(structural).toHaveLength(755);
+    expect(structural).toHaveLength(756);
     expect(uncovered).toEqual([]);
     expect(twice).toEqual([]);
     expect(validatorIds.filter((id) => STRUCTURAL_ID.test(id)).sort()).toEqual(

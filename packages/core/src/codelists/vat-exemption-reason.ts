@@ -1,4 +1,4 @@
-// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@f90a3914dde62b7ccb680e6442261fb5db79a8e5 (3.0.21) by scripts/codegen/generate-codelists.ts — do not edit.
+// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@c4277579a9a73398e92e098405a6dd8c6e3f4a6d (3.0.22) by scripts/codegen/generate-codelists.ts — do not edit.
 // Licence: code lists of Peppol BIS Billing 3.0 (OpenPeppol AISBL); see NOTICE.
 
 import type { CodeList } from './code-list';
@@ -34,6 +34,7 @@ export const VAT_EXEMPTION_REASON_CODES = [
   'VATEX-EU-132-1O',
   'VATEX-EU-132-1P',
   'VATEX-EU-132-1Q',
+  'VATEX-EU-135-1',
   'VATEX-EU-143',
   'VATEX-EU-143-1A',
   'VATEX-EU-143-1B',
@@ -65,6 +66,7 @@ export const VAT_EXEMPTION_REASON_CODES = [
   'VATEX-EU-151-1C',
   'VATEX-EU-151-1D',
   'VATEX-EU-151-1E',
+  'VATEX-EU-153',
   'VATEX-EU-159',
   'VATEX-EU-309',
   'VATEX-EU-AE',
@@ -73,11 +75,10 @@ export const VAT_EXEMPTION_REASON_CODES = [
   'VATEX-EU-G',
   'VATEX-EU-I',
   'VATEX-EU-IC',
-  'VATEX-EU-O',
   'VATEX-EU-J',
-  'VATEX-FR-FRANCHISE',
-  'VATEX-FR-CNWVAT',
-  'VATEX-EU-153',
+  'VATEX-EU-O',
+  'VATEX-FR-298SEXDECIESA',
+  'VATEX-FR-AE',
   'VATEX-FR-CGI261-1',
   'VATEX-FR-CGI261-2',
   'VATEX-FR-CGI261-3',
@@ -97,12 +98,11 @@ export const VAT_EXEMPTION_REASON_CODES = [
   'VATEX-FR-CGI261D-4',
   'VATEX-FR-CGI261E-1',
   'VATEX-FR-CGI261E-2',
-  'VATEX-FR-CGI277A',
   'VATEX-FR-CGI275',
-  'VATEX-FR-298SEXDECIESA',
+  'VATEX-FR-CGI277A',
   'VATEX-FR-CGI295',
-  'VATEX-FR-AE',
-  'VATEX-EU-135-1',
+  'VATEX-FR-CNWVAT',
+  'VATEX-FR-FRANCHISE',
 ] as const;
 
 /**

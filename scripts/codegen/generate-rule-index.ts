@@ -82,13 +82,14 @@ const PEPPOL_DOC_PREFIXES = [
   'NO-R-',
   'PEPPOL-',
   'SE-R-',
+  'SK-R-',
 ];
 
 /** Rule id prefixes documented under `rules/ubl-tc434`. */
 const TC434_DOC_PREFIXES = ['BR-', 'UBL-'];
 
 /** The country packs whose rules ship inside the Peppol Schematron. */
-const NATIONAL = /^(DE|DK|GR|IS|IT|NL|NO|SE)-[RS]-/;
+const NATIONAL = /^(DE|DK|GR|IS|IT|NL|NO|SE|SK)-[RS]-/;
 
 /**
  * Classifies a rule id into the family its implementation and documentation are grouped by.

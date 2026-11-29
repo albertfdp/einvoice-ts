@@ -14,7 +14,6 @@ type TaxTotals = Pick<Invoice, 'taxTotal'>;
 // them; the rest are mapped from the issue's model path.
 const RULE_FIELDS: Readonly<Partial<Record<string, FormField>>> = {
   'BR-AE-02': 'seller.vatId',
-  'BR-CO-25': 'dueDate',
   'BR-E-02': 'seller.vatId',
   'BR-G-02': 'seller.vatId',
   'BR-IC-02': 'seller.vatId',

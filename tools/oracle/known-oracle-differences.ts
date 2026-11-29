@@ -21,7 +21,7 @@ import { UBL_CR_TABLE } from '@einvoice-ts/parser';
 
 import type { Difference } from './compare.ts';
 
-import { canonicalLocation, onlyInOracle, onlyInOurs, XSD_ID } from './compare.ts';
+import { canonicalLocation, onlyInOracle, onlyInOurs } from './compare.ts';
 import { droppedElements, negativeZeros } from './dropped.ts';
 
 /** What a matcher knows about the compared document. */
@@ -124,6 +124,7 @@ export const POSTPONED_NATIONAL_PREFIXES: Readonly<Record<string, string>> = {
   'NL-': `${ISSUES}/1`,
   'NO-': `${ISSUES}/2`,
   'SE-': `${ISSUES}/2`,
+  'SK-': `${ISSUES}/44`,
 };
 
 /** A canonical location of the document element. */
@@ -222,9 +223,6 @@ const PAYEE_OR_SELLER_NAME_HOLDERS: readonly (readonly string[])[] = [
 /** The VAT breakdown rules that port `xs:decimal(cbc:TaxableAmount - 1) < sum` (slot `08`). */
 const TAXABLE_WITHIN_ONE = /^BR-(?:AE|AF|AG|E|G|IC|O|S|Z)-08$/;
 
-/** A seller legal entity, which the parser binds once (#8). */
-const SELLER_LEGAL_ENTITY = ['cac:AccountingSupplierParty', 'cac:Party', 'cac:PartyLegalEntity'];
-
 /**
  * The rules that compare the untyped text of a value with zero by `>= 0`, with the path of the
  * value from their context. PEPPOL-EN16931-R055 is matched apart: its value is the tax total in
@@ -299,7 +297,7 @@ const REGISTRATION_ADDRESS_COUNTRY = [
  * @param countries - The countries, in the order of `POSTPONED_NATIONAL_PREFIXES`.
  * @returns The entry.
  */
-function postponed(issue: 1 | 2, countries: readonly string[]): KnownOracleDifference {
+function postponed(issue: number, countries: readonly string[]): KnownOracleDifference {
   const prefixes = countries.map((country) => `${country}-`);
   return {
     category: 'postponed-national',
@@ -317,6 +315,7 @@ function postponed(issue: 1 | 2, countries: readonly string[]): KnownOracleDiffe
 export const KNOWN_ORACLE_DIFFERENCES: readonly KnownOracleDifference[] = [
   postponed(1, ['DE', 'GR', 'IT', 'NL']),
   postponed(2, ['IS', 'NO', 'SE']),
+  postponed(44, ['SK']),
   {
     category: 'schematron-error',
     link: `${SOURCE}/packages/validator/src/engine/lexical.ts`,
@@ -515,27 +514,6 @@ export const KNOWN_ORACLE_DIFFERENCES: readonly KnownOracleDifference[] = [
     title: 'tax schemes with wrong-namespace children, counted by local name',
   },
   {
-    allowsRejection: true,
-    category: 'library-bug',
-    link: `${ISSUES}/8`,
-    matches: (difference, document) => {
-      if (
-        difference.id !== XSD_ID ||
-        difference.kind !== 'unexpected' ||
-        !sameNames(difference.ours, ['EINV-XML-CARDINALITY'])
-      ) {
-        return false;
-      }
-      return document.issues
-        .filter((issue) => issue.id === 'EINV-XML-CARDINALITY')
-        .every((issue) => sameNames(namesOf(canonicalLocation(issue.xpath)), SELLER_LEGAL_ENTITY));
-    },
-    reason:
-      'Library bug, tracked in #8, and it changes the verdict the other way: the library is stricter than the official pipeline. The UBL XSD allows any number of seller cac:PartyLegalEntity, and the Peppol Schematron caps only their children across the entities (a registration name, a company id, a legal form), never the entity itself; the parser binds the entity once and rejects a second one with EINV-XML-CARDINALITY (fatal), so validateXml() rejects a document the official pipeline accepts. Matched only for the XSD verdict difference, when EINV-XML-CARDINALITY is the only structural check and every one sits on a seller legal entity. It is the only entry that allows the library to reject what the official pipeline accepts; delete it when #87 lands.',
-    title:
-      'a second seller legal entity, which the official pipeline accepts and the parser rejects',
-  },
-  {
     category: 'segment-quirk',
     link: `${SOURCE}/scripts/codegen/generate-structural.ts`,
     matches: (difference) =>
@@ -683,12 +661,6 @@ export const COMPARISON_POLICIES: readonly ComparisonPolicy[] = [
     reason:
       'PEPPOL-COMMON-R048 is commented out in the pinned Peppol Schematron (status `disabled` in the rule index) and not implemented, so neither side reports it; packages/validator/test/intentional-differences.ts records it for the coverage gate.',
     title: 'PEPPOL-COMMON-R048 is disabled upstream',
-  },
-  {
-    link: `${SOURCE}/tools/oracle/README.md`,
-    reason:
-      'UBL-CR-674 and UBL-SR-23 name paths UBL 2.1 does not define (UNREACHABLE_UPSTREAM in packages/validator/test/intentional-differences.ts). The probes put those non-UBL elements in a document anyway, and the parser and the Schematron agree on them.',
-    title: 'UBL-CR-674 and UBL-SR-23 are unreachable on schema-valid documents',
   },
   {
     link: `${SOURCE}/tools/oracle/README.md`,

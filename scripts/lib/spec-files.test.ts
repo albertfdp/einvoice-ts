@@ -159,16 +159,16 @@ describe('createSpecFiles', () => {
 });
 
 describe('the accessors bound to the committed lock', () => {
-  it('pins Peppol BIS Billing 3.0.21 and CEN 1.3.16', () => {
-    expect(SPEC_VERSIONS['peppol-bis'].version).toBe('3.0.21');
+  it('pins Peppol BIS Billing 3.0.22 and CEN 1.3.17', () => {
+    expect(SPEC_VERSIONS['peppol-bis'].version).toBe('3.0.22');
     expect(SPEC_VERSIONS['peppol-bis'].origin).toBe('OpenPEPPOL/peppol-bis-invoice-3');
-    expect(SPEC_VERSIONS.en16931.version).toBe('1.3.16');
+    expect(SPEC_VERSIONS.en16931.version).toBe('1.3.17');
     expect(SPEC_VERSIONS['ubl-2.1'].version).toBe('2.1');
   });
 
   it('renders provenance for the generated-file headers', () => {
     expect(specProvenance('peppol-bis')).toBe(
-      `OpenPEPPOL/peppol-bis-invoice-3@${SPEC_VERSIONS['peppol-bis'].revision} (3.0.21)`,
+      `OpenPEPPOL/peppol-bis-invoice-3@${SPEC_VERSIONS['peppol-bis'].revision} (3.0.22)`,
     );
   });
 

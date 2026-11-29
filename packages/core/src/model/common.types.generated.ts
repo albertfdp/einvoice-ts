@@ -1,4 +1,4 @@
-// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@f90a3914dde62b7ccb680e6442261fb5db79a8e5 (3.0.21) by scripts/codegen/generate-model.ts — do not edit.
+// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@c4277579a9a73398e92e098405a6dd8c6e3f4a6d (3.0.22) by scripts/codegen/generate-model.ts — do not edit.
 // Interfaces shared by the invoice and the credit note, and the datatype objects.
 // Licence: business terms and descriptions of EN 16931-1 (© CEN) as reproduced in Peppol BIS Billing 3.0 (OpenPeppol AISBL); see NOTICE.
 
@@ -225,6 +225,7 @@ export interface BillingReference {
    * INVOICE DOCUMENT REFERENCE.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R235, PEPPOL-EN16931-R166
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-BillingReference/cac-InvoiceDocumentReference/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-BillingReference/cac-InvoiceDocumentReference/
    */
@@ -234,6 +235,7 @@ export interface BillingReference {
 /**
  * INVOICE DOCUMENT REFERENCE.
  *
+ * @rules PEPPOL-EN16931-R235, PEPPOL-EN16931-R166
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-BillingReference/cac-InvoiceDocumentReference/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-BillingReference/cac-InvoiceDocumentReference/
  */
@@ -451,7 +453,7 @@ export interface ExternalReference {
    * means of locating the resource, including its primary access mechanism, e.g. http:// or ftp://.
    *
    * @cardinality 1..1
-   * @rules DE-R-T02
+   * @rules DE-R-T02, PEPPOL-EN16931-R230, PEPPOL-EN16931-R161
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AdditionalDocumentReference/cac-Attachment/cac-ExternalReference/cbc-URI/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AdditionalDocumentReference/cac-Attachment/cac-ExternalReference/cbc-URI/
    */
@@ -471,6 +473,7 @@ export interface AccountingSupplierParty {
    * PARTY.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R151, PEPPOL-EN16931-R220
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingSupplierParty/cac-Party/
    */
@@ -480,6 +483,7 @@ export interface AccountingSupplierParty {
 /**
  * PARTY.
  *
+ * @rules PEPPOL-EN16931-R151, PEPPOL-EN16931-R220
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingSupplierParty/cac-Party/
  */
@@ -494,7 +498,7 @@ export interface SupplierParty {
    * identification scheme identifier of the Seller electronic address
    *
    * @cardinality 1..1
-   * @rules BR-62, BR-CL-25, PEPPOL-EN16931-R020, PEPPOL-COMMON-R040, PEPPOL-COMMON-R041, PEPPOL-COMMON-R042, PEPPOL-COMMON-R043, PEPPOL-COMMON-R044, PEPPOL-COMMON-R045, PEPPOL-COMMON-R046, PEPPOL-COMMON-R047, PEPPOL-COMMON-R049, PEPPOL-COMMON-R050, PEPPOL-COMMON-R052, PEPPOL-COMMON-R053, PEPPOL-COMMON-R054, PEPPOL-COMMON-R055, PEPPOL-COMMON-R056-1, PEPPOL-COMMON-R056-2, PEPPOL-COMMON-R057, PEPPOL-EN16931-CL008
+   * @rules BR-62, BR-CL-25, PEPPOL-EN16931-R020, PEPPOL-COMMON-R040, PEPPOL-COMMON-R041, PEPPOL-COMMON-R042, PEPPOL-COMMON-R043, PEPPOL-COMMON-R044, PEPPOL-COMMON-R045, PEPPOL-COMMON-R046, PEPPOL-COMMON-R047, PEPPOL-COMMON-R049, PEPPOL-COMMON-R050, PEPPOL-COMMON-R052, PEPPOL-COMMON-R053, PEPPOL-COMMON-R054, PEPPOL-COMMON-R055, PEPPOL-COMMON-R056-1, PEPPOL-COMMON-R056-2, PEPPOL-COMMON-R057, PEPPOL-COMMON-R058, PEPPOL-COMMON-R059, PEPPOL-EN16931-CL008, PEPPOL-EN16931-R160, PEPPOL-EN16931-R229
    * @codelist schemeID: eas https://docs.peppol.eu/poacc/billing/3.0/codelist/eas/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cbc-EndpointID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingSupplierParty/cac-Party/cbc-EndpointID/
@@ -523,7 +527,7 @@ export interface SupplierParty {
    * components of the address are to be filled to comply with legal requirements.
    *
    * @cardinality 1..1
-   * @rules BR-08
+   * @rules BR-08, PEPPOL-EN16931-R156, PEPPOL-EN16931-R225
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PostalAddress/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingSupplierParty/cac-Party/cac-PostalAddress/
    */
@@ -540,6 +544,7 @@ export interface SupplierParty {
    * PARTY LEGAL ENTITY.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R152, PEPPOL-EN16931-R221
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PartyLegalEntity/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingSupplierParty/cac-Party/cac-PartyLegalEntity/
    */
@@ -584,7 +589,7 @@ export interface PartyIdentification {
    * Seller identifier. For bank assigned creditor identifier (BT-90), value MUST be "SEPA"
    *
    * @cardinality 1..1
-   * @rules BR-CO-26, DE-R-030, PEPPOL-COMMON-R040, PEPPOL-COMMON-R041, PEPPOL-COMMON-R042, PEPPOL-COMMON-R043, PEPPOL-COMMON-R044, PEPPOL-COMMON-R045, PEPPOL-COMMON-R046, PEPPOL-COMMON-R047, PEPPOL-COMMON-R049, PEPPOL-COMMON-R050, PEPPOL-COMMON-R052, PEPPOL-COMMON-R053, PEPPOL-COMMON-R054, PEPPOL-COMMON-R055, PEPPOL-COMMON-R056-1, PEPPOL-COMMON-R056-2, PEPPOL-COMMON-R057
+   * @rules BR-CO-26, DE-R-030, PEPPOL-COMMON-R040, PEPPOL-COMMON-R041, PEPPOL-COMMON-R042, PEPPOL-COMMON-R043, PEPPOL-COMMON-R044, PEPPOL-COMMON-R045, PEPPOL-COMMON-R046, PEPPOL-COMMON-R047, PEPPOL-COMMON-R049, PEPPOL-COMMON-R050, PEPPOL-COMMON-R052, PEPPOL-COMMON-R053, PEPPOL-COMMON-R054, PEPPOL-COMMON-R055, PEPPOL-COMMON-R056-1, PEPPOL-COMMON-R056-2, PEPPOL-COMMON-R057, PEPPOL-COMMON-R058, PEPPOL-COMMON-R059
    * @codelist schemeID: ICD https://docs.peppol.eu/poacc/billing/3.0/codelist/ICD/
    * @codelist schemeID: SEPA https://docs.peppol.eu/poacc/billing/3.0/codelist/SEPA/
    * @rules schemeID: BR-CL-10, DK-R-013
@@ -601,6 +606,7 @@ export interface PartyIdentification {
 /**
  * PARTY NAME.
  *
+ * @rules PEPPOL-EN16931-R188, PEPPOL-EN16931-R256, PEPPOL-EN16931-R193, PEPPOL-EN16931-R261, PEPPOL-EN16931-R183, PEPPOL-EN16931-R239
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PartyName/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PartyName/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-PayeeParty/cac-PartyName/
@@ -642,7 +648,7 @@ export interface PartyName {
  * A group of business terms providing information about the address of the Seller. Sufficient
  * components of the address are to be filled to comply with legal requirements.
  *
- * @rules BR-08, BR-10, BR-19
+ * @rules BR-08, PEPPOL-EN16931-R156, PEPPOL-EN16931-R225, BR-10, PEPPOL-EN16931-R146, PEPPOL-EN16931-R215, BR-19, PEPPOL-EN16931-R197, PEPPOL-EN16931-R265
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PostalAddress/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PostalAddress/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PostalAddress/
@@ -759,6 +765,7 @@ export interface Address {
    * COUNTRY.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R158, PEPPOL-EN16931-R227, PEPPOL-EN16931-R148, PEPPOL-EN16931-R217, PEPPOL-EN16931-R199, PEPPOL-EN16931-R267, PEPPOL-EN16931-R181, PEPPOL-EN16931-R237
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PostalAddress/cac-Country/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PostalAddress/cac-Country/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PostalAddress/cac-Country/
@@ -792,6 +799,7 @@ export interface AddressLine {
    * the main line.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R157, PEPPOL-EN16931-R226, PEPPOL-EN16931-R147, PEPPOL-EN16931-R216, PEPPOL-EN16931-R198, PEPPOL-EN16931-R266, PEPPOL-EN16931-R180, PEPPOL-EN16931-R236
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PostalAddress/cac-AddressLine/cbc-Line/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PostalAddress/cac-AddressLine/cbc-Line/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PostalAddress/cac-AddressLine/cbc-Line/
@@ -807,6 +815,7 @@ export interface AddressLine {
 /**
  * COUNTRY.
  *
+ * @rules PEPPOL-EN16931-R158, PEPPOL-EN16931-R227, PEPPOL-EN16931-R148, PEPPOL-EN16931-R217, PEPPOL-EN16931-R199, PEPPOL-EN16931-R267, PEPPOL-EN16931-R181, PEPPOL-EN16931-R237
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PostalAddress/cac-Country/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PostalAddress/cac-Country/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PostalAddress/cac-Country/
@@ -825,7 +834,7 @@ export interface Country {
    *
    * @cardinality 1..1
    * @codelist ISO3166 https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO3166/
-   * @rules BR-09, BR-CL-14, BR-11, BR-20, BR-57, BR-IC-12
+   * @rules BR-09, BR-CL-14, PEPPOL-EN16931-R159, PEPPOL-EN16931-R228, BR-11, PEPPOL-EN16931-R149, PEPPOL-EN16931-R218, BR-20, PEPPOL-EN16931-R200, PEPPOL-EN16931-R268, BR-57, BR-IC-12, PEPPOL-EN16931-R182, PEPPOL-EN16931-R238
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PostalAddress/cac-Country/cbc-IdentificationCode/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PostalAddress/cac-Country/cbc-IdentificationCode/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PostalAddress/cac-Country/cbc-IdentificationCode/
@@ -841,6 +850,7 @@ export interface Country {
 /**
  * PARTY VAT/TAX IDENTIFIERS; PARTY VAT IDENTIFIER.
  *
+ * @rules PEPPOL-EN16931-R194, PEPPOL-EN16931-R262
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PartyTaxScheme/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PartyTaxScheme/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PartyTaxScheme/
@@ -860,7 +870,7 @@ export interface PartyTaxScheme {
    * identifier (BT-30) and/or the Seller VAT identifier (BT-31) shall be present
    *
    * @cardinality 1..1
-   * @rules BR-CO-09, BR-CO-26, BR-S-02, BR-S-03, BR-S-04, BR-Z-02, BR-Z-03, BR-Z-04, BR-E-02, BR-E-03, BR-E-04, BR-AE-02, BR-AE-03, BR-AE-04, BR-IC-02, BR-IC-03, BR-IC-04, BR-G-02, BR-G-03, BR-G-04, BR-O-02, BR-O-03, BR-O-04, IT-R-001, NO-R-001, NO-R-002, SE-R-001, SE-R-002, SE-R-005, PEPPOL-COMMON-R040, PEPPOL-COMMON-R041, PEPPOL-COMMON-R042, PEPPOL-COMMON-R043, PEPPOL-COMMON-R044, PEPPOL-COMMON-R045, PEPPOL-COMMON-R046, PEPPOL-COMMON-R047, PEPPOL-COMMON-R049, PEPPOL-COMMON-R050, PEPPOL-COMMON-R052, PEPPOL-COMMON-R053, PEPPOL-COMMON-R054, PEPPOL-COMMON-R055, PEPPOL-COMMON-R056-1, PEPPOL-COMMON-R056-2, PEPPOL-COMMON-R057, BR-56
+   * @rules BR-CO-09, BR-CO-26, BR-S-02, BR-S-03, BR-S-04, BR-Z-02, BR-Z-03, BR-Z-04, BR-E-02, BR-E-03, BR-E-04, BR-AE-02, BR-AE-03, BR-AE-04, BR-IC-02, BR-IC-03, BR-IC-04, BR-G-02, BR-G-03, BR-G-04, BR-O-02, BR-O-03, BR-O-04, IT-R-001, NO-R-001, NO-R-002, SE-R-001, SE-R-002, SE-R-005, PEPPOL-COMMON-R040, PEPPOL-COMMON-R041, PEPPOL-COMMON-R042, PEPPOL-COMMON-R043, PEPPOL-COMMON-R044, PEPPOL-COMMON-R045, PEPPOL-COMMON-R046, PEPPOL-COMMON-R047, PEPPOL-COMMON-R049, PEPPOL-COMMON-R050, PEPPOL-COMMON-R052, PEPPOL-COMMON-R053, PEPPOL-COMMON-R054, PEPPOL-COMMON-R055, PEPPOL-COMMON-R056-1, PEPPOL-COMMON-R056-2, PEPPOL-COMMON-R057, PEPPOL-COMMON-R058, PEPPOL-COMMON-R059, PEPPOL-EN16931-R155, PEPPOL-EN16931-R224, PEPPOL-EN16931-R145, PEPPOL-EN16931-R214, BR-56, PEPPOL-EN16931-R196, PEPPOL-EN16931-R264
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PartyTaxScheme/cbc-CompanyID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PartyTaxScheme/cbc-CompanyID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PartyTaxScheme/cbc-CompanyID/
@@ -886,6 +896,7 @@ export interface PartyTaxScheme {
 /**
  * TAX SCHEME.
  *
+ * @rules PEPPOL-EN16931-R163, PEPPOL-EN16931-R232, PEPPOL-EN16931-R201, PEPPOL-EN16931-R269, PEPPOL-EN16931-R171, PEPPOL-EN16931-R243
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PartyTaxScheme/cac-TaxScheme/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PartyTaxScheme/cac-TaxScheme/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PartyTaxScheme/cac-TaxScheme/
@@ -908,6 +919,7 @@ export interface TaxScheme {
    *
    * @cardinality 1..1
    * @default VAT
+   * @rules PEPPOL-EN16931-R154, PEPPOL-EN16931-R223, PEPPOL-EN16931-R144, PEPPOL-EN16931-R213, PEPPOL-EN16931-R195, PEPPOL-EN16931-R263, PEPPOL-EN16931-R164, PEPPOL-EN16931-R233, PEPPOL-EN16931-R202, PEPPOL-EN16931-R270, PEPPOL-EN16931-R172, PEPPOL-EN16931-R244
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PartyTaxScheme/cac-TaxScheme/cbc-ID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PartyTaxScheme/cac-TaxScheme/cbc-ID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PartyTaxScheme/cac-TaxScheme/cbc-ID/
@@ -927,6 +939,7 @@ export interface TaxScheme {
 /**
  * PARTY LEGAL ENTITY.
  *
+ * @rules PEPPOL-EN16931-R152, PEPPOL-EN16931-R221
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PartyLegalEntity/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingSupplierParty/cac-Party/cac-PartyLegalEntity/
  */
@@ -938,7 +951,7 @@ export interface SupplierPartyLegalEntity {
    * entities or as a Taxable person or otherwise trades as a person or persons.
    *
    * @cardinality 1..1
-   * @rules BR-06
+   * @rules BR-06, PEPPOL-EN16931-R153, PEPPOL-EN16931-R222
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PartyLegalEntity/cbc-RegistrationName/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingSupplierParty/cac-Party/cac-PartyLegalEntity/cbc-RegistrationName/
    */
@@ -1030,6 +1043,7 @@ export interface Contact {
  *
  * A group of business terms providing information about the Buyer.
  *
+ * @rules PEPPOL-EN16931-R140, PEPPOL-EN16931-R209
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingCustomerParty/
  */
@@ -1038,6 +1052,7 @@ export interface AccountingCustomerParty {
    * PARTY.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R141, PEPPOL-EN16931-R210
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingCustomerParty/cac-Party/
    */
@@ -1047,6 +1062,7 @@ export interface AccountingCustomerParty {
 /**
  * PARTY.
  *
+ * @rules PEPPOL-EN16931-R141, PEPPOL-EN16931-R210
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingCustomerParty/cac-Party/
  */
@@ -1060,7 +1076,7 @@ export interface CustomerParty {
    * identification scheme identifier of the Buyer electronic address.
    *
    * @cardinality 1..1
-   * @rules BR-63, BR-CL-25, PEPPOL-EN16931-R010, PEPPOL-COMMON-R040, PEPPOL-COMMON-R041, PEPPOL-COMMON-R042, PEPPOL-COMMON-R043, PEPPOL-COMMON-R044, PEPPOL-COMMON-R045, PEPPOL-COMMON-R046, PEPPOL-COMMON-R047, PEPPOL-COMMON-R049, PEPPOL-COMMON-R050, PEPPOL-COMMON-R052, PEPPOL-COMMON-R053, PEPPOL-COMMON-R054, PEPPOL-COMMON-R055, PEPPOL-COMMON-R056-1, PEPPOL-COMMON-R056-2, PEPPOL-COMMON-R057, PEPPOL-EN16931-CL008
+   * @rules BR-63, BR-CL-25, PEPPOL-EN16931-R010, PEPPOL-COMMON-R040, PEPPOL-COMMON-R041, PEPPOL-COMMON-R042, PEPPOL-COMMON-R043, PEPPOL-COMMON-R044, PEPPOL-COMMON-R045, PEPPOL-COMMON-R046, PEPPOL-COMMON-R047, PEPPOL-COMMON-R049, PEPPOL-COMMON-R050, PEPPOL-COMMON-R052, PEPPOL-COMMON-R053, PEPPOL-COMMON-R054, PEPPOL-COMMON-R055, PEPPOL-COMMON-R056-1, PEPPOL-COMMON-R056-2, PEPPOL-COMMON-R057, PEPPOL-COMMON-R058, PEPPOL-COMMON-R059, PEPPOL-EN16931-CL008, PEPPOL-EN16931-R150, PEPPOL-EN16931-R219
    * @codelist schemeID: eas https://docs.peppol.eu/poacc/billing/3.0/codelist/eas/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cbc-EndpointID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingCustomerParty/cac-Party/cbc-EndpointID/
@@ -1089,7 +1105,7 @@ export interface CustomerParty {
    * Sufficient components of the address are to be filled to comply with legal requirements.
    *
    * @cardinality 1..1
-   * @rules BR-10
+   * @rules BR-10, PEPPOL-EN16931-R146, PEPPOL-EN16931-R215
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PostalAddress/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingCustomerParty/cac-Party/cac-PostalAddress/
    */
@@ -1106,6 +1122,7 @@ export interface CustomerParty {
    * PARTY LEGAL ENTITY.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R142, PEPPOL-EN16931-R211
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PartyLegalEntity/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingCustomerParty/cac-Party/cac-PartyLegalEntity/
    */
@@ -1125,6 +1142,7 @@ export interface CustomerParty {
 /**
  * PARTY LEGAL ENTITY.
  *
+ * @rules PEPPOL-EN16931-R142, PEPPOL-EN16931-R211
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PartyLegalEntity/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingCustomerParty/cac-Party/cac-PartyLegalEntity/
  */
@@ -1135,7 +1153,7 @@ export interface CustomerPartyLegalEntity {
    * The full name of the Buyer.
    *
    * @cardinality 1..1
-   * @rules BR-07
+   * @rules BR-07, PEPPOL-EN16931-R143, PEPPOL-EN16931-R212
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PartyLegalEntity/cbc-RegistrationName/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingCustomerParty/cac-Party/cac-PartyLegalEntity/cbc-RegistrationName/
    */
@@ -1180,6 +1198,7 @@ export interface PayeeParty {
    * PARTY NAME.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R188, PEPPOL-EN16931-R256
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-PayeeParty/cac-PartyName/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-PayeeParty/cac-PartyName/
    */
@@ -1211,7 +1230,7 @@ export interface PayeePartyLegalEntity {
    * The identification scheme identifier of the Payee legal registration identifier.
    *
    * @cardinality 1..1
-   * @rules BR-CL-11
+   * @rules BR-CL-11, PEPPOL-EN16931-R187, PEPPOL-EN16931-R255
    * @codelist schemeID: ICD https://docs.peppol.eu/poacc/billing/3.0/codelist/ICD/
    * @rules schemeID: BR-CL-10
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-PayeeParty/cac-PartyLegalEntity/cbc-CompanyID/
@@ -1233,6 +1252,7 @@ export interface TaxRepresentativeParty {
    * PARTY NAME.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R193, PEPPOL-EN16931-R261
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PartyName/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-TaxRepresentativeParty/cac-PartyName/
    */
@@ -1245,7 +1265,7 @@ export interface TaxRepresentativeParty {
    * legal requirements.
    *
    * @cardinality 1..1
-   * @rules BR-19
+   * @rules BR-19, PEPPOL-EN16931-R197, PEPPOL-EN16931-R265
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PostalAddress/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-TaxRepresentativeParty/cac-PostalAddress/
    */
@@ -1254,6 +1274,7 @@ export interface TaxRepresentativeParty {
    * PARTY VAT IDENTIFIER.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R194, PEPPOL-EN16931-R262
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PartyTaxScheme/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-TaxRepresentativeParty/cac-PartyTaxScheme/
    */
@@ -1344,6 +1365,7 @@ export interface DeliveryParty {
    * PARTY NAME.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R183, PEPPOL-EN16931-R239
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-Delivery/cac-DeliveryParty/cac-PartyName/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-Delivery/cac-DeliveryParty/cac-PartyName/
    */
@@ -1411,7 +1433,7 @@ export interface PayeeFinancialAccount {
    * payment should be made. Such as IBAN or BBAN.
    *
    * @cardinality 1..1
-   * @rules BR-50, BR-61
+   * @rules BR-50, BR-61, PEPPOL-EN16931-R190, PEPPOL-EN16931-R258
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-PaymentMeans/cac-PayeeFinancialAccount/cbc-ID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-PaymentMeans/cac-PayeeFinancialAccount/cbc-ID/
    */
@@ -1451,6 +1473,7 @@ export interface FinancialInstitutionBranch {
    * BIC or a national clearing code where required. No identification scheme Identifier to be used.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R189, PEPPOL-EN16931-R257
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-PaymentMeans/cac-PayeeFinancialAccount/cac-FinancialInstitutionBranch/cbc-ID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-PaymentMeans/cac-PayeeFinancialAccount/cac-FinancialInstitutionBranch/cbc-ID/
    */
@@ -1502,7 +1525,7 @@ export interface PayerFinancialAccount {
    * The account to be debited by the direct debit.
    *
    * @cardinality 1..1
-   * @rules DE-R-031
+   * @rules DE-R-031, PEPPOL-EN16931-R191, PEPPOL-EN16931-R259
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-PaymentMeans/cac-PaymentMandate/cac-PayerFinancialAccount/cbc-ID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-PaymentMeans/cac-PaymentMandate/cac-PayerFinancialAccount/cbc-ID/
    */
@@ -1524,7 +1547,7 @@ export interface PaymentTerms {
    * either the Payment due date (BT-9) or the Payment terms (BT-20) shall be present.
    *
    * @cardinality 1..1
-   * @rules BR-CO-25, DE-R-018
+   * @rules DE-R-018, PEPPOL-EN16931-R260, PEPPOL-EN16931-R192
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-PaymentTerms/cbc-Note/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-PaymentTerms/cbc-Note/
    */
@@ -1630,6 +1653,7 @@ export interface AllowanceCharge {
    * TAX CATEGORY.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R162, PEPPOL-EN16931-R231
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AllowanceCharge/cac-TaxCategory/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AllowanceCharge/cac-TaxCategory/
    */
@@ -1639,6 +1663,7 @@ export interface AllowanceCharge {
 /**
  * TAX CATEGORY.
  *
+ * @rules PEPPOL-EN16931-R162, PEPPOL-EN16931-R231
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AllowanceCharge/cac-TaxCategory/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AllowanceCharge/cac-TaxCategory/
  */
@@ -1650,7 +1675,7 @@ export interface AllowanceChargeTaxCategory {
    *
    * @cardinality 1..1
    * @codelist UNCL5305 https://docs.peppol.eu/poacc/billing/3.0/codelist/UNCL5305/
-   * @rules BR-32, BR-37, BR-O-13, BR-O-14, BR-CL-17, DE-R-016
+   * @rules BR-32, BR-37, BR-O-13, BR-O-14, BR-CL-17, DE-R-016, PEPPOL-EN16931-R165, PEPPOL-EN16931-R234
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AllowanceCharge/cac-TaxCategory/cbc-ID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AllowanceCharge/cac-TaxCategory/cbc-ID/
    */
@@ -1670,6 +1695,7 @@ export interface AllowanceChargeTaxCategory {
    * TAX SCHEME.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R163, PEPPOL-EN16931-R232
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AllowanceCharge/cac-TaxCategory/cac-TaxScheme/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AllowanceCharge/cac-TaxCategory/cac-TaxScheme/
    */
@@ -1738,7 +1764,7 @@ export interface TaxSubtotal {
    * Attribute `currencyID`: Mandatory attribute. Use BT-5
    *
    * @cardinality 1..1
-   * @rules BR-45, BR-S-08, BR-Z-08, BR-E-08, BR-AE-08, BR-IC-08, BR-G-08, BR-O-08, BR-DEC-19, UBL-DT-01, BR-CL-03
+   * @rules BR-45, BR-S-08, BR-Z-08, BR-E-08, BR-AE-08, BR-IC-08, BR-G-08, BR-O-08, BR-DEC-19, UBL-DT-01, BR-CL-03, PEPPOL-EN16931-R204, PEPPOL-EN16931-R272
    * @codelist currencyID: ISO4217 https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO4217/
    * @rules currencyID: PEPPOL-EN16931-CL007, PEPPOL-EN16931-R051
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxTotal/cac-TaxSubtotal/cbc-TaxableAmount/
@@ -1784,7 +1810,7 @@ export interface TaxSubtotalTaxCategory {
    *
    * @cardinality 1..1
    * @codelist UNCL5305 https://docs.peppol.eu/poacc/billing/3.0/codelist/UNCL5305/
-   * @rules BR-47, BR-S-01, BR-Z-01, BR-E-01, BR-AE-01, BR-IC-01, BR-G-01, BR-O-10, BR-CL-17
+   * @rules BR-47, BR-S-01, BR-Z-01, BR-E-01, BR-AE-01, BR-IC-01, BR-G-01, BR-O-10, BR-CL-17, PEPPOL-EN16931-R203, PEPPOL-EN16931-R271
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxTotal/cac-TaxSubtotal/cac-TaxCategory/cbc-ID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-TaxTotal/cac-TaxSubtotal/cac-TaxCategory/cbc-ID/
    */
@@ -1828,6 +1854,7 @@ export interface TaxSubtotalTaxCategory {
    * TAX SCHEME.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R201, PEPPOL-EN16931-R269
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxTotal/cac-TaxSubtotal/cac-TaxCategory/cac-TaxScheme/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-TaxTotal/cac-TaxSubtotal/cac-TaxCategory/cac-TaxScheme/
    */
@@ -1851,7 +1878,7 @@ export interface LegalMonetaryTotal {
    * Attribute `currencyID`: Mandatory attribute. Use BT-5
    *
    * @cardinality 1..1
-   * @rules BR-12, BR-CO-10, BR-DEC-09, UBL-DT-01, BR-CL-03
+   * @rules BR-12, BR-CO-10, BR-DEC-09, UBL-DT-01, BR-CL-03, PEPPOL-EN16931-R184, PEPPOL-EN16931-R252
    * @codelist currencyID: ISO4217 https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO4217/
    * @rules currencyID: PEPPOL-EN16931-CL007, PEPPOL-EN16931-R051
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-LegalMonetaryTotal/cbc-LineExtensionAmount/
@@ -1866,7 +1893,7 @@ export interface LegalMonetaryTotal {
    * Attribute `currencyID`: Mandatory attribute. Use BT-5
    *
    * @cardinality 1..1
-   * @rules BR-13, BR-CO-13, BR-DEC-12, UBL-DT-01, BR-CL-03
+   * @rules BR-13, BR-CO-13, BR-DEC-12, UBL-DT-01, BR-CL-03, PEPPOL-EN16931-R185, PEPPOL-EN16931-R253
    * @codelist currencyID: ISO4217 https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO4217/
    * @rules currencyID: PEPPOL-EN16931-CL007, PEPPOL-EN16931-R051
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-LegalMonetaryTotal/cbc-TaxExclusiveAmount/
@@ -1881,7 +1908,7 @@ export interface LegalMonetaryTotal {
    * Attribute `currencyID`: Mandatory attribute. Use BT-5
    *
    * @cardinality 1..1
-   * @rules BR-14, BR-CO-15, BR-DEC-14, UBL-DT-01, BR-CL-03
+   * @rules BR-14, BR-CO-15, BR-DEC-14, UBL-DT-01, BR-CL-03, PEPPOL-EN16931-R186, PEPPOL-EN16931-R254
    * @codelist currencyID: ISO4217 https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO4217/
    * @rules currencyID: PEPPOL-EN16931-CL007, PEPPOL-EN16931-R051
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-LegalMonetaryTotal/cbc-TaxInclusiveAmount/
@@ -2048,6 +2075,7 @@ export interface DocumentReference {
    *
    * @cardinality 1..1
    * @default 130
+   * @rules PEPPOL-EN16931-R240, PEPPOL-EN16931-R167
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-InvoiceLine/cac-DocumentReference/cbc-DocumentTypeCode/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-DocumentReference/cbc-DocumentTypeCode/
    */
@@ -2151,6 +2179,7 @@ export interface LineAllowanceCharge {
  *
  * A group of business terms providing information about the goods and services invoiced.
  *
+ * @rules PEPPOL-EN16931-R168
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-InvoiceLine/cac-Item/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Item/
  */
@@ -2172,7 +2201,7 @@ export interface Item {
    * A name for an item.
    *
    * @cardinality 1..1
-   * @rules BR-25
+   * @rules BR-25, PEPPOL-EN16931-R176, PEPPOL-EN16931-R248
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-InvoiceLine/cac-Item/cbc-Name/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Item/cbc-Name/
    */
@@ -2224,6 +2253,7 @@ export interface Item {
    * services invoiced on the Invoice line.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R170, PEPPOL-EN16931-R242
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-InvoiceLine/cac-Item/cac-ClassifiedTaxCategory/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Item/cac-ClassifiedTaxCategory/
    */
@@ -2317,7 +2347,7 @@ export interface OriginCountry {
    *
    * @cardinality 1..1
    * @codelist ISO3166 https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO3166/
-   * @rules BR-CL-15
+   * @rules BR-CL-15, PEPPOL-EN16931-R175, PEPPOL-EN16931-R247
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-InvoiceLine/cac-Item/cac-OriginCountry/cbc-IdentificationCode/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Item/cac-OriginCountry/cbc-IdentificationCode/
    */
@@ -2343,7 +2373,7 @@ export interface CommodityClassification {
    * identifier): The identification scheme version identifier of the Item classification identifier
    *
    * @cardinality 1..1
-   * @rules BR-65
+   * @rules BR-65, PEPPOL-EN16931-R174, PEPPOL-EN16931-R246
    * @codelist listID: UNCL7143 https://docs.peppol.eu/poacc/billing/3.0/codelist/UNCL7143/
    * @rules listID: BR-CL-13
    * @rules listVersionID: DK-R-003
@@ -2359,6 +2389,7 @@ export interface CommodityClassification {
  * A group of business terms providing information about the VAT applicable for the goods and
  * services invoiced on the Invoice line.
  *
+ * @rules PEPPOL-EN16931-R170, PEPPOL-EN16931-R242
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-InvoiceLine/cac-Item/cac-ClassifiedTaxCategory/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Item/cac-ClassifiedTaxCategory/
  */
@@ -2370,7 +2401,7 @@ export interface ClassifiedTaxCategory {
    *
    * @cardinality 1..1
    * @codelist UNCL5305 https://docs.peppol.eu/poacc/billing/3.0/codelist/UNCL5305/
-   * @rules BR-CO-04, BR-O-12, BR-CL-18
+   * @rules BR-CO-04, BR-O-12, BR-CL-18, PEPPOL-EN16931-R173, PEPPOL-EN16931-R245
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-InvoiceLine/cac-Item/cac-ClassifiedTaxCategory/cbc-ID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Item/cac-ClassifiedTaxCategory/cbc-ID/
    */
@@ -2390,6 +2421,7 @@ export interface ClassifiedTaxCategory {
    * TAX SCHEME.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R171, PEPPOL-EN16931-R243
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-InvoiceLine/cac-Item/cac-ClassifiedTaxCategory/cac-TaxScheme/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Item/cac-ClassifiedTaxCategory/cac-TaxScheme/
    */
@@ -2423,7 +2455,7 @@ export interface AdditionalItemProperty {
    * The value of the attribute or property of the item.
    *
    * @cardinality 1..1
-   * @rules BR-54
+   * @rules BR-54, PEPPOL-EN16931-R169, PEPPOL-EN16931-R241
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-InvoiceLine/cac-Item/cac-AdditionalItemProperty/cbc-Value/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Item/cac-AdditionalItemProperty/cbc-Value/
    */
@@ -2436,6 +2468,7 @@ export interface AdditionalItemProperty {
  * A group of business terms providing information about the price applied for the goods and
  * services invoiced on the Invoice line.
  *
+ * @rules PEPPOL-EN16931-R177, PEPPOL-EN16931-R249
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-InvoiceLine/cac-Price/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Price/
  */
@@ -2798,6 +2831,7 @@ export interface BillingReferenceInput {
    * INVOICE DOCUMENT REFERENCE.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R235, PEPPOL-EN16931-R166
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-BillingReference/cac-InvoiceDocumentReference/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-BillingReference/cac-InvoiceDocumentReference/
    */
@@ -2811,6 +2845,7 @@ export interface BillingReferenceInput {
  * defaultable elements (those with a default or fixed value) are optional; leaves whose attributes
  * are all optional accept a plain string.
  *
+ * @rules PEPPOL-EN16931-R235, PEPPOL-EN16931-R166
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-BillingReference/cac-InvoiceDocumentReference/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-BillingReference/cac-InvoiceDocumentReference/
  */
@@ -3056,7 +3091,7 @@ export interface ExternalReferenceInput {
    * means of locating the resource, including its primary access mechanism, e.g. http:// or ftp://.
    *
    * @cardinality 1..1
-   * @rules DE-R-T02
+   * @rules DE-R-T02, PEPPOL-EN16931-R230, PEPPOL-EN16931-R161
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AdditionalDocumentReference/cac-Attachment/cac-ExternalReference/cbc-URI/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AdditionalDocumentReference/cac-Attachment/cac-ExternalReference/cbc-URI/
    */
@@ -3080,6 +3115,7 @@ export interface AccountingSupplierPartyInput {
    * PARTY.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R151, PEPPOL-EN16931-R220
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingSupplierParty/cac-Party/
    */
@@ -3093,6 +3129,7 @@ export interface AccountingSupplierPartyInput {
  * elements (those with a default or fixed value) are optional; leaves whose attributes are all
  * optional accept a plain string.
  *
+ * @rules PEPPOL-EN16931-R151, PEPPOL-EN16931-R220
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingSupplierParty/cac-Party/
  */
@@ -3107,7 +3144,7 @@ export interface SupplierPartyInput {
    * identification scheme identifier of the Seller electronic address
    *
    * @cardinality 1..1
-   * @rules BR-62, BR-CL-25, PEPPOL-EN16931-R020, PEPPOL-COMMON-R040, PEPPOL-COMMON-R041, PEPPOL-COMMON-R042, PEPPOL-COMMON-R043, PEPPOL-COMMON-R044, PEPPOL-COMMON-R045, PEPPOL-COMMON-R046, PEPPOL-COMMON-R047, PEPPOL-COMMON-R049, PEPPOL-COMMON-R050, PEPPOL-COMMON-R052, PEPPOL-COMMON-R053, PEPPOL-COMMON-R054, PEPPOL-COMMON-R055, PEPPOL-COMMON-R056-1, PEPPOL-COMMON-R056-2, PEPPOL-COMMON-R057, PEPPOL-EN16931-CL008
+   * @rules BR-62, BR-CL-25, PEPPOL-EN16931-R020, PEPPOL-COMMON-R040, PEPPOL-COMMON-R041, PEPPOL-COMMON-R042, PEPPOL-COMMON-R043, PEPPOL-COMMON-R044, PEPPOL-COMMON-R045, PEPPOL-COMMON-R046, PEPPOL-COMMON-R047, PEPPOL-COMMON-R049, PEPPOL-COMMON-R050, PEPPOL-COMMON-R052, PEPPOL-COMMON-R053, PEPPOL-COMMON-R054, PEPPOL-COMMON-R055, PEPPOL-COMMON-R056-1, PEPPOL-COMMON-R056-2, PEPPOL-COMMON-R057, PEPPOL-COMMON-R058, PEPPOL-COMMON-R059, PEPPOL-EN16931-CL008, PEPPOL-EN16931-R160, PEPPOL-EN16931-R229
    * @codelist schemeID: eas https://docs.peppol.eu/poacc/billing/3.0/codelist/eas/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cbc-EndpointID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingSupplierParty/cac-Party/cbc-EndpointID/
@@ -3136,7 +3173,7 @@ export interface SupplierPartyInput {
    * components of the address are to be filled to comply with legal requirements.
    *
    * @cardinality 1..1
-   * @rules BR-08
+   * @rules BR-08, PEPPOL-EN16931-R156, PEPPOL-EN16931-R225
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PostalAddress/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingSupplierParty/cac-Party/cac-PostalAddress/
    */
@@ -3153,6 +3190,7 @@ export interface SupplierPartyInput {
    * PARTY LEGAL ENTITY.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R152, PEPPOL-EN16931-R221
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PartyLegalEntity/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingSupplierParty/cac-Party/cac-PartyLegalEntity/
    */
@@ -3201,7 +3239,7 @@ export interface PartyIdentificationInput {
    * Seller identifier. For bank assigned creditor identifier (BT-90), value MUST be "SEPA"
    *
    * @cardinality 1..1
-   * @rules BR-CO-26, DE-R-030, PEPPOL-COMMON-R040, PEPPOL-COMMON-R041, PEPPOL-COMMON-R042, PEPPOL-COMMON-R043, PEPPOL-COMMON-R044, PEPPOL-COMMON-R045, PEPPOL-COMMON-R046, PEPPOL-COMMON-R047, PEPPOL-COMMON-R049, PEPPOL-COMMON-R050, PEPPOL-COMMON-R052, PEPPOL-COMMON-R053, PEPPOL-COMMON-R054, PEPPOL-COMMON-R055, PEPPOL-COMMON-R056-1, PEPPOL-COMMON-R056-2, PEPPOL-COMMON-R057
+   * @rules BR-CO-26, DE-R-030, PEPPOL-COMMON-R040, PEPPOL-COMMON-R041, PEPPOL-COMMON-R042, PEPPOL-COMMON-R043, PEPPOL-COMMON-R044, PEPPOL-COMMON-R045, PEPPOL-COMMON-R046, PEPPOL-COMMON-R047, PEPPOL-COMMON-R049, PEPPOL-COMMON-R050, PEPPOL-COMMON-R052, PEPPOL-COMMON-R053, PEPPOL-COMMON-R054, PEPPOL-COMMON-R055, PEPPOL-COMMON-R056-1, PEPPOL-COMMON-R056-2, PEPPOL-COMMON-R057, PEPPOL-COMMON-R058, PEPPOL-COMMON-R059
    * @codelist schemeID: ICD https://docs.peppol.eu/poacc/billing/3.0/codelist/ICD/
    * @codelist schemeID: SEPA https://docs.peppol.eu/poacc/billing/3.0/codelist/SEPA/
    * @rules schemeID: BR-CL-10, DK-R-013
@@ -3222,6 +3260,7 @@ export interface PartyIdentificationInput {
  * elements (those with a default or fixed value) are optional; leaves whose attributes are all
  * optional accept a plain string.
  *
+ * @rules PEPPOL-EN16931-R188, PEPPOL-EN16931-R256, PEPPOL-EN16931-R193, PEPPOL-EN16931-R261, PEPPOL-EN16931-R183, PEPPOL-EN16931-R239
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PartyName/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PartyName/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-PayeeParty/cac-PartyName/
@@ -3267,7 +3306,7 @@ export interface PartyNameInput {
  * (those with a default or fixed value) are optional; leaves whose attributes are all optional
  * accept a plain string.
  *
- * @rules BR-08, BR-10, BR-19
+ * @rules BR-08, PEPPOL-EN16931-R156, PEPPOL-EN16931-R225, BR-10, PEPPOL-EN16931-R146, PEPPOL-EN16931-R215, BR-19, PEPPOL-EN16931-R197, PEPPOL-EN16931-R265
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PostalAddress/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PostalAddress/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PostalAddress/
@@ -3384,6 +3423,7 @@ export interface AddressInput {
    * COUNTRY.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R158, PEPPOL-EN16931-R227, PEPPOL-EN16931-R148, PEPPOL-EN16931-R217, PEPPOL-EN16931-R199, PEPPOL-EN16931-R267, PEPPOL-EN16931-R181, PEPPOL-EN16931-R237
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PostalAddress/cac-Country/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PostalAddress/cac-Country/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PostalAddress/cac-Country/
@@ -3421,6 +3461,7 @@ export interface AddressLineInput {
    * the main line.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R157, PEPPOL-EN16931-R226, PEPPOL-EN16931-R147, PEPPOL-EN16931-R216, PEPPOL-EN16931-R198, PEPPOL-EN16931-R266, PEPPOL-EN16931-R180, PEPPOL-EN16931-R236
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PostalAddress/cac-AddressLine/cbc-Line/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PostalAddress/cac-AddressLine/cbc-Line/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PostalAddress/cac-AddressLine/cbc-Line/
@@ -3440,6 +3481,7 @@ export interface AddressLineInput {
  * (those with a default or fixed value) are optional; leaves whose attributes are all optional
  * accept a plain string.
  *
+ * @rules PEPPOL-EN16931-R158, PEPPOL-EN16931-R227, PEPPOL-EN16931-R148, PEPPOL-EN16931-R217, PEPPOL-EN16931-R199, PEPPOL-EN16931-R267, PEPPOL-EN16931-R181, PEPPOL-EN16931-R237
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PostalAddress/cac-Country/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PostalAddress/cac-Country/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PostalAddress/cac-Country/
@@ -3458,7 +3500,7 @@ export interface CountryInput {
    *
    * @cardinality 1..1
    * @codelist ISO3166 https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO3166/
-   * @rules BR-09, BR-CL-14, BR-11, BR-20, BR-57, BR-IC-12
+   * @rules BR-09, BR-CL-14, PEPPOL-EN16931-R159, PEPPOL-EN16931-R228, BR-11, PEPPOL-EN16931-R149, PEPPOL-EN16931-R218, BR-20, PEPPOL-EN16931-R200, PEPPOL-EN16931-R268, BR-57, BR-IC-12, PEPPOL-EN16931-R182, PEPPOL-EN16931-R238
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PostalAddress/cac-Country/cbc-IdentificationCode/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PostalAddress/cac-Country/cbc-IdentificationCode/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PostalAddress/cac-Country/cbc-IdentificationCode/
@@ -3478,6 +3520,7 @@ export interface CountryInput {
  * elements (those with a default or fixed value) are optional; leaves whose attributes are all
  * optional accept a plain string.
  *
+ * @rules PEPPOL-EN16931-R194, PEPPOL-EN16931-R262
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PartyTaxScheme/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PartyTaxScheme/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PartyTaxScheme/
@@ -3497,7 +3540,7 @@ export interface PartyTaxSchemeInput {
    * identifier (BT-30) and/or the Seller VAT identifier (BT-31) shall be present
    *
    * @cardinality 1..1
-   * @rules BR-CO-09, BR-CO-26, BR-S-02, BR-S-03, BR-S-04, BR-Z-02, BR-Z-03, BR-Z-04, BR-E-02, BR-E-03, BR-E-04, BR-AE-02, BR-AE-03, BR-AE-04, BR-IC-02, BR-IC-03, BR-IC-04, BR-G-02, BR-G-03, BR-G-04, BR-O-02, BR-O-03, BR-O-04, IT-R-001, NO-R-001, NO-R-002, SE-R-001, SE-R-002, SE-R-005, PEPPOL-COMMON-R040, PEPPOL-COMMON-R041, PEPPOL-COMMON-R042, PEPPOL-COMMON-R043, PEPPOL-COMMON-R044, PEPPOL-COMMON-R045, PEPPOL-COMMON-R046, PEPPOL-COMMON-R047, PEPPOL-COMMON-R049, PEPPOL-COMMON-R050, PEPPOL-COMMON-R052, PEPPOL-COMMON-R053, PEPPOL-COMMON-R054, PEPPOL-COMMON-R055, PEPPOL-COMMON-R056-1, PEPPOL-COMMON-R056-2, PEPPOL-COMMON-R057, BR-56
+   * @rules BR-CO-09, BR-CO-26, BR-S-02, BR-S-03, BR-S-04, BR-Z-02, BR-Z-03, BR-Z-04, BR-E-02, BR-E-03, BR-E-04, BR-AE-02, BR-AE-03, BR-AE-04, BR-IC-02, BR-IC-03, BR-IC-04, BR-G-02, BR-G-03, BR-G-04, BR-O-02, BR-O-03, BR-O-04, IT-R-001, NO-R-001, NO-R-002, SE-R-001, SE-R-002, SE-R-005, PEPPOL-COMMON-R040, PEPPOL-COMMON-R041, PEPPOL-COMMON-R042, PEPPOL-COMMON-R043, PEPPOL-COMMON-R044, PEPPOL-COMMON-R045, PEPPOL-COMMON-R046, PEPPOL-COMMON-R047, PEPPOL-COMMON-R049, PEPPOL-COMMON-R050, PEPPOL-COMMON-R052, PEPPOL-COMMON-R053, PEPPOL-COMMON-R054, PEPPOL-COMMON-R055, PEPPOL-COMMON-R056-1, PEPPOL-COMMON-R056-2, PEPPOL-COMMON-R057, PEPPOL-COMMON-R058, PEPPOL-COMMON-R059, PEPPOL-EN16931-R155, PEPPOL-EN16931-R224, PEPPOL-EN16931-R145, PEPPOL-EN16931-R214, BR-56, PEPPOL-EN16931-R196, PEPPOL-EN16931-R264
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PartyTaxScheme/cbc-CompanyID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PartyTaxScheme/cbc-CompanyID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PartyTaxScheme/cbc-CompanyID/
@@ -3527,6 +3570,7 @@ export interface PartyTaxSchemeInput {
  * elements (those with a default or fixed value) are optional; leaves whose attributes are all
  * optional accept a plain string.
  *
+ * @rules PEPPOL-EN16931-R163, PEPPOL-EN16931-R232, PEPPOL-EN16931-R201, PEPPOL-EN16931-R269, PEPPOL-EN16931-R171, PEPPOL-EN16931-R243
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PartyTaxScheme/cac-TaxScheme/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PartyTaxScheme/cac-TaxScheme/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PartyTaxScheme/cac-TaxScheme/
@@ -3549,6 +3593,7 @@ export interface TaxSchemeInput {
    *
    * @cardinality 1..1
    * @default VAT
+   * @rules PEPPOL-EN16931-R154, PEPPOL-EN16931-R223, PEPPOL-EN16931-R144, PEPPOL-EN16931-R213, PEPPOL-EN16931-R195, PEPPOL-EN16931-R263, PEPPOL-EN16931-R164, PEPPOL-EN16931-R233, PEPPOL-EN16931-R202, PEPPOL-EN16931-R270, PEPPOL-EN16931-R172, PEPPOL-EN16931-R244
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PartyTaxScheme/cac-TaxScheme/cbc-ID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PartyTaxScheme/cac-TaxScheme/cbc-ID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PartyTaxScheme/cac-TaxScheme/cbc-ID/
@@ -3572,6 +3617,7 @@ export interface TaxSchemeInput {
  * defaultable elements (those with a default or fixed value) are optional; leaves whose attributes
  * are all optional accept a plain string.
  *
+ * @rules PEPPOL-EN16931-R152, PEPPOL-EN16931-R221
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PartyLegalEntity/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingSupplierParty/cac-Party/cac-PartyLegalEntity/
  */
@@ -3583,7 +3629,7 @@ export interface SupplierPartyLegalEntityInput {
    * entities or as a Taxable person or otherwise trades as a person or persons.
    *
    * @cardinality 1..1
-   * @rules BR-06
+   * @rules BR-06, PEPPOL-EN16931-R153, PEPPOL-EN16931-R222
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PartyLegalEntity/cbc-RegistrationName/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingSupplierParty/cac-Party/cac-PartyLegalEntity/cbc-RegistrationName/
    */
@@ -3683,6 +3729,7 @@ export interface ContactInput {
  * defaultable elements (those with a default or fixed value) are optional; leaves whose attributes
  * are all optional accept a plain string.
  *
+ * @rules PEPPOL-EN16931-R140, PEPPOL-EN16931-R209
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingCustomerParty/
  */
@@ -3691,6 +3738,7 @@ export interface AccountingCustomerPartyInput {
    * PARTY.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R141, PEPPOL-EN16931-R210
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingCustomerParty/cac-Party/
    */
@@ -3704,6 +3752,7 @@ export interface AccountingCustomerPartyInput {
  * elements (those with a default or fixed value) are optional; leaves whose attributes are all
  * optional accept a plain string.
  *
+ * @rules PEPPOL-EN16931-R141, PEPPOL-EN16931-R210
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingCustomerParty/cac-Party/
  */
@@ -3717,7 +3766,7 @@ export interface CustomerPartyInput {
    * identification scheme identifier of the Buyer electronic address.
    *
    * @cardinality 1..1
-   * @rules BR-63, BR-CL-25, PEPPOL-EN16931-R010, PEPPOL-COMMON-R040, PEPPOL-COMMON-R041, PEPPOL-COMMON-R042, PEPPOL-COMMON-R043, PEPPOL-COMMON-R044, PEPPOL-COMMON-R045, PEPPOL-COMMON-R046, PEPPOL-COMMON-R047, PEPPOL-COMMON-R049, PEPPOL-COMMON-R050, PEPPOL-COMMON-R052, PEPPOL-COMMON-R053, PEPPOL-COMMON-R054, PEPPOL-COMMON-R055, PEPPOL-COMMON-R056-1, PEPPOL-COMMON-R056-2, PEPPOL-COMMON-R057, PEPPOL-EN16931-CL008
+   * @rules BR-63, BR-CL-25, PEPPOL-EN16931-R010, PEPPOL-COMMON-R040, PEPPOL-COMMON-R041, PEPPOL-COMMON-R042, PEPPOL-COMMON-R043, PEPPOL-COMMON-R044, PEPPOL-COMMON-R045, PEPPOL-COMMON-R046, PEPPOL-COMMON-R047, PEPPOL-COMMON-R049, PEPPOL-COMMON-R050, PEPPOL-COMMON-R052, PEPPOL-COMMON-R053, PEPPOL-COMMON-R054, PEPPOL-COMMON-R055, PEPPOL-COMMON-R056-1, PEPPOL-COMMON-R056-2, PEPPOL-COMMON-R057, PEPPOL-COMMON-R058, PEPPOL-COMMON-R059, PEPPOL-EN16931-CL008, PEPPOL-EN16931-R150, PEPPOL-EN16931-R219
    * @codelist schemeID: eas https://docs.peppol.eu/poacc/billing/3.0/codelist/eas/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cbc-EndpointID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingCustomerParty/cac-Party/cbc-EndpointID/
@@ -3746,7 +3795,7 @@ export interface CustomerPartyInput {
    * Sufficient components of the address are to be filled to comply with legal requirements.
    *
    * @cardinality 1..1
-   * @rules BR-10
+   * @rules BR-10, PEPPOL-EN16931-R146, PEPPOL-EN16931-R215
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PostalAddress/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingCustomerParty/cac-Party/cac-PostalAddress/
    */
@@ -3763,6 +3812,7 @@ export interface CustomerPartyInput {
    * PARTY LEGAL ENTITY.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R142, PEPPOL-EN16931-R211
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PartyLegalEntity/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingCustomerParty/cac-Party/cac-PartyLegalEntity/
    */
@@ -3786,6 +3836,7 @@ export interface CustomerPartyInput {
  * defaultable elements (those with a default or fixed value) are optional; leaves whose attributes
  * are all optional accept a plain string.
  *
+ * @rules PEPPOL-EN16931-R142, PEPPOL-EN16931-R211
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PartyLegalEntity/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingCustomerParty/cac-Party/cac-PartyLegalEntity/
  */
@@ -3796,7 +3847,7 @@ export interface CustomerPartyLegalEntityInput {
    * The full name of the Buyer.
    *
    * @cardinality 1..1
-   * @rules BR-07
+   * @rules BR-07, PEPPOL-EN16931-R143, PEPPOL-EN16931-R212
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PartyLegalEntity/cbc-RegistrationName/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingCustomerParty/cac-Party/cac-PartyLegalEntity/cbc-RegistrationName/
    */
@@ -3845,6 +3896,7 @@ export interface PayeePartyInput {
    * PARTY NAME.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R188, PEPPOL-EN16931-R256
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-PayeeParty/cac-PartyName/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-PayeeParty/cac-PartyName/
    */
@@ -3880,7 +3932,7 @@ export interface PayeePartyLegalEntityInput {
    * The identification scheme identifier of the Payee legal registration identifier.
    *
    * @cardinality 1..1
-   * @rules BR-CL-11
+   * @rules BR-CL-11, PEPPOL-EN16931-R187, PEPPOL-EN16931-R255
    * @codelist schemeID: ICD https://docs.peppol.eu/poacc/billing/3.0/codelist/ICD/
    * @rules schemeID: BR-CL-10
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-PayeeParty/cac-PartyLegalEntity/cbc-CompanyID/
@@ -3906,6 +3958,7 @@ export interface TaxRepresentativePartyInput {
    * PARTY NAME.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R193, PEPPOL-EN16931-R261
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PartyName/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-TaxRepresentativeParty/cac-PartyName/
    */
@@ -3918,7 +3971,7 @@ export interface TaxRepresentativePartyInput {
    * legal requirements.
    *
    * @cardinality 1..1
-   * @rules BR-19
+   * @rules BR-19, PEPPOL-EN16931-R197, PEPPOL-EN16931-R265
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PostalAddress/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-TaxRepresentativeParty/cac-PostalAddress/
    */
@@ -3927,6 +3980,7 @@ export interface TaxRepresentativePartyInput {
    * PARTY VAT IDENTIFIER.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R194, PEPPOL-EN16931-R262
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PartyTaxScheme/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-TaxRepresentativeParty/cac-PartyTaxScheme/
    */
@@ -4029,6 +4083,7 @@ export interface DeliveryPartyInput {
    * PARTY NAME.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R183, PEPPOL-EN16931-R239
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-Delivery/cac-DeliveryParty/cac-PartyName/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-Delivery/cac-DeliveryParty/cac-PartyName/
    */
@@ -4104,7 +4159,7 @@ export interface PayeeFinancialAccountInput {
    * payment should be made. Such as IBAN or BBAN.
    *
    * @cardinality 1..1
-   * @rules BR-50, BR-61
+   * @rules BR-50, BR-61, PEPPOL-EN16931-R190, PEPPOL-EN16931-R258
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-PaymentMeans/cac-PayeeFinancialAccount/cbc-ID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-PaymentMeans/cac-PayeeFinancialAccount/cbc-ID/
    */
@@ -4148,6 +4203,7 @@ export interface FinancialInstitutionBranchInput {
    * BIC or a national clearing code where required. No identification scheme Identifier to be used.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R189, PEPPOL-EN16931-R257
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-PaymentMeans/cac-PayeeFinancialAccount/cac-FinancialInstitutionBranch/cbc-ID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-PaymentMeans/cac-PayeeFinancialAccount/cac-FinancialInstitutionBranch/cbc-ID/
    */
@@ -4207,7 +4263,7 @@ export interface PayerFinancialAccountInput {
    * The account to be debited by the direct debit.
    *
    * @cardinality 1..1
-   * @rules DE-R-031
+   * @rules DE-R-031, PEPPOL-EN16931-R191, PEPPOL-EN16931-R259
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-PaymentMeans/cac-PaymentMandate/cac-PayerFinancialAccount/cbc-ID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-PaymentMeans/cac-PaymentMandate/cac-PayerFinancialAccount/cbc-ID/
    */
@@ -4233,7 +4289,7 @@ export interface PaymentTermsInput {
    * either the Payment due date (BT-9) or the Payment terms (BT-20) shall be present.
    *
    * @cardinality 1..1
-   * @rules BR-CO-25, DE-R-018
+   * @rules DE-R-018, PEPPOL-EN16931-R260, PEPPOL-EN16931-R192
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-PaymentTerms/cbc-Note/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-PaymentTerms/cbc-Note/
    */
@@ -4349,6 +4405,7 @@ export interface AllowanceChargeInput {
    * TAX CATEGORY.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R162, PEPPOL-EN16931-R231
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AllowanceCharge/cac-TaxCategory/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AllowanceCharge/cac-TaxCategory/
    */
@@ -4362,6 +4419,7 @@ export interface AllowanceChargeInput {
  * defaultable elements (those with a default or fixed value) are optional; leaves whose attributes
  * are all optional accept a plain string.
  *
+ * @rules PEPPOL-EN16931-R162, PEPPOL-EN16931-R231
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AllowanceCharge/cac-TaxCategory/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AllowanceCharge/cac-TaxCategory/
  */
@@ -4373,7 +4431,7 @@ export interface AllowanceChargeTaxCategoryInput {
    *
    * @cardinality 1..1
    * @codelist UNCL5305 https://docs.peppol.eu/poacc/billing/3.0/codelist/UNCL5305/
-   * @rules BR-32, BR-37, BR-O-13, BR-O-14, BR-CL-17, DE-R-016
+   * @rules BR-32, BR-37, BR-O-13, BR-O-14, BR-CL-17, DE-R-016, PEPPOL-EN16931-R165, PEPPOL-EN16931-R234
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AllowanceCharge/cac-TaxCategory/cbc-ID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AllowanceCharge/cac-TaxCategory/cbc-ID/
    */
@@ -4393,6 +4451,7 @@ export interface AllowanceChargeTaxCategoryInput {
    * TAX SCHEME.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R163, PEPPOL-EN16931-R232
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AllowanceCharge/cac-TaxCategory/cac-TaxScheme/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AllowanceCharge/cac-TaxCategory/cac-TaxScheme/
    */
@@ -4482,7 +4541,7 @@ export interface TaxSubtotalInput {
    * Attribute `currencyID`: Mandatory attribute. Use BT-5
    *
    * @cardinality 1..1
-   * @rules BR-45, BR-S-08, BR-Z-08, BR-E-08, BR-AE-08, BR-IC-08, BR-G-08, BR-O-08, BR-DEC-19, UBL-DT-01, BR-CL-03
+   * @rules BR-45, BR-S-08, BR-Z-08, BR-E-08, BR-AE-08, BR-IC-08, BR-G-08, BR-O-08, BR-DEC-19, UBL-DT-01, BR-CL-03, PEPPOL-EN16931-R204, PEPPOL-EN16931-R272
    * @codelist currencyID: ISO4217 https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO4217/
    * @rules currencyID: PEPPOL-EN16931-CL007, PEPPOL-EN16931-R051
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxTotal/cac-TaxSubtotal/cbc-TaxableAmount/
@@ -4538,7 +4597,7 @@ export interface TaxSubtotalTaxCategoryInput {
    *
    * @cardinality 1..1
    * @codelist UNCL5305 https://docs.peppol.eu/poacc/billing/3.0/codelist/UNCL5305/
-   * @rules BR-47, BR-S-01, BR-Z-01, BR-E-01, BR-AE-01, BR-IC-01, BR-G-01, BR-O-10, BR-CL-17
+   * @rules BR-47, BR-S-01, BR-Z-01, BR-E-01, BR-AE-01, BR-IC-01, BR-G-01, BR-O-10, BR-CL-17, PEPPOL-EN16931-R203, PEPPOL-EN16931-R271
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxTotal/cac-TaxSubtotal/cac-TaxCategory/cbc-ID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-TaxTotal/cac-TaxSubtotal/cac-TaxCategory/cbc-ID/
    */
@@ -4582,6 +4641,7 @@ export interface TaxSubtotalTaxCategoryInput {
    * TAX SCHEME.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R201, PEPPOL-EN16931-R269
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxTotal/cac-TaxSubtotal/cac-TaxCategory/cac-TaxScheme/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-TaxTotal/cac-TaxSubtotal/cac-TaxCategory/cac-TaxScheme/
    */
@@ -4613,7 +4673,7 @@ export interface LegalMonetaryTotalInput {
    * Attribute `currencyID`: Mandatory attribute. Use BT-5
    *
    * @cardinality 1..1
-   * @rules BR-12, BR-CO-10, BR-DEC-09, UBL-DT-01, BR-CL-03
+   * @rules BR-12, BR-CO-10, BR-DEC-09, UBL-DT-01, BR-CL-03, PEPPOL-EN16931-R184, PEPPOL-EN16931-R252
    * @codelist currencyID: ISO4217 https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO4217/
    * @rules currencyID: PEPPOL-EN16931-CL007, PEPPOL-EN16931-R051
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-LegalMonetaryTotal/cbc-LineExtensionAmount/
@@ -4631,7 +4691,7 @@ export interface LegalMonetaryTotalInput {
    * Attribute `currencyID`: Mandatory attribute. Use BT-5
    *
    * @cardinality 1..1
-   * @rules BR-13, BR-CO-13, BR-DEC-12, UBL-DT-01, BR-CL-03
+   * @rules BR-13, BR-CO-13, BR-DEC-12, UBL-DT-01, BR-CL-03, PEPPOL-EN16931-R185, PEPPOL-EN16931-R253
    * @codelist currencyID: ISO4217 https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO4217/
    * @rules currencyID: PEPPOL-EN16931-CL007, PEPPOL-EN16931-R051
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-LegalMonetaryTotal/cbc-TaxExclusiveAmount/
@@ -4649,7 +4709,7 @@ export interface LegalMonetaryTotalInput {
    * Attribute `currencyID`: Mandatory attribute. Use BT-5
    *
    * @cardinality 1..1
-   * @rules BR-14, BR-CO-15, BR-DEC-14, UBL-DT-01, BR-CL-03
+   * @rules BR-14, BR-CO-15, BR-DEC-14, UBL-DT-01, BR-CL-03, PEPPOL-EN16931-R186, PEPPOL-EN16931-R254
    * @codelist currencyID: ISO4217 https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO4217/
    * @rules currencyID: PEPPOL-EN16931-CL007, PEPPOL-EN16931-R051
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-LegalMonetaryTotal/cbc-TaxInclusiveAmount/
@@ -4831,6 +4891,7 @@ export interface DocumentReferenceInput {
    *
    * @cardinality 1..1
    * @default 130
+   * @rules PEPPOL-EN16931-R240, PEPPOL-EN16931-R167
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-InvoiceLine/cac-DocumentReference/cbc-DocumentTypeCode/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-DocumentReference/cbc-DocumentTypeCode/
    */
@@ -4948,6 +5009,7 @@ export interface LineAllowanceChargeInput {
  * (those with a default or fixed value) are optional; leaves whose attributes are all optional
  * accept a plain string.
  *
+ * @rules PEPPOL-EN16931-R168
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-InvoiceLine/cac-Item/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Item/
  */
@@ -4969,7 +5031,7 @@ export interface ItemInput {
    * A name for an item.
    *
    * @cardinality 1..1
-   * @rules BR-25
+   * @rules BR-25, PEPPOL-EN16931-R176, PEPPOL-EN16931-R248
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-InvoiceLine/cac-Item/cbc-Name/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Item/cbc-Name/
    */
@@ -5021,6 +5083,7 @@ export interface ItemInput {
    * services invoiced on the Invoice line.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R170, PEPPOL-EN16931-R242
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-InvoiceLine/cac-Item/cac-ClassifiedTaxCategory/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Item/cac-ClassifiedTaxCategory/
    */
@@ -5130,7 +5193,7 @@ export interface OriginCountryInput {
    *
    * @cardinality 1..1
    * @codelist ISO3166 https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO3166/
-   * @rules BR-CL-15
+   * @rules BR-CL-15, PEPPOL-EN16931-R175, PEPPOL-EN16931-R247
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-InvoiceLine/cac-Item/cac-OriginCountry/cbc-IdentificationCode/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Item/cac-OriginCountry/cbc-IdentificationCode/
    */
@@ -5160,7 +5223,7 @@ export interface CommodityClassificationInput {
    * identifier): The identification scheme version identifier of the Item classification identifier
    *
    * @cardinality 1..1
-   * @rules BR-65
+   * @rules BR-65, PEPPOL-EN16931-R174, PEPPOL-EN16931-R246
    * @codelist listID: UNCL7143 https://docs.peppol.eu/poacc/billing/3.0/codelist/UNCL7143/
    * @rules listID: BR-CL-13
    * @rules listVersionID: DK-R-003
@@ -5180,6 +5243,7 @@ export interface CommodityClassificationInput {
  * defaultable elements (those with a default or fixed value) are optional; leaves whose attributes
  * are all optional accept a plain string.
  *
+ * @rules PEPPOL-EN16931-R170, PEPPOL-EN16931-R242
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-InvoiceLine/cac-Item/cac-ClassifiedTaxCategory/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Item/cac-ClassifiedTaxCategory/
  */
@@ -5191,7 +5255,7 @@ export interface ClassifiedTaxCategoryInput {
    *
    * @cardinality 1..1
    * @codelist UNCL5305 https://docs.peppol.eu/poacc/billing/3.0/codelist/UNCL5305/
-   * @rules BR-CO-04, BR-O-12, BR-CL-18
+   * @rules BR-CO-04, BR-O-12, BR-CL-18, PEPPOL-EN16931-R173, PEPPOL-EN16931-R245
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-InvoiceLine/cac-Item/cac-ClassifiedTaxCategory/cbc-ID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Item/cac-ClassifiedTaxCategory/cbc-ID/
    */
@@ -5211,6 +5275,7 @@ export interface ClassifiedTaxCategoryInput {
    * TAX SCHEME.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R171, PEPPOL-EN16931-R243
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-InvoiceLine/cac-Item/cac-ClassifiedTaxCategory/cac-TaxScheme/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Item/cac-ClassifiedTaxCategory/cac-TaxScheme/
    */
@@ -5248,7 +5313,7 @@ export interface AdditionalItemPropertyInput {
    * The value of the attribute or property of the item.
    *
    * @cardinality 1..1
-   * @rules BR-54
+   * @rules BR-54, PEPPOL-EN16931-R169, PEPPOL-EN16931-R241
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-InvoiceLine/cac-Item/cac-AdditionalItemProperty/cbc-Value/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Item/cac-AdditionalItemProperty/cbc-Value/
    */
@@ -5265,6 +5330,7 @@ export interface AdditionalItemPropertyInput {
  * (those with a default or fixed value) are optional; leaves whose attributes are all optional
  * accept a plain string.
  *
+ * @rules PEPPOL-EN16931-R177, PEPPOL-EN16931-R249
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-InvoiceLine/cac-Price/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Price/
  */
@@ -5621,6 +5687,7 @@ export interface UncheckedBillingReference {
    * INVOICE DOCUMENT REFERENCE.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R235, PEPPOL-EN16931-R166
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-BillingReference/cac-InvoiceDocumentReference/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-BillingReference/cac-InvoiceDocumentReference/
    */
@@ -5633,6 +5700,7 @@ export interface UncheckedBillingReference {
  * Parser output for {@link InvoiceDocumentReference}: every property is optional and codes are
  * plain strings, because nothing has been validated yet.
  *
+ * @rules PEPPOL-EN16931-R235, PEPPOL-EN16931-R166
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-BillingReference/cac-InvoiceDocumentReference/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-BillingReference/cac-InvoiceDocumentReference/
  */
@@ -5871,7 +5939,7 @@ export interface UncheckedExternalReference {
    * means of locating the resource, including its primary access mechanism, e.g. http:// or ftp://.
    *
    * @cardinality 1..1
-   * @rules DE-R-T02
+   * @rules DE-R-T02, PEPPOL-EN16931-R230, PEPPOL-EN16931-R161
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AdditionalDocumentReference/cac-Attachment/cac-ExternalReference/cbc-URI/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AdditionalDocumentReference/cac-Attachment/cac-ExternalReference/cbc-URI/
    */
@@ -5894,6 +5962,7 @@ export interface UncheckedAccountingSupplierParty {
    * PARTY.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R151, PEPPOL-EN16931-R220
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingSupplierParty/cac-Party/
    */
@@ -5906,6 +5975,7 @@ export interface UncheckedAccountingSupplierParty {
  * Parser output for {@link SupplierParty}: every property is optional and codes are plain strings,
  * because nothing has been validated yet.
  *
+ * @rules PEPPOL-EN16931-R151, PEPPOL-EN16931-R220
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingSupplierParty/cac-Party/
  */
@@ -5920,7 +5990,7 @@ export interface UncheckedSupplierParty {
    * identification scheme identifier of the Seller electronic address
    *
    * @cardinality 1..1
-   * @rules BR-62, BR-CL-25, PEPPOL-EN16931-R020, PEPPOL-COMMON-R040, PEPPOL-COMMON-R041, PEPPOL-COMMON-R042, PEPPOL-COMMON-R043, PEPPOL-COMMON-R044, PEPPOL-COMMON-R045, PEPPOL-COMMON-R046, PEPPOL-COMMON-R047, PEPPOL-COMMON-R049, PEPPOL-COMMON-R050, PEPPOL-COMMON-R052, PEPPOL-COMMON-R053, PEPPOL-COMMON-R054, PEPPOL-COMMON-R055, PEPPOL-COMMON-R056-1, PEPPOL-COMMON-R056-2, PEPPOL-COMMON-R057, PEPPOL-EN16931-CL008
+   * @rules BR-62, BR-CL-25, PEPPOL-EN16931-R020, PEPPOL-COMMON-R040, PEPPOL-COMMON-R041, PEPPOL-COMMON-R042, PEPPOL-COMMON-R043, PEPPOL-COMMON-R044, PEPPOL-COMMON-R045, PEPPOL-COMMON-R046, PEPPOL-COMMON-R047, PEPPOL-COMMON-R049, PEPPOL-COMMON-R050, PEPPOL-COMMON-R052, PEPPOL-COMMON-R053, PEPPOL-COMMON-R054, PEPPOL-COMMON-R055, PEPPOL-COMMON-R056-1, PEPPOL-COMMON-R056-2, PEPPOL-COMMON-R057, PEPPOL-COMMON-R058, PEPPOL-COMMON-R059, PEPPOL-EN16931-CL008, PEPPOL-EN16931-R160, PEPPOL-EN16931-R229
    * @codelist schemeID: eas https://docs.peppol.eu/poacc/billing/3.0/codelist/eas/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cbc-EndpointID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingSupplierParty/cac-Party/cbc-EndpointID/
@@ -5949,7 +6019,7 @@ export interface UncheckedSupplierParty {
    * components of the address are to be filled to comply with legal requirements.
    *
    * @cardinality 1..1
-   * @rules BR-08
+   * @rules BR-08, PEPPOL-EN16931-R156, PEPPOL-EN16931-R225
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PostalAddress/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingSupplierParty/cac-Party/cac-PostalAddress/
    */
@@ -5966,6 +6036,7 @@ export interface UncheckedSupplierParty {
    * PARTY LEGAL ENTITY.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R152, PEPPOL-EN16931-R221
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PartyLegalEntity/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingSupplierParty/cac-Party/cac-PartyLegalEntity/
    */
@@ -6013,7 +6084,7 @@ export interface UncheckedPartyIdentification {
    * Seller identifier. For bank assigned creditor identifier (BT-90), value MUST be "SEPA"
    *
    * @cardinality 1..1
-   * @rules BR-CO-26, DE-R-030, PEPPOL-COMMON-R040, PEPPOL-COMMON-R041, PEPPOL-COMMON-R042, PEPPOL-COMMON-R043, PEPPOL-COMMON-R044, PEPPOL-COMMON-R045, PEPPOL-COMMON-R046, PEPPOL-COMMON-R047, PEPPOL-COMMON-R049, PEPPOL-COMMON-R050, PEPPOL-COMMON-R052, PEPPOL-COMMON-R053, PEPPOL-COMMON-R054, PEPPOL-COMMON-R055, PEPPOL-COMMON-R056-1, PEPPOL-COMMON-R056-2, PEPPOL-COMMON-R057
+   * @rules BR-CO-26, DE-R-030, PEPPOL-COMMON-R040, PEPPOL-COMMON-R041, PEPPOL-COMMON-R042, PEPPOL-COMMON-R043, PEPPOL-COMMON-R044, PEPPOL-COMMON-R045, PEPPOL-COMMON-R046, PEPPOL-COMMON-R047, PEPPOL-COMMON-R049, PEPPOL-COMMON-R050, PEPPOL-COMMON-R052, PEPPOL-COMMON-R053, PEPPOL-COMMON-R054, PEPPOL-COMMON-R055, PEPPOL-COMMON-R056-1, PEPPOL-COMMON-R056-2, PEPPOL-COMMON-R057, PEPPOL-COMMON-R058, PEPPOL-COMMON-R059
    * @codelist schemeID: ICD https://docs.peppol.eu/poacc/billing/3.0/codelist/ICD/
    * @codelist schemeID: SEPA https://docs.peppol.eu/poacc/billing/3.0/codelist/SEPA/
    * @rules schemeID: BR-CL-10, DK-R-013
@@ -6033,6 +6104,7 @@ export interface UncheckedPartyIdentification {
  * Parser output for {@link PartyName}: every property is optional and codes are plain strings,
  * because nothing has been validated yet.
  *
+ * @rules PEPPOL-EN16931-R188, PEPPOL-EN16931-R256, PEPPOL-EN16931-R193, PEPPOL-EN16931-R261, PEPPOL-EN16931-R183, PEPPOL-EN16931-R239
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PartyName/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PartyName/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-PayeeParty/cac-PartyName/
@@ -6077,7 +6149,7 @@ export interface UncheckedPartyName {
  * Parser output for {@link Address}: every property is optional and codes are plain strings,
  * because nothing has been validated yet.
  *
- * @rules BR-08, BR-10, BR-19
+ * @rules BR-08, PEPPOL-EN16931-R156, PEPPOL-EN16931-R225, BR-10, PEPPOL-EN16931-R146, PEPPOL-EN16931-R215, BR-19, PEPPOL-EN16931-R197, PEPPOL-EN16931-R265
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PostalAddress/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PostalAddress/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PostalAddress/
@@ -6194,6 +6266,7 @@ export interface UncheckedAddress {
    * COUNTRY.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R158, PEPPOL-EN16931-R227, PEPPOL-EN16931-R148, PEPPOL-EN16931-R217, PEPPOL-EN16931-R199, PEPPOL-EN16931-R267, PEPPOL-EN16931-R181, PEPPOL-EN16931-R237
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PostalAddress/cac-Country/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PostalAddress/cac-Country/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PostalAddress/cac-Country/
@@ -6230,6 +6303,7 @@ export interface UncheckedAddressLine {
    * the main line.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R157, PEPPOL-EN16931-R226, PEPPOL-EN16931-R147, PEPPOL-EN16931-R216, PEPPOL-EN16931-R198, PEPPOL-EN16931-R266, PEPPOL-EN16931-R180, PEPPOL-EN16931-R236
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PostalAddress/cac-AddressLine/cbc-Line/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PostalAddress/cac-AddressLine/cbc-Line/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PostalAddress/cac-AddressLine/cbc-Line/
@@ -6248,6 +6322,7 @@ export interface UncheckedAddressLine {
  * Parser output for {@link Country}: every property is optional and codes are plain strings,
  * because nothing has been validated yet.
  *
+ * @rules PEPPOL-EN16931-R158, PEPPOL-EN16931-R227, PEPPOL-EN16931-R148, PEPPOL-EN16931-R217, PEPPOL-EN16931-R199, PEPPOL-EN16931-R267, PEPPOL-EN16931-R181, PEPPOL-EN16931-R237
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PostalAddress/cac-Country/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PostalAddress/cac-Country/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PostalAddress/cac-Country/
@@ -6266,7 +6341,7 @@ export interface UncheckedCountry {
    *
    * @cardinality 1..1
    * @codelist ISO3166 https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO3166/
-   * @rules BR-09, BR-CL-14, BR-11, BR-20, BR-57, BR-IC-12
+   * @rules BR-09, BR-CL-14, PEPPOL-EN16931-R159, PEPPOL-EN16931-R228, BR-11, PEPPOL-EN16931-R149, PEPPOL-EN16931-R218, BR-20, PEPPOL-EN16931-R200, PEPPOL-EN16931-R268, BR-57, BR-IC-12, PEPPOL-EN16931-R182, PEPPOL-EN16931-R238
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PostalAddress/cac-Country/cbc-IdentificationCode/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PostalAddress/cac-Country/cbc-IdentificationCode/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PostalAddress/cac-Country/cbc-IdentificationCode/
@@ -6285,6 +6360,7 @@ export interface UncheckedCountry {
  * Parser output for {@link PartyTaxScheme}: every property is optional and codes are plain strings,
  * because nothing has been validated yet.
  *
+ * @rules PEPPOL-EN16931-R194, PEPPOL-EN16931-R262
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PartyTaxScheme/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PartyTaxScheme/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PartyTaxScheme/
@@ -6304,7 +6380,7 @@ export interface UncheckedPartyTaxScheme {
    * identifier (BT-30) and/or the Seller VAT identifier (BT-31) shall be present
    *
    * @cardinality 1..1
-   * @rules BR-CO-09, BR-CO-26, BR-S-02, BR-S-03, BR-S-04, BR-Z-02, BR-Z-03, BR-Z-04, BR-E-02, BR-E-03, BR-E-04, BR-AE-02, BR-AE-03, BR-AE-04, BR-IC-02, BR-IC-03, BR-IC-04, BR-G-02, BR-G-03, BR-G-04, BR-O-02, BR-O-03, BR-O-04, IT-R-001, NO-R-001, NO-R-002, SE-R-001, SE-R-002, SE-R-005, PEPPOL-COMMON-R040, PEPPOL-COMMON-R041, PEPPOL-COMMON-R042, PEPPOL-COMMON-R043, PEPPOL-COMMON-R044, PEPPOL-COMMON-R045, PEPPOL-COMMON-R046, PEPPOL-COMMON-R047, PEPPOL-COMMON-R049, PEPPOL-COMMON-R050, PEPPOL-COMMON-R052, PEPPOL-COMMON-R053, PEPPOL-COMMON-R054, PEPPOL-COMMON-R055, PEPPOL-COMMON-R056-1, PEPPOL-COMMON-R056-2, PEPPOL-COMMON-R057, BR-56
+   * @rules BR-CO-09, BR-CO-26, BR-S-02, BR-S-03, BR-S-04, BR-Z-02, BR-Z-03, BR-Z-04, BR-E-02, BR-E-03, BR-E-04, BR-AE-02, BR-AE-03, BR-AE-04, BR-IC-02, BR-IC-03, BR-IC-04, BR-G-02, BR-G-03, BR-G-04, BR-O-02, BR-O-03, BR-O-04, IT-R-001, NO-R-001, NO-R-002, SE-R-001, SE-R-002, SE-R-005, PEPPOL-COMMON-R040, PEPPOL-COMMON-R041, PEPPOL-COMMON-R042, PEPPOL-COMMON-R043, PEPPOL-COMMON-R044, PEPPOL-COMMON-R045, PEPPOL-COMMON-R046, PEPPOL-COMMON-R047, PEPPOL-COMMON-R049, PEPPOL-COMMON-R050, PEPPOL-COMMON-R052, PEPPOL-COMMON-R053, PEPPOL-COMMON-R054, PEPPOL-COMMON-R055, PEPPOL-COMMON-R056-1, PEPPOL-COMMON-R056-2, PEPPOL-COMMON-R057, PEPPOL-COMMON-R058, PEPPOL-COMMON-R059, PEPPOL-EN16931-R155, PEPPOL-EN16931-R224, PEPPOL-EN16931-R145, PEPPOL-EN16931-R214, BR-56, PEPPOL-EN16931-R196, PEPPOL-EN16931-R264
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PartyTaxScheme/cbc-CompanyID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PartyTaxScheme/cbc-CompanyID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PartyTaxScheme/cbc-CompanyID/
@@ -6333,6 +6409,7 @@ export interface UncheckedPartyTaxScheme {
  * Parser output for {@link TaxScheme}: every property is optional and codes are plain strings,
  * because nothing has been validated yet.
  *
+ * @rules PEPPOL-EN16931-R163, PEPPOL-EN16931-R232, PEPPOL-EN16931-R201, PEPPOL-EN16931-R269, PEPPOL-EN16931-R171, PEPPOL-EN16931-R243
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PartyTaxScheme/cac-TaxScheme/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PartyTaxScheme/cac-TaxScheme/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PartyTaxScheme/cac-TaxScheme/
@@ -6355,6 +6432,7 @@ export interface UncheckedTaxScheme {
    *
    * @cardinality 1..1
    * @default VAT
+   * @rules PEPPOL-EN16931-R154, PEPPOL-EN16931-R223, PEPPOL-EN16931-R144, PEPPOL-EN16931-R213, PEPPOL-EN16931-R195, PEPPOL-EN16931-R263, PEPPOL-EN16931-R164, PEPPOL-EN16931-R233, PEPPOL-EN16931-R202, PEPPOL-EN16931-R270, PEPPOL-EN16931-R172, PEPPOL-EN16931-R244
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PartyTaxScheme/cac-TaxScheme/cbc-ID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PartyTaxScheme/cac-TaxScheme/cbc-ID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PartyTaxScheme/cac-TaxScheme/cbc-ID/
@@ -6377,6 +6455,7 @@ export interface UncheckedTaxScheme {
  * Parser output for {@link SupplierPartyLegalEntity}: every property is optional and codes are
  * plain strings, because nothing has been validated yet.
  *
+ * @rules PEPPOL-EN16931-R152, PEPPOL-EN16931-R221
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PartyLegalEntity/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingSupplierParty/cac-Party/cac-PartyLegalEntity/
  */
@@ -6388,7 +6467,7 @@ export interface UncheckedSupplierPartyLegalEntity {
    * entities or as a Taxable person or otherwise trades as a person or persons.
    *
    * @cardinality 1..1
-   * @rules BR-06
+   * @rules BR-06, PEPPOL-EN16931-R153, PEPPOL-EN16931-R222
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingSupplierParty/cac-Party/cac-PartyLegalEntity/cbc-RegistrationName/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingSupplierParty/cac-Party/cac-PartyLegalEntity/cbc-RegistrationName/
    */
@@ -6486,6 +6565,7 @@ export interface UncheckedContact {
  * Parser output for {@link AccountingCustomerParty}: every property is optional and codes are plain
  * strings, because nothing has been validated yet.
  *
+ * @rules PEPPOL-EN16931-R140, PEPPOL-EN16931-R209
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingCustomerParty/
  */
@@ -6494,6 +6574,7 @@ export interface UncheckedAccountingCustomerParty {
    * PARTY.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R141, PEPPOL-EN16931-R210
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingCustomerParty/cac-Party/
    */
@@ -6506,6 +6587,7 @@ export interface UncheckedAccountingCustomerParty {
  * Parser output for {@link CustomerParty}: every property is optional and codes are plain strings,
  * because nothing has been validated yet.
  *
+ * @rules PEPPOL-EN16931-R141, PEPPOL-EN16931-R210
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingCustomerParty/cac-Party/
  */
@@ -6519,7 +6601,7 @@ export interface UncheckedCustomerParty {
    * identification scheme identifier of the Buyer electronic address.
    *
    * @cardinality 1..1
-   * @rules BR-63, BR-CL-25, PEPPOL-EN16931-R010, PEPPOL-COMMON-R040, PEPPOL-COMMON-R041, PEPPOL-COMMON-R042, PEPPOL-COMMON-R043, PEPPOL-COMMON-R044, PEPPOL-COMMON-R045, PEPPOL-COMMON-R046, PEPPOL-COMMON-R047, PEPPOL-COMMON-R049, PEPPOL-COMMON-R050, PEPPOL-COMMON-R052, PEPPOL-COMMON-R053, PEPPOL-COMMON-R054, PEPPOL-COMMON-R055, PEPPOL-COMMON-R056-1, PEPPOL-COMMON-R056-2, PEPPOL-COMMON-R057, PEPPOL-EN16931-CL008
+   * @rules BR-63, BR-CL-25, PEPPOL-EN16931-R010, PEPPOL-COMMON-R040, PEPPOL-COMMON-R041, PEPPOL-COMMON-R042, PEPPOL-COMMON-R043, PEPPOL-COMMON-R044, PEPPOL-COMMON-R045, PEPPOL-COMMON-R046, PEPPOL-COMMON-R047, PEPPOL-COMMON-R049, PEPPOL-COMMON-R050, PEPPOL-COMMON-R052, PEPPOL-COMMON-R053, PEPPOL-COMMON-R054, PEPPOL-COMMON-R055, PEPPOL-COMMON-R056-1, PEPPOL-COMMON-R056-2, PEPPOL-COMMON-R057, PEPPOL-COMMON-R058, PEPPOL-COMMON-R059, PEPPOL-EN16931-CL008, PEPPOL-EN16931-R150, PEPPOL-EN16931-R219
    * @codelist schemeID: eas https://docs.peppol.eu/poacc/billing/3.0/codelist/eas/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cbc-EndpointID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingCustomerParty/cac-Party/cbc-EndpointID/
@@ -6548,7 +6630,7 @@ export interface UncheckedCustomerParty {
    * Sufficient components of the address are to be filled to comply with legal requirements.
    *
    * @cardinality 1..1
-   * @rules BR-10
+   * @rules BR-10, PEPPOL-EN16931-R146, PEPPOL-EN16931-R215
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PostalAddress/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingCustomerParty/cac-Party/cac-PostalAddress/
    */
@@ -6565,6 +6647,7 @@ export interface UncheckedCustomerParty {
    * PARTY LEGAL ENTITY.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R142, PEPPOL-EN16931-R211
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PartyLegalEntity/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingCustomerParty/cac-Party/cac-PartyLegalEntity/
    */
@@ -6587,6 +6670,7 @@ export interface UncheckedCustomerParty {
  * Parser output for {@link CustomerPartyLegalEntity}: every property is optional and codes are
  * plain strings, because nothing has been validated yet.
  *
+ * @rules PEPPOL-EN16931-R142, PEPPOL-EN16931-R211
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PartyLegalEntity/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingCustomerParty/cac-Party/cac-PartyLegalEntity/
  */
@@ -6597,7 +6681,7 @@ export interface UncheckedCustomerPartyLegalEntity {
    * The full name of the Buyer.
    *
    * @cardinality 1..1
-   * @rules BR-07
+   * @rules BR-07, PEPPOL-EN16931-R143, PEPPOL-EN16931-R212
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AccountingCustomerParty/cac-Party/cac-PartyLegalEntity/cbc-RegistrationName/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingCustomerParty/cac-Party/cac-PartyLegalEntity/cbc-RegistrationName/
    */
@@ -6645,6 +6729,7 @@ export interface UncheckedPayeeParty {
    * PARTY NAME.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R188, PEPPOL-EN16931-R256
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-PayeeParty/cac-PartyName/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-PayeeParty/cac-PartyName/
    */
@@ -6679,7 +6764,7 @@ export interface UncheckedPayeePartyLegalEntity {
    * The identification scheme identifier of the Payee legal registration identifier.
    *
    * @cardinality 1..1
-   * @rules BR-CL-11
+   * @rules BR-CL-11, PEPPOL-EN16931-R187, PEPPOL-EN16931-R255
    * @codelist schemeID: ICD https://docs.peppol.eu/poacc/billing/3.0/codelist/ICD/
    * @rules schemeID: BR-CL-10
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-PayeeParty/cac-PartyLegalEntity/cbc-CompanyID/
@@ -6704,6 +6789,7 @@ export interface UncheckedTaxRepresentativeParty {
    * PARTY NAME.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R193, PEPPOL-EN16931-R261
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PartyName/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-TaxRepresentativeParty/cac-PartyName/
    */
@@ -6716,7 +6802,7 @@ export interface UncheckedTaxRepresentativeParty {
    * legal requirements.
    *
    * @cardinality 1..1
-   * @rules BR-19
+   * @rules BR-19, PEPPOL-EN16931-R197, PEPPOL-EN16931-R265
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PostalAddress/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-TaxRepresentativeParty/cac-PostalAddress/
    */
@@ -6725,6 +6811,7 @@ export interface UncheckedTaxRepresentativeParty {
    * PARTY VAT IDENTIFIER.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R194, PEPPOL-EN16931-R262
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxRepresentativeParty/cac-PartyTaxScheme/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-TaxRepresentativeParty/cac-PartyTaxScheme/
    */
@@ -6824,6 +6911,7 @@ export interface UncheckedDeliveryParty {
    * PARTY NAME.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R183, PEPPOL-EN16931-R239
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-Delivery/cac-DeliveryParty/cac-PartyName/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-Delivery/cac-DeliveryParty/cac-PartyName/
    */
@@ -6897,7 +6985,7 @@ export interface UncheckedPayeeFinancialAccount {
    * payment should be made. Such as IBAN or BBAN.
    *
    * @cardinality 1..1
-   * @rules BR-50, BR-61
+   * @rules BR-50, BR-61, PEPPOL-EN16931-R190, PEPPOL-EN16931-R258
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-PaymentMeans/cac-PayeeFinancialAccount/cbc-ID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-PaymentMeans/cac-PayeeFinancialAccount/cbc-ID/
    */
@@ -6940,6 +7028,7 @@ export interface UncheckedFinancialInstitutionBranch {
    * BIC or a national clearing code where required. No identification scheme Identifier to be used.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R189, PEPPOL-EN16931-R257
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-PaymentMeans/cac-PayeeFinancialAccount/cac-FinancialInstitutionBranch/cbc-ID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-PaymentMeans/cac-PayeeFinancialAccount/cac-FinancialInstitutionBranch/cbc-ID/
    */
@@ -6997,7 +7086,7 @@ export interface UncheckedPayerFinancialAccount {
    * The account to be debited by the direct debit.
    *
    * @cardinality 1..1
-   * @rules DE-R-031
+   * @rules DE-R-031, PEPPOL-EN16931-R191, PEPPOL-EN16931-R259
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-PaymentMeans/cac-PaymentMandate/cac-PayerFinancialAccount/cbc-ID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-PaymentMeans/cac-PaymentMandate/cac-PayerFinancialAccount/cbc-ID/
    */
@@ -7022,7 +7111,7 @@ export interface UncheckedPaymentTerms {
    * either the Payment due date (BT-9) or the Payment terms (BT-20) shall be present.
    *
    * @cardinality 1..1
-   * @rules BR-CO-25, DE-R-018
+   * @rules DE-R-018, PEPPOL-EN16931-R260, PEPPOL-EN16931-R192
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-PaymentTerms/cbc-Note/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-PaymentTerms/cbc-Note/
    */
@@ -7131,6 +7220,7 @@ export interface UncheckedAllowanceCharge {
    * TAX CATEGORY.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R162, PEPPOL-EN16931-R231
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AllowanceCharge/cac-TaxCategory/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AllowanceCharge/cac-TaxCategory/
    */
@@ -7143,6 +7233,7 @@ export interface UncheckedAllowanceCharge {
  * Parser output for {@link AllowanceChargeTaxCategory}: every property is optional and codes are
  * plain strings, because nothing has been validated yet.
  *
+ * @rules PEPPOL-EN16931-R162, PEPPOL-EN16931-R231
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AllowanceCharge/cac-TaxCategory/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AllowanceCharge/cac-TaxCategory/
  */
@@ -7154,7 +7245,7 @@ export interface UncheckedAllowanceChargeTaxCategory {
    *
    * @cardinality 1..1
    * @codelist UNCL5305 https://docs.peppol.eu/poacc/billing/3.0/codelist/UNCL5305/
-   * @rules BR-32, BR-37, BR-O-13, BR-O-14, BR-CL-17, DE-R-016
+   * @rules BR-32, BR-37, BR-O-13, BR-O-14, BR-CL-17, DE-R-016, PEPPOL-EN16931-R165, PEPPOL-EN16931-R234
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AllowanceCharge/cac-TaxCategory/cbc-ID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AllowanceCharge/cac-TaxCategory/cbc-ID/
    */
@@ -7174,6 +7265,7 @@ export interface UncheckedAllowanceChargeTaxCategory {
    * TAX SCHEME.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R163, PEPPOL-EN16931-R232
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-AllowanceCharge/cac-TaxCategory/cac-TaxScheme/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AllowanceCharge/cac-TaxCategory/cac-TaxScheme/
    */
@@ -7248,7 +7340,7 @@ export interface UncheckedTaxSubtotal {
    * Attribute `currencyID`: Mandatory attribute. Use BT-5
    *
    * @cardinality 1..1
-   * @rules BR-45, BR-S-08, BR-Z-08, BR-E-08, BR-AE-08, BR-IC-08, BR-G-08, BR-O-08, BR-DEC-19, UBL-DT-01, BR-CL-03
+   * @rules BR-45, BR-S-08, BR-Z-08, BR-E-08, BR-AE-08, BR-IC-08, BR-G-08, BR-O-08, BR-DEC-19, UBL-DT-01, BR-CL-03, PEPPOL-EN16931-R204, PEPPOL-EN16931-R272
    * @codelist currencyID: ISO4217 https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO4217/
    * @rules currencyID: PEPPOL-EN16931-CL007, PEPPOL-EN16931-R051
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxTotal/cac-TaxSubtotal/cbc-TaxableAmount/
@@ -7297,7 +7389,7 @@ export interface UncheckedTaxSubtotalTaxCategory {
    *
    * @cardinality 1..1
    * @codelist UNCL5305 https://docs.peppol.eu/poacc/billing/3.0/codelist/UNCL5305/
-   * @rules BR-47, BR-S-01, BR-Z-01, BR-E-01, BR-AE-01, BR-IC-01, BR-G-01, BR-O-10, BR-CL-17
+   * @rules BR-47, BR-S-01, BR-Z-01, BR-E-01, BR-AE-01, BR-IC-01, BR-G-01, BR-O-10, BR-CL-17, PEPPOL-EN16931-R203, PEPPOL-EN16931-R271
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxTotal/cac-TaxSubtotal/cac-TaxCategory/cbc-ID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-TaxTotal/cac-TaxSubtotal/cac-TaxCategory/cbc-ID/
    */
@@ -7341,6 +7433,7 @@ export interface UncheckedTaxSubtotalTaxCategory {
    * TAX SCHEME.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R201, PEPPOL-EN16931-R269
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-TaxTotal/cac-TaxSubtotal/cac-TaxCategory/cac-TaxScheme/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-TaxTotal/cac-TaxSubtotal/cac-TaxCategory/cac-TaxScheme/
    */
@@ -7367,7 +7460,7 @@ export interface UncheckedLegalMonetaryTotal {
    * Attribute `currencyID`: Mandatory attribute. Use BT-5
    *
    * @cardinality 1..1
-   * @rules BR-12, BR-CO-10, BR-DEC-09, UBL-DT-01, BR-CL-03
+   * @rules BR-12, BR-CO-10, BR-DEC-09, UBL-DT-01, BR-CL-03, PEPPOL-EN16931-R184, PEPPOL-EN16931-R252
    * @codelist currencyID: ISO4217 https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO4217/
    * @rules currencyID: PEPPOL-EN16931-CL007, PEPPOL-EN16931-R051
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-LegalMonetaryTotal/cbc-LineExtensionAmount/
@@ -7382,7 +7475,7 @@ export interface UncheckedLegalMonetaryTotal {
    * Attribute `currencyID`: Mandatory attribute. Use BT-5
    *
    * @cardinality 1..1
-   * @rules BR-13, BR-CO-13, BR-DEC-12, UBL-DT-01, BR-CL-03
+   * @rules BR-13, BR-CO-13, BR-DEC-12, UBL-DT-01, BR-CL-03, PEPPOL-EN16931-R185, PEPPOL-EN16931-R253
    * @codelist currencyID: ISO4217 https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO4217/
    * @rules currencyID: PEPPOL-EN16931-CL007, PEPPOL-EN16931-R051
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-LegalMonetaryTotal/cbc-TaxExclusiveAmount/
@@ -7397,7 +7490,7 @@ export interface UncheckedLegalMonetaryTotal {
    * Attribute `currencyID`: Mandatory attribute. Use BT-5
    *
    * @cardinality 1..1
-   * @rules BR-14, BR-CO-15, BR-DEC-14, UBL-DT-01, BR-CL-03
+   * @rules BR-14, BR-CO-15, BR-DEC-14, UBL-DT-01, BR-CL-03, PEPPOL-EN16931-R186, PEPPOL-EN16931-R254
    * @codelist currencyID: ISO4217 https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO4217/
    * @rules currencyID: PEPPOL-EN16931-CL007, PEPPOL-EN16931-R051
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-LegalMonetaryTotal/cbc-TaxInclusiveAmount/
@@ -7573,6 +7666,7 @@ export interface UncheckedDocumentReference {
    *
    * @cardinality 1..1
    * @default 130
+   * @rules PEPPOL-EN16931-R240, PEPPOL-EN16931-R167
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-InvoiceLine/cac-DocumentReference/cbc-DocumentTypeCode/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-DocumentReference/cbc-DocumentTypeCode/
    */
@@ -7682,6 +7776,7 @@ export interface UncheckedLineAllowanceCharge {
  * Parser output for {@link Item}: every property is optional and codes are plain strings, because
  * nothing has been validated yet.
  *
+ * @rules PEPPOL-EN16931-R168
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-InvoiceLine/cac-Item/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Item/
  */
@@ -7703,7 +7798,7 @@ export interface UncheckedItem {
    * A name for an item.
    *
    * @cardinality 1..1
-   * @rules BR-25
+   * @rules BR-25, PEPPOL-EN16931-R176, PEPPOL-EN16931-R248
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-InvoiceLine/cac-Item/cbc-Name/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Item/cbc-Name/
    */
@@ -7755,6 +7850,7 @@ export interface UncheckedItem {
    * services invoiced on the Invoice line.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R170, PEPPOL-EN16931-R242
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-InvoiceLine/cac-Item/cac-ClassifiedTaxCategory/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Item/cac-ClassifiedTaxCategory/
    */
@@ -7860,7 +7956,7 @@ export interface UncheckedOriginCountry {
    *
    * @cardinality 1..1
    * @codelist ISO3166 https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO3166/
-   * @rules BR-CL-15
+   * @rules BR-CL-15, PEPPOL-EN16931-R175, PEPPOL-EN16931-R247
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-InvoiceLine/cac-Item/cac-OriginCountry/cbc-IdentificationCode/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Item/cac-OriginCountry/cbc-IdentificationCode/
    */
@@ -7889,7 +7985,7 @@ export interface UncheckedCommodityClassification {
    * identifier): The identification scheme version identifier of the Item classification identifier
    *
    * @cardinality 1..1
-   * @rules BR-65
+   * @rules BR-65, PEPPOL-EN16931-R174, PEPPOL-EN16931-R246
    * @codelist listID: UNCL7143 https://docs.peppol.eu/poacc/billing/3.0/codelist/UNCL7143/
    * @rules listID: BR-CL-13
    * @rules listVersionID: DK-R-003
@@ -7908,6 +8004,7 @@ export interface UncheckedCommodityClassification {
  * Parser output for {@link ClassifiedTaxCategory}: every property is optional and codes are plain
  * strings, because nothing has been validated yet.
  *
+ * @rules PEPPOL-EN16931-R170, PEPPOL-EN16931-R242
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-InvoiceLine/cac-Item/cac-ClassifiedTaxCategory/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Item/cac-ClassifiedTaxCategory/
  */
@@ -7919,7 +8016,7 @@ export interface UncheckedClassifiedTaxCategory {
    *
    * @cardinality 1..1
    * @codelist UNCL5305 https://docs.peppol.eu/poacc/billing/3.0/codelist/UNCL5305/
-   * @rules BR-CO-04, BR-O-12, BR-CL-18
+   * @rules BR-CO-04, BR-O-12, BR-CL-18, PEPPOL-EN16931-R173, PEPPOL-EN16931-R245
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-InvoiceLine/cac-Item/cac-ClassifiedTaxCategory/cbc-ID/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Item/cac-ClassifiedTaxCategory/cbc-ID/
    */
@@ -7939,6 +8036,7 @@ export interface UncheckedClassifiedTaxCategory {
    * TAX SCHEME.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R171, PEPPOL-EN16931-R243
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-InvoiceLine/cac-Item/cac-ClassifiedTaxCategory/cac-TaxScheme/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Item/cac-ClassifiedTaxCategory/cac-TaxScheme/
    */
@@ -7975,7 +8073,7 @@ export interface UncheckedAdditionalItemProperty {
    * The value of the attribute or property of the item.
    *
    * @cardinality 1..1
-   * @rules BR-54
+   * @rules BR-54, PEPPOL-EN16931-R169, PEPPOL-EN16931-R241
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-InvoiceLine/cac-Item/cac-AdditionalItemProperty/cbc-Value/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Item/cac-AdditionalItemProperty/cbc-Value/
    */
@@ -7991,6 +8089,7 @@ export interface UncheckedAdditionalItemProperty {
  * Parser output for {@link Price}: every property is optional and codes are plain strings, because
  * nothing has been validated yet.
  *
+ * @rules PEPPOL-EN16931-R177, PEPPOL-EN16931-R249
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-InvoiceLine/cac-Price/
  * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Price/
  */

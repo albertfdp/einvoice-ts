@@ -854,11 +854,11 @@ describe('the pinned CEN Schematron', () => {
     ]);
   });
 
-  it('splits the 53 UBL-SR asserts: 46 in the tables, 12 in the validator, five of them in both', () => {
+  it('splits the 54 UBL-SR asserts: 47 in the tables, 12 in the validator, five of them in both', () => {
     const tabled = new Set(tables.srRules.map((rule) => rule.id));
 
-    expect(tabled.size).toBe(46);
-    expect(tables.srRules).toHaveLength(54);
+    expect(tabled.size).toBe(47);
+    expect(tables.srRules).toHaveLength(55);
     expect(tables.srBespoke).toHaveLength(12);
     expect(tables.srBespoke.filter((id) => tabled.has(id))).toEqual([
       'UBL-SR-12',
@@ -995,12 +995,11 @@ describe('requireDeclaredSegments', () => {
     expect(declarations.get('ext')).toEqual(new Set());
   });
 
-  it('refuses a segment its namespace does not declare, unless a quirk records it as unreachable', () => {
+  it('refuses a segment its namespace does not declare', () => {
     const declared =
       '<assert id="UBL-CR-900" flag="warning" test="not(cac:Price/cbc:PriceAmount)">[UBL-CR-900]-x</assert>';
     const misnamed =
       '<assert id="UBL-CR-901" flag="warning" test="not(cac:Price/cac:PriceAmount)">[UBL-CR-901]-x</assert>';
-    const unreachable = `<assert id="UBL-CR-674" flag="warning" test="${SEGMENT_QUIRKS['UBL-CR-674']!.test}">[UBL-CR-674]-x</assert>`;
 
     expect(() => {
       requireDeclaredSegments(tablesOf(declared), declarations);
@@ -1010,9 +1009,6 @@ describe('requireDeclaredSegments', () => {
     }).toThrow(
       'The pinned UBL 2.1 schemas do not declare UBL-CR-901 `cac:PriceAmount` in that namespace.',
     );
-    expect(() => {
-      requireDeclaredSegments(tablesOf(unreachable), declarations);
-    }).not.toThrow();
   });
 
   it('corrects the prefixes upstream got wrong, and fails when the upstream test changes', () => {
@@ -1030,7 +1026,7 @@ describe('requireDeclaredSegments', () => {
     );
   });
 
-  it('holds for every segment of the pinned tables, with the three quirks recorded', () => {
+  it('holds for every segment of the pinned tables, with the two quirks recorded', () => {
     const tables = buildStructuralTables(readSchematron('cen'));
     const last = (id: string): (string | undefined)[] =>
       [...tables.crElements, ...tables.crAttributes]
@@ -1043,9 +1039,9 @@ describe('requireDeclaredSegments', () => {
         readUblDeclarations((path) => readSpecFile('ubl-2.1', path)),
       );
     }).not.toThrow();
-    expect(Object.keys(SEGMENT_QUIRKS)).toEqual(['UBL-CR-629', 'UBL-CR-630', 'UBL-CR-674']);
+    expect(Object.keys(SEGMENT_QUIRKS)).toEqual(['UBL-CR-629', 'UBL-CR-630']);
     expect(last('UBL-CR-629')).toEqual(['cac:ValidityPeriod', 'cac:ValidityPeriod']);
     expect(last('UBL-CR-630')).toEqual(['cac:PriceList', 'cac:PriceList']);
-    expect(last('UBL-CR-674')).toEqual(['cbc:PrimaryAccountNumber']);
+    expect(last('UBL-CR-674')).toEqual(['cbc:PrimaryAccountNumberID']);
   });
 });

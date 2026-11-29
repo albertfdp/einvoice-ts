@@ -1,10 +1,10 @@
-<!-- AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@f90a3914dde62b7ccb680e6442261fb5db79a8e5 (3.0.21) by scripts/codegen/generate-docs.ts — do not edit. -->
+<!-- AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@c4277579a9a73398e92e098405a6dd8c6e3f4a6d (3.0.22) by scripts/codegen/generate-docs.ts — do not edit. -->
 <!-- Source: structure/codelist/ISO4217_2015.xml. -->
 <!-- Licence: code lists of Peppol BIS Billing 3.0 (OpenPeppol AISBL); see NOTICE. -->
 
 # ISO 4217 Currency codes
 
-`ISO4217`, version 2018-01-01, published by ISO: 179 codes. [Specification page](https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO4217/).
+`ISO4217`, version 2018-01-01, published by ISO: 178 codes. [Specification page](https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO4217/).
 
 ```ts
 import { CURRENCY_CODES, currencyCodeList, isCurrencyCode } from '@einvoice-ts/core/codelists/currency';
@@ -22,7 +22,6 @@ narrows a string to it and `currencyCodeList` is the list as data. `@einvoice-ts
 | `AFN` | Afghani |
 | `ALL` | Lek |
 | `AMD` | Armenian Dram |
-| `ANG` | Netherlands Antillean Guilder |
 | `AOA` | Kwanza |
 | `ARS` | Argentine Peso |
 | `AUD` | Australian Dollar |
@@ -31,7 +30,6 @@ narrows a string to it and `currencyCodeList` is the list as data. `@einvoice-ts
 | `BAM` | Convertible Mark |
 | `BBD` | Barbados Dollar |
 | `BDT` | Taka |
-| `BGN` | Bulgarian Lev |
 | `BHD` | Bahraini Dinar |
 | `BIF` | Burundi Franc |
 | `BMD` | Bermudian Dollar |
@@ -51,6 +49,7 @@ narrows a string to it and `currencyCodeList` is the list as data. `@einvoice-ts
 | `CHW` | WIR Franc |
 | `CLF` | Unidad de Fomento |
 | `CLP` | Chilean Peso |
+| `CNH` | Renminbi (offshore) |
 | `CNY` | Yuan Renminbi |
 | `COP` | Colombian Peso |
 | `COU` | Unidad de Valor Real |
@@ -183,6 +182,7 @@ narrows a string to it and `currencyCodeList` is the list as data. `@einvoice-ts
 | `XBC` | Bond Markets Unit European Unit of Account 9 (E.U.A.-9) |
 | `XBD` | Bond Markets Unit European Unit of Account 17 (E.U.A.-17) |
 | `XCD` | East Caribbean Dollar |
+| `XCG` | Caribbean guilder |
 | `XDR` | SDR (Special Drawing Right) |
 | `XOF` | CFA Franc BCEAO |
 | `XPD` | Palladium |
@@ -191,11 +191,10 @@ narrows a string to it and `currencyCodeList` is the list as data. `@einvoice-ts
 | `XSU` | Sucre |
 | `XTS` | Codes specifically reserved for testing purposes |
 | `XUA` | ADB Unit of Account |
+| `XXX` | The codes assigned for transactions where no currency is involved |
 | `YER` | Yemeni Rial |
 | `ZAR` | Rand |
 | `ZMW` | Zambian Kwacha |
 | `ZWG` | Zimbabwe Gold |
-| `XXX` | The codes assigned for transactions where no currency is involved |
-| `CNH` | Renminbi (offshore) |
 
 :::

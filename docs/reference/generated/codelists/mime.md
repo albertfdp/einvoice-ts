@@ -1,4 +1,4 @@
-<!-- AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@f90a3914dde62b7ccb680e6442261fb5db79a8e5 (3.0.21) by scripts/codegen/generate-docs.ts — do not edit. -->
+<!-- AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@c4277579a9a73398e92e098405a6dd8c6e3f4a6d (3.0.22) by scripts/codegen/generate-docs.ts — do not edit. -->
 <!-- Source: structure/codelist/MimeCode.xml. -->
 <!-- Licence: code lists of Peppol BIS Billing 3.0 (OpenPeppol AISBL); see NOTICE. -->
 
@@ -18,11 +18,11 @@ narrows a string to it and `mimeCodeList` is the list as data. `@einvoice-ts/cor
 
 | Code | Name |
 | --- | --- |
-| `text/csv` | text/csv |
 | `application/pdf` | application/pdf |
-| `image/png` | image/png |
-| `image/jpeg` | image/jpeg |
-| `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` | application/vnd.openxmlformats-officedocument.spreadsheetml.sheet |
 | `application/vnd.oasis.opendocument.spreadsheet` | application/vnd.oasis.opendocument.spreadsheet |
+| `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` | application/vnd.openxmlformats-officedocument.spreadsheetml.sheet |
+| `image/jpeg` | image/jpeg |
+| `image/png` | image/png |
+| `text/csv` | text/csv |
 
 :::

@@ -16,7 +16,7 @@ const pending = testSets.filter((set) => !covered.includes(set));
 
 describe('official testSets', () => {
   it('loads both corpora', () => {
-    expect(testSets.filter((set) => set.name.startsWith('peppol-bis/'))).toHaveLength(153);
+    expect(testSets.filter((set) => set.name.startsWith('peppol-bis/'))).toHaveLength(159);
     expect(testSets.filter((set) => set.name.startsWith('en16931/'))).toHaveLength(277);
     expect(testSets.every((set) => set.tests.length > 0)).toBe(true);
   });

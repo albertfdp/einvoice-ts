@@ -2,6 +2,8 @@ import { SPEC_VERSIONS } from '@einvoice-ts/core';
 import * as validator from '@einvoice-ts/validator';
 import { describe, expect, it } from 'vitest';
 
+import { SPEC_VERSIONS as PINNED, readSpecFile } from '../../../scripts/lib/spec-files.ts';
+
 describe('@einvoice-ts/validator', () => {
   it('exports its package name', () => {
     expect(validator.PACKAGE_NAME).toBe('@einvoice-ts/validator');
@@ -48,6 +50,8 @@ describe('@einvoice-ts/validator', () => {
       'dkPNumber',
       'dkSeNumber',
       'gln',
+      'luMatricule',
+      'luVat',
       'luhnSe',
       'mod11',
       'mod97Be',
@@ -58,12 +62,22 @@ describe('@einvoice-ts/validator', () => {
     ]);
   });
 
+  it('names the versions of the pinned artefacts, so a re-pin has to move them', () => {
+    const declared = /Schematron version ([\d.]+)/.exec(
+      readSpecFile('peppol-bis', 'rules/sch/CEN-EN16931-UBL.sch'),
+    )?.[1];
+
+    expect(SPEC_VERSIONS.peppol).toBe(PINNED['peppol-bis'].version);
+    expect(SPEC_VERSIONS.cen).toBe(declared);
+    expect(validator.SPEC.cenTests).toBe(PINNED.en16931.version);
+  });
+
   it('carries the specification versions and requirements on the built-in rulesets', () => {
     expect(validator.SPEC).toEqual({
-      cen: '1.3.15',
-      cenTests: '1.3.16',
-      peppol: '3.0.21',
-      release: '2026-05',
+      cen: '1.3.16',
+      cenTests: '1.3.17',
+      peppol: '3.0.22',
+      release: '2026-11',
     });
     expect(validator.en16931Ruleset).toMatchObject({
       id: 'en16931',
@@ -75,13 +89,13 @@ describe('@einvoice-ts/validator', () => {
       id: 'peppol',
       requires: [validator.en16931Ruleset],
       spec: validator.SPEC,
-      version: '3.0.21',
+      version: '3.0.22',
     });
     expect(validator.dkRuleset).toMatchObject({
       id: 'dk',
       requires: [validator.peppolRuleset],
       spec: validator.SPEC,
-      version: '3.0.21',
+      version: '3.0.22',
     });
     expect(validator.esFaceRuleset).toMatchObject({
       id: 'es-face',

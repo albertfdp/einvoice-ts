@@ -1,5 +1,5 @@
-// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@f90a3914dde62b7ccb680e6442261fb5db79a8e5 (3.0.21) by scripts/codegen/generate-rule-index.ts — do not edit.
-// Source: rules/sch/CEN-EN16931-UBL.sch (Schematron version 1.3.15), rules/sch/PEPPOL-EN16931-UBL.sch.
+// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@c4277579a9a73398e92e098405a6dd8c6e3f4a6d (3.0.22) by scripts/codegen/generate-rule-index.ts — do not edit.
+// Source: rules/sch/CEN-EN16931-UBL.sch (Schematron version 1.3.16), rules/sch/PEPPOL-EN16931-UBL.sch.
 // Licence: rule text from CEN-EN16931-UBL.sch (CEN/TC 434, EUPL-1.2) and PEPPOL-EN16931-UBL.sch (OpenPeppol AISBL); see NOTICE.
 
 import type { Severity } from '@einvoice-ts/core';
@@ -38,7 +38,8 @@ export type SpecRuleFamily =
   | 'national:IT'
   | 'national:NL'
   | 'national:NO'
-  | 'national:SE';
+  | 'national:SE'
+  | 'national:SK';
 
 /**
  * Every rule id of the pinned Schematron files that is in force and that the validator
@@ -182,7 +183,6 @@ export type SpecRuleId =
   | 'BR-CO-22'
   | 'BR-CO-23'
   | 'BR-CO-24'
-  | 'BR-CO-25'
   | 'BR-CO-26'
   | 'BR-DEC-01'
   | 'BR-DEC-02'
@@ -320,7 +320,6 @@ export type SpecRuleId =
   | 'GR-R-001-2'
   | 'GR-R-001-3'
   | 'GR-R-001-4'
-  | 'GR-R-001-5'
   | 'GR-R-001-6'
   | 'GR-R-001-7'
   | 'GR-R-002'
@@ -377,6 +376,9 @@ export type SpecRuleId =
   | 'PEPPOL-COMMON-R056-1'
   | 'PEPPOL-COMMON-R056-2'
   | 'PEPPOL-COMMON-R057'
+  | 'PEPPOL-COMMON-R058'
+  | 'PEPPOL-COMMON-R059'
+  | 'PEPPOL-COMMON-R062'
   | 'PEPPOL-EN16931-CL001'
   | 'PEPPOL-EN16931-CL002'
   | 'PEPPOL-EN16931-CL003'
@@ -423,6 +425,143 @@ export type SpecRuleId =
   | 'PEPPOL-EN16931-R120'
   | 'PEPPOL-EN16931-R121'
   | 'PEPPOL-EN16931-R130'
+  | 'PEPPOL-EN16931-R140'
+  | 'PEPPOL-EN16931-R141'
+  | 'PEPPOL-EN16931-R142'
+  | 'PEPPOL-EN16931-R143'
+  | 'PEPPOL-EN16931-R144'
+  | 'PEPPOL-EN16931-R145'
+  | 'PEPPOL-EN16931-R146'
+  | 'PEPPOL-EN16931-R147'
+  | 'PEPPOL-EN16931-R148'
+  | 'PEPPOL-EN16931-R149'
+  | 'PEPPOL-EN16931-R150'
+  | 'PEPPOL-EN16931-R151'
+  | 'PEPPOL-EN16931-R152'
+  | 'PEPPOL-EN16931-R153'
+  | 'PEPPOL-EN16931-R154'
+  | 'PEPPOL-EN16931-R155'
+  | 'PEPPOL-EN16931-R156'
+  | 'PEPPOL-EN16931-R157'
+  | 'PEPPOL-EN16931-R158'
+  | 'PEPPOL-EN16931-R159'
+  | 'PEPPOL-EN16931-R160'
+  | 'PEPPOL-EN16931-R161'
+  | 'PEPPOL-EN16931-R162'
+  | 'PEPPOL-EN16931-R163'
+  | 'PEPPOL-EN16931-R164'
+  | 'PEPPOL-EN16931-R165'
+  | 'PEPPOL-EN16931-R166'
+  | 'PEPPOL-EN16931-R167'
+  | 'PEPPOL-EN16931-R168'
+  | 'PEPPOL-EN16931-R169'
+  | 'PEPPOL-EN16931-R170'
+  | 'PEPPOL-EN16931-R171'
+  | 'PEPPOL-EN16931-R172'
+  | 'PEPPOL-EN16931-R173'
+  | 'PEPPOL-EN16931-R174'
+  | 'PEPPOL-EN16931-R175'
+  | 'PEPPOL-EN16931-R176'
+  | 'PEPPOL-EN16931-R177'
+  | 'PEPPOL-EN16931-R178'
+  | 'PEPPOL-EN16931-R179'
+  | 'PEPPOL-EN16931-R180'
+  | 'PEPPOL-EN16931-R181'
+  | 'PEPPOL-EN16931-R182'
+  | 'PEPPOL-EN16931-R183'
+  | 'PEPPOL-EN16931-R184'
+  | 'PEPPOL-EN16931-R185'
+  | 'PEPPOL-EN16931-R186'
+  | 'PEPPOL-EN16931-R187'
+  | 'PEPPOL-EN16931-R188'
+  | 'PEPPOL-EN16931-R189'
+  | 'PEPPOL-EN16931-R190'
+  | 'PEPPOL-EN16931-R191'
+  | 'PEPPOL-EN16931-R192'
+  | 'PEPPOL-EN16931-R193'
+  | 'PEPPOL-EN16931-R194'
+  | 'PEPPOL-EN16931-R195'
+  | 'PEPPOL-EN16931-R196'
+  | 'PEPPOL-EN16931-R197'
+  | 'PEPPOL-EN16931-R198'
+  | 'PEPPOL-EN16931-R199'
+  | 'PEPPOL-EN16931-R200'
+  | 'PEPPOL-EN16931-R201'
+  | 'PEPPOL-EN16931-R202'
+  | 'PEPPOL-EN16931-R203'
+  | 'PEPPOL-EN16931-R204'
+  | 'PEPPOL-EN16931-R205'
+  | 'PEPPOL-EN16931-R206'
+  | 'PEPPOL-EN16931-R207'
+  | 'PEPPOL-EN16931-R208'
+  | 'PEPPOL-EN16931-R209'
+  | 'PEPPOL-EN16931-R210'
+  | 'PEPPOL-EN16931-R211'
+  | 'PEPPOL-EN16931-R212'
+  | 'PEPPOL-EN16931-R213'
+  | 'PEPPOL-EN16931-R214'
+  | 'PEPPOL-EN16931-R215'
+  | 'PEPPOL-EN16931-R216'
+  | 'PEPPOL-EN16931-R217'
+  | 'PEPPOL-EN16931-R218'
+  | 'PEPPOL-EN16931-R219'
+  | 'PEPPOL-EN16931-R220'
+  | 'PEPPOL-EN16931-R221'
+  | 'PEPPOL-EN16931-R222'
+  | 'PEPPOL-EN16931-R223'
+  | 'PEPPOL-EN16931-R224'
+  | 'PEPPOL-EN16931-R225'
+  | 'PEPPOL-EN16931-R226'
+  | 'PEPPOL-EN16931-R227'
+  | 'PEPPOL-EN16931-R228'
+  | 'PEPPOL-EN16931-R229'
+  | 'PEPPOL-EN16931-R230'
+  | 'PEPPOL-EN16931-R231'
+  | 'PEPPOL-EN16931-R232'
+  | 'PEPPOL-EN16931-R233'
+  | 'PEPPOL-EN16931-R234'
+  | 'PEPPOL-EN16931-R235'
+  | 'PEPPOL-EN16931-R236'
+  | 'PEPPOL-EN16931-R237'
+  | 'PEPPOL-EN16931-R238'
+  | 'PEPPOL-EN16931-R239'
+  | 'PEPPOL-EN16931-R240'
+  | 'PEPPOL-EN16931-R241'
+  | 'PEPPOL-EN16931-R242'
+  | 'PEPPOL-EN16931-R243'
+  | 'PEPPOL-EN16931-R244'
+  | 'PEPPOL-EN16931-R245'
+  | 'PEPPOL-EN16931-R246'
+  | 'PEPPOL-EN16931-R247'
+  | 'PEPPOL-EN16931-R248'
+  | 'PEPPOL-EN16931-R249'
+  | 'PEPPOL-EN16931-R250'
+  | 'PEPPOL-EN16931-R251'
+  | 'PEPPOL-EN16931-R252'
+  | 'PEPPOL-EN16931-R253'
+  | 'PEPPOL-EN16931-R254'
+  | 'PEPPOL-EN16931-R255'
+  | 'PEPPOL-EN16931-R256'
+  | 'PEPPOL-EN16931-R257'
+  | 'PEPPOL-EN16931-R258'
+  | 'PEPPOL-EN16931-R259'
+  | 'PEPPOL-EN16931-R260'
+  | 'PEPPOL-EN16931-R261'
+  | 'PEPPOL-EN16931-R262'
+  | 'PEPPOL-EN16931-R263'
+  | 'PEPPOL-EN16931-R264'
+  | 'PEPPOL-EN16931-R265'
+  | 'PEPPOL-EN16931-R266'
+  | 'PEPPOL-EN16931-R267'
+  | 'PEPPOL-EN16931-R268'
+  | 'PEPPOL-EN16931-R269'
+  | 'PEPPOL-EN16931-R270'
+  | 'PEPPOL-EN16931-R271'
+  | 'PEPPOL-EN16931-R272'
+  | 'PEPPOL-EN16931-R273'
+  | 'PEPPOL-EN16931-R274'
+  | 'PEPPOL-EN16931-R275'
+  | 'PEPPOL-EN16931-R276'
   | 'SE-R-001'
   | 'SE-R-002'
   | 'SE-R-003'
@@ -436,6 +575,13 @@ export type SpecRuleId =
   | 'SE-R-011'
   | 'SE-R-012'
   | 'SE-R-013'
+  | 'SK-R-001'
+  | 'SK-R-002'
+  | 'SK-R-003'
+  | 'SK-R-004'
+  | 'SK-R-005'
+  | 'SK-R-006'
+  | 'SK-R-007'
   | 'UBL-DT-01'
   | 'UBL-DT-06'
   | 'UBL-DT-07'
@@ -467,8 +613,8 @@ export interface SpecRule {
 }
 
 /**
- * The 404 rules of EN 16931 and Peppol BIS Billing 3.0 the validator implements,
- * keyed by id (740 more are structural rules the parser reports; see
+ * The 549 rules of EN 16931 and Peppol BIS Billing 3.0 the validator implements,
+ * keyed by id (741 more are structural rules the parser reports; see
  * `STRUCTURAL_RULES`).
  *
  * A rule implementation carries logic only: its severity and wording are read from here, so a
@@ -1186,11 +1332,11 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     severity: 'fatal',
   },
   'BR-B-02': {
-    bt: ['BT-151', 'BT-95', 'BT-102'],
+    bt: ['BT-151', 'BT-95', 'BT-118', 'BT-102'],
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-tc434/BR-B-02/',
     family: 'BR-B',
     message:
-      'An Invoice that contains an Invoice line (BG-25), a Document level allowance (BG-20) or a Document level charge (BG-21) where the VAT category code (BT-151, BT-95 or BT-102) is “Split payment" shall not contain an invoice line (BG-25), a Document level allowance (BG-20) or a Document level charge (BG-21) where the VAT category code (BT-151, BT-95 or BT-102) is “Standard rated”.',
+      'An Invoice that contains an Invoice line (BG-25), a Document level allowance (BG-20) or a Document level charge (BG-21) where the VAT category code (BT-151, BT-95, BT-118 or BT-102) is “Split payment" shall not contain an invoice line (BG-25), a Document level allowance (BG-20) or a Document level charge (BG-21) where the VAT category code (BT-151, BT-95, BT-118 or BT-102) is “Standard rated”.',
     severity: 'fatal',
   },
   'BR-CL-01': {
@@ -1532,14 +1678,6 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     family: 'BR-CO',
     message:
       'Each Invoice line charge (BG-28) shall contain an Invoice line charge reason (BT-144) or an Invoice line charge reason code (BT-145), or both.',
-    severity: 'fatal',
-  },
-  'BR-CO-25': {
-    bt: ['BT-115', 'BT-9', 'BT-20'],
-    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-tc434/BR-CO-25/',
-    family: 'BR-CO',
-    message:
-      'In case the Amount due for payment (BT-115) is positive, either the Payment due date (BT-9) or the Payment terms (BT-20) shall be present.',
     severity: 'fatal',
   },
   'BR-CO-26': {
@@ -2373,7 +2511,7 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/DE-R-017/',
     family: 'national:DE',
     message:
-      'If both supplier and customer are located in Germany, the element "Invoice type code" (BT-3) should only contain the following values from code list UNTDID 1001: 326 (Partial invoice), 380 (Commercial invoice), 384 (Corrected invoice), 389 (Self-billed invoice), 381 (Credit note), 875 (Partial construction invoice), 876 (Partial final construction invoice), 877 (Final construction invoice).',
+      'If both supplier and customer are located in Germany, the element "Invoice type code" (BT-3) SHOULD only contain the following values from code list UNTDID 1001: 326 (Partial invoice), 380 (Commercial invoice), 384 (Corrected invoice), 389 (Self-billed invoice), 381 (Credit note), 875 (Partial construction invoice), 876 (Partial final construction invoice), 877 (Final construction invoice).',
     severity: 'warning',
   },
   'DE-R-018': {
@@ -2389,7 +2527,7 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/DE-R-019/',
     family: 'national:DE',
     message:
-      'If both supplier and customer are located in Germany, the element "Payment account identifier" (BT-84) should contain a valid IBAN if code 58 SEPA is provided in "Payment means type code" (BT-81).',
+      'If both supplier and customer are located in Germany, the element "Payment account identifier" (BT-84) SHOULD contain a valid IBAN if code 58 SEPA is provided in "Payment means type code" (BT-81).',
     severity: 'warning',
   },
   'DE-R-020': {
@@ -2397,7 +2535,7 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/DE-R-020/',
     family: 'national:DE',
     message:
-      'If both supplier and customer are located in Germany, the element "Debited account identifier" (BT-91) should contain a valid IBAN if code 59 SEPA is provided in "Payment means type code" (BT-81).',
+      'If both supplier and customer are located in Germany, the element "Debited account identifier" (BT-91) SHOULD contain a valid IBAN if code 59 SEPA is provided in "Payment means type code" (BT-81).',
     severity: 'warning',
   },
   'DE-R-022': {
@@ -2461,7 +2599,7 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/DE-R-026/',
     family: 'national:DE',
     message:
-      'If both supplier and customer are located in Germany, and if "Invoice type code" (BT-3) contains the code 384 (Corrected invoice), "PRECEDING INVOICE REFERENCE" (BG-3) should be provided at least once.',
+      'If both supplier and customer are located in Germany, and if "Invoice type code" (BT-3) contains the code 384 (Corrected invoice), "PRECEDING INVOICE REFERENCE" (BG-3) SHOULD be provided at least once.',
     severity: 'warning',
   },
   'DE-R-027': {
@@ -2469,7 +2607,7 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/DE-R-027/',
     family: 'national:DE',
     message:
-      'If both supplier and customer are located in Germany, "Seller contact telephone number" (BT-42) should contain a valid telephone number. A valid telephone should consist of 3 digits minimum.',
+      'If both supplier and customer are located in Germany, "Seller contact telephone number" (BT-42) SHOULD contain a valid telephone number. A valid telephone SHOULD consist of 3 digits minimum.',
     severity: 'warning',
   },
   'DE-R-028': {
@@ -2477,7 +2615,7 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/DE-R-028/',
     family: 'national:DE',
     message:
-      'If both supplier and customer are located in Germany, "Seller contact email address" (BT-43) should contain exactly one @-sign, which should not be framed by a whitespace or a dot but by at least two characters on each side. A dot should not be the first or last character.',
+      'If both supplier and customer are located in Germany, "Seller contact email address" (BT-43) SHOULD contain exactly one @-sign, which SHOULD not be framed by a whitespace or a dot but by at least two characters on each side. A dot SHOULD not be the first or last character.',
     severity: 'warning',
   },
   'DE-R-030': {
@@ -2516,8 +2654,8 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/DK-R-003/',
     family: 'national:DK',
     message:
-      'If ItemClassification is provided from Danish suppliers, UNSPSC version 19.05.01 or 26.08.01 should be used.',
-    severity: 'warning',
+      'If ItemClassification is provided from Danish suppliers, UNSPSC version 19.05.01 or 26.08.01 SHOULD be used.',
+    severity: 'fatal',
   },
   'DK-R-004': {
     bt: [],
@@ -2612,13 +2750,13 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     family: 'national:DK',
     message:
       'For Danish Customers it is mandatory to specify schemeID as "0184" (DK CVR-number) when PartyLegalEntity/CompanyID is used for AccountingCustomerParty',
-    severity: 'warning',
+    severity: 'fatal',
   },
   'GR-R-001-1': {
     bt: [],
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/GR-R-001-1/',
     family: 'national:GR',
-    message: 'When the Supplier is Greek, the Invoice Id should consist of 6 segments',
+    message: 'When the Supplier is Greek, the Invoice Id SHOULD consist of 6 segments',
     severity: 'fatal',
   },
   'GR-R-001-2': {
@@ -2642,14 +2780,6 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/GR-R-001-4/',
     family: 'national:GR',
     message: 'When Supplier is Greek, the Invoice Id third segment must be a positive integer',
-    severity: 'fatal',
-  },
-  'GR-R-001-5': {
-    bt: [],
-    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/GR-R-001-5/',
-    family: 'national:GR',
-    message:
-      'When Supplier is Greek, the Invoice Id in the fourth segment must be a valid greek document type',
     severity: 'fatal',
   },
   'GR-R-001-6': {
@@ -2713,7 +2843,7 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     bt: [],
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/GR-R-008-2/',
     family: 'national:GR',
-    message: 'When Supplier is Greek, there should be no more than one invoice url',
+    message: 'When Supplier is Greek, there SHOULD be no more than one invoice url',
     severity: 'fatal',
   },
   'GR-R-008-3': {
@@ -2721,7 +2851,7 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/GR-R-008-3/',
     family: 'national:GR',
     message:
-      'When Supplier is Greek and the INVOICE URL Document reference exists, the External Reference URI should be present',
+      'When Supplier is Greek and the INVOICE URL Document reference exists, the External Reference URI SHOULD be present',
     severity: 'fatal',
   },
   'GR-R-009': {
@@ -2744,7 +2874,7 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     bt: [],
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/GR-S-008-1/',
     family: 'national:GR',
-    message: 'When Supplier is Greek, there should be one invoice url',
+    message: 'When Supplier is Greek, there SHOULD be one invoice url',
     severity: 'warning',
   },
   'GR-S-011': {
@@ -2760,7 +2890,7 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/IS-R-001/',
     family: 'national:IS',
     message:
-      'If seller is icelandic then invoice type should be 380 or 381 — Ef seljandi er íslenskur þá ætti gerð reiknings (BT-3) að vera sölureikningur (380) eða kreditreikningur (381).',
+      'If seller is icelandic then invoice type SHOULD be 380 or 381 — Ef seljandi er íslenskur þá ætti gerð reiknings (BT-3) að vera sölureikningur (380) eða kreditreikningur (381).',
     severity: 'warning',
   },
   'IS-R-002': {
@@ -2864,7 +2994,7 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/IT-R-004/',
     family: 'national:IT',
     message:
-      '">[IT-R-004] BT-38 (Seller post code) - Italian suppliers MUST provide the postal address post code - I fornitori italiani devono indicare il CAP di residenza.',
+      'BT-38 (Seller post code) - Italian suppliers MUST provide the postal address post code - I fornitori italiani devono indicare il CAP di residenza.',
     severity: 'fatal',
   },
   'NL-R-001': {
@@ -2959,7 +3089,7 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     bt: [],
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-COMMON-R040/',
     family: 'PEPPOL-COMMON',
-    message: 'GLN must have a valid format according to GS1 rules.',
+    message: 'GLN13 must have a valid format according to GS1 rules.',
     severity: 'fatal',
   },
   'PEPPOL-COMMON-R041': {
@@ -2987,28 +3117,28 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     bt: [],
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-COMMON-R044/',
     family: 'PEPPOL-COMMON',
-    message: 'IPA Code (Codice Univoco Unità Organizzativa) must be stated in the correct format',
+    message: 'IPA Code (Codice Univoco Unità Organizzativa) SHOULD be stated in the correct format',
     severity: 'warning',
   },
   'PEPPOL-COMMON-R045': {
     bt: [],
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-COMMON-R045/',
     family: 'PEPPOL-COMMON',
-    message: 'Tax Code (Codice Fiscale) must be stated in the correct format',
+    message: 'Tax Code (Codice Fiscale) SHOULD be stated in the correct format',
     severity: 'warning',
   },
   'PEPPOL-COMMON-R046': {
     bt: [],
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-COMMON-R046/',
     family: 'PEPPOL-COMMON',
-    message: 'Tax Code (Codice Fiscale) must be stated in the correct format',
+    message: 'Tax Code (Codice Fiscale) SHOULD be stated in the correct format',
     severity: 'warning',
   },
   'PEPPOL-COMMON-R047': {
     bt: [],
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-COMMON-R047/',
     family: 'PEPPOL-COMMON',
-    message: 'Italian VAT Code (Partita Iva) must be stated in the correct format',
+    message: 'Italian VAT Code (Partita Iva) SHOULD be stated in the correct format',
     severity: 'warning',
   },
   'PEPPOL-COMMON-R049': {
@@ -3045,7 +3175,7 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     family: 'PEPPOL-COMMON',
     message:
       'Dutch Chamber of Commerce (KVK) numbers (0106) MUST be stated in the correct format (12345678).',
-    severity: 'warning',
+    severity: 'fatal',
   },
   'PEPPOL-COMMON-R055': {
     bt: [],
@@ -3053,28 +3183,50 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     family: 'PEPPOL-COMMON',
     message:
       'Dutch organization identification numbers (0190) MUST be stated in the correct format (12345678901234567890).',
-    severity: 'warning',
+    severity: 'fatal',
   },
   'PEPPOL-COMMON-R056-1': {
     bt: [],
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-COMMON-R056-1/',
     family: 'PEPPOL-COMMON',
     message: 'Dutch VAT numbers (9944) MUST be stated in the correct format (NL123456789B12).',
-    severity: 'warning',
+    severity: 'fatal',
   },
   'PEPPOL-COMMON-R056-2': {
     bt: [],
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-COMMON-R056-2/',
     family: 'PEPPOL-COMMON',
     message: 'Dutch VAT numbers MUST have the format (NL123456789B12).',
-    severity: 'warning',
+    severity: 'fatal',
   },
   'PEPPOL-COMMON-R057': {
     bt: [],
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-COMMON-R057/',
     family: 'PEPPOL-COMMON',
     message:
-      'Dutch Chamber of Commerce Establishment numbers (0217) MUST be stated in the correct format (12345678901234567890).',
+      'Dutch Chamber of Commerce Establishment numbers (0217) MUST be stated in the correct format (123456789012).',
+    severity: 'fatal',
+  },
+  'PEPPOL-COMMON-R058': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-COMMON-R058/',
+    family: 'PEPPOL-COMMON',
+    message: 'Luxembourg VAT number MUST be stated in the correct format.',
+    severity: 'warning',
+  },
+  'PEPPOL-COMMON-R059': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-COMMON-R059/',
+    family: 'PEPPOL-COMMON',
+    message:
+      'Luxembourg Register of Legal Persons number (Matricule) MUST be stated in the correct format.',
+    severity: 'warning',
+  },
+  'PEPPOL-COMMON-R062': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-COMMON-R062/',
+    family: 'PEPPOL-COMMON',
+    message: 'Belgian VAT number MUST be stated in the correct format.',
     severity: 'warning',
   },
   'PEPPOL-EN16931-CL001': {
@@ -3202,7 +3354,7 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-P0112/',
     family: 'PEPPOL-EN16931-P',
     message:
-      'Invoice type code 326 or 384 are only allowed when both buyer and seller are German organizations',
+      'Invoice type codes 326 and 389 are only allowed when both buyer and seller are German organizations. Invoice type code 384 is only allowed when both buyer and seller are German organizations or both are Slovak organizations.',
     severity: 'fatal',
   },
   'PEPPOL-EN16931-R001': {
@@ -3412,6 +3564,1080 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     message: 'Unit code of price base quantity MUST be same as invoiced quantity.',
     severity: 'fatal',
   },
+  'PEPPOL-EN16931-R140': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R140/',
+    family: 'PEPPOL-EN16931-R',
+    message: 'ubl-creditnote:CreditNote MUST contain exactly one cac:AccountingCustomerParty.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R141': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R141/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:AccountingCustomerParty MUST contain exactly one cac:Party.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R142': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R142/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:AccountingCustomerParty/cac:Party MUST contain exactly one cac:PartyLegalEntity.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R143': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R143/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity MUST contain exactly one cbc:RegistrationName.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R144': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R144/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cac:TaxScheme MUST contain exactly one cbc:ID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R145': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R145/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme MUST contain exactly one cbc:CompanyID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R146': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R146/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:AccountingCustomerParty/cac:Party MUST contain exactly one cac:PostalAddress.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R147': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R147/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cac:AddressLine MUST contain exactly one cbc:Line.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R148': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R148/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:AccountingCustomerParty/cac:Party/cac:PostalAddress MUST contain exactly one cac:Country.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R149': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R149/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cac:Country MUST contain exactly one cbc:IdentificationCode.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R150': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R150/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:AccountingCustomerParty/cac:Party MUST contain exactly one cbc:EndpointID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R151': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R151/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:AccountingSupplierParty MUST contain exactly one cac:Party.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R152': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R152/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:AccountingSupplierParty/cac:Party MUST contain exactly one cac:PartyLegalEntity.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R153': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R153/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity MUST contain exactly one cbc:RegistrationName.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R154': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R154/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cac:TaxScheme MUST contain exactly one cbc:ID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R155': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R155/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme MUST contain exactly one cbc:CompanyID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R156': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R156/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:AccountingSupplierParty/cac:Party MUST contain exactly one cac:PostalAddress.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R157': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R157/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress/cac:AddressLine MUST contain exactly one cbc:Line.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R158': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R158/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress MUST contain exactly one cac:Country.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R159': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R159/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress/cac:Country MUST contain exactly one cbc:IdentificationCode.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R160': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R160/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:AccountingSupplierParty/cac:Party MUST contain exactly one cbc:EndpointID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R161': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R161/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:AdditionalDocumentReference/cac:Attachment/cac:ExternalReference MUST contain exactly one cbc:URI.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R162': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R162/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:AllowanceCharge MUST contain exactly one cac:TaxCategory.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R163': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R163/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:AllowanceCharge/cac:TaxCategory MUST contain exactly one cac:TaxScheme.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R164': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R164/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:AllowanceCharge/cac:TaxCategory/cac:TaxScheme MUST contain exactly one cbc:ID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R165': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R165/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:AllowanceCharge/cac:TaxCategory MUST contain exactly one cbc:ID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R166': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R166/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:BillingReference MUST contain exactly one cac:InvoiceDocumentReference.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R167': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R167/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:CreditNoteLine/cac:DocumentReference MUST contain exactly one cbc:DocumentTypeCode.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R168': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R168/',
+    family: 'PEPPOL-EN16931-R',
+    message: 'ubl-creditnote:CreditNote/cac:CreditNoteLine MUST contain exactly one cac:Item.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R169': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R169/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:CreditNoteLine/cac:Item/cac:AdditionalItemProperty MUST contain exactly one cbc:Value.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R170': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R170/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:CreditNoteLine/cac:Item MUST contain exactly one cac:ClassifiedTaxCategory.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R171': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R171/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:CreditNoteLine/cac:Item/cac:ClassifiedTaxCategory MUST contain exactly one cac:TaxScheme.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R172': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R172/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:CreditNoteLine/cac:Item/cac:ClassifiedTaxCategory/cac:TaxScheme MUST contain exactly one cbc:ID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R173': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R173/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:CreditNoteLine/cac:Item/cac:ClassifiedTaxCategory MUST contain exactly one cbc:ID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R174': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R174/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:CreditNoteLine/cac:Item/cac:CommodityClassification MUST contain exactly one cbc:ItemClassificationCode.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R175': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R175/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:CreditNoteLine/cac:Item/cac:OriginCountry MUST contain exactly one cbc:IdentificationCode.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R176': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R176/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:CreditNoteLine/cac:Item MUST contain exactly one cbc:Name.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R177': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R177/',
+    family: 'PEPPOL-EN16931-R',
+    message: 'ubl-creditnote:CreditNote/cac:CreditNoteLine MUST contain exactly one cac:Price.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R178': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R178/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:CreditNoteLine MUST contain exactly one cbc:CreditedQuantity.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R179': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R179/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:CreditNoteLine MUST contain exactly one cbc:LineExtensionAmount.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R180': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R180/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:Delivery/cac:DeliveryLocation/cac:Address/cac:AddressLine MUST contain exactly one cbc:Line.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R181': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R181/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:Delivery/cac:DeliveryLocation/cac:Address MUST contain exactly one cac:Country.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R182': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R182/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:Delivery/cac:DeliveryLocation/cac:Address/cac:Country MUST contain exactly one cbc:IdentificationCode.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R183': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R183/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:Delivery/cac:DeliveryParty MUST contain exactly one cac:PartyName.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R184': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R184/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:LegalMonetaryTotal MUST contain exactly one cbc:LineExtensionAmount.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R185': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R185/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:LegalMonetaryTotal MUST contain exactly one cbc:TaxExclusiveAmount.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R186': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R186/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:LegalMonetaryTotal MUST contain exactly one cbc:TaxInclusiveAmount.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R187': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R187/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:PayeeParty/cac:PartyLegalEntity MUST contain exactly one cbc:CompanyID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R188': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R188/',
+    family: 'PEPPOL-EN16931-R',
+    message: 'ubl-creditnote:CreditNote/cac:PayeeParty MUST contain exactly one cac:PartyName.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R189': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R189/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:PaymentMeans/cac:PayeeFinancialAccount/cac:FinancialInstitutionBranch MUST contain exactly one cbc:ID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R190': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R190/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:PaymentMeans/cac:PayeeFinancialAccount MUST contain exactly one cbc:ID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R191': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R191/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:PaymentMeans/cac:PaymentMandate/cac:PayerFinancialAccount MUST contain exactly one cbc:ID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R192': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R192/',
+    family: 'PEPPOL-EN16931-R',
+    message: 'ubl-creditnote:CreditNote/cac:PaymentTerms MUST contain exactly one cbc:Note.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R193': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R193/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:TaxRepresentativeParty MUST contain exactly one cac:PartyName.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R194': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R194/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:TaxRepresentativeParty MUST contain exactly one cac:PartyTaxScheme.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R195': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R195/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:TaxRepresentativeParty/cac:PartyTaxScheme/cac:TaxScheme MUST contain exactly one cbc:ID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R196': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R196/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:TaxRepresentativeParty/cac:PartyTaxScheme MUST contain exactly one cbc:CompanyID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R197': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R197/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:TaxRepresentativeParty MUST contain exactly one cac:PostalAddress.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R198': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R198/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:TaxRepresentativeParty/cac:PostalAddress/cac:AddressLine MUST contain exactly one cbc:Line.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R199': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R199/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:TaxRepresentativeParty/cac:PostalAddress MUST contain exactly one cac:Country.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R200': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R200/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:TaxRepresentativeParty/cac:PostalAddress/cac:Country MUST contain exactly one cbc:IdentificationCode.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R201': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R201/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory MUST contain exactly one cac:TaxScheme.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R202': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R202/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory/cac:TaxScheme MUST contain exactly one cbc:ID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R203': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R203/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory MUST contain exactly one cbc:ID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R204': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R204/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-creditnote:CreditNote/cac:TaxTotal/cac:TaxSubtotal MUST contain exactly one cbc:TaxableAmount.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R205': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R205/',
+    family: 'PEPPOL-EN16931-R',
+    message: 'ubl-creditnote:CreditNote MUST contain exactly one cbc:CreditNoteTypeCode.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R206': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R206/',
+    family: 'PEPPOL-EN16931-R',
+    message: 'ubl-creditnote:CreditNote MUST contain exactly one cbc:CustomizationID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R207': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R207/',
+    family: 'PEPPOL-EN16931-R',
+    message: 'ubl-creditnote:CreditNote MUST contain exactly one cbc:DocumentCurrencyCode.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R208': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R208/',
+    family: 'PEPPOL-EN16931-R',
+    message: 'ubl-creditnote:CreditNote MUST contain exactly one cbc:ProfileID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R209': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R209/',
+    family: 'PEPPOL-EN16931-R',
+    message: 'ubl-invoice:Invoice MUST contain exactly one cac:AccountingCustomerParty.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R210': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R210/',
+    family: 'PEPPOL-EN16931-R',
+    message: 'ubl-invoice:Invoice/cac:AccountingCustomerParty MUST contain exactly one cac:Party.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R211': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R211/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:AccountingCustomerParty/cac:Party MUST contain exactly one cac:PartyLegalEntity.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R212': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R212/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity MUST contain exactly one cbc:RegistrationName.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R213': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R213/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cac:TaxScheme MUST contain exactly one cbc:ID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R214': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R214/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme MUST contain exactly one cbc:CompanyID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R215': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R215/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:AccountingCustomerParty/cac:Party MUST contain exactly one cac:PostalAddress.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R216': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R216/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cac:AddressLine MUST contain exactly one cbc:Line.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R217': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R217/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PostalAddress MUST contain exactly one cac:Country.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R218': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R218/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cac:Country MUST contain exactly one cbc:IdentificationCode.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R219': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R219/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:AccountingCustomerParty/cac:Party MUST contain exactly one cbc:EndpointID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R220': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R220/',
+    family: 'PEPPOL-EN16931-R',
+    message: 'ubl-invoice:Invoice/cac:AccountingSupplierParty MUST contain exactly one cac:Party.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R221': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R221/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:AccountingSupplierParty/cac:Party MUST contain exactly one cac:PartyLegalEntity.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R222': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R222/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity MUST contain exactly one cbc:RegistrationName.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R223': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R223/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cac:TaxScheme MUST contain exactly one cbc:ID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R224': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R224/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme MUST contain exactly one cbc:CompanyID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R225': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R225/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:AccountingSupplierParty/cac:Party MUST contain exactly one cac:PostalAddress.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R226': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R226/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress/cac:AddressLine MUST contain exactly one cbc:Line.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R227': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R227/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress MUST contain exactly one cac:Country.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R228': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R228/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress/cac:Country MUST contain exactly one cbc:IdentificationCode.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R229': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R229/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:AccountingSupplierParty/cac:Party MUST contain exactly one cbc:EndpointID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R230': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R230/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:AdditionalDocumentReference/cac:Attachment/cac:ExternalReference MUST contain exactly one cbc:URI.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R231': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R231/',
+    family: 'PEPPOL-EN16931-R',
+    message: 'ubl-invoice:Invoice/cac:AllowanceCharge MUST contain exactly one cac:TaxCategory.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R232': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R232/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:AllowanceCharge/cac:TaxCategory MUST contain exactly one cac:TaxScheme.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R233': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R233/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:AllowanceCharge/cac:TaxCategory/cac:TaxScheme MUST contain exactly one cbc:ID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R234': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R234/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:AllowanceCharge/cac:TaxCategory MUST contain exactly one cbc:ID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R235': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R235/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:BillingReference MUST contain exactly one cac:InvoiceDocumentReference.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R236': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R236/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:Delivery/cac:DeliveryLocation/cac:Address/cac:AddressLine MUST contain exactly one cbc:Line.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R237': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R237/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:Delivery/cac:DeliveryLocation/cac:Address MUST contain exactly one cac:Country.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R238': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R238/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:Delivery/cac:DeliveryLocation/cac:Address/cac:Country MUST contain exactly one cbc:IdentificationCode.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R239': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R239/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:Delivery/cac:DeliveryParty MUST contain exactly one cac:PartyName.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R240': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R240/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:InvoiceLine/cac:DocumentReference MUST contain exactly one cbc:DocumentTypeCode.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R241': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R241/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:InvoiceLine/cac:Item/cac:AdditionalItemProperty MUST contain exactly one cbc:Value.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R242': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R242/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:InvoiceLine/cac:Item MUST contain exactly one cac:ClassifiedTaxCategory.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R243': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R243/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:InvoiceLine/cac:Item/cac:ClassifiedTaxCategory MUST contain exactly one cac:TaxScheme.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R244': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R244/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:InvoiceLine/cac:Item/cac:ClassifiedTaxCategory/cac:TaxScheme MUST contain exactly one cbc:ID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R245': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R245/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:InvoiceLine/cac:Item/cac:ClassifiedTaxCategory MUST contain exactly one cbc:ID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R246': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R246/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:InvoiceLine/cac:Item/cac:CommodityClassification MUST contain exactly one cbc:ItemClassificationCode.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R247': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R247/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:InvoiceLine/cac:Item/cac:OriginCountry MUST contain exactly one cbc:IdentificationCode.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R248': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R248/',
+    family: 'PEPPOL-EN16931-R',
+    message: 'ubl-invoice:Invoice/cac:InvoiceLine/cac:Item MUST contain exactly one cbc:Name.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R249': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R249/',
+    family: 'PEPPOL-EN16931-R',
+    message: 'ubl-invoice:Invoice/cac:InvoiceLine MUST contain exactly one cac:Price.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R250': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R250/',
+    family: 'PEPPOL-EN16931-R',
+    message: 'ubl-invoice:Invoice/cac:InvoiceLine MUST contain exactly one cbc:InvoicedQuantity.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R251': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R251/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:InvoiceLine MUST contain exactly one cbc:LineExtensionAmount.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R252': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R252/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:LegalMonetaryTotal MUST contain exactly one cbc:LineExtensionAmount.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R253': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R253/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:LegalMonetaryTotal MUST contain exactly one cbc:TaxExclusiveAmount.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R254': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R254/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:LegalMonetaryTotal MUST contain exactly one cbc:TaxInclusiveAmount.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R255': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R255/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:PayeeParty/cac:PartyLegalEntity MUST contain exactly one cbc:CompanyID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R256': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R256/',
+    family: 'PEPPOL-EN16931-R',
+    message: 'ubl-invoice:Invoice/cac:PayeeParty MUST contain exactly one cac:PartyName.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R257': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R257/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:PaymentMeans/cac:PayeeFinancialAccount/cac:FinancialInstitutionBranch MUST contain exactly one cbc:ID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R258': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R258/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:PaymentMeans/cac:PayeeFinancialAccount MUST contain exactly one cbc:ID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R259': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R259/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:PaymentMeans/cac:PaymentMandate/cac:PayerFinancialAccount MUST contain exactly one cbc:ID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R260': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R260/',
+    family: 'PEPPOL-EN16931-R',
+    message: 'ubl-invoice:Invoice/cac:PaymentTerms MUST contain exactly one cbc:Note.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R261': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R261/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:TaxRepresentativeParty MUST contain exactly one cac:PartyName.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R262': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R262/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:TaxRepresentativeParty MUST contain exactly one cac:PartyTaxScheme.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R263': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R263/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:TaxRepresentativeParty/cac:PartyTaxScheme/cac:TaxScheme MUST contain exactly one cbc:ID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R264': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R264/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:TaxRepresentativeParty/cac:PartyTaxScheme MUST contain exactly one cbc:CompanyID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R265': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R265/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:TaxRepresentativeParty MUST contain exactly one cac:PostalAddress.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R266': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R266/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:TaxRepresentativeParty/cac:PostalAddress/cac:AddressLine MUST contain exactly one cbc:Line.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R267': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R267/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:TaxRepresentativeParty/cac:PostalAddress MUST contain exactly one cac:Country.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R268': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R268/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:TaxRepresentativeParty/cac:PostalAddress/cac:Country MUST contain exactly one cbc:IdentificationCode.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R269': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R269/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory MUST contain exactly one cac:TaxScheme.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R270': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R270/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory/cac:TaxScheme MUST contain exactly one cbc:ID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R271': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R271/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory MUST contain exactly one cbc:ID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R272': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R272/',
+    family: 'PEPPOL-EN16931-R',
+    message:
+      'ubl-invoice:Invoice/cac:TaxTotal/cac:TaxSubtotal MUST contain exactly one cbc:TaxableAmount.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R273': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R273/',
+    family: 'PEPPOL-EN16931-R',
+    message: 'ubl-invoice:Invoice MUST contain exactly one cbc:CustomizationID.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R274': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R274/',
+    family: 'PEPPOL-EN16931-R',
+    message: 'ubl-invoice:Invoice MUST contain exactly one cbc:DocumentCurrencyCode.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R275': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R275/',
+    family: 'PEPPOL-EN16931-R',
+    message: 'ubl-invoice:Invoice MUST contain exactly one cbc:InvoiceTypeCode.',
+    severity: 'fatal',
+  },
+  'PEPPOL-EN16931-R276': {
+    bt: [],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R276/',
+    family: 'PEPPOL-EN16931-R',
+    message: 'ubl-invoice:Invoice MUST contain exactly one cbc:ProfileID.',
+    severity: 'fatal',
+  },
   'SE-R-001': {
     bt: [],
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/SE-R-001/',
@@ -3431,7 +4657,7 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     bt: [],
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/SE-R-003/',
     family: 'national:SE',
-    message: 'Swedish organisation numbers should be numeric.',
+    message: 'Swedish organisation numbers SHOULD be numeric.',
     severity: 'fatal',
   },
   'SE-R-004': {
@@ -3453,7 +4679,8 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     bt: [],
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/SE-R-006/',
     family: 'national:SE',
-    message: 'For Swedish suppliers, only standard VAT rate of 6, 12 or 25 are used',
+    message:
+      'For Swedish suppliers invoicing Swedish buyers, only standard VAT rate of 6, 12 or 25 are used',
     severity: 'fatal',
   },
   'SE-R-007': {
@@ -3497,7 +4724,7 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/SE-R-012/',
     family: 'national:SE',
     message:
-      'For domestic transactions between Swedish trading partners, credit transfer should be indicated by PaymentMeansCode="30"',
+      'For domestic transactions between Swedish trading partners, credit transfer SHOULD be indicated by PaymentMeansCode="30"',
     severity: 'warning',
   },
   'SE-R-013': {
@@ -3507,6 +4734,56 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     message:
       'The last digit of a Swedish organization number must be valid according to the Luhn algorithm.',
     severity: 'fatal',
+  },
+  'SK-R-001': {
+    bt: ['BT-3'],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/SK-R-001/',
+    family: 'national:SK',
+    message:
+      'If both supplier and customer are located in Slovakia, and if "Invoice type code" (BT-3) contains the code 384 (Corrected invoice), "Preceding invoice reference" (BG-3) SHOULD be provided at least once.',
+    severity: 'warning',
+  },
+  'SK-R-002': {
+    bt: ['BT-35'],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/SK-R-002/',
+    family: 'national:SK',
+    message: 'For domestic Slovak transactions, BT-35 Seller street name shall be provided.',
+    severity: 'warning',
+  },
+  'SK-R-003': {
+    bt: ['BT-37'],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/SK-R-003/',
+    family: 'national:SK',
+    message: 'For domestic Slovak transactions, BT-37 Seller city name shall be provided.',
+    severity: 'warning',
+  },
+  'SK-R-004': {
+    bt: ['BT-38'],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/SK-R-004/',
+    family: 'national:SK',
+    message: 'For domestic Slovak transactions, BT-38 Seller postal code shall be provided.',
+    severity: 'warning',
+  },
+  'SK-R-005': {
+    bt: ['BT-50'],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/SK-R-005/',
+    family: 'national:SK',
+    message: 'For domestic Slovak transactions, BT-50 Buyer street name shall be provided.',
+    severity: 'warning',
+  },
+  'SK-R-006': {
+    bt: ['BT-52'],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/SK-R-006/',
+    family: 'national:SK',
+    message: 'For domestic Slovak transactions, BT-52 Buyer city name shall be provided.',
+    severity: 'warning',
+  },
+  'SK-R-007': {
+    bt: ['BT-53'],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/SK-R-007/',
+    family: 'national:SK',
+    message: 'For domestic Slovak transactions, BT-53 Buyer postal code shall be provided.',
+    severity: 'warning',
   },
   'UBL-DT-01': {
     bt: [],

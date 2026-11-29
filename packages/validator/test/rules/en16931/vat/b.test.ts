@@ -73,9 +73,9 @@ describe('BR-B (Italian split payment)', () => {
       [fail('BR-B-02')],
     ],
     [
-      'BR-B-02: an S breakdown does not count (the assert looks for a cbc:ID the breakdown never has)',
+      'BR-B-02: an S breakdown counts too',
       patch(italian(), `${BREAKDOWN}.taxCategory.id`, 'S'),
-      [pass('BR-B-02')],
+      [fail('BR-B-02')],
     ],
     [
       'BR-B-02: S under another scheme still counts',

@@ -32,13 +32,13 @@ import { defineRuleset } from './define';
 
 /**
  * Version of the CEN unit-test corpus (`ConnectingEurope/eInvoicing-EN16931` tag
- * `validation-1.3.16`). The rules themselves come from the Schematron embedded in the pinned
- * Peppol release, which declares `SPEC_VERSIONS.cen` (1.3.15).
+ * `validation-1.3.17`). The rules themselves come from the Schematron embedded in the pinned
+ * Peppol release, which declares `SPEC_VERSIONS.cen` (1.3.16).
  */
-const CEN_TESTS_VERSION = '1.3.16';
+const CEN_TESTS_VERSION = '1.3.17';
 
 /** Name of the Peppol release the pinned artefacts belong to. */
-const PEPPOL_RELEASE = '2026-05';
+const PEPPOL_RELEASE = '2026-11';
 
 /**
  * The specification versions the built-in rulesets implement.
@@ -50,7 +50,7 @@ const PEPPOL_RELEASE = '2026-05';
  * ```ts
  * import { SPEC } from '@einvoice-ts/validator';
  *
- * SPEC; // { cen: '1.3.15', cenTests: '1.3.16', peppol: '3.0.21', release: '2026-05' }
+ * SPEC; // { cen: '1.3.16', cenTests: '1.3.17', peppol: '3.0.22', release: '2026-11' }
  * ```
  */
 export const SPEC: Readonly<Record<'cen' | 'cenTests' | 'peppol' | 'release', string>> =

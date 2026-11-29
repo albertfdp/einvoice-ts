@@ -1,4 +1,4 @@
-// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@f90a3914dde62b7ccb680e6442261fb5db79a8e5 (3.0.21) by scripts/codegen/generate-codelists.ts — do not edit.
+// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@c4277579a9a73398e92e098405a6dd8c6e3f4a6d (3.0.22) by scripts/codegen/generate-codelists.ts — do not edit.
 // Licence: code lists of Peppol BIS Billing 3.0 (OpenPeppol AISBL); see NOTICE.
 
 import type { CodeList } from './code-list';
@@ -10,11 +10,12 @@ import type { CodeList } from './code-list';
  * ```ts
  * import { COUNTRY_CODES } from '@einvoice-ts/core/codelists/country';
  *
- * COUNTRY_CODES.includes('AD'); // true
+ * COUNTRY_CODES.includes('1A'); // true
  * ```
  * @see https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO3166/
  */
 export const COUNTRY_CODES = [
+  '1A',
   'AD',
   'AE',
   'AF',
@@ -259,13 +260,12 @@ export const COUNTRY_CODES = [
   'VU',
   'WF',
   'WS',
+  'XI',
   'YE',
   'YT',
   'ZA',
   'ZM',
   'ZW',
-  '1A',
-  'XI',
 ] as const;
 
 /**
@@ -273,7 +273,7 @@ export const COUNTRY_CODES = [
  *
  * @example
  * ```ts
- * const code: CountryCode = 'AD';
+ * const code: CountryCode = '1A';
  * ```
  * @see https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO3166/
  */
@@ -288,7 +288,7 @@ const COUNTRY_CODE_SET: ReadonlySet<string> = new Set(COUNTRY_CODES);
  * @returns `true` when `value` is a code of the list, narrowing it to {@link CountryCode}.
  * @example
  * ```ts
- * isCountryCode('AD'); // true
+ * isCountryCode('1A'); // true
  * ```
  * @see https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO3166/
  */

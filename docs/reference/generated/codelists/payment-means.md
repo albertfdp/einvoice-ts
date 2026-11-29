@@ -1,4 +1,4 @@
-<!-- AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@f90a3914dde62b7ccb680e6442261fb5db79a8e5 (3.0.21) by scripts/codegen/generate-docs.ts — do not edit. -->
+<!-- AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@c4277579a9a73398e92e098405a6dd8c6e3f4a6d (3.0.22) by scripts/codegen/generate-docs.ts — do not edit. -->
 <!-- Source: structure/codelist/UNCL4461.xml. -->
 <!-- Licence: code lists of Peppol BIS Billing 3.0 (OpenPeppol AISBL); see NOTICE. -->
 
@@ -86,6 +86,7 @@ narrows a string to it and `paymentMeansCodeList` is the list as data. `@einvoic
 | `66` | Promissory note signed by a third party |
 | `67` | Promissory note signed by a third party and endorsed by a bank |
 | `68` | Online payment service |
+| `69` | Transfer Advice |
 | `70` | Bill drawn by the creditor on the debtor |
 | `74` | Bill drawn by the creditor on a bank |
 | `75` | Bill drawn by the creditor, endorsed by another bank |
@@ -101,6 +102,5 @@ narrows a string to it and `paymentMeansCodeList` is the list as data. `@einvoic
 | `97` | Clearing between partners |
 | `98` | JP, Electronically Recorded Monetary Claims |
 | `ZZZ` | Mutually defined |
-| `69` | Transfer Advice |
 
 :::

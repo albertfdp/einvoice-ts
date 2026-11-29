@@ -1,10 +1,10 @@
-<!-- AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@f90a3914dde62b7ccb680e6442261fb5db79a8e5 (3.0.21) by scripts/codegen/generate-docs.ts — do not edit. -->
+<!-- AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@c4277579a9a73398e92e098405a6dd8c6e3f4a6d (3.0.22) by scripts/codegen/generate-docs.ts — do not edit. -->
 <!-- Source: structure/codelist/eas.xml. -->
 <!-- Licence: code lists of Peppol BIS Billing 3.0 (OpenPeppol AISBL); see NOTICE. -->
 
 # Electronic Address Scheme (EAS)
 
-`eas`, published by CEF: 94 codes. [Specification page](https://docs.peppol.eu/poacc/billing/3.0/codelist/eas/).
+`eas`, published by CEF: 83 codes. [Specification page](https://docs.peppol.eu/poacc/billing/3.0/codelist/eas/).
 
 ```ts
 import { EAS_CODES, easCodeList, isEasCode } from '@einvoice-ts/core/codelists/eas';
@@ -21,44 +21,45 @@ narrows a string to it and `easCodeList` is the list as data. `@einvoice-ts/core
 | `0002` | System Information et Repertoire des Entreprise et des Etablissements: SIRENE |
 | `0007` | Organisationsnummer (Swedish legal entities) |
 | `0009` | SIRET-CODE |
-| `0037` | LY-tunnus |
 | `0060` | Data Universal Numbering System (D-U-N-S Number) |
-| `0088` | EAN Location Code |
-| `0096` | DANISH CHAMBER OF COMMERCE Scheme (EDIRA compliant) |
+| `0088` | Global Location Number |
+| `0096` | The Danish Business Authority - P-number (DK:P) |
 | `0097` | FTI - Ediforum Italia, (EDIRA compliant) |
 | `0106` | "Vereniging van Kamers van Koophandel en Fabrieken in Nederland (Association of Chambers of Commerce and Industry in the Netherlands), Scheme (EDIRA compliant)" |
 | `0130` | Directorates of the European Commission |
 | `0135` | SIA Object Identifiers |
 | `0142` | SECETI Object Identifiers |
 | `0151` | Australian Business Number (ABN) Scheme |
-| `0177` | Odette International Limited |
+| `0158` | Identification number of economic subject (ICO) Act on State Statistics of 29 November 2001, § 27 |
 | `0183` | Numéro d'identification suisse des enterprises (IDE), Swiss Unique Business Identification Number (UIDB) |
-| `0184` | DIGSTORG |
+| `0184` | The Danish Business Authority - CVR-number (DK:CVR) |
 | `0188` | Corporate Number of The Social Security and Tax Number System |
-| `0190` | Dutch Originator's Identification Number |
-| `0191` | Centre of Registers and Information Systems of the Ministry of Justice |
-| `0192` | Enhetsregisteret ved Bronnoysundregisterne |
-| `0193` | UBL.BE party identifier |
-| `0195` | Singapore UEN identifier |
-| `0196` | Kennitala - Iceland legal id for individuals and legal entities |
-| `0198` | ERSTORG |
+| `0190` | Organisatie-identificatienummer (OIN) |
+| `0191` | Company code |
+| `0192` | Organisasjonsnummer |
+| `0195` | Singapore Nationwide E-Invoice Framework |
+| `0196` | Icelandic identifier |
+| `0198` | The Danish Business Authority - SE-number (DK:SE) |
 | `0199` | Legal Entity Identifier (LEI) |
 | `0200` | Legal entity code (Lithuania) |
 | `0201` | Codice Univoco Unità Organizzativa iPA |
-| `0202` | Indirizzo di Posta Elettronica Certificata |
-| `0204` | Leitweg-ID |
+| `0204` | Peppol-Leitweg-ID |
 | `0208` | Numero d'entreprise / ondernemingsnummer / Unternehmensnummer |
 | `0209` | GS1 identification keys |
 | `0210` | CODICE FISCALE |
 | `0211` | PARTITA IVA |
-| `0212` | Finnish Organization Identifier |
-| `0213` | Finnish Organization Value Add Tax Identifier |
-| `0215` | Net service ID |
 | `0216` | OVTcode |
 | `0218` | Unified registration number (Latvia) |
 | `0221` | The registered number of the qualified invoice issuer (Japan) |
+| `0225` | FRCTC ELECTRONIC ADDRESS |
 | `0230` | National e-Invoicing Framework (Malaysia) |
 | `0235` | UAE Tax Identification Number (TIN) |
+| `0240` | Register of legal persons (in French : Répertoire des personnes morales) |
+| `0242` | OpenPeppol Service Provider Identification Scheme (SPIS) |
+| `0244` | Tax Identification (Tax ID), Nigeria |
+| `0245` | Tax identification number (DIČ), Slovakia |
+| `0246` | German Electronic Business Address |
+| `0248` | Oman Value Added Tax Identification Number (VATIN) |
 | `9910` | Hungary VAT number |
 | `9913` | Business Registers Network |
 | `9914` | Österreichische Umsatzsteuer-Identifikationsnummer |
@@ -99,18 +100,6 @@ narrows a string to it and `easCodeList` is the list as data. `@einvoice-ts/core
 | `9952` | Turkey VAT number |
 | `9953` | Holy See (Vatican City State) VAT number |
 | `9957` | French VAT number |
-| `9959` | Employer Identification Number (EIN, USA) |
-| `0147` | Standard Company Code |
-| `0154` | Identification number of economic subjects: (ICO) |
-| `0158` | Identification number of economic subject (ICO) Act on State Statistics of 29 November 2001, § 27 |
-| `0170` | Teikoku Company Code |
-| `0194` | KOIOS Open Technical Dictionary |
-| `0203` | eDelivery Network Participant identifier |
-| `0205` | CODDEST |
-| `0217` | The Netherlands Chamber of Commerce and Industry establishment number |
-| `0225` | FRCTC ELECTRONIC ADDRESS |
-| `0240` | Register of legal persons (in French : Répertoire des personnes morales) |
-| `0244` | Tax Identification (Tax ID), Nigeria |
-| `0245` | Tax identification number (DIČ), Slovakia |
+| `9959` | US Employer ID Number |
 
 :::

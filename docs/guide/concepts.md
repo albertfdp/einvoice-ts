@@ -27,8 +27,9 @@ Billing 3.0 is the CIUS of the Peppol network: it adds rules and code lists of i
 A document states the specification it follows in `cbc:CustomizationID` (`BT-24`). A CIUS built on
 another keeps the id it builds on and appends its own, so an extension of Peppol starts with the
 Peppol id. `cbc:ProfileID` (`BT-23`) names the business process. Peppol knows two, billing (`01`)
-and billing with response (`02`); any other profile id, the French ones included, is unknown to the
-Peppol rules and fails `PEPPOL-EN16931-R007`.
+and billing with response (`02`). Billing has three profile ids: the Peppol one and the French
+`regulated` and `non-regulated` ones. Any other profile id is unknown to the Peppol rules and fails
+`PEPPOL-EN16931-R007`.
 
 <<< @/snippets/concepts/resolution.ts#profile
 
@@ -59,7 +60,8 @@ invoice gets no Peppol noise and a document without `BT-24` still gets its `BR-0
 The official Peppol validator applies national rules by the supplier's country. This library never
 adds them on its own: without `dkRuleset` in the list, `validate()` can accept an invoice from a
 Danish supplier that the Peppol network rejects. Version 0.1.0 implements the Danish rules only.
-The German, Greek, Icelandic, Italian, Dutch, Norwegian and Swedish rules are not implemented yet.
+The German, Greek, Icelandic, Italian, Dutch, Norwegian, Swedish and Slovak rules are not implemented
+yet.
 :::
 
 Spain has no national rule pack in Peppol. A Spanish invoice is validated with EN 16931, with Peppol

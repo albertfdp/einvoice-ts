@@ -155,11 +155,8 @@ const CONDITIONAL_CR: Readonly<
 
 /** An upstream typo in a `UBL-CR` path: an element named with a prefix whose namespace lacks it. */
 export interface SegmentQuirk {
-  /**
-   * The element the assert means, or `undefined` when UBL 2.1 has no such element and the row is
-   * kept as written.
-   */
-  readonly corrected: string | undefined;
+  /** The element the assert means. */
+  readonly corrected: string;
   /** Why, for the review of a specification bump. */
   readonly reason: string;
   /** The assert's test, verbatim, so that an upstream fix fails this generator instead. */
@@ -178,10 +175,6 @@ export interface SegmentQuirk {
  *   either, so the tables match the `cac:` elements and the parser reports them as the warning
  *   these rules describe, not as a fatal unknown element. This is a deliberate difference from the
  *   Schematron, which the oracle must allow.
- * - `UBL-CR-674` writes `cbc:PrimaryAccountNumber/@schemeID`, but UBL 2.1 has only
- *   `cbc:PrimaryAccountNumberID`. No schema-valid document can trigger it, so the row is kept as
- *   written and fires exactly where the Schematron would. The coverage gate records it as
- *   unreachable.
  */
 export const SEGMENT_QUIRKS: Readonly<Record<string, SegmentQuirk>> = {
   'UBL-CR-629': {
@@ -195,13 +188,6 @@ export const SEGMENT_QUIRKS: Readonly<Record<string, SegmentQuirk>> = {
     reason: 'UBL 2.1 declares PriceList only in the cac namespace',
     test: 'not((cac:InvoiceLine|cac:CreditNoteLine)/cac:Price/cbc:PriceList)',
     written: 'cbc:PriceList',
-  },
-  'UBL-CR-674': {
-    corrected: undefined,
-    reason:
-      'UBL 2.1 has no PrimaryAccountNumber element, only cbc:PrimaryAccountNumberID, so the assert never fires on a schema-valid document',
-    test: 'not(//cbc:PrimaryAccountNumber/@schemeID)',
-    written: 'cbc:PrimaryAccountNumber',
   },
 };
 
@@ -599,11 +585,9 @@ function applyQuirk(assert: SchAssert, paths: string[][]): string[][] {
     throw new Error(unclassified(assert, 'its condition changed upstream'));
   }
   const { corrected, written } = quirk;
-  return corrected === undefined
-    ? paths
-    : paths.map((segments) =>
-        segments.map((segment) => (segment === written ? corrected : segment)),
-      );
+  return paths.map((segments) =>
+    segments.map((segment) => (segment === written ? corrected : segment)),
+  );
 }
 
 /**
@@ -1061,11 +1045,11 @@ export function readUblDeclarations(read: (path: string) => string): UblDeclarat
  * Rejects a table segment that the pinned UBL 2.1 schemas do not declare in its prefix's namespace.
  *
  * The parser matches elements by namespace, so such a segment never matches anything. It is an
- * upstream typo, which {@link SEGMENT_QUIRKS} must either correct or record as unreachable.
+ * upstream typo, which {@link SEGMENT_QUIRKS} must correct.
  *
  * @param tables - The tables.
  * @param declarations - What the UBL 2.1 schemas declare.
- * @throws {Error} When a segment is undeclared and is not an unreachable quirk.
+ * @throws {Error} When a segment is undeclared.
  * @example
  * ```ts
  * requireDeclaredSegments(tables, readUblDeclarations((path) => readSpecFile('ubl-2.1', path)));
@@ -1092,13 +1076,10 @@ export function requireDeclaredSegments(
 
   const undeclared = new Set<string>();
   for (const { id, segments } of rows) {
-    const quirk = SEGMENT_QUIRKS[id];
     for (const segment of segments) {
       const colon = segment.indexOf(':');
       const declared = declarations.get(segment.slice(0, colon))?.has(segment.slice(colon + 1));
-      const unreachable =
-        quirk !== undefined && quirk.corrected === undefined && quirk.written === segment;
-      if (declared !== true && !unreachable) {
+      if (declared !== true) {
         undeclared.add(`${id} \`${segment}\``);
       }
     }

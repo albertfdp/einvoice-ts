@@ -8,6 +8,7 @@ export { dkCvr, dkPNumber, dkSeNumber } from './dk';
 export { gln } from './gln';
 export { tinGr } from './gr-tin';
 export { checkCF, checkCodiceIPA, checkPIVAseIT } from './it-cf-piva';
+export { luMatricule, luVat } from './lu';
 export { luhnSe } from './luhn-se';
 export { mod11 } from './mod11';
 export { mod97Be } from './mod97';

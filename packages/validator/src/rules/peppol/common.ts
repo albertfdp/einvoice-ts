@@ -1,13 +1,15 @@
 /**
- * Peppol identifier rules (`PEPPOL-COMMON-R040`..`R057`): the format and check-digit tests the
- * Peppol Schematron applies to identifiers by their `@schemeID`.
+ * Peppol identifier rules (`PEPPOL-COMMON-R040`..`R062`): the format and check-digit tests the
+ * Peppol Schematron applies to identifiers by their `@schemeID`, and to VAT identifiers by their
+ * country prefix.
  *
- * Every rule but two has the context
+ * Every rule but four has the context
  * `cbc:EndpointID[@schemeID = 'x'] | cac:PartyIdentification/cbc:ID[@schemeID = 'x'] | cbc:CompanyID[@schemeID = 'x']`,
  * which matches anywhere in the document: the parties' endpoints, their party identifications
  * (supplier, customer, payee) and their legal entity identifiers. The scheme is compared exactly,
  * as `@schemeID = 'x'` does. `PEPPOL-COMMON-R046` selects endpoints only, and
- * `PEPPOL-COMMON-R056-2` selects the VAT identifiers that start with `NL`.
+ * `PEPPOL-COMMON-R062`, `R056-2` and `R058` select the VAT identifiers that start with `BE`, `NL`
+ * and (upper-cased) `LU`.
  *
  * The tests read the identifier either whitespace-normalized (`normalize-space()`) or raw
  * (`string()`, the Danish rules); the checks themselves are the `identifiers/` ports.
@@ -20,7 +22,7 @@
  * tax scheme identifier. That also changes which rule fires, because the Schematron evaluates only
  * the first matching rule of a pattern: `<cbc:CompanyID schemeID="0088">NL12</cbc:CompanyID>` in a
  * `VAT` party tax scheme fails `PEPPOL-COMMON-R040` upstream, but fails `PEPPOL-COMMON-R056-2`
- * here.
+ * here. The three prefixes are exclusive, so the VAT rules never compete with each other.
  */
 import type { ModelPath, UncheckedIdentifier, UncheckedPartyTaxScheme } from '@einvoice-ts/core';
 
@@ -158,26 +160,33 @@ function endpointsWithScheme(
 }
 
 /**
- * `cac:PartyTaxScheme[normalize-space(cac:TaxScheme/cbc:ID) = 'VAT']/cbc:CompanyID[starts-with(normalize-space(.), 'NL')]`.
+ * `cac:PartyTaxScheme[normalize-space(cac:TaxScheme/cbc:ID) = 'VAT']/cbc:CompanyID[starts-with(p, prefix)]`,
+ * where `p` is `normalize-space(.)`, upper-cased when `upperCase` is set.
  *
- * Upstream this rule comes after the `@schemeID` rules in the same pattern, so a tax scheme
+ * Upstream these rules come after `@schemeID` rules in the same pattern, so a tax scheme
  * identifier that also carries one of their schemes is judged by that rule instead. The parser
- * drops that attribute (see the module comment), so here this rule always applies.
+ * drops that attribute (see the module comment), so here these rules always apply.
  *
- * @param view - The document view.
- * @param ctx - The rule context.
- * @returns The Dutch VAT identifiers, with their paths.
+ * @param prefix - The country prefix, e.g. `NL`.
+ * @param upperCase - Whether the identifier is upper-cased before the prefix is compared.
+ * @returns The context: the VAT identifiers with that prefix, with their paths.
  */
-function dutchVatIdentifiers(view: DocumentView, ctx: RuleContext): readonly Hit<string>[] {
-  return PARTY_TAX_SCHEMES.flatMap((key) => view.select(key)).flatMap((hit) => {
-    const scheme = hit.node as UncheckedPartyTaxScheme;
-    const companyId = scheme.companyId;
-    return companyId !== undefined &&
-      ctx.normSpace(scheme.taxScheme?.id) === 'VAT' &&
-      ctx.normSpace(companyId).startsWith('NL')
-      ? [{ node: companyId, parent: scheme, path: [...hit.path, 'companyId'] }]
-      : [];
-  });
+function vatIdentifiers(
+  prefix: string,
+  upperCase: boolean,
+): (view: DocumentView, ctx: RuleContext) => readonly Hit<string>[] {
+  return (view, ctx) =>
+    PARTY_TAX_SCHEMES.flatMap((key) => view.select(key)).flatMap((hit) => {
+      const scheme = hit.node as UncheckedPartyTaxScheme;
+      const companyId = scheme.companyId;
+      if (companyId === undefined || ctx.normSpace(scheme.taxScheme?.id) !== 'VAT') {
+        return [];
+      }
+      const reading = ctx.normSpace(companyId);
+      return (upperCase ? reading.toUpperCase() : reading).startsWith(prefix)
+        ? [{ node: companyId, parent: scheme, path: [...hit.path, 'companyId'] }]
+        : [];
+    });
 }
 
 /**
@@ -219,8 +228,11 @@ function raw(identifier: UncheckedIdentifier): string {
 
 /** The rules of this family. */
 export const rules: readonly Rule[] = [
-  // matches(normalize-space(), '^[0-9]+$') and u:gln(normalize-space()); the port has the guard
-  schemeRule('PEPPOL-COMMON-R040', '0088', (id, ctx) => ctx.ids.gln(normalized(id, ctx))),
+  // matches(normalize-space(), '^[0-9]{13}$') and u:gln(normalize-space())
+  schemeRule('PEPPOL-COMMON-R040', '0088', (id, ctx) => {
+    const value = normalized(id, ctx);
+    return /^[0-9]{13}$/.test(value) && ctx.ids.gln(value);
+  }),
   // matches(normalize-space(), '^[0-9]{9}$') and u:mod11(normalize-space())
   schemeRule('PEPPOL-COMMON-R041', '0192', (id, ctx) => {
     const value = normalized(id, ctx);
@@ -229,8 +241,20 @@ export const rules: readonly Rule[] = [
   // (string-length(string()) = 10 and substring(string(), 1, 2) = 'DK' and <eight digits>)
   // or (string-length(string()) = 8) and <eight digits>
   schemeRule('PEPPOL-COMMON-R042', '0184', (id, ctx) => ctx.ids.dkCvr(raw(id))),
-  // matches(normalize-space(), '^[0-9]{10}$') and u:mod97-0208(normalize-space()); the port has the guard
-  schemeRule('PEPPOL-COMMON-R043', '0208', (id, ctx) => ctx.ids.mod97Be(normalized(id, ctx))),
+  // matches(normalize-space(), '^[01][0-9]{9}$') and u:mod97-0208(normalize-space())
+  schemeRule('PEPPOL-COMMON-R043', '0208', (id, ctx) => {
+    const value = normalized(id, ctx);
+    return /^[01][0-9]{9}$/.test(value) && ctx.ids.mod97Be(value);
+  }),
+  // matches(upper-case(normalize-space(.)), '^BE[01][0-9]{9}$') and
+  // u:mod97-0208(substring(upper-case(normalize-space(.)), 3))
+  rule('PEPPOL-COMMON-R062', {
+    context: vatIdentifiers('BE', false),
+    test: (companyId, ctx) => {
+      const value = ctx.normSpace(companyId).toUpperCase();
+      return /^BE[01][0-9]{9}$/.test(value) && ctx.ids.mod97Be(value.slice(2));
+    },
+  }),
   // u:checkCodiceIPA(normalize-space())
   schemeRule('PEPPOL-COMMON-R044', '0201', (id, ctx) =>
     ctx.ids.checkCodiceIPA(normalized(id, ctx)),
@@ -265,9 +289,16 @@ export const rules: readonly Rule[] = [
   schemeRule('PEPPOL-COMMON-R056-1', '9944', (id, ctx) => ctx.ids.nlVat(normalized(id, ctx))),
   // matches(normalize-space(.), '^NL[0-9]{9}B[0-9]{2}$')
   rule('PEPPOL-COMMON-R056-2', {
-    context: dutchVatIdentifiers,
+    context: vatIdentifiers('NL', false),
     test: (companyId, ctx) => ctx.ids.nlVat(ctx.normSpace(companyId)),
   }),
-  // matches(normalize-space(), '^[0-9]{20}$'): the same twenty-digit format as the OIN
-  schemeRule('PEPPOL-COMMON-R057', '0217', (id, ctx) => ctx.ids.nlOin(normalized(id, ctx))),
+  // matches(normalize-space(), '^[0-9]{12}$')
+  schemeRule('PEPPOL-COMMON-R057', '0217', (id, ctx) => /^[0-9]{12}$/.test(normalized(id, ctx))),
+  // matches(upper-case(normalize-space(.)), '^LU[0-9]{8}$') and u:mod89-LU_VAT(.)
+  rule('PEPPOL-COMMON-R058', {
+    context: vatIdentifiers('LU', true),
+    test: (companyId, ctx) => ctx.ids.luVat(ctx.normSpace(companyId).toUpperCase()),
+  }),
+  // u:check-lux-0240(normalize-space(.))
+  schemeRule('PEPPOL-COMMON-R059', '0240', (id, ctx) => ctx.ids.luMatricule(normalized(id, ctx))),
 ];

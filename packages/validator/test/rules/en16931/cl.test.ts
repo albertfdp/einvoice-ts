@@ -150,7 +150,8 @@ describe('BR-CL rules', () => {
       [],
     );
     expect(judge(patch(baseInvoice(), `${pa}.currencyId`, 'CNH'), [pass('BR-CL-03')])).toEqual([]);
-    expect(judge(patch(baseInvoice(), `${pa}.currencyId`, 'XCG'), [fail('BR-CL-03')])).toEqual([]);
+    expect(judge(patch(baseInvoice(), `${pa}.currencyId`, 'XCG'), [pass('BR-CL-03')])).toEqual([]);
+    expect(judge(patch(baseInvoice(), `${pa}.currencyId`, 'ANG'), [fail('BR-CL-03')])).toEqual([]);
     expect(
       judge(patch(baseInvoice(), 'invoiceLine[0].price.priceAmount.currencyId', 'ABC'), [
         fail('BR-CL-03', { at: 'invoiceLine[0].price.priceAmount.currencyId' }),

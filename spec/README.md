@@ -13,8 +13,8 @@ pnpm spec:fetch    # download and verify everything spec.lock.json pins (a secon
 
 | Source (`spec/vendor/<source>`) | Upstream                                                                                        | Pinned                               | Licence / terms                                                                                       |
 | ------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `peppol-bis`                    | [`OpenPEPPOL/peppol-bis-invoice-3`](https://github.com/OpenPEPPOL/peppol-bis-invoice-3)         | release 3.0.21 (branch `2026-Q2-MR`) | OpenPEPPOL AISBL specification terms of use; its embedded `rules/sch/CEN-EN16931-UBL.sch` is EUPL-1.2 |
-| `en16931`                       | [`ConnectingEurope/eInvoicing-EN16931`](https://github.com/ConnectingEurope/eInvoicing-EN16931) | tag `validation-1.3.16`              | EUPL-1.2                                                                                              |
+| `peppol-bis`                    | [`OpenPEPPOL/peppol-bis-invoice-3`](https://github.com/OpenPEPPOL/peppol-bis-invoice-3)         | release 3.0.22 (branch `2026-Q4-MR`) | OpenPEPPOL AISBL specification terms of use; its embedded `rules/sch/CEN-EN16931-UBL.sch` is EUPL-1.2 |
+| `en16931`                       | [`ConnectingEurope/eInvoicing-EN16931`](https://github.com/ConnectingEurope/eInvoicing-EN16931) | tag `validation-1.3.17`              | EUPL-1.2                                                                                              |
 | `ubl-2.1`                       | [OASIS UBL 2.1 schemas](https://docs.oasis-open.org/ubl/os-UBL-2.1/xsd/)                        | OASIS Standard `os-UBL-2.1`          | OASIS IPR Policy                                                                                      |
 
 The artefacts stay upstream's. What this repository publishes is the code generated **from** them
@@ -31,7 +31,7 @@ any package: the artefacts are an input to the build, never an output of it.
 ## How the pin works
 
 `spec.lock.json` pins every source **by commit SHA**, because upstream branches move and upstream
-tags lag behind the published releases (`3.0.21` only exists on branches). `ref`/`refType` record
+tags lag behind the published releases (`3.0.22` only exists on branches). `ref`/`refType` record
 where the SHA came from and are informational — except that `refType` matters:
 `ConnectingEurope/eInvoicing-EN16931` has a branch _and_ a tag named `validation-1.3.16` pointing
 at different commits.

@@ -33,14 +33,14 @@ const specIndex = JSON.parse(
 ) as Record<string, SpecIndexEntry>;
 
 describe('spec-index.generated.json', () => {
-  it('indexes all 1145 asserts of the two pinned Schematron files', () => {
+  it('indexes all 1291 asserts of the two pinned Schematron files', () => {
     const entries = Object.entries(specIndex);
-    expect(entries).toHaveLength(1145);
+    expect(entries).toHaveLength(1291);
     expect(entries.filter(([, entry]) => entry.source === 'cen')).toHaveLength(979);
-    expect(entries.filter(([, entry]) => entry.source === 'peppol')).toHaveLength(166);
+    expect(entries.filter(([, entry]) => entry.source === 'peppol')).toHaveLength(312);
   });
 
-  it('records PEPPOL-COMMON-R048 as disabled, the rule commented out in 3.0.21', () => {
+  it('records PEPPOL-COMMON-R048 as disabled, the rule commented out upstream', () => {
     expect(
       Object.entries(specIndex)
         .filter(([, entry]) => entry.status === 'disabled')
@@ -65,8 +65,8 @@ describe('spec-index.generated.json', () => {
 });
 
 describe('SPEC_RULES', () => {
-  it('holds the 404 rules in force that the validator implements', () => {
-    expect(Object.keys(SPEC_RULES)).toHaveLength(404);
+  it('holds the 549 rules in force that the validator implements', () => {
+    expect(Object.keys(SPEC_RULES)).toHaveLength(549);
     expect(SPEC_DISABLED_RULE_IDS).toEqual(['PEPPOL-COMMON-R048']);
     expect(Object.keys(SPEC_RULES)).not.toContain('PEPPOL-COMMON-R048');
   });
@@ -133,8 +133,8 @@ describe('SPEC_RULES', () => {
     expect(families['UBL-CR']).toBeUndefined();
     expect(families['UBL-SR']).toBe(12);
     expect(families['UBL-DT']).toBe(3);
-    expect(families['PEPPOL-EN16931-R']).toBe(28);
-    expect(families['PEPPOL-COMMON']).toBe(17);
+    expect(families['PEPPOL-EN16931-R']).toBe(165);
+    expect(families['PEPPOL-COMMON']).toBe(20);
     expect(families['national:DE']).toBe(31);
   });
 });
@@ -143,12 +143,12 @@ describe('STRUCTURAL_RULES', () => {
   it('holds the 740 table-driven UBL rules the parser reports, disjoint from SPEC_RULES', () => {
     const ids = Object.keys(STRUCTURAL_RULES);
 
-    expect(ids).toHaveLength(740);
+    expect(ids).toHaveLength(741);
     expect(ids.filter((id) => id.startsWith('UBL-CR-'))).toHaveLength(678);
-    expect(ids.filter((id) => id.startsWith('UBL-SR-'))).toHaveLength(41);
+    expect(ids.filter((id) => id.startsWith('UBL-SR-'))).toHaveLength(42);
     expect(ids.filter((id) => id.startsWith('UBL-DT-'))).toHaveLength(21);
     expect(ids.filter((id) => Object.hasOwn(SPEC_RULES, id))).toEqual([]);
-    expect(ids.length + Object.keys(SPEC_RULES).length).toBe(1144);
+    expect(ids.length + Object.keys(SPEC_RULES).length).toBe(1290);
   });
 
   it('carries the same verbatim metadata as the validator table', () => {
@@ -163,10 +163,10 @@ describe('STRUCTURAL_RULES', () => {
 });
 
 describe('SPEC_CODE_LISTS', () => {
-  it('holds the 44 code lists the Schematron spells out', () => {
-    expect(Object.keys(SPEC_CODE_LISTS)).toHaveLength(44);
+  it('holds the 45 code lists the Schematron spells out', () => {
+    expect(Object.keys(SPEC_CODE_LISTS)).toHaveLength(45);
     expect(Object.values(SPEC_CODE_LISTS).reduce((count, codes) => count + codes.size, 0)).toBe(
-      7183,
+      7184,
     );
   });
 

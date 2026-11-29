@@ -28,11 +28,12 @@ describe('customization and profile identifiers', () => {
     expect(PEPPOL_BIS_BILLING_3_PROFILE_ID).toBe('urn:fdc:peppol.eu:2017:poacc:billing:01:1.0');
   });
 
-  it('maps exactly the two profile ids of the pinned $profile let to their Schematron codes', () => {
-    // PEPPOL-EN16931-UBL.sch 3.0.21 lists no other id (in particular no French profile id).
+  it('maps exactly the four profile ids of the pinned $profile let to their Schematron codes', () => {
     expect(PROFILE_IDS).toEqual({
       'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0': '01',
       'urn:peppol:bis:billing_with_response': '02',
+      'urn:peppol:france:billing:non-regulated': '01',
+      'urn:peppol:france:billing:regulated': '01',
     });
   });
 
@@ -54,9 +55,9 @@ describe('NS', () => {
 
 describe('SPEC_VERSIONS', () => {
   it('pins the Peppol release and the CEN version its embedded Schematron declares', () => {
-    // The CEN repository tag is validation-1.3.16, but the Schematron Peppol 3.0.21 ships (and
-    // validators run) declares 1.3.15; the 1.3.16 tag only supplies the unit-test corpus.
-    expect(SPEC_VERSIONS).toEqual({ cen: '1.3.15', peppol: '3.0.21' });
+    // The CEN repository tag is validation-1.3.17, but the Schematron Peppol 3.0.22 ships (and
+    // validators run) declares 1.3.16; the 1.3.17 tag only supplies the unit-test corpus.
+    expect(SPEC_VERSIONS).toEqual({ cen: '1.3.16', peppol: '3.0.22' });
   });
 });
 
@@ -85,6 +86,7 @@ describe('ruleDocsUrl', () => {
     'NL-R-001',
     'NO-R-001',
     'SE-R-001',
+    'SK-R-001',
   ])('points the national rule %s at the Peppol rule pages', (id) => {
     expect(ruleDocsUrl(id)).toBe(
       `https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/${id}/`,

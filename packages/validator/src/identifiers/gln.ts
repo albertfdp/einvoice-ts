@@ -3,9 +3,9 @@
  * scheme `0088`).
  *
  * Port of the Schematron function: the digits before the check digit are weighted 3, 1, 3, ...
- * from the right, and `(10 - sum mod 10) mod 10` must equal the check digit. The rule guards
- * the call with `matches(., '^[0-9]+$')`; this port returns `false` for anything that is not
- * all digits.
+ * from the right, and `(10 - sum mod 10) mod 10` must equal the check digit, whatever the
+ * length. The rule guards the call with `matches(., '^[0-9]{13}$')`; this port returns `false`
+ * for anything that is not all digits.
  *
  * @param value - The identifier, whitespace-normalized.
  * @returns `true` when the check digit is right.

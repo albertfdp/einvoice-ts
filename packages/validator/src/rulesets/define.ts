@@ -88,7 +88,7 @@ export interface RulesetDefinition {
   readonly rules?: readonly Rule[];
   /** The specification versions the ruleset implements, for reports and documentation. */
   readonly spec?: Readonly<Record<string, string>>;
-  /** Ruleset version, e.g. `3.0.21`. */
+  /** Ruleset version, e.g. `3.0.22`. */
   readonly version: string;
   /**
    * Document-level gate AND-ed into every one of this constant's own `rules`, e.g. the Danish

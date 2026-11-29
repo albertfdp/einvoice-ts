@@ -10,6 +10,8 @@ import {
   dkSeNumber,
   gln,
   luhnSe,
+  luMatricule,
+  luVat,
   mod11,
   mod97Be,
   nlKvk,
@@ -179,5 +181,41 @@ describe('Dutch formats', () => {
     expect(nlVat('NL123456789B01')).toBe(true);
     expect(nlVat('NL123456789B1')).toBe(false);
     expect(nlVat('nl123456789B01')).toBe(false);
+  });
+});
+
+describe('u:mod89-LU_VAT', () => {
+  it.each([
+    ['LU15027442', true],
+    ['LU00000000', true],
+    ['LU00008900', true],
+    ['LU00000101', true],
+    ['LU15027443', false],
+    ['LU1502744', false],
+    ['lu15027442', false],
+    ['BE15027442', false],
+  ])('%s -> %s', (value, expected) => {
+    expect(luVat(value)).toBe(expected);
+  });
+});
+
+describe('u:check-lux-0240', () => {
+  it.each([
+    ['19902200013', true],
+    ['19902200014', false],
+    ['19999900006', true],
+    ['20002200040', true],
+    ['20002200041', false],
+    ['20002400015', true],
+    ['20002400016', true],
+    ['20002400017', false],
+    ['20002400040', true],
+    ['20002400090', true],
+    ['20002400091', true],
+    ['20001900014', false],
+    ['2000190001', false],
+    ['2000190001a', false],
+  ])('%s -> %s', (value, expected) => {
+    expect(luMatricule(value)).toBe(expected);
   });
 });

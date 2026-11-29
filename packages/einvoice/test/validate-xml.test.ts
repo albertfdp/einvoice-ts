@@ -186,13 +186,14 @@ describe('validateXml on the national examples', () => {
     expect(result.diagnostics).toEqual(parse(GREEK).diagnostics);
   });
 
-  it('rejects the Greek tax representative example, which also has no seller name', () => {
+  it('rejects the Greek tax representative example, which also has no seller legal entity', () => {
     const result = validateXml(GREEK_TAX_REPRESENTATIVE);
 
     expect(summary(result.fatal)).toEqual([
       'fatal EINV-XML-ORDER /ubl:Invoice/cac:AdditionalDocumentReference[1]',
       'fatal EINV-XML-ORDER /ubl:Invoice/cac:AdditionalDocumentReference[2]',
       'fatal BR-06 /ubl:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName',
+      'fatal PEPPOL-EN16931-R221 /ubl:Invoice/cac:AccountingSupplierParty/cac:Party',
     ]);
     expect(result.ok).toBe(false);
   });

@@ -3,7 +3,8 @@
  * `unit-UBL-PEPPOL/PEPPOL-COMMON-*` testSets: every element the Schematron contexts select, the
  * raw (`string()`) versus normalized readings, exact `@schemeID` matching, `PEPPOL-COMMON-R041`
  * (whose official testSet uses an `<Order>` root the runner skips), `PEPPOL-COMMON-R056-2`
- * (which has no official testSet) and the upstream-disabled `PEPPOL-COMMON-R048`.
+ * and the VAT identifier rules `PEPPOL-COMMON-R058` and `R062` (which have no official testSet)
+ * and the upstream-disabled `PEPPOL-COMMON-R048`.
  */
 import type { UncheckedDocument } from '@einvoice-ts/core';
 
@@ -75,6 +76,9 @@ describe('PEPPOL-COMMON identifier rules', () => {
       'PEPPOL-COMMON-R056-1',
       'PEPPOL-COMMON-R056-2',
       'PEPPOL-COMMON-R057',
+      'PEPPOL-COMMON-R058',
+      'PEPPOL-COMMON-R059',
+      'PEPPOL-COMMON-R062',
     ];
     for (const document of [baseInvoice(), baseCreditNote()]) {
       const issues = validate(document, { ruleset: PEPPOL }).issues.filter((issue) =>
@@ -180,11 +184,18 @@ describe('PEPPOL-COMMON identifier rules', () => {
 
     expect(issues.find((issue) => issue.id === 'PEPPOL-COMMON-R040')?.severity).toBe('fatal');
     expect(issues.find((issue) => issue.id === 'PEPPOL-COMMON-R044')?.severity).toBe('warning');
+    expect(
+      validate(withIdentifier(SUPPLIER_ENDPOINT, '0217', '1234'), { ruleset: PEPPOL }).issues.find(
+        (issue) => issue.id === 'PEPPOL-COMMON-R057',
+      )?.severity,
+    ).toBe('fatal');
   });
 
   describe.each([
-    // R040, GLN (0088): digits only, GS1 check digit
+    // R040, GLN (0088): thirteen digits, GS1 check digit
     ['0088', '5790000435968', pass('PEPPOL-COMMON-R040')],
+    ['0088', '9482348239847239874', fail('PEPPOL-COMMON-R040', { at: SUPPLIER_ENDPOINT })],
+    ['0088', '0', fail('PEPPOL-COMMON-R040', { at: SUPPLIER_ENDPOINT })],
     ['0088', ' 5790000435968 ', pass('PEPPOL-COMMON-R040')],
     ['0088', '5790000435969', fail('PEPPOL-COMMON-R040', { at: SUPPLIER_ENDPOINT })],
     ['0088', '579000043596A', fail('PEPPOL-COMMON-R040', { at: SUPPLIER_ENDPOINT })],
@@ -202,8 +213,10 @@ describe('PEPPOL-COMMON identifier rules', () => {
     ['0184', ' 12345678', fail('PEPPOL-COMMON-R042', { at: SUPPLIER_ENDPOINT })],
     ['0184', '1234567', fail('PEPPOL-COMMON-R042', { at: SUPPLIER_ENDPOINT })],
     ['0184', 'SE12345678', fail('PEPPOL-COMMON-R042', { at: SUPPLIER_ENDPOINT })],
-    // R043, Belgian enterprise number (0208): ten digits, mod 97
+    // R043, Belgian enterprise number (0208): ten digits starting with 0 or 1, mod 97
     ['0208', '0123456749', pass('PEPPOL-COMMON-R043')],
+    ['0208', '1000000021', pass('PEPPOL-COMMON-R043')],
+    ['0208', '2123456791', fail('PEPPOL-COMMON-R043', { at: SUPPLIER_ENDPOINT })],
     ['0208', '0123456748', fail('PEPPOL-COMMON-R043', { at: SUPPLIER_ENDPOINT })],
     ['0208', 'BE0123456749', fail('PEPPOL-COMMON-R043', { at: SUPPLIER_ENDPOINT })],
     // R044, IPA code (0201): six letters or digits
@@ -244,9 +257,13 @@ describe('PEPPOL-COMMON identifier rules', () => {
     // R056-1, Dutch VAT (9944): NL + nine digits + B + two digits
     ['9944', 'NL123456789B01', pass('PEPPOL-COMMON-R056-1')],
     ['9944', 'NL123456789A01', fail('PEPPOL-COMMON-R056-1', { at: SUPPLIER_ENDPOINT })],
-    // R057, KVK establishment number (0217): twenty digits
-    ['0217', '00000001234567890000', pass('PEPPOL-COMMON-R057')],
-    ['0217', '0000000123456789000A', fail('PEPPOL-COMMON-R057', { at: SUPPLIER_ENDPOINT })],
+    // R057, KVK establishment number (0217): twelve digits
+    ['0217', ' 123456789012 ', pass('PEPPOL-COMMON-R057')],
+    ['0217', '00000001234567890000', fail('PEPPOL-COMMON-R057', { at: SUPPLIER_ENDPOINT })],
+    ['0217', '12345678901A', fail('PEPPOL-COMMON-R057', { at: SUPPLIER_ENDPOINT })],
+    // R059, Luxembourg matricule (0240): eleven digits, legal form 20..99, mod 11
+    ['0240', ' 19902200013 ', pass('PEPPOL-COMMON-R059')],
+    ['0240', '19902200014', fail('PEPPOL-COMMON-R059', { at: SUPPLIER_ENDPOINT })],
   ])('scheme %s, %j', (schemeId, value, expectation) => {
     it(`${expectation.kind}s ${expectation.id}`, () => {
       expect(run(withIdentifier(SUPPLIER_ENDPOINT, schemeId, value), [expectation])).toEqual([]);
@@ -336,6 +353,52 @@ describe('PEPPOL-COMMON identifier rules', () => {
       });
 
       expect(run(invoice, [pass('PEPPOL-COMMON-R056-2')])).toEqual([]);
+    });
+  });
+
+  describe('PEPPOL-COMMON-R058 and R062 (Luxembourg and Belgian VAT identifiers)', () => {
+    const SUPPLIER_VAT = 'accountingSupplierParty.party.partyTaxScheme[0].companyId';
+    const CUSTOMER_VAT = 'accountingCustomerParty.party.partyTaxScheme.companyId';
+
+    it.each([
+      // R058 selects by upper-case(normalize-space(.)) and checks the same reading
+      [SUPPLIER_VAT, 'LU15027442', pass('PEPPOL-COMMON-R058')],
+      [SUPPLIER_VAT, ' lu15027442 ', pass('PEPPOL-COMMON-R058')],
+      [SUPPLIER_VAT, 'lu15027443', fail('PEPPOL-COMMON-R058', { at: SUPPLIER_VAT })],
+      [SUPPLIER_VAT, 'LU1502744', fail('PEPPOL-COMMON-R058', { at: SUPPLIER_VAT })],
+      [CUSTOMER_VAT, 'LU15027443', fail('PEPPOL-COMMON-R058', { at: CUSTOMER_VAT })],
+      // R062 selects by normalize-space(.) alone, and checks the upper-cased reading
+      [SUPPLIER_VAT, 'BE0123456749', pass('PEPPOL-COMMON-R062')],
+      [SUPPLIER_VAT, ' BE0123456749 ', pass('PEPPOL-COMMON-R062')],
+      [SUPPLIER_VAT, 'BE0123456748', fail('PEPPOL-COMMON-R062', { at: SUPPLIER_VAT })],
+      [SUPPLIER_VAT, 'BE2123456791', fail('PEPPOL-COMMON-R062', { at: SUPPLIER_VAT })],
+      [SUPPLIER_VAT, 'be0123456748', pass('PEPPOL-COMMON-R062')],
+      [CUSTOMER_VAT, 'BE0123456748', fail('PEPPOL-COMMON-R062', { at: CUSTOMER_VAT })],
+    ])('%s = %j', (path, value, expectation) => {
+      expect(run(patch(baseInvoice(), path, value), [expectation])).toEqual([]);
+    });
+
+    it('are warnings', () => {
+      const issues = validate(
+        patch(patch(baseInvoice(), SUPPLIER_VAT, 'LU15027443'), CUSTOMER_VAT, 'BE0123456748'),
+        { ruleset: PEPPOL },
+      ).issues.filter(
+        (issue) => issue.id === 'PEPPOL-COMMON-R058' || issue.id === 'PEPPOL-COMMON-R062',
+      );
+
+      expect(issues.map((issue) => [issue.id, issue.severity])).toEqual([
+        ['PEPPOL-COMMON-R062', 'warning'],
+        ['PEPPOL-COMMON-R058', 'warning'],
+      ]);
+    });
+
+    it('apply to VAT tax schemes only', () => {
+      const invoice = patch(baseInvoice(), 'accountingSupplierParty.party.partyTaxScheme[0]', {
+        companyId: 'LU15027443',
+        taxScheme: { id: 'TAX' },
+      });
+
+      expect(run(invoice, [pass('PEPPOL-COMMON-R058')])).toEqual([]);
     });
   });
 

@@ -804,10 +804,10 @@
     "context": "/ubl:Invoice | /cn:CreditNote",
     "family": "BR-B",
     "flag": "fatal",
-    "message": "An Invoice that contains an Invoice line (BG-25), a Document level allowance (BG-20) or a Document level charge (BG-21) where the VAT category code (BT-151, BT-95 or BT-102) is “Split payment\" shall not contain an invoice line (BG-25), a Document level allowance (BG-20) or a Document level charge (BG-21) where the VAT category code (BT-151, BT-95 or BT-102) is “Standard rated”.",
+    "message": "An Invoice that contains an Invoice line (BG-25), a Document level allowance (BG-20) or a Document level charge (BG-21) where the VAT category code (BT-151, BT-95, BT-118 or BT-102) is “Split payment\" shall not contain an invoice line (BG-25), a Document level allowance (BG-20) or a Document level charge (BG-21) where the VAT category code (BT-151, BT-95, BT-118 or BT-102) is “Standard rated”.",
     "source": "cen",
     "status": "active",
-    "test": "((cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory/cbc:ID ='B' or cac:AllowanceCharge/cac:TaxCategory/cbc:ID ='B' or //cac:ClassifiedTaxCategory/cbc:ID = 'B') and (not(cac:TaxTotal/cac:TaxSubtotal/cbc:ID ='S' or cac:AllowanceCharge/cac:TaxCategory/cbc:ID ='S' or //cac:ClassifiedTaxCategory/cbc:ID = 'S'))) or (not(cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory/cbc:ID ='B' or cac:AllowanceCharge/cac:TaxCategory/cbc:ID ='B' or //cac:ClassifiedTaxCategory/cbc:ID = 'B'))"
+    "test": "((cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory/cbc:ID ='B' or cac:AllowanceCharge/cac:TaxCategory/cbc:ID ='B' or //cac:ClassifiedTaxCategory/cbc:ID = 'B') and (not(cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory/cbc:ID ='S' or cac:AllowanceCharge/cac:TaxCategory/cbc:ID ='S' or //cac:ClassifiedTaxCategory/cbc:ID = 'S'))) or (not(cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory/cbc:ID ='B' or cac:AllowanceCharge/cac:TaxCategory/cbc:ID ='B' or //cac:ClassifiedTaxCategory/cbc:ID = 'B'))"
   },
   "BR-CL-01": {
     "context": "cbc:InvoiceTypeCode | cbc:CreditNoteTypeCode",
@@ -816,7 +816,7 @@
     "message": "The document type code MUST be coded by the invoice and credit note related code lists of UNTDID 1001.",
     "source": "cen",
     "status": "active",
-    "test": "(self::cbc:InvoiceTypeCode and ((not(contains(normalize-space(.), ' ')) and contains(' 71 80 81 82 84 102 130 202 203 204 211 218 219 295 325 326 331 380 382 383 384 385 386 387 388 389 390 393 394 395 456 457 471 472 473 500 501 502 503 527 553 575 623 633 751 780 817 870 875 876 877 935 ', concat(' ', normalize-space(.), ' '))))) or (self::cbc:CreditNoteTypeCode and ((not(contains(normalize-space(.), ' ')) and contains(' 81 83 261 262 296 308 381 396 420 458 532 ', concat(' ', normalize-space(.), ' ')))))"
+    "test": "(self::cbc:InvoiceTypeCode and ((not(contains(normalize-space(.), ' ')) and contains(' 71 80 81 82 84 102 130 202 203 204 211 218 219 295 325 326 331 380 382 383 384 385 386 387 388 389 390 393 394 395 456 457 471 472 473 500 501 527 553 575 623 633 751 780 817 870 875 876 877 935 ', concat(' ', normalize-space(.), ' '))))) or (self::cbc:CreditNoteTypeCode and ((not(contains(normalize-space(.), ' ')) and contains(' 81 83 261 262 296 308 381 396 420 458 502 503 532 ', concat(' ', normalize-space(.), ' ')))))"
   },
   "BR-CL-03": {
     "context": "cbc:Amount | cbc:BaseAmount | cbc:PriceAmount | cbc:TaxAmount | cbc:TaxableAmount | cbc:LineExtensionAmount | cbc:TaxExclusiveAmount | cbc:TaxInclusiveAmount | cbc:AllowanceTotalAmount | cbc:ChargeTotalAmount | cbc:PrepaidAmount | cbc:PayableRoundingAmount | cbc:PayableAmount",
@@ -825,7 +825,7 @@
     "message": "currencyID MUST be coded using ISO code list 4217 alpha-3",
     "source": "cen",
     "status": "active",
-    "test": "((not(contains(normalize-space(@currencyID), ' ')) and contains(' AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BOV BRL BSD BTN BWP BYN BZD CAD CDF CHE CHF CHW CLF CLP CNH CNY COP COU CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MXV MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STD SVC SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD USN UYI UYU UYW UZS VES VED VND VUV WST XAF XAG XAU XBA XBB XBC XBD XCD XDR XOF XPD XPF XPT XSU XTS XUA XXX YER ZAR ZMW ZWG ', concat(' ', normalize-space(@currencyID), ' '))))"
+    "test": "((not(contains(normalize-space(@currencyID), ' ')) and contains(' AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BHD BIF BMD BND BOB BOV BRL BSD BTN BWP BYN BZD CAD CDF CHE CHF CHW CLF CLP CNH CNY COP COU CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MXV MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STD SVC SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD USN UYI UYU UYW UZS VES VED VND VUV WST XAF XAG XAU XBA XBB XBC XBD XCD XCG XDR XOF XPD XPF XPT XSU XTS XUA XXX YER ZAR ZMW ZWG ', concat(' ', normalize-space(@currencyID), ' '))))"
   },
   "BR-CL-04": {
     "context": "cbc:DocumentCurrencyCode",
@@ -834,7 +834,7 @@
     "message": "Invoice currency code MUST be coded using ISO code list 4217 alpha-3",
     "source": "cen",
     "status": "active",
-    "test": "((not(contains(normalize-space(.), ' ')) and contains(' AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BOV BRL BSD BTN BWP BYN BZD CAD CDF CHE CHF CHW CLF CLP CNH CNY COP COU CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MXV MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STD SVC SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD USN UYI UYU UYW UZS VES VED VND VUV WST XAF XAG XAU XBA XBB XBC XBD XCD XDR XOF XPD XPF XPT XSU XTS XUA XXX YER ZAR ZMW ZWG ', concat(' ', normalize-space(.), ' '))))"
+    "test": "((not(contains(normalize-space(.), ' ')) and contains(' AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BHD BIF BMD BND BOB BOV BRL BSD BTN BWP BYN BZD CAD CDF CHE CHF CHW CLF CLP CNH CNY COP COU CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MXV MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STD SVC SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD USN UYI UYU UYW UZS VES VED VND VUV WST XAF XAG XAU XBA XBB XBC XBD XCD XCG XDR XOF XPD XPF XPT XSU XTS XUA XXX YER ZAR ZMW ZWG ', concat(' ', normalize-space(.), ' '))))"
   },
   "BR-CL-05": {
     "context": "cbc:TaxCurrencyCode",
@@ -843,7 +843,7 @@
     "message": "Tax currency code MUST be coded using ISO code list 4217 alpha-3",
     "source": "cen",
     "status": "active",
-    "test": "((not(contains(normalize-space(.), ' ')) and contains(' AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BOV BRL BSD BTN BWP BYN BZD CAD CDF CHE CHF CHW CLF CLP CNH CNY COP COU CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MXV MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STD SVC SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD USN UYI UYU UYW UZS VES VED VND VUV WST XAF XAG XAU XBA XBB XBC XBD XCD XDR XOF XPD XPF XPT XSU XTS XUA XXX YER ZAR ZMW ZWG ', concat(' ', normalize-space(.), ' '))))"
+    "test": "((not(contains(normalize-space(.), ' ')) and contains(' AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BHD BIF BMD BND BOB BOV BRL BSD BTN BWP BYN BZD CAD CDF CHE CHF CHW CLF CLP CNH CNY COP COU CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MXV MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STD SVC SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD USN UYI UYU UYW UZS VES VED VND VUV WST XAF XAG XAU XBA XBB XBC XBD XCD XCG XDR XOF XPD XPF XPT XSU XTS XUA XXX YER ZAR ZMW ZWG ', concat(' ', normalize-space(.), ' '))))"
   },
   "BR-CL-06": {
     "context": "cac:InvoicePeriod/cbc:DescriptionCode",
@@ -879,7 +879,7 @@
     "message": "Any identifier identification scheme identifier MUST be coded using one of the ISO 6523 ICD list.",
     "source": "cen",
     "status": "active",
-    "test": "((not(contains(normalize-space(@schemeID), ' ')) and contains(' 0002 0003 0004 0005 0006 0007 0008 0009 0010 0011 0012 0013 0014 0015 0016 0017 0018 0019 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0034 0035 0036 0037 0038 0039 0040 0041 0042 0043 0044 0045 0046 0047 0048 0049 0050 0051 0052 0053 0054 0055 0056 0057 0058 0059 0060 0061 0062 0063 0064 0065 0066 0067 0068 0069 0070 0071 0072 0073 0074 0075 0076 0077 0078 0079 0080 0081 0082 0083 0084 0085 0086 0087 0088 0089 0090 0091 0093 0094 0095 0096 0097 0098 0099 0100 0101 0102 0104 0105 0106 0107 0108 0109 0110 0111 0112 0113 0114 0115 0116 0117 0118 0119 0120 0121 0122 0123 0124 0125 0126 0127 0128 0129 0130 0131 0132 0133 0134 0135 0136 0137 0138 0139 0140 0141 0142 0143 0144 0145 0146 0147 0148 0149 0150 0151 0152 0153 0154 0155 0156 0157 0158 0159 0160 0161 0162 0163 0164 0165 0166 0167 0168 0169 0170 0171 0172 0173 0174 0175 0176 0177 0178 0179 0180 0183 0184 0185 0186 0187 0188 0189 0190 0191 0192 0193 0194 0195 0196 0197 0198 0199 0200 0201 0202 0203 0204 0205 0206 0207 0208 0209 0210 0211 0212 0213 0214 0215 0216 0217 0218 0219 0220 0221 0222 0223 0224 0225 0226 0227 0228 0229 0230 0231 0232 0233 0234 0235 0236 0237 0238 0239 0240 0241 0242 0243 0244 0245 ', concat(' ', normalize-space(@schemeID), ' '))))  or ((not(contains(normalize-space(@schemeID), ' ')) and contains(' SEPA ', concat(' ', normalize-space(@schemeID), ' '))) and ((ancestor::cac:AccountingSupplierParty) or (ancestor::cac:PayeeParty)))"
+    "test": "((not(contains(normalize-space(@schemeID), ' ')) and contains(' 0002 0003 0004 0005 0006 0007 0008 0009 0010 0011 0012 0013 0014 0015 0016 0017 0018 0019 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0034 0035 0036 0037 0038 0039 0040 0041 0042 0043 0044 0045 0046 0047 0048 0049 0050 0051 0052 0053 0054 0055 0056 0057 0058 0059 0060 0061 0062 0063 0064 0065 0066 0067 0068 0069 0070 0071 0072 0073 0074 0075 0076 0077 0078 0079 0080 0081 0082 0083 0084 0085 0086 0087 0088 0089 0090 0091 0093 0094 0095 0096 0097 0098 0099 0100 0101 0102 0104 0105 0106 0107 0108 0109 0110 0111 0112 0113 0114 0115 0116 0117 0118 0119 0120 0121 0122 0123 0124 0125 0126 0127 0128 0129 0130 0131 0132 0133 0134 0135 0136 0137 0138 0139 0140 0141 0142 0143 0144 0145 0146 0147 0148 0149 0150 0151 0152 0153 0154 0155 0156 0157 0158 0159 0160 0161 0162 0163 0164 0165 0166 0167 0168 0169 0170 0171 0172 0173 0174 0175 0176 0177 0178 0179 0180 0183 0184 0185 0186 0187 0188 0189 0190 0191 0192 0193 0194 0195 0196 0197 0198 0199 0200 0201 0202 0203 0204 0205 0206 0207 0208 0209 0210 0211 0212 0213 0214 0215 0216 0217 0218 0219 0220 0221 0222 0223 0224 0225 0226 0227 0228 0229 0230 0231 0232 0233 0234 0235 0236 0237 0238 0239 0240 0241 0242 0243 0244 0245 0246 0247 0248 ', concat(' ', normalize-space(@schemeID), ' '))))  or ((not(contains(normalize-space(@schemeID), ' ')) and contains(' SEPA ', concat(' ', normalize-space(@schemeID), ' '))) and ((ancestor::cac:AccountingSupplierParty) or (ancestor::cac:PayeeParty)))"
   },
   "BR-CL-11": {
     "context": "cac:PartyLegalEntity/cbc:CompanyID[@schemeID]",
@@ -888,7 +888,7 @@
     "message": "Any registration identifier identification scheme identifier MUST be coded using one of the ISO 6523 ICD list.",
     "source": "cen",
     "status": "active",
-    "test": "((not(contains(normalize-space(@schemeID), ' ')) and contains(' 0002 0003 0004 0005 0006 0007 0008 0009 0010 0011 0012 0013 0014 0015 0016 0017 0018 0019 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0034 0035 0036 0037 0038 0039 0040 0041 0042 0043 0044 0045 0046 0047 0048 0049 0050 0051 0052 0053 0054 0055 0056 0057 0058 0059 0060 0061 0062 0063 0064 0065 0066 0067 0068 0069 0070 0071 0072 0073 0074 0075 0076 0077 0078 0079 0080 0081 0082 0083 0084 0085 0086 0087 0088 0089 0090 0091 0093 0094 0095 0096 0097 0098 0099 0100 0101 0102 0104 0105 0106 0107 0108 0109 0110 0111 0112 0113 0114 0115 0116 0117 0118 0119 0120 0121 0122 0123 0124 0125 0126 0127 0128 0129 0130 0131 0132 0133 0134 0135 0136 0137 0138 0139 0140 0141 0142 0143 0144 0145 0146 0147 0148 0149 0150 0151 0152 0153 0154 0155 0156 0157 0158 0159 0160 0161 0162 0163 0164 0165 0166 0167 0168 0169 0170 0171 0172 0173 0174 0175 0176 0177 0178 0179 0180 0183 0184 0185 0186 0187 0188 0189 0190 0191 0192 0193 0194 0195 0196 0197 0198 0199 0200 0201 0202 0203 0204 0205 0206 0207 0208 0209 0210 0211 0212 0213 0214 0215 0216 0217 0218 0219 0220 0221 0222 0223 0224 0225 0226 0227 0228 0229 0230 0231 0232 0233 0234 0235 0236 0237 0238 0239 0240 0241 0242 0243 0244 0245 ', concat(' ', normalize-space(@schemeID), ' '))))"
+    "test": "((not(contains(normalize-space(@schemeID), ' ')) and contains(' 0002 0003 0004 0005 0006 0007 0008 0009 0010 0011 0012 0013 0014 0015 0016 0017 0018 0019 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0034 0035 0036 0037 0038 0039 0040 0041 0042 0043 0044 0045 0046 0047 0048 0049 0050 0051 0052 0053 0054 0055 0056 0057 0058 0059 0060 0061 0062 0063 0064 0065 0066 0067 0068 0069 0070 0071 0072 0073 0074 0075 0076 0077 0078 0079 0080 0081 0082 0083 0084 0085 0086 0087 0088 0089 0090 0091 0093 0094 0095 0096 0097 0098 0099 0100 0101 0102 0104 0105 0106 0107 0108 0109 0110 0111 0112 0113 0114 0115 0116 0117 0118 0119 0120 0121 0122 0123 0124 0125 0126 0127 0128 0129 0130 0131 0132 0133 0134 0135 0136 0137 0138 0139 0140 0141 0142 0143 0144 0145 0146 0147 0148 0149 0150 0151 0152 0153 0154 0155 0156 0157 0158 0159 0160 0161 0162 0163 0164 0165 0166 0167 0168 0169 0170 0171 0172 0173 0174 0175 0176 0177 0178 0179 0180 0183 0184 0185 0186 0187 0188 0189 0190 0191 0192 0193 0194 0195 0196 0197 0198 0199 0200 0201 0202 0203 0204 0205 0206 0207 0208 0209 0210 0211 0212 0213 0214 0215 0216 0217 0218 0219 0220 0221 0222 0223 0224 0225 0226 0227 0228 0229 0230 0231 0232 0233 0234 0235 0236 0237 0238 0239 0240 0241 0242 0243 0244 0245 0246 0247 0248 ', concat(' ', normalize-space(@schemeID), ' '))))"
   },
   "BR-CL-13": {
     "context": "cac:CommodityClassification/cbc:ItemClassificationCode[@listID]",
@@ -969,7 +969,7 @@
     "message": "Item standard identifier scheme identifier MUST belong to the ISO 6523 ICD code list",
     "source": "cen",
     "status": "active",
-    "test": "((not(contains(normalize-space(@schemeID), ' ')) and contains(' 0002 0003 0004 0005 0006 0007 0008 0009 0010 0011 0012 0013 0014 0015 0016 0017 0018 0019 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0034 0035 0036 0037 0038 0039 0040 0041 0042 0043 0044 0045 0046 0047 0048 0049 0050 0051 0052 0053 0054 0055 0056 0057 0058 0059 0060 0061 0062 0063 0064 0065 0066 0067 0068 0069 0070 0071 0072 0073 0074 0075 0076 0077 0078 0079 0080 0081 0082 0083 0084 0085 0086 0087 0088 0089 0090 0091 0093 0094 0095 0096 0097 0098 0099 0100 0101 0102 0104 0105 0106 0107 0108 0109 0110 0111 0112 0113 0114 0115 0116 0117 0118 0119 0120 0121 0122 0123 0124 0125 0126 0127 0128 0129 0130 0131 0132 0133 0134 0135 0136 0137 0138 0139 0140 0141 0142 0143 0144 0145 0146 0147 0148 0149 0150 0151 0152 0153 0154 0155 0156 0157 0158 0159 0160 0161 0162 0163 0164 0165 0166 0167 0168 0169 0170 0171 0172 0173 0174 0175 0176 0177 0178 0179 0180 0183 0184 0185 0186 0187 0188 0189 0190 0191 0192 0193 0194 0195 0196 0197 0198 0199 0200 0201 0202 0203 0204 0205 0206 0207 0208 0209 0210 0211 0212 0213 0214 0215 0216 0217 0218 0219 0220 0221 0222 0223 0224 0225 0226 0227 0228 0229 0230 0231 0232 0233 0234 0235 0236 0237 0238 0239 0240 0241 0242 0243 0244 0245 ', concat(' ', normalize-space(@schemeID), ' '))))"
+    "test": "((not(contains(normalize-space(@schemeID), ' ')) and contains(' 0002 0003 0004 0005 0006 0007 0008 0009 0010 0011 0012 0013 0014 0015 0016 0017 0018 0019 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0034 0035 0036 0037 0038 0039 0040 0041 0042 0043 0044 0045 0046 0047 0048 0049 0050 0051 0052 0053 0054 0055 0056 0057 0058 0059 0060 0061 0062 0063 0064 0065 0066 0067 0068 0069 0070 0071 0072 0073 0074 0075 0076 0077 0078 0079 0080 0081 0082 0083 0084 0085 0086 0087 0088 0089 0090 0091 0093 0094 0095 0096 0097 0098 0099 0100 0101 0102 0104 0105 0106 0107 0108 0109 0110 0111 0112 0113 0114 0115 0116 0117 0118 0119 0120 0121 0122 0123 0124 0125 0126 0127 0128 0129 0130 0131 0132 0133 0134 0135 0136 0137 0138 0139 0140 0141 0142 0143 0144 0145 0146 0147 0148 0149 0150 0151 0152 0153 0154 0155 0156 0157 0158 0159 0160 0161 0162 0163 0164 0165 0166 0167 0168 0169 0170 0171 0172 0173 0174 0175 0176 0177 0178 0179 0180 0183 0184 0185 0186 0187 0188 0189 0190 0191 0192 0193 0194 0195 0196 0197 0198 0199 0200 0201 0202 0203 0204 0205 0206 0207 0208 0209 0210 0211 0212 0213 0214 0215 0216 0217 0218 0219 0220 0221 0222 0223 0224 0225 0226 0227 0228 0229 0230 0231 0232 0233 0234 0235 0236 0237 0238 0239 0240 0241 0242 0243 0244 0245 0246 0247 0248 ', concat(' ', normalize-space(@schemeID), ' '))))"
   },
   "BR-CL-22": {
     "context": "cbc:TaxExemptionReasonCode",
@@ -1005,7 +1005,7 @@
     "message": "Endpoint identifier scheme identifier MUST belong to the CEF EAS code list",
     "source": "cen",
     "status": "active",
-    "test": "((not(contains(normalize-space(@schemeID), ' ')) and contains(' 0002 0007 0009 0037 0060 0088 0096 0097 0106 0130 0135 0142 0147 0151 0154 0158 0170 0177 0183 0184 0188 0190 0191 0192 0193 0194 0195 0196 0198 0199 0200 0201 0202 0203 0204 0205 0208 0209 0210 0211 0212 0213 0215 0216 0217 0218 0219 0220 0221 0225 0230 0235 0240 0244 0245 9910 9913 9914 9915 9918 9919 9920 9922 9923 9924 9925 9926 9927 9928 9929 9930 9931 9932 9933 9934 9935 9936 9937 9938 9939 9940 9941 9942 9943 9944 9945 9946 9947 9948 9949 9950 9951 9952 9953 9957 9959 AN AQ AS AU EM ', concat(' ', normalize-space(@schemeID), ' '))))"
+    "test": "((not(contains(normalize-space(@schemeID), ' ')) and contains(' 0002 0007 0009 0037 0060 0088 0096 0097 0106 0130 0135 0142 0147 0151 0154 0158 0170 0177 0183 0184 0188 0190 0191 0192 0193 0194 0195 0196 0198 0199 0200 0201 0202 0203 0204 0205 0208 0209 0210 0211 0212 0213 0215 0216 0217 0218 0219 0220 0221 0225 0230 0235 0240 0244 0242 0245 0246 0248 9910 9913 9914 9915 9918 9919 9920 9922 9923 9924 9925 9926 9927 9928 9929 9930 9931 9932 9933 9934 9935 9936 9937 9938 9939 9940 9941 9942 9943 9944 9945 9946 9947 9948 9949 9950 9951 9952 9953 9957 9959 AN AQ AS AU EM ', concat(' ', normalize-space(@schemeID), ' '))))"
   },
   "BR-CL-26": {
     "context": "cac:DeliveryLocation/cbc:ID[@schemeID]",
@@ -1014,7 +1014,7 @@
     "message": "Delivery location identifier scheme identifier MUST belong to the ISO 6523 ICD code list",
     "source": "cen",
     "status": "active",
-    "test": "((not(contains(normalize-space(@schemeID), ' ')) and contains(' 0002 0003 0004 0005 0006 0007 0008 0009 0010 0011 0012 0013 0014 0015 0016 0017 0018 0019 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0034 0035 0036 0037 0038 0039 0040 0041 0042 0043 0044 0045 0046 0047 0048 0049 0050 0051 0052 0053 0054 0055 0056 0057 0058 0059 0060 0061 0062 0063 0064 0065 0066 0067 0068 0069 0070 0071 0072 0073 0074 0075 0076 0077 0078 0079 0080 0081 0082 0083 0084 0085 0086 0087 0088 0089 0090 0091 0093 0094 0095 0096 0097 0098 0099 0100 0101 0102 0104 0105 0106 0107 0108 0109 0110 0111 0112 0113 0114 0115 0116 0117 0118 0119 0120 0121 0122 0123 0124 0125 0126 0127 0128 0129 0130 0131 0132 0133 0134 0135 0136 0137 0138 0139 0140 0141 0142 0143 0144 0145 0146 0147 0148 0149 0150 0151 0152 0153 0154 0155 0156 0157 0158 0159 0160 0161 0162 0163 0164 0165 0166 0167 0168 0169 0170 0171 0172 0173 0174 0175 0176 0177 0178 0179 0180 0183 0184 0185 0186 0187 0188 0189 0190 0191 0192 0193 0194 0195 0196 0197 0198 0199 0200 0201 0202 0203 0204 0205 0206 0207 0208 0209 0210 0211 0212 0213 0214 0215 0216 0217 0218 0219 0220 0221 0222 0223 0224 0225 0226 0227 0228 0229 0230 0231 0232 0233 0234 0235 0236 0237 0238 0239 0240 0241 0242 0243 0244 0245 ', concat(' ', normalize-space(@schemeID), ' '))))"
+    "test": "((not(contains(normalize-space(@schemeID), ' ')) and contains(' 0002 0003 0004 0005 0006 0007 0008 0009 0010 0011 0012 0013 0014 0015 0016 0017 0018 0019 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0034 0035 0036 0037 0038 0039 0040 0041 0042 0043 0044 0045 0046 0047 0048 0049 0050 0051 0052 0053 0054 0055 0056 0057 0058 0059 0060 0061 0062 0063 0064 0065 0066 0067 0068 0069 0070 0071 0072 0073 0074 0075 0076 0077 0078 0079 0080 0081 0082 0083 0084 0085 0086 0087 0088 0089 0090 0091 0093 0094 0095 0096 0097 0098 0099 0100 0101 0102 0104 0105 0106 0107 0108 0109 0110 0111 0112 0113 0114 0115 0116 0117 0118 0119 0120 0121 0122 0123 0124 0125 0126 0127 0128 0129 0130 0131 0132 0133 0134 0135 0136 0137 0138 0139 0140 0141 0142 0143 0144 0145 0146 0147 0148 0149 0150 0151 0152 0153 0154 0155 0156 0157 0158 0159 0160 0161 0162 0163 0164 0165 0166 0167 0168 0169 0170 0171 0172 0173 0174 0175 0176 0177 0178 0179 0180 0183 0184 0185 0186 0187 0188 0189 0190 0191 0192 0193 0194 0195 0196 0197 0198 0199 0200 0201 0202 0203 0204 0205 0206 0207 0208 0209 0210 0211 0212 0213 0214 0215 0216 0217 0218 0219 0220 0221 0222 0223 0224 0225 0226 0227 0228 0229 0230 0231 0232 0233 0234 0235 0236 0237 0238 0239 0240 0241 0242 0243 0244 0245 0246 0247 0248 ', concat(' ', normalize-space(@schemeID), ' '))))"
   },
   "BR-CO-03": {
     "context": "/ubl:Invoice | /cn:CreditNote",
@@ -1214,15 +1214,6 @@
     "status": "active",
     "test": "exists(cbc:AllowanceChargeReason) or exists(cbc:AllowanceChargeReasonCode)"
   },
-  "BR-CO-25": {
-    "context": "/ubl:Invoice/cac:LegalMonetaryTotal/cbc:PayableAmount",
-    "family": "BR-CO",
-    "flag": "fatal",
-    "message": "In case the Amount due for payment (BT-115) is positive, either the Payment due date (BT-9) or the Payment terms (BT-20) shall be present.",
-    "source": "cen",
-    "status": "active",
-    "test": "((. > 0) and (exists(//cbc:DueDate) or exists(//cac:PaymentTerms/cbc:Note))) or (. <= 0)"
-  },
   "BR-CO-26": {
     "context": "cac:AccountingSupplierParty",
     "family": "BR-CO",
@@ -1230,7 +1221,7 @@
     "message": "In order for the buyer to automatically identify a supplier, the Seller identifier (BT-29), the Seller legal registration identifier (BT-30) and/or the Seller VAT identifier (BT-31) shall be present.",
     "source": "cen",
     "status": "active",
-    "test": "exists(cac:Party/cac:PartyTaxScheme[cac:TaxScheme/normalize-space(upper-case(cbc:ID))='VAT']/cbc:CompanyID) or exists(cac:Party/cac:PartyIdentification/cbc:ID) or exists(cac:Party/cac:PartyLegalEntity/cbc:CompanyID)"
+    "test": "exists(cac:Party/cac:PartyTaxScheme[cac:TaxScheme/normalize-space(upper-case(cbc:ID))='VAT']/cbc:CompanyID) or exists(cac:Party/cac:PartyIdentification/cbc:ID[not(@schemeID = 'SEPA')]) or exists(cac:Party/cac:PartyLegalEntity/cbc:CompanyID)"
   },
   "BR-DEC-01": {
     "context": "/ubl:Invoice/cac:AllowanceCharge[cbc:ChargeIndicator = false()] | /cn:CreditNote/cac:AllowanceCharge[cbc:ChargeIndicator = false()]",
@@ -2145,7 +2136,7 @@
     "context": "(/ubl-invoice:Invoice | /ubl-creditnote:CreditNote)[$supplierCountryIsDE and $customerCountryIsDE]",
     "family": "national:DE",
     "flag": "warning",
-    "message": "If both supplier and customer are located in Germany, the element \"Invoice type code\" (BT-3) should only contain the following values from code list UNTDID 1001: 326 (Partial invoice), 380 (Commercial invoice), 384 (Corrected invoice), 389 (Self-billed invoice), 381 (Credit note), 875 (Partial construction invoice), 876 (Partial final construction invoice), 877 (Final construction invoice).",
+    "message": "If both supplier and customer are located in Germany, the element \"Invoice type code\" (BT-3) SHOULD only contain the following values from code list UNTDID 1001: 326 (Partial invoice), 380 (Commercial invoice), 384 (Corrected invoice), 389 (Self-billed invoice), 381 (Credit note), 875 (Partial construction invoice), 876 (Partial final construction invoice), 877 (Final construction invoice).",
     "source": "peppol",
     "status": "active",
     "test": "normalize-space(cbc:InvoiceTypeCode) = $supportedInvAndCNTypeCodes         or normalize-space(cbc:CreditNoteTypeCode) = $supportedInvAndCNTypeCodes"
@@ -2163,7 +2154,7 @@
     "context": "(/ubl-invoice:Invoice/cac:PaymentMeans[normalize-space(cbc:PaymentMeansCode) = ('30','58')] | /ubl-creditnote:CreditNote/cac:PaymentMeans[normalize-space(cbc:PaymentMeansCode) = ('30','58')])[$supplierCountryIsDE and $customerCountryIsDE]",
     "family": "national:DE",
     "flag": "warning",
-    "message": "If both supplier and customer are located in Germany, the element \"Payment account identifier\" (BT-84) should contain a valid IBAN if code 58 SEPA is provided in \"Payment means type code\" (BT-81).",
+    "message": "If both supplier and customer are located in Germany, the element \"Payment account identifier\" (BT-84) SHOULD contain a valid IBAN if code 58 SEPA is provided in \"Payment means type code\" (BT-81).",
     "source": "peppol",
     "status": "active",
     "test": "not(normalize-space(cbc:PaymentMeansCode) = '58') or                     matches(normalize-space(replace(cac:PayeeFinancialAccount/cbc:ID, '([ \\n\\r\\t\\s])', '')), '^[A-Z]{2}[0-9]{2}[a-zA-Z0-9]{0,30}$') and                     xs:integer(string-join(for $cp in string-to-codepoints(concat(substring(normalize-space(replace(cac:PayeeFinancialAccount/cbc:ID, '([ \\n\\r\\t\\s])', '')),5),upper-case(substring(normalize-space(replace(cac:PayeeFinancialAccount/cbc:ID, '([ \\n\\r\\t\\s])', '')),1,2)),substring(normalize-space(replace(cac:PayeeFinancialAccount/cbc:ID, '([ \\n\\r\\t\\s])', '')),3,2))) return  (if($cp > 64) then string($cp - 55) else  string($cp - 48)),'')) mod 97 = 1"
@@ -2172,7 +2163,7 @@
     "context": "(/ubl-invoice:Invoice/cac:PaymentMeans[normalize-space(cbc:PaymentMeansCode) = '59'] | /ubl-creditnote:CreditNote/cac:PaymentMeans[normalize-space(cbc:PaymentMeansCode) = '59'])[$supplierCountryIsDE and $customerCountryIsDE]",
     "family": "national:DE",
     "flag": "warning",
-    "message": "If both supplier and customer are located in Germany, the element \"Debited account identifier\" (BT-91) should contain a valid IBAN if code 59 SEPA is provided in \"Payment means type code\" (BT-81).",
+    "message": "If both supplier and customer are located in Germany, the element \"Debited account identifier\" (BT-91) SHOULD contain a valid IBAN if code 59 SEPA is provided in \"Payment means type code\" (BT-81).",
     "source": "peppol",
     "status": "active",
     "test": "not(normalize-space(cbc:PaymentMeansCode) = '59') or                     matches(normalize-space(replace(cac:PaymentMandate/cac:PayerFinancialAccount/cbc:ID, '([ \\n\\r\\t\\s])', '')), '^[A-Z]{2}[0-9]{2}[a-zA-Z0-9]{0,30}$') and                     xs:decimal(string-join(for $cp in string-to-codepoints(concat(substring(normalize-space(replace(cac:PaymentMandate/cac:PayerFinancialAccount/cbc:ID, '([ \\n\\r\\t\\s])', '')),5),upper-case(substring(normalize-space(replace(cac:PaymentMandate/cac:PayerFinancialAccount/cbc:ID, '([ \\n\\r\\t\\s])', '')),1,2)),substring(normalize-space(replace(cac:PaymentMandate/cac:PayerFinancialAccount/cbc:ID, '([ \\n\\r\\t\\s])', '')),3,2))) return  (if($cp > 64) then string($cp - 55) else  string($cp - 48)),'')) mod 97 = 1"
@@ -2244,7 +2235,7 @@
     "context": "(/ubl-invoice:Invoice | /ubl-creditnote:CreditNote)[$supplierCountryIsDE and $customerCountryIsDE]",
     "family": "national:DE",
     "flag": "warning",
-    "message": "If both supplier and customer are located in Germany, and if \"Invoice type code\" (BT-3) contains the code 384 (Corrected invoice), \"PRECEDING INVOICE REFERENCE\" (BG-3) should be provided at least once.",
+    "message": "If both supplier and customer are located in Germany, and if \"Invoice type code\" (BT-3) contains the code 384 (Corrected invoice), \"PRECEDING INVOICE REFERENCE\" (BG-3) SHOULD be provided at least once.",
     "source": "peppol",
     "status": "active",
     "test": "((not(normalize-space(cbc:InvoiceTypeCode) = '384' or normalize-space(cbc:CreditNoteTypeCode) = '384') or                     (cac:BillingReference/cac:InvoiceDocumentReference)))"
@@ -2253,7 +2244,7 @@
     "context": "(/ubl-invoice:Invoice/cac:AccountingSupplierParty/cac:Party/cac:Contact | /ubl-creditnote:CreditNote/cac:AccountingSupplierParty/cac:Party/cac:Contact)[$supplierCountryIsDE and $customerCountryIsDE]",
     "family": "national:DE",
     "flag": "warning",
-    "message": "If both supplier and customer are located in Germany, \"Seller contact telephone number\" (BT-42) should contain a valid telephone number. A valid telephone should consist of 3 digits minimum.",
+    "message": "If both supplier and customer are located in Germany, \"Seller contact telephone number\" (BT-42) SHOULD contain a valid telephone number. A valid telephone SHOULD consist of 3 digits minimum.",
     "source": "peppol",
     "status": "active",
     "test": "matches(normalize-space(cbc:Telephone), $XR-TELEPHONE-REGEX)"
@@ -2262,7 +2253,7 @@
     "context": "(/ubl-invoice:Invoice/cac:AccountingSupplierParty/cac:Party/cac:Contact | /ubl-creditnote:CreditNote/cac:AccountingSupplierParty/cac:Party/cac:Contact)[$supplierCountryIsDE and $customerCountryIsDE]",
     "family": "national:DE",
     "flag": "warning",
-    "message": "If both supplier and customer are located in Germany, \"Seller contact email address\" (BT-43) should contain exactly one @-sign, which should not be framed by a whitespace or a dot but by at least two characters on each side. A dot should not be the first or last character.",
+    "message": "If both supplier and customer are located in Germany, \"Seller contact email address\" (BT-43) SHOULD contain exactly one @-sign, which SHOULD not be framed by a whitespace or a dot but by at least two characters on each side. A dot SHOULD not be the first or last character.",
     "source": "peppol",
     "status": "active",
     "test": "matches(normalize-space(cbc:ElectronicMail), $XR-EMAIL-REGEX)"
@@ -2306,11 +2297,11 @@
   "DK-R-003": {
     "context": "ubl-creditnote:CreditNote[$DKSupplierCountry = 'DK' and $DKCustomerCountry = 'DK']/cac:CreditNoteLine | ubl-invoice:Invoice[$DKSupplierCountry = 'DK' and $DKCustomerCountry = 'DK']/cac:InvoiceLine",
     "family": "national:DK",
-    "flag": "warning",
-    "message": "If ItemClassification is provided from Danish suppliers, UNSPSC version 19.05.01 or 26.08.01 should be used.",
+    "flag": "fatal",
+    "message": "If ItemClassification is provided from Danish suppliers, UNSPSC version 19.05.01 or 26.08.01 SHOULD be used.",
     "source": "peppol",
     "status": "active",
-    "test": "not((cac:Item/cac:CommodityClassification/cbc:ItemClassificationCode/@listID = 'TST') and not((cac:Item/cac:CommodityClassification/cbc:ItemClassificationCode/@listVersionID = '19.05.01') or (cac:Item/cac:CommodityClassification/cbc:ItemClassificationCode/@listVersionID = '19.0501') or (cac:Item/cac:CommodityClassification/cbc:ItemClassificationCode/@listVersionID = '26.08.01') or (cac:Item/cac:CommodityClassification/cbc:ItemClassificationCode/@listVersionID = '26.0801') ) )"
+    "test": "not((cac:Item/cac:CommodityClassification/cbc:ItemClassificationCode/@listID = 'TST')       and not((cac:Item/cac:CommodityClassification/cbc:ItemClassificationCode/@listVersionID = '19.05.01')           or (cac:Item/cac:CommodityClassification/cbc:ItemClassificationCode/@listVersionID = '19.0501')                                or (cac:Item/cac:CommodityClassification/cbc:ItemClassificationCode/@listVersionID = '26.08.01')                                or (cac:Item/cac:CommodityClassification/cbc:ItemClassificationCode/@listVersionID = '26.0801')           )       )"
   },
   "DK-R-004": {
     "context": "cac:AllowanceCharge[$DKSupplierCountry = 'DK' and $DKCustomerCountry = 'DK']",
@@ -2319,7 +2310,7 @@
     "message": "When specifying non-VAT Taxes for Danish customers, Danish suppliers MUST use the AllowanceChargeReasonCode=\"ZZZ\" and MUST be specified in AllowanceChargeReason; Either as the 4-digit Tax category or must include a #, but the # is not allowed as first and last character",
     "source": "peppol",
     "status": "active",
-    "test": "not((cbc:AllowanceChargeReasonCode = 'ZZZ') and not(((string-length(normalize-space(cbc:AllowanceChargeReason/text())) = 4) and (number(cbc:AllowanceChargeReason) >= 0) and (number(cbc:AllowanceChargeReason) <= 9999)) or (((cbc:AllowanceChargeReason and contains(cbc:AllowanceChargeReason, '#') and not(starts-with(cbc:AllowanceChargeReason, '#')) and not(ends-with(cbc:AllowanceChargeReason, '#')))) ) ) )"
+    "test": "not((cbc:AllowanceChargeReasonCode = 'ZZZ')       and not(((string-length(normalize-space(cbc:AllowanceChargeReason/text())) = 4)         and (number(cbc:AllowanceChargeReason) >= 0)         and (number(cbc:AllowanceChargeReason) <= 9999)) or         (((cbc:AllowanceChargeReason and contains(cbc:AllowanceChargeReason, '#')                                   and not(starts-with(cbc:AllowanceChargeReason, '#'))                                   and not(ends-with(cbc:AllowanceChargeReason, '#')))) )                                )      )"
   },
   "DK-R-005": {
     "context": "ubl-invoice:Invoice[$DKSupplierCountry = 'DK' and $DKCustomerCountry = 'DK']/cac:PaymentMeans",
@@ -2337,7 +2328,7 @@
     "message": "For Danish suppliers bank account and registration account is mandatory if payment means is 31 or 42",
     "source": "peppol",
     "status": "active",
-    "test": "not(((cbc:PaymentMeansCode = '31') or (cbc:PaymentMeansCode = '42')) and not((normalize-space(cac:PayeeFinancialAccount/cbc:ID/text()) != '') and (normalize-space(cac:PayeeFinancialAccount/cac:FinancialInstitutionBranch/cbc:ID/text()) != '')) )"
+    "test": "not(((cbc:PaymentMeansCode = '31') or (cbc:PaymentMeansCode = '42'))       and not((normalize-space(cac:PayeeFinancialAccount/cbc:ID/text()) != '') and (normalize-space(cac:PayeeFinancialAccount/cac:FinancialInstitutionBranch/cbc:ID/text()) != ''))       )"
   },
   "DK-R-007": {
     "context": "ubl-invoice:Invoice[$DKSupplierCountry = 'DK' and $DKCustomerCountry = 'DK']/cac:PaymentMeans",
@@ -2346,7 +2337,7 @@
     "message": "For Danish suppliers PaymentMandate/ID and PayerFinancialAccount/ID are mandatory when payment means is 49",
     "source": "peppol",
     "status": "active",
-    "test": "not((cbc:PaymentMeansCode = '49') and not((normalize-space(cac:PaymentMandate/cbc:ID/text()) != '') and (normalize-space(cac:PaymentMandate/cac:PayerFinancialAccount/cbc:ID/text()) != '')) )"
+    "test": "not((cbc:PaymentMeansCode = '49')       and not((normalize-space(cac:PaymentMandate/cbc:ID/text()) != '')           and (normalize-space(cac:PaymentMandate/cac:PayerFinancialAccount/cbc:ID/text()) != ''))       )"
   },
   "DK-R-008": {
     "context": "ubl-invoice:Invoice[$DKSupplierCountry = 'DK' and $DKCustomerCountry = 'DK']/cac:PaymentMeans",
@@ -2355,7 +2346,7 @@
     "message": "For Danish Suppliers PaymentID is mandatory and MUST start with 01#, 04# or 15# (kortartkode), and PayeeFinancialAccount/ID (Giro kontonummer) is mandatory and must be 7 or 8 numerical characters long, when payment means equals 50 (Giro)",
     "source": "peppol",
     "status": "active",
-    "test": "not((cbc:PaymentMeansCode = '50') and not(((substring(cbc:PaymentID, 1, 3) = '01#') or (substring(cbc:PaymentID, 1, 3) = '04#') or (substring(cbc:PaymentID, 1, 3) = '15#')) and matches(cac:PayeeFinancialAccount/cbc:ID, '^[0-9]{7,8}$') ) )"
+    "test": "not((cbc:PaymentMeansCode = '50')       and not(((substring(cbc:PaymentID, 1, 3) = '01#')           or (substring(cbc:PaymentID, 1, 3) = '04#')           or (substring(cbc:PaymentID, 1, 3) = '15#'))         and matches(cac:PayeeFinancialAccount/cbc:ID, '^[0-9]{7,8}$')         )       )"
   },
   "DK-R-009": {
     "context": "ubl-invoice:Invoice[$DKSupplierCountry = 'DK' and $DKCustomerCountry = 'DK']/cac:PaymentMeans",
@@ -2364,7 +2355,7 @@
     "message": "For Danish Suppliers if the PaymentID is prefixed with 04# or 15# the 16 digits instruction Id must be added to the PaymentID eg. \"04#1234567890123456\" when Payment means equals 50 (Giro)",
     "source": "peppol",
     "status": "active",
-    "test": "not((cbc:PaymentMeansCode = '50') and ((substring(cbc:PaymentID, 1, 3) = '04#') or (substring(cbc:PaymentID, 1, 3)  = '15#')) and not(string-length(cbc:PaymentID) = 19) )"
+    "test": "not((cbc:PaymentMeansCode = '50')       and ((substring(cbc:PaymentID, 1, 3) = '04#')          or (substring(cbc:PaymentID, 1, 3)  = '15#'))       and not(string-length(cbc:PaymentID) = 19)       )"
   },
   "DK-R-010": {
     "context": "ubl-invoice:Invoice[$DKSupplierCountry = 'DK' and $DKCustomerCountry = 'DK']/cac:PaymentMeans",
@@ -2373,7 +2364,7 @@
     "message": "For Danish Suppliers using PaymentMeansCode 93, PaymentID is mandatory. The first three characters of the PaymentID MUST be 71#, 73# or 75# (kortartskode), and PayeeFinancialAccount/ID MUST be exactly 8 characters long.",
     "source": "peppol",
     "status": "active",
-    "test": "not((cbc:PaymentMeansCode = '93') and not(((substring(cbc:PaymentID, 1, 3) = '71#') or (substring(cbc:PaymentID, 1, 3) = '73#') or (substring(cbc:PaymentID, 1, 3) = '75#')) and (string-length(cac:PayeeFinancialAccount/cbc:ID/text()) = 8) ) )"
+    "test": "not((cbc:PaymentMeansCode = '93')       and not(((substring(cbc:PaymentID, 1, 3) = '71#')           or (substring(cbc:PaymentID, 1, 3) = '73#')           or (substring(cbc:PaymentID, 1, 3) = '75#'))         and (string-length(cac:PayeeFinancialAccount/cbc:ID/text()) = 8)         )       )"
   },
   "DK-R-011": {
     "context": "ubl-invoice:Invoice[$DKSupplierCountry = 'DK' and $DKCustomerCountry = 'DK']/cac:PaymentMeans",
@@ -2382,7 +2373,7 @@
     "message": "For Danish Suppliers if the PaymentID is prefixed with 71# or 75# the 15-16 digits instruction Id must be added to the PaymentID eg. \"71#1234567890123456\" when payment Method equals 93 (FIK)",
     "source": "peppol",
     "status": "active",
-    "test": "not((cbc:PaymentMeansCode = '93') and ((substring(cbc:PaymentID, 1, 3) = '71#') or (substring(cbc:PaymentID, 1, 3)  = '75#')) and not((string-length(cbc:PaymentID) = 18) or (string-length(cbc:PaymentID) = 19)) )"
+    "test": "not((cbc:PaymentMeansCode = '93')       and ((substring(cbc:PaymentID, 1, 3) = '71#')          or (substring(cbc:PaymentID, 1, 3)  = '75#'))       and not((string-length(cbc:PaymentID) = 18)          or (string-length(cbc:PaymentID) = 19))       )"
   },
   "DK-R-013": {
     "context": "ubl-creditnote:CreditNote[$DKSupplierCountry = 'DK' and $DKCustomerCountry = 'DK']/cac:AccountingSupplierParty/cac:Party/cac:PartyIdentification | ubl-creditnote:CreditNote[$DKSupplierCountry = 'DK' and $DKCustomerCountry = 'DK']/cac:AccountingCustomerParty/cac:Party/cac:PartyIdentification | ubl-invoice:Invoice[$DKSupplierCountry = 'DK' and $DKCustomerCountry = 'DK']/cac:AccountingSupplierParty/cac:Party/cac:PartyIdentification | ubl-invoice:Invoice[$DKSupplierCountry = 'DK' and $DKCustomerCountry = 'DK']/cac:AccountingCustomerParty/cac:Party/cac:PartyIdentification",
@@ -2391,7 +2382,7 @@
     "message": "For Danish Suppliers it is mandatory to use schemeID when PartyIdentification/ID is used for AccountingCustomerParty or AccountingSupplierParty",
     "source": "peppol",
     "status": "active",
-    "test": "not((boolean(cbc:ID)) and (normalize-space(cbc:ID/@schemeID) = '') )"
+    "test": "not((boolean(cbc:ID))        and (normalize-space(cbc:ID/@schemeID) = '')       )"
   },
   "DK-R-014": {
     "context": "ubl-creditnote:CreditNote[$DKSupplierCountry = 'DK'] | ubl-invoice:Invoice[$DKSupplierCountry = 'DK']",
@@ -2400,7 +2391,7 @@
     "message": "For Danish Suppliers it is mandatory to specify schemeID as \"0184\" (DK CVR-number) when PartyLegalEntity/CompanyID is used for AccountingSupplierParty",
     "source": "peppol",
     "status": "active",
-    "test": "not(((boolean(cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity/cbc:CompanyID)) and (normalize-space(cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity/cbc:CompanyID/@schemeID) != '0184')) )"
+    "test": "not(((boolean(cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity/cbc:CompanyID))           and (normalize-space(cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity/cbc:CompanyID/@schemeID) != '0184'))       )"
   },
   "DK-R-016": {
     "context": "ubl-creditnote:CreditNote[$DKSupplierCountry = 'DK'] | ubl-invoice:Invoice[$DKSupplierCountry = 'DK']",
@@ -2409,12 +2400,12 @@
     "message": "For Danish Suppliers, a Credit note cannot have a negative total (PayableAmount)",
     "source": "peppol",
     "status": "active",
-    "test": "not((boolean(/ubl-creditnote:CreditNote) and ($DKCustomerCountry = 'DK')) and (number(cac:LegalMonetaryTotal/cbc:PayableAmount/text()) < 0) )"
+    "test": "not((boolean(/ubl-creditnote:CreditNote) and ($DKCustomerCountry = 'DK'))       and (number(cac:LegalMonetaryTotal/cbc:PayableAmount/text()) < 0)       )"
   },
   "DK-R-017": {
     "context": "ubl-creditnote:CreditNote[$DKSupplierCountry = 'DK' and $DKCustomerCountry = 'DK']/cac:AccountingCustomerParty/cac:Party | ubl-invoice:Invoice[$DKSupplierCountry = 'DK' and $DKCustomerCountry = 'DK']/cac:AccountingCustomerParty/cac:Party",
     "family": "national:DK",
-    "flag": "warning",
+    "flag": "fatal",
     "message": "For Danish Customers it is mandatory to specify schemeID as \"0184\" (DK CVR-number) when PartyLegalEntity/CompanyID is used for AccountingCustomerParty",
     "source": "peppol",
     "status": "active",
@@ -2424,7 +2415,7 @@
     "context": "/ubl-invoice:Invoice/cbc:ID[$isGreekSender] | /ubl-creditnote:CreditNote/cbc:ID[$isGreekSender]",
     "family": "national:GR",
     "flag": "fatal",
-    "message": "When the Supplier is Greek, the Invoice Id should consist of 6 segments",
+    "message": "When the Supplier is Greek, the Invoice Id SHOULD consist of 6 segments",
     "source": "peppol",
     "status": "active",
     "test": "count($IdSegments) = 6"
@@ -2436,7 +2427,7 @@
     "message": "When the Supplier is Greek, the Invoice Id first segment must be a valid TIN Number and match either the Supplier's or the Tax Representative's Tin Number",
     "source": "peppol",
     "status": "active",
-    "test": "string-length(normalize-space($IdSegments[1])) = 9 and u:TinVerification($IdSegments[1]) and ($IdSegments[1] = /*/cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme[cac:TaxScheme/cbc:ID = 'VAT']/substring(cbc:CompanyID, 3, 9) or $IdSegments[1] = /*/cac:TaxRepresentativeParty/cac:PartyTaxScheme[cac:TaxScheme/cbc:ID = 'VAT']/substring(cbc:CompanyID, 3, 9) )"
+    "test": "string-length(normalize-space($IdSegments[1])) = 9                                  and u:TinVerification($IdSegments[1])                                  and ($IdSegments[1] = /*/cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme[cac:TaxScheme/cbc:ID = 'VAT']/substring(cbc:CompanyID, 3, 9)                                  or $IdSegments[1] = /*/cac:TaxRepresentativeParty/cac:PartyTaxScheme[cac:TaxScheme/cbc:ID = 'VAT']/substring(cbc:CompanyID, 3, 9) )"
   },
   "GR-R-001-3": {
     "context": "/ubl-invoice:Invoice/cbc:ID[$isGreekSender] | /ubl-creditnote:CreditNote/cbc:ID[$isGreekSender]",
@@ -2445,7 +2436,7 @@
     "message": "When the Supplier is Greek, the Invoice Id second segment must be a valid Date that matches the invoice Issue Date",
     "source": "peppol",
     "status": "active",
-    "test": "string-length(normalize-space($IdSegments[2]))>0 and matches($IdSegments[2],$dateRegExp) and ($tokenizedIdDate[1] = $tokenizedUblIssueDate[3] and $tokenizedIdDate[2] = $tokenizedUblIssueDate[2] and $tokenizedIdDate[3] = $tokenizedUblIssueDate[1])"
+    "test": "string-length(normalize-space($IdSegments[2]))>0                                  and matches($IdSegments[2],$dateRegExp)                                  and ($tokenizedIdDate[1] = $tokenizedUblIssueDate[3]                                    and $tokenizedIdDate[2] = $tokenizedUblIssueDate[2]                                    and $tokenizedIdDate[3] = $tokenizedUblIssueDate[1])"
   },
   "GR-R-001-4": {
     "context": "/ubl-invoice:Invoice/cbc:ID[$isGreekSender] | /ubl-creditnote:CreditNote/cbc:ID[$isGreekSender]",
@@ -2455,15 +2446,6 @@
     "source": "peppol",
     "status": "active",
     "test": "string-length(normalize-space($IdSegments[3]))>0 and string(number($IdSegments[3])) != 'NaN' and xs:integer($IdSegments[3]) >= 0"
-  },
-  "GR-R-001-5": {
-    "context": "/ubl-invoice:Invoice/cbc:ID[$isGreekSender] | /ubl-creditnote:CreditNote/cbc:ID[$isGreekSender]",
-    "family": "national:GR",
-    "flag": "fatal",
-    "message": "When Supplier is Greek, the Invoice Id in the fourth segment must be a valid greek document type",
-    "source": "peppol",
-    "status": "active",
-    "test": "string-length(normalize-space($IdSegments[4]))>0 and (some $c in $greekDocumentType satisfies $IdSegments[4] = $c)"
   },
   "GR-R-001-6": {
     "context": "/ubl-invoice:Invoice/cbc:ID[$isGreekSender] | /ubl-creditnote:CreditNote/cbc:ID[$isGreekSender]",
@@ -2535,13 +2517,13 @@
     "message": "Greek Suppliers must provide the VAT number of the buyer, if the buyer is Greek",
     "source": "peppol",
     "status": "active",
-    "test": "count(cac:PartyTaxScheme[normalize-space(cac:TaxScheme/cbc:ID) = 'VAT']/cbc:CompanyID)=1 and substring(cac:PartyTaxScheme[normalize-space(cac:TaxScheme/cbc:ID) = 'VAT']/cbc:CompanyID,1,2) = 'EL' and u:TinVerification(substring(cac:PartyTaxScheme[normalize-space(cac:TaxScheme/cbc:ID) = 'VAT']/cbc:CompanyID,3))"
+    "test": "count(cac:PartyTaxScheme[normalize-space(cac:TaxScheme/cbc:ID) = 'VAT']/cbc:CompanyID)=1 and                             substring(cac:PartyTaxScheme[normalize-space(cac:TaxScheme/cbc:ID) = 'VAT']/cbc:CompanyID,1,2) = 'EL' and                             u:TinVerification(substring(cac:PartyTaxScheme[normalize-space(cac:TaxScheme/cbc:ID) = 'VAT']/cbc:CompanyID,3))"
   },
   "GR-R-008-2": {
     "context": "/ubl-invoice:Invoice[$isGreekSender and ( /*/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress/cac:Country/cbc:IdentificationCode = 'GR')] | /ubl-creditnote:CreditNote[$isGreekSender and ( /*/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress/cac:Country/cbc:IdentificationCode = 'GR')]",
     "family": "national:GR",
     "flag": "fatal",
-    "message": "When Supplier is Greek, there should be no more than one invoice url",
+    "message": "When Supplier is Greek, there SHOULD be no more than one invoice url",
     "source": "peppol",
     "status": "active",
     "test": "(count(cac:AdditionalDocumentReference[cbc:DocumentDescription = '##INVOICE|URL##']) = 0 ) or (count(cac:AdditionalDocumentReference[cbc:DocumentDescription = '##INVOICE|URL##']) = 1 )"
@@ -2550,7 +2532,7 @@
     "context": "cac:AdditionalDocumentReference[$isGreekSender and cbc:DocumentDescription = '##INVOICE|URL##']",
     "family": "national:GR",
     "flag": "fatal",
-    "message": "When Supplier is Greek and the INVOICE URL Document reference exists, the External Reference URI should be present",
+    "message": "When Supplier is Greek and the INVOICE URL Document reference exists, the External Reference URI SHOULD be present",
     "source": "peppol",
     "status": "active",
     "test": "string-length(normalize-space(cac:Attachment/cac:ExternalReference/cbc:URI))>0"
@@ -2577,7 +2559,7 @@
     "context": "/ubl-invoice:Invoice[$isGreekSender and ( /*/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress/cac:Country/cbc:IdentificationCode = 'GR')] | /ubl-creditnote:CreditNote[$isGreekSender and ( /*/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress/cac:Country/cbc:IdentificationCode = 'GR')]",
     "family": "national:GR",
     "flag": "warning",
-    "message": "When Supplier is Greek, there should be one invoice url",
+    "message": "When Supplier is Greek, there SHOULD be one invoice url",
     "source": "peppol",
     "status": "active",
     "test": "count(cac:AdditionalDocumentReference[cbc:DocumentDescription = '##INVOICE|URL##'])=1"
@@ -2589,13 +2571,13 @@
     "message": "Greek suppliers must provide their Seller Tax Registration Number, prefixed by the country code",
     "source": "peppol",
     "status": "active",
-    "test": "count(cac:PartyTaxScheme[normalize-space(cac:TaxScheme/cbc:ID) = 'VAT']/cbc:CompanyID)=1 and substring(cac:PartyTaxScheme[normalize-space(cac:TaxScheme/cbc:ID) = 'VAT']/cbc:CompanyID,1,2) = 'EL' and u:TinVerification(substring(cac:PartyTaxScheme[normalize-space(cac:TaxScheme/cbc:ID) = 'VAT']/cbc:CompanyID,3))"
+    "test": "count(cac:PartyTaxScheme[normalize-space(cac:TaxScheme/cbc:ID) = 'VAT']/cbc:CompanyID)=1 and                             substring(cac:PartyTaxScheme[normalize-space(cac:TaxScheme/cbc:ID) = 'VAT']/cbc:CompanyID,1,2) = 'EL' and                             u:TinVerification(substring(cac:PartyTaxScheme[normalize-space(cac:TaxScheme/cbc:ID) = 'VAT']/cbc:CompanyID,3))"
   },
   "IS-R-001": {
     "context": "ubl-creditnote:CreditNote[$SupplierCountry = 'IS'] | ubl-invoice:Invoice[$SupplierCountry = 'IS']",
     "family": "national:IS",
     "flag": "warning",
-    "message": "If seller is icelandic then invoice type should be 380 or 381 — Ef seljandi er íslenskur þá ætti gerð reiknings (BT-3) að vera sölureikningur (380) eða kreditreikningur (381).",
+    "message": "If seller is icelandic then invoice type SHOULD be 380 or 381 — Ef seljandi er íslenskur þá ætti gerð reiknings (BT-3) að vera sölureikningur (380) eða kreditreikningur (381).",
     "source": "peppol",
     "status": "active",
     "test": "( ( not(contains(normalize-space(cbc:InvoiceTypeCode),' ')) and contains( ' 380 381 ',concat(' ',normalize-space(cbc:InvoiceTypeCode),' ') ) ) ) or ( ( not(contains(normalize-space(cbc:CreditNoteTypeCode),' ')) and contains( ' 380 381 ',concat(' ',normalize-space(cbc:CreditNoteTypeCode),' ') ) ) )"
@@ -2643,7 +2625,7 @@
     "message": "If seller is icelandic and payment means code is 9 then a 12 digit account id must exist — Ef seljandi er íslenskur og greiðslumáti (BT-81) er krafa (kóti 9) þá skal koma fram 12 stafa númer (bankanúmer, höfuðbók 66 og reikningsnúmer) (BT-84)",
     "source": "peppol",
     "status": "active",
-    "test": "exists(cac:PaymentMeans[cbc:PaymentMeansCode = '9']/cac:PayeeFinancialAccount/cbc:ID) and string-length(normalize-space(cac:PaymentMeans[cbc:PaymentMeansCode = '9']/cac:PayeeFinancialAccount/cbc:ID)) = 12 or not(exists(cac:PaymentMeans[cbc:PaymentMeansCode = '9']))"
+    "test": "exists(cac:PaymentMeans[cbc:PaymentMeansCode = '9']/cac:PayeeFinancialAccount/cbc:ID)        and string-length(normalize-space(cac:PaymentMeans[cbc:PaymentMeansCode = '9']/cac:PayeeFinancialAccount/cbc:ID)) = 12        or not(exists(cac:PaymentMeans[cbc:PaymentMeansCode = '9']))"
   },
   "IS-R-007": {
     "context": "ubl-creditnote:CreditNote[$SupplierCountry = 'IS'] | ubl-invoice:Invoice[$SupplierCountry = 'IS']",
@@ -2652,7 +2634,7 @@
     "message": "If seller is icelandic and payment means code is 42 then a 12 digit account id must exist — Ef seljandi er íslenskur og greiðslumáti (BT-81) er millifærsla (kóti 42) þá skal koma fram 12 stafa reikningnúmer (BT-84)",
     "source": "peppol",
     "status": "active",
-    "test": "exists(cac:PaymentMeans[cbc:PaymentMeansCode = '42']/cac:PayeeFinancialAccount/cbc:ID) and string-length(normalize-space(cac:PaymentMeans[cbc:PaymentMeansCode = '42']/cac:PayeeFinancialAccount/cbc:ID)) = 12 or not(exists(cac:PaymentMeans[cbc:PaymentMeansCode = '42']))"
+    "test": "exists(cac:PaymentMeans[cbc:PaymentMeansCode = '42']/cac:PayeeFinancialAccount/cbc:ID)        and string-length(normalize-space(cac:PaymentMeans[cbc:PaymentMeansCode = '42']/cac:PayeeFinancialAccount/cbc:ID)) = 12        or not(exists(cac:PaymentMeans[cbc:PaymentMeansCode = '42']))"
   },
   "IS-R-008": {
     "context": "ubl-creditnote:CreditNote[$SupplierCountry = 'IS'] | ubl-invoice:Invoice[$SupplierCountry = 'IS']",
@@ -2712,7 +2694,7 @@
     "context": "cac:AccountingSupplierParty/cac:Party[$supplierCountry = 'IT']",
     "family": "national:IT",
     "flag": "fatal",
-    "message": "\">[IT-R-004] BT-38 (Seller post code) - Italian suppliers MUST provide the postal address post code - I fornitori italiani devono indicare il CAP di residenza.",
+    "message": "BT-38 (Seller post code) - Italian suppliers MUST provide the postal address post code - I fornitori italiani devono indicare il CAP di residenza.",
     "source": "peppol",
     "status": "active",
     "test": "cac:PostalAddress/cbc:PostalZone"
@@ -2787,7 +2769,7 @@
     "message": "For suppliers in the Netherlands, if the customer is in the Netherlands, the payment means code (cac:PaymentMeans/cbc:PaymentMeansCode) MUST be one of 30, 48, 49, 57, 58 or 59",
     "source": "peppol",
     "status": "active",
-    "test": "normalize-space(cbc:PaymentMeansCode) = '30' or normalize-space(cbc:PaymentMeansCode) = '48' or normalize-space(cbc:PaymentMeansCode) = '49' or normalize-space(cbc:PaymentMeansCode) = '57' or normalize-space(cbc:PaymentMeansCode) = '58' or normalize-space(cbc:PaymentMeansCode) = '59'"
+    "test": "normalize-space(cbc:PaymentMeansCode) = '30' or         normalize-space(cbc:PaymentMeansCode) = '48' or         normalize-space(cbc:PaymentMeansCode) = '49' or         normalize-space(cbc:PaymentMeansCode) = '57' or         normalize-space(cbc:PaymentMeansCode) = '58' or         normalize-space(cbc:PaymentMeansCode) = '59'"
   },
   "NL-R-009": {
     "context": "cac:OrderLineReference/cbc:LineID[$supplierCountryIsNL]",
@@ -2805,7 +2787,7 @@
     "message": "For Norwegian suppliers, a VAT number MUST be the country code prefix NO followed by a valid Norwegian organization number (nine numbers) followed by the letters MVA.",
     "source": "peppol",
     "status": "active",
-    "test": "cac:PartyTaxScheme[normalize-space(cac:TaxScheme/cbc:ID) = 'VAT']/substring(cbc:CompanyID, 1, 2)='NO' and matches(cac:PartyTaxScheme[normalize-space(cac:TaxScheme/cbc:ID) = 'VAT']/substring(cbc:CompanyID,3), '^[0-9]{9}MVA$') and u:mod11(substring(cac:PartyTaxScheme[normalize-space(cac:TaxScheme/cbc:ID) = 'VAT']/cbc:CompanyID, 3, 9)) or not(cac:PartyTaxScheme[normalize-space(cac:TaxScheme/cbc:ID) = 'VAT']/substring(cbc:CompanyID, 1, 2)='NO')"
+    "test": "cac:PartyTaxScheme[normalize-space(cac:TaxScheme/cbc:ID) = 'VAT']/substring(cbc:CompanyID, 1, 2)='NO' and matches(cac:PartyTaxScheme[normalize-space(cac:TaxScheme/cbc:ID) = 'VAT']/substring(cbc:CompanyID,3), '^[0-9]{9}MVA$')           and u:mod11(substring(cac:PartyTaxScheme[normalize-space(cac:TaxScheme/cbc:ID) = 'VAT']/cbc:CompanyID, 3, 9)) or not(cac:PartyTaxScheme[normalize-space(cac:TaxScheme/cbc:ID) = 'VAT']/substring(cbc:CompanyID, 1, 2)='NO')"
   },
   "NO-R-002": {
     "context": "cac:AccountingSupplierParty/cac:Party[$supplierCountry = 'NO']",
@@ -2820,10 +2802,10 @@
     "context": "cbc:EndpointID[@schemeID = '0088'] | cac:PartyIdentification/cbc:ID[@schemeID = '0088'] | cbc:CompanyID[@schemeID = '0088']",
     "family": "PEPPOL-COMMON",
     "flag": "fatal",
-    "message": "GLN must have a valid format according to GS1 rules.",
+    "message": "GLN13 must have a valid format according to GS1 rules.",
     "source": "peppol",
     "status": "active",
-    "test": "matches(normalize-space(), '^[0-9]+$') and u:gln(normalize-space())"
+    "test": "matches(normalize-space(), '^[0-9]{13}$') and u:gln(normalize-space())"
   },
   "PEPPOL-COMMON-R041": {
     "context": "cbc:EndpointID[@schemeID = '0192'] | cac:PartyIdentification/cbc:ID[@schemeID = '0192'] | cbc:CompanyID[@schemeID = '0192']",
@@ -2841,7 +2823,7 @@
     "message": "Danish organization number (CVR) MUST be stated in the correct format.",
     "source": "peppol",
     "status": "active",
-    "test": "(string-length(string()) = 10 and substring(string(), 1, 2) = 'DK' and string-length(translate(substring(string(), 3, 8), '1234567890', '')) = 0) or (string-length(string()) = 8) and (string-length(translate(substring(string(), 1, 8),'1234567890', '')) = 0)"
+    "test": "(string-length(string()) = 10 and substring(string(), 1, 2) = 'DK' and string-length(translate(substring(string(), 3, 8), '1234567890', '')) = 0)                or               (string-length(string()) = 8) and (string-length(translate(substring(string(), 1, 8),'1234567890', '')) = 0)"
   },
   "PEPPOL-COMMON-R043": {
     "context": "cbc:EndpointID[@schemeID = '0208'] | cac:PartyIdentification/cbc:ID[@schemeID = '0208'] | cbc:CompanyID[@schemeID = '0208']",
@@ -2850,13 +2832,13 @@
     "message": "Belgian enterprise number MUST be stated in the correct format.",
     "source": "peppol",
     "status": "active",
-    "test": "matches(normalize-space(), '^[0-9]{10}$') and u:mod97-0208(normalize-space())"
+    "test": "matches(normalize-space(), '^[01][0-9]{9}$') and u:mod97-0208(normalize-space())"
   },
   "PEPPOL-COMMON-R044": {
     "context": "cbc:EndpointID[@schemeID = '0201'] | cac:PartyIdentification/cbc:ID[@schemeID = '0201'] | cbc:CompanyID[@schemeID = '0201']",
     "family": "PEPPOL-COMMON",
     "flag": "warning",
-    "message": "IPA Code (Codice Univoco Unità Organizzativa) must be stated in the correct format",
+    "message": "IPA Code (Codice Univoco Unità Organizzativa) SHOULD be stated in the correct format",
     "source": "peppol",
     "status": "active",
     "test": "u:checkCodiceIPA(normalize-space())"
@@ -2865,7 +2847,7 @@
     "context": "cbc:EndpointID[@schemeID = '0210'] | cac:PartyIdentification/cbc:ID[@schemeID = '0210'] | cbc:CompanyID[@schemeID = '0210']",
     "family": "PEPPOL-COMMON",
     "flag": "warning",
-    "message": "Tax Code (Codice Fiscale) must be stated in the correct format",
+    "message": "Tax Code (Codice Fiscale) SHOULD be stated in the correct format",
     "source": "peppol",
     "status": "active",
     "test": "u:checkCF(normalize-space())"
@@ -2874,7 +2856,7 @@
     "context": "cbc:EndpointID[@schemeID = '9907']",
     "family": "PEPPOL-COMMON",
     "flag": "warning",
-    "message": "Tax Code (Codice Fiscale) must be stated in the correct format",
+    "message": "Tax Code (Codice Fiscale) SHOULD be stated in the correct format",
     "source": "peppol",
     "status": "active",
     "test": "u:checkCF(normalize-space())"
@@ -2883,7 +2865,7 @@
     "context": "cbc:EndpointID[@schemeID = '0211'] | cac:PartyIdentification/cbc:ID[@schemeID = '0211'] | cbc:CompanyID[@schemeID = '0211']",
     "family": "PEPPOL-COMMON",
     "flag": "warning",
-    "message": "Italian VAT Code (Partita Iva) must be stated in the correct format",
+    "message": "Italian VAT Code (Partita Iva) SHOULD be stated in the correct format",
     "source": "peppol",
     "status": "active",
     "test": "u:checkPIVAseIT(normalize-space())"
@@ -2936,7 +2918,7 @@
   "PEPPOL-COMMON-R054": {
     "context": "cbc:EndpointID[@schemeID = '0106'] | cac:PartyIdentification/cbc:ID[@schemeID = '0106'] | cbc:CompanyID[@schemeID = '0106']",
     "family": "PEPPOL-COMMON",
-    "flag": "warning",
+    "flag": "fatal",
     "message": "Dutch Chamber of Commerce (KVK) numbers (0106) MUST be stated in the correct format (12345678).",
     "source": "peppol",
     "status": "active",
@@ -2945,7 +2927,7 @@
   "PEPPOL-COMMON-R055": {
     "context": "cbc:EndpointID[@schemeID = '0190'] | cac:PartyIdentification/cbc:ID[@schemeID = '0190'] | cbc:CompanyID[@schemeID = '0190']",
     "family": "PEPPOL-COMMON",
-    "flag": "warning",
+    "flag": "fatal",
     "message": "Dutch organization identification numbers (0190) MUST be stated in the correct format (12345678901234567890).",
     "source": "peppol",
     "status": "active",
@@ -2954,16 +2936,16 @@
   "PEPPOL-COMMON-R056-1": {
     "context": "cbc:EndpointID[@schemeID = '9944'] | cac:PartyIdentification/cbc:ID[@schemeID = '9944'] | cbc:CompanyID[@schemeID = '9944']",
     "family": "PEPPOL-COMMON",
-    "flag": "warning",
+    "flag": "fatal",
     "message": "Dutch VAT numbers (9944) MUST be stated in the correct format (NL123456789B12).",
     "source": "peppol",
     "status": "active",
     "test": "matches(normalize-space(), '^NL[0-9]{9}B[0-9]{2}$')"
   },
   "PEPPOL-COMMON-R056-2": {
-    "context": "cac:PartyTaxScheme [normalize-space(cac:TaxScheme/cbc:ID) = 'VAT'] /cbc:CompanyID [starts-with(normalize-space(.), 'NL')]",
+    "context": "cac:PartyTaxScheme                    [normalize-space(cac:TaxScheme/cbc:ID) = 'VAT']                    /cbc:CompanyID                    [starts-with(normalize-space(.), 'NL')]",
     "family": "PEPPOL-COMMON",
-    "flag": "warning",
+    "flag": "fatal",
     "message": "Dutch VAT numbers MUST have the format (NL123456789B12).",
     "source": "peppol",
     "status": "active",
@@ -2972,11 +2954,38 @@
   "PEPPOL-COMMON-R057": {
     "context": "cbc:EndpointID[@schemeID = '0217'] | cac:PartyIdentification/cbc:ID[@schemeID = '0217'] | cbc:CompanyID[@schemeID = '0217']",
     "family": "PEPPOL-COMMON",
-    "flag": "warning",
-    "message": "Dutch Chamber of Commerce Establishment numbers (0217) MUST be stated in the correct format (12345678901234567890).",
+    "flag": "fatal",
+    "message": "Dutch Chamber of Commerce Establishment numbers (0217) MUST be stated in the correct format (123456789012).",
     "source": "peppol",
     "status": "active",
-    "test": "matches(normalize-space(), '^[0-9]{20}$')"
+    "test": "matches(normalize-space(), '^[0-9]{12}$')"
+  },
+  "PEPPOL-COMMON-R058": {
+    "context": "cac:PartyTaxScheme                    [normalize-space(cac:TaxScheme/cbc:ID) = 'VAT']                    /cbc:CompanyID                    [starts-with(upper-case(normalize-space(.)), 'LU')]",
+    "family": "PEPPOL-COMMON",
+    "flag": "warning",
+    "message": "Luxembourg VAT number MUST be stated in the correct format.",
+    "source": "peppol",
+    "status": "active",
+    "test": "matches(upper-case(normalize-space(.)), '^LU[0-9]{8}$') and u:mod89-LU_VAT(.)"
+  },
+  "PEPPOL-COMMON-R059": {
+    "context": "cbc:EndpointID[@schemeID = '0240'] | cac:PartyIdentification/cbc:ID[@schemeID = '0240'] | cbc:CompanyID[@schemeID = '0240']",
+    "family": "PEPPOL-COMMON",
+    "flag": "warning",
+    "message": "Luxembourg Register of Legal Persons number (Matricule) MUST be stated in the correct format.",
+    "source": "peppol",
+    "status": "active",
+    "test": "u:check-lux-0240(normalize-space(.))"
+  },
+  "PEPPOL-COMMON-R062": {
+    "context": "cac:PartyTaxScheme                    [normalize-space(cac:TaxScheme/cbc:ID) = 'VAT']                    /cbc:CompanyID                    [starts-with(normalize-space(.), 'BE')]",
+    "family": "PEPPOL-COMMON",
+    "flag": "warning",
+    "message": "Belgian VAT number MUST be stated in the correct format.",
+    "source": "peppol",
+    "status": "active",
+    "test": "matches(upper-case(normalize-space(.)), '^BE[01][0-9]{9}$') and u:mod97-0208(substring(upper-case(normalize-space(.)), 3))"
   },
   "PEPPOL-EN16931-CL001": {
     "context": "cbc:EmbeddedDocumentBinaryObject[@mimeCode]",
@@ -2985,7 +2994,7 @@
     "message": "Mime code must be according to subset of IANA code list.",
     "source": "peppol",
     "status": "active",
-    "test": "some $code in $MIMECODE satisfies @mimeCode = $code"
+    "test": "some $code in $MIMECODE             satisfies @mimeCode = $code"
   },
   "PEPPOL-EN16931-CL002": {
     "context": "cac:AllowanceCharge[cbc:ChargeIndicator = 'false']/cbc:AllowanceChargeReasonCode",
@@ -2994,7 +3003,7 @@
     "message": "Reason code MUST be according to subset of UNCL 5189 D.16B.",
     "source": "peppol",
     "status": "active",
-    "test": "some $code in $UNCL5189 satisfies normalize-space(text()) = $code"
+    "test": "some $code in $UNCL5189             satisfies normalize-space(text()) = $code"
   },
   "PEPPOL-EN16931-CL003": {
     "context": "cac:AllowanceCharge[cbc:ChargeIndicator = 'true']/cbc:AllowanceChargeReasonCode",
@@ -3003,7 +3012,7 @@
     "message": "Reason code MUST be according to UNCL 7161 D.16B.",
     "source": "peppol",
     "status": "active",
-    "test": "some $code in $UNCL7161 satisfies normalize-space(text()) = $code"
+    "test": "some $code in $UNCL7161             satisfies normalize-space(text()) = $code"
   },
   "PEPPOL-EN16931-CL006": {
     "context": "cac:InvoicePeriod/cbc:DescriptionCode",
@@ -3012,7 +3021,7 @@
     "message": "Invoice period description code must be according to UNCL 2005 D.16B.",
     "source": "peppol",
     "status": "active",
-    "test": "some $code in $UNCL2005 satisfies normalize-space(text()) = $code"
+    "test": "some $code in $UNCL2005             satisfies normalize-space(text()) = $code"
   },
   "PEPPOL-EN16931-CL007": {
     "context": "cbc:Amount | cbc:BaseAmount | cbc:PriceAmount | cbc:TaxAmount | cbc:TaxableAmount | cbc:LineExtensionAmount | cbc:TaxExclusiveAmount | cbc:TaxInclusiveAmount | cbc:AllowanceTotalAmount | cbc:ChargeTotalAmount | cbc:PrepaidAmount | cbc:PayableRoundingAmount | cbc:PayableAmount",
@@ -3021,7 +3030,7 @@
     "message": "Currency code must be according to ISO 4217:2005",
     "source": "peppol",
     "status": "active",
-    "test": "some $code in $ISO4217 satisfies @currencyID = $code"
+    "test": "some $code in $ISO4217             satisfies @currencyID = $code"
   },
   "PEPPOL-EN16931-CL008": {
     "context": "cbc:EndpointID[@schemeID]",
@@ -3030,7 +3039,7 @@
     "message": "Electronic address identifier scheme must be from the codelist \"Electronic Address Identifier Scheme\"",
     "source": "peppol",
     "status": "active",
-    "test": "some $code in $eaid satisfies @schemeID = $code"
+    "test": "some $code in $eaid         satisfies @schemeID = $code"
   },
   "PEPPOL-EN16931-F001": {
     "context": "cbc:IssueDate | cbc:DueDate | cbc:TaxPointDate | cbc:StartDate | cbc:EndDate | cbc:ActualDeliveryDate",
@@ -3048,7 +3057,7 @@
     "message": "Invoice type code MUST be set according to the profile.",
     "source": "peppol",
     "status": "active",
-    "test": "not($profile = ('01','02')) or (some $code in tokenize('71 80 82 84 102 218 219 326 331 380 382 383 384 386 388 393 395 553 575 623 780 817 870 875 876 877', '\\s') satisfies normalize-space(text()) = $code)"
+    "test": "not($profile = ('01','02')) or (some $code in tokenize('71 80 82 84 102 218 219 326 331 380 382 383 384 386 388 389 393 395 553 575 623 780 817 870 875 876 877', '\\s')             satisfies normalize-space(text()) = $code)"
   },
   "PEPPOL-EN16931-P0101": {
     "context": "cbc:CreditNoteTypeCode",
@@ -3057,7 +3066,7 @@
     "message": "Credit note type code MUST be set according to the profile.",
     "source": "peppol",
     "status": "active",
-    "test": "not($profile = ('01','02')) or (some $code in tokenize('381 396 81 83 532', '\\s') satisfies normalize-space(text()) = $code)"
+    "test": "not($profile = ('01','02')) or (some $code in tokenize('381 396 81 83 532', '\\s')             satisfies normalize-space(text()) = $code)"
   },
   "PEPPOL-EN16931-P0104": {
     "context": "cac:TaxCategory[upper-case(cbc:TaxExemptionReasonCode)='VATEX-EU-G']",
@@ -3135,10 +3144,10 @@
     "context": "cbc:InvoiceTypeCode",
     "family": "PEPPOL-EN16931-P",
     "flag": "fatal",
-    "message": "Invoice type code 326 or 384 are only allowed when both buyer and seller are German organizations",
+    "message": "Invoice type codes 326 and 389 are only allowed when both buyer and seller are German organizations. Invoice type code 384 is only allowed when both buyer and seller are German organizations or both are Slovak organizations.",
     "source": "peppol",
     "status": "active",
-    "test": "not(normalize-space(.) = '326' or normalize-space(.) = '384') or ($supplierCountryIsDE and $customerCountryIsDE)"
+    "test": "not(normalize-space(.) = '326' or normalize-space(.) = '384' or normalize-space(.) = '389') or ($supplierCountryIsDE and $customerCountryIsDE) or (normalize-space(.) = '384' and $supplierCountry = 'SK' and $customerCountry = 'SK')"
   },
   "PEPPOL-EN16931-R001": {
     "context": "ubl-creditnote:CreditNote | ubl-invoice:Invoice",
@@ -3228,7 +3237,7 @@
     "message": "Allowance/charge amount must equal base amount * percentage/100 if base amount and percentage exists",
     "source": "peppol",
     "status": "active",
-    "test": "not(cbc:MultiplierFactorNumeric and cbc:BaseAmount) or u:slack(if (cbc:Amount) then cbc:Amount else 0, (xs:decimal(cbc:BaseAmount) * xs:decimal(cbc:MultiplierFactorNumeric)) div 100, 0.02)"
+    "test": "not(cbc:MultiplierFactorNumeric and cbc:BaseAmount) or u:slack(if (cbc:Amount) then             cbc:Amount           else             0, (xs:decimal(cbc:BaseAmount) * xs:decimal(cbc:MultiplierFactorNumeric)) div 100, 0.02)"
   },
   "PEPPOL-EN16931-R041": {
     "context": "ubl-invoice:Invoice/cac:AllowanceCharge[cbc:MultiplierFactorNumeric and not(cbc:BaseAmount)] | ubl-invoice:Invoice/cac:InvoiceLine/cac:AllowanceCharge[cbc:MultiplierFactorNumeric and not(cbc:BaseAmount)] | ubl-creditnote:CreditNote/cac:AllowanceCharge[cbc:MultiplierFactorNumeric and not(cbc:BaseAmount)] | ubl-creditnote:CreditNote/cac:CreditNoteLine/cac:AllowanceCharge[cbc:MultiplierFactorNumeric and not(cbc:BaseAmount)]",
@@ -3312,7 +3321,7 @@
     "test": "not(cbc:TaxCurrencyCode) or (cac:TaxTotal/cbc:TaxAmount[@currencyID=normalize-space(../../cbc:TaxCurrencyCode)] <= 0 and cac:TaxTotal/cbc:TaxAmount[@currencyID=normalize-space(../../cbc:DocumentCurrencyCode)] <= 0) or (cac:TaxTotal/cbc:TaxAmount[@currencyID=normalize-space(../../cbc:TaxCurrencyCode)] >= 0 and cac:TaxTotal/cbc:TaxAmount[@currencyID=normalize-space(../../cbc:DocumentCurrencyCode)] >= 0)"
   },
   "PEPPOL-EN16931-R061": {
-    "context": "cac:PaymentMeans[some $code in tokenize('49 59', '\\s') satisfies normalize-space(cbc:PaymentMeansCode) = $code]",
+    "context": "cac:PaymentMeans[some $code in tokenize('49 59', '\\s')           satisfies normalize-space(cbc:PaymentMeansCode) = $code]",
     "family": "PEPPOL-EN16931-R",
     "flag": "fatal",
     "message": "Mandate reference MUST be provided for direct debit.",
@@ -3392,6 +3401,1239 @@
     "status": "active",
     "test": "not($hasQuantity) or @unitCode = $quantity/@unitCode"
   },
+  "PEPPOL-EN16931-R140": {
+    "context": "ubl-creditnote:CreditNote",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote MUST contain exactly one cac:AccountingCustomerParty.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:AccountingCustomerParty) = 1"
+  },
+  "PEPPOL-EN16931-R141": {
+    "context": "ubl-creditnote:CreditNote/cac:AccountingCustomerParty",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:AccountingCustomerParty MUST contain exactly one cac:Party.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:Party) = 1"
+  },
+  "PEPPOL-EN16931-R142": {
+    "context": "ubl-creditnote:CreditNote/cac:AccountingCustomerParty/cac:Party",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:AccountingCustomerParty/cac:Party MUST contain exactly one cac:PartyLegalEntity.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:PartyLegalEntity) = 1"
+  },
+  "PEPPOL-EN16931-R143": {
+    "context": "ubl-creditnote:CreditNote/cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity MUST contain exactly one cbc:RegistrationName.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:RegistrationName) = 1"
+  },
+  "PEPPOL-EN16931-R144": {
+    "context": "ubl-creditnote:CreditNote/cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cac:TaxScheme",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cac:TaxScheme MUST contain exactly one cbc:ID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:ID) = 1"
+  },
+  "PEPPOL-EN16931-R145": {
+    "context": "ubl-creditnote:CreditNote/cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme MUST contain exactly one cbc:CompanyID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:CompanyID) = 1"
+  },
+  "PEPPOL-EN16931-R146": {
+    "context": "ubl-creditnote:CreditNote/cac:AccountingCustomerParty/cac:Party",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:AccountingCustomerParty/cac:Party MUST contain exactly one cac:PostalAddress.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:PostalAddress) = 1"
+  },
+  "PEPPOL-EN16931-R147": {
+    "context": "ubl-creditnote:CreditNote/cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cac:AddressLine",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cac:AddressLine MUST contain exactly one cbc:Line.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:Line) = 1"
+  },
+  "PEPPOL-EN16931-R148": {
+    "context": "ubl-creditnote:CreditNote/cac:AccountingCustomerParty/cac:Party/cac:PostalAddress",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:AccountingCustomerParty/cac:Party/cac:PostalAddress MUST contain exactly one cac:Country.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:Country) = 1"
+  },
+  "PEPPOL-EN16931-R149": {
+    "context": "ubl-creditnote:CreditNote/cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cac:Country",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cac:Country MUST contain exactly one cbc:IdentificationCode.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:IdentificationCode) = 1"
+  },
+  "PEPPOL-EN16931-R150": {
+    "context": "ubl-creditnote:CreditNote/cac:AccountingCustomerParty/cac:Party",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:AccountingCustomerParty/cac:Party MUST contain exactly one cbc:EndpointID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:EndpointID) = 1"
+  },
+  "PEPPOL-EN16931-R151": {
+    "context": "ubl-creditnote:CreditNote/cac:AccountingSupplierParty",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:AccountingSupplierParty MUST contain exactly one cac:Party.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:Party) = 1"
+  },
+  "PEPPOL-EN16931-R152": {
+    "context": "ubl-creditnote:CreditNote/cac:AccountingSupplierParty/cac:Party",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:AccountingSupplierParty/cac:Party MUST contain exactly one cac:PartyLegalEntity.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:PartyLegalEntity) = 1"
+  },
+  "PEPPOL-EN16931-R153": {
+    "context": "ubl-creditnote:CreditNote/cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity MUST contain exactly one cbc:RegistrationName.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:RegistrationName) = 1"
+  },
+  "PEPPOL-EN16931-R154": {
+    "context": "ubl-creditnote:CreditNote/cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cac:TaxScheme",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cac:TaxScheme MUST contain exactly one cbc:ID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:ID) = 1"
+  },
+  "PEPPOL-EN16931-R155": {
+    "context": "ubl-creditnote:CreditNote/cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme MUST contain exactly one cbc:CompanyID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:CompanyID) = 1"
+  },
+  "PEPPOL-EN16931-R156": {
+    "context": "ubl-creditnote:CreditNote/cac:AccountingSupplierParty/cac:Party",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:AccountingSupplierParty/cac:Party MUST contain exactly one cac:PostalAddress.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:PostalAddress) = 1"
+  },
+  "PEPPOL-EN16931-R157": {
+    "context": "ubl-creditnote:CreditNote/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress/cac:AddressLine",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress/cac:AddressLine MUST contain exactly one cbc:Line.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:Line) = 1"
+  },
+  "PEPPOL-EN16931-R158": {
+    "context": "ubl-creditnote:CreditNote/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress MUST contain exactly one cac:Country.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:Country) = 1"
+  },
+  "PEPPOL-EN16931-R159": {
+    "context": "ubl-creditnote:CreditNote/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress/cac:Country",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress/cac:Country MUST contain exactly one cbc:IdentificationCode.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:IdentificationCode) = 1"
+  },
+  "PEPPOL-EN16931-R160": {
+    "context": "ubl-creditnote:CreditNote/cac:AccountingSupplierParty/cac:Party",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:AccountingSupplierParty/cac:Party MUST contain exactly one cbc:EndpointID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:EndpointID) = 1"
+  },
+  "PEPPOL-EN16931-R161": {
+    "context": "ubl-creditnote:CreditNote/cac:AdditionalDocumentReference/cac:Attachment/cac:ExternalReference",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:AdditionalDocumentReference/cac:Attachment/cac:ExternalReference MUST contain exactly one cbc:URI.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:URI) = 1"
+  },
+  "PEPPOL-EN16931-R162": {
+    "context": "ubl-creditnote:CreditNote/cac:AllowanceCharge",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:AllowanceCharge MUST contain exactly one cac:TaxCategory.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:TaxCategory) = 1"
+  },
+  "PEPPOL-EN16931-R163": {
+    "context": "ubl-creditnote:CreditNote/cac:AllowanceCharge/cac:TaxCategory",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:AllowanceCharge/cac:TaxCategory MUST contain exactly one cac:TaxScheme.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:TaxScheme) = 1"
+  },
+  "PEPPOL-EN16931-R164": {
+    "context": "ubl-creditnote:CreditNote/cac:AllowanceCharge/cac:TaxCategory/cac:TaxScheme",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:AllowanceCharge/cac:TaxCategory/cac:TaxScheme MUST contain exactly one cbc:ID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:ID) = 1"
+  },
+  "PEPPOL-EN16931-R165": {
+    "context": "ubl-creditnote:CreditNote/cac:AllowanceCharge/cac:TaxCategory",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:AllowanceCharge/cac:TaxCategory MUST contain exactly one cbc:ID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:ID) = 1"
+  },
+  "PEPPOL-EN16931-R166": {
+    "context": "ubl-creditnote:CreditNote/cac:BillingReference",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:BillingReference MUST contain exactly one cac:InvoiceDocumentReference.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:InvoiceDocumentReference) = 1"
+  },
+  "PEPPOL-EN16931-R167": {
+    "context": "ubl-creditnote:CreditNote/cac:CreditNoteLine/cac:DocumentReference",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:CreditNoteLine/cac:DocumentReference MUST contain exactly one cbc:DocumentTypeCode.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:DocumentTypeCode) = 1"
+  },
+  "PEPPOL-EN16931-R168": {
+    "context": "ubl-creditnote:CreditNote/cac:CreditNoteLine",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:CreditNoteLine MUST contain exactly one cac:Item.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:Item) = 1"
+  },
+  "PEPPOL-EN16931-R169": {
+    "context": "ubl-creditnote:CreditNote/cac:CreditNoteLine/cac:Item/cac:AdditionalItemProperty",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:CreditNoteLine/cac:Item/cac:AdditionalItemProperty MUST contain exactly one cbc:Value.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:Value) = 1"
+  },
+  "PEPPOL-EN16931-R170": {
+    "context": "ubl-creditnote:CreditNote/cac:CreditNoteLine/cac:Item",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:CreditNoteLine/cac:Item MUST contain exactly one cac:ClassifiedTaxCategory.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:ClassifiedTaxCategory) = 1"
+  },
+  "PEPPOL-EN16931-R171": {
+    "context": "ubl-creditnote:CreditNote/cac:CreditNoteLine/cac:Item/cac:ClassifiedTaxCategory",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:CreditNoteLine/cac:Item/cac:ClassifiedTaxCategory MUST contain exactly one cac:TaxScheme.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:TaxScheme) = 1"
+  },
+  "PEPPOL-EN16931-R172": {
+    "context": "ubl-creditnote:CreditNote/cac:CreditNoteLine/cac:Item/cac:ClassifiedTaxCategory/cac:TaxScheme",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:CreditNoteLine/cac:Item/cac:ClassifiedTaxCategory/cac:TaxScheme MUST contain exactly one cbc:ID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:ID) = 1"
+  },
+  "PEPPOL-EN16931-R173": {
+    "context": "ubl-creditnote:CreditNote/cac:CreditNoteLine/cac:Item/cac:ClassifiedTaxCategory",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:CreditNoteLine/cac:Item/cac:ClassifiedTaxCategory MUST contain exactly one cbc:ID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:ID) = 1"
+  },
+  "PEPPOL-EN16931-R174": {
+    "context": "ubl-creditnote:CreditNote/cac:CreditNoteLine/cac:Item/cac:CommodityClassification",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:CreditNoteLine/cac:Item/cac:CommodityClassification MUST contain exactly one cbc:ItemClassificationCode.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:ItemClassificationCode) = 1"
+  },
+  "PEPPOL-EN16931-R175": {
+    "context": "ubl-creditnote:CreditNote/cac:CreditNoteLine/cac:Item/cac:OriginCountry",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:CreditNoteLine/cac:Item/cac:OriginCountry MUST contain exactly one cbc:IdentificationCode.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:IdentificationCode) = 1"
+  },
+  "PEPPOL-EN16931-R176": {
+    "context": "ubl-creditnote:CreditNote/cac:CreditNoteLine/cac:Item",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:CreditNoteLine/cac:Item MUST contain exactly one cbc:Name.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:Name) = 1"
+  },
+  "PEPPOL-EN16931-R177": {
+    "context": "ubl-creditnote:CreditNote/cac:CreditNoteLine",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:CreditNoteLine MUST contain exactly one cac:Price.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:Price) = 1"
+  },
+  "PEPPOL-EN16931-R178": {
+    "context": "ubl-creditnote:CreditNote/cac:CreditNoteLine",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:CreditNoteLine MUST contain exactly one cbc:CreditedQuantity.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:CreditedQuantity) = 1"
+  },
+  "PEPPOL-EN16931-R179": {
+    "context": "ubl-creditnote:CreditNote/cac:CreditNoteLine",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:CreditNoteLine MUST contain exactly one cbc:LineExtensionAmount.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:LineExtensionAmount) = 1"
+  },
+  "PEPPOL-EN16931-R180": {
+    "context": "ubl-creditnote:CreditNote/cac:Delivery/cac:DeliveryLocation/cac:Address/cac:AddressLine",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:Delivery/cac:DeliveryLocation/cac:Address/cac:AddressLine MUST contain exactly one cbc:Line.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:Line) = 1"
+  },
+  "PEPPOL-EN16931-R181": {
+    "context": "ubl-creditnote:CreditNote/cac:Delivery/cac:DeliveryLocation/cac:Address",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:Delivery/cac:DeliveryLocation/cac:Address MUST contain exactly one cac:Country.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:Country) = 1"
+  },
+  "PEPPOL-EN16931-R182": {
+    "context": "ubl-creditnote:CreditNote/cac:Delivery/cac:DeliveryLocation/cac:Address/cac:Country",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:Delivery/cac:DeliveryLocation/cac:Address/cac:Country MUST contain exactly one cbc:IdentificationCode.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:IdentificationCode) = 1"
+  },
+  "PEPPOL-EN16931-R183": {
+    "context": "ubl-creditnote:CreditNote/cac:Delivery/cac:DeliveryParty",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:Delivery/cac:DeliveryParty MUST contain exactly one cac:PartyName.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:PartyName) = 1"
+  },
+  "PEPPOL-EN16931-R184": {
+    "context": "ubl-creditnote:CreditNote/cac:LegalMonetaryTotal",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:LegalMonetaryTotal MUST contain exactly one cbc:LineExtensionAmount.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:LineExtensionAmount) = 1"
+  },
+  "PEPPOL-EN16931-R185": {
+    "context": "ubl-creditnote:CreditNote/cac:LegalMonetaryTotal",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:LegalMonetaryTotal MUST contain exactly one cbc:TaxExclusiveAmount.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:TaxExclusiveAmount) = 1"
+  },
+  "PEPPOL-EN16931-R186": {
+    "context": "ubl-creditnote:CreditNote/cac:LegalMonetaryTotal",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:LegalMonetaryTotal MUST contain exactly one cbc:TaxInclusiveAmount.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:TaxInclusiveAmount) = 1"
+  },
+  "PEPPOL-EN16931-R187": {
+    "context": "ubl-creditnote:CreditNote/cac:PayeeParty/cac:PartyLegalEntity",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:PayeeParty/cac:PartyLegalEntity MUST contain exactly one cbc:CompanyID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:CompanyID) = 1"
+  },
+  "PEPPOL-EN16931-R188": {
+    "context": "ubl-creditnote:CreditNote/cac:PayeeParty",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:PayeeParty MUST contain exactly one cac:PartyName.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:PartyName) = 1"
+  },
+  "PEPPOL-EN16931-R189": {
+    "context": "ubl-creditnote:CreditNote/cac:PaymentMeans/cac:PayeeFinancialAccount/cac:FinancialInstitutionBranch",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:PaymentMeans/cac:PayeeFinancialAccount/cac:FinancialInstitutionBranch MUST contain exactly one cbc:ID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:ID) = 1"
+  },
+  "PEPPOL-EN16931-R190": {
+    "context": "ubl-creditnote:CreditNote/cac:PaymentMeans/cac:PayeeFinancialAccount",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:PaymentMeans/cac:PayeeFinancialAccount MUST contain exactly one cbc:ID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:ID) = 1"
+  },
+  "PEPPOL-EN16931-R191": {
+    "context": "ubl-creditnote:CreditNote/cac:PaymentMeans/cac:PaymentMandate/cac:PayerFinancialAccount",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:PaymentMeans/cac:PaymentMandate/cac:PayerFinancialAccount MUST contain exactly one cbc:ID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:ID) = 1"
+  },
+  "PEPPOL-EN16931-R192": {
+    "context": "ubl-creditnote:CreditNote/cac:PaymentTerms",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:PaymentTerms MUST contain exactly one cbc:Note.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:Note) = 1"
+  },
+  "PEPPOL-EN16931-R193": {
+    "context": "ubl-creditnote:CreditNote/cac:TaxRepresentativeParty",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:TaxRepresentativeParty MUST contain exactly one cac:PartyName.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:PartyName) = 1"
+  },
+  "PEPPOL-EN16931-R194": {
+    "context": "ubl-creditnote:CreditNote/cac:TaxRepresentativeParty",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:TaxRepresentativeParty MUST contain exactly one cac:PartyTaxScheme.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:PartyTaxScheme) = 1"
+  },
+  "PEPPOL-EN16931-R195": {
+    "context": "ubl-creditnote:CreditNote/cac:TaxRepresentativeParty/cac:PartyTaxScheme/cac:TaxScheme",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:TaxRepresentativeParty/cac:PartyTaxScheme/cac:TaxScheme MUST contain exactly one cbc:ID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:ID) = 1"
+  },
+  "PEPPOL-EN16931-R196": {
+    "context": "ubl-creditnote:CreditNote/cac:TaxRepresentativeParty/cac:PartyTaxScheme",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:TaxRepresentativeParty/cac:PartyTaxScheme MUST contain exactly one cbc:CompanyID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:CompanyID) = 1"
+  },
+  "PEPPOL-EN16931-R197": {
+    "context": "ubl-creditnote:CreditNote/cac:TaxRepresentativeParty",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:TaxRepresentativeParty MUST contain exactly one cac:PostalAddress.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:PostalAddress) = 1"
+  },
+  "PEPPOL-EN16931-R198": {
+    "context": "ubl-creditnote:CreditNote/cac:TaxRepresentativeParty/cac:PostalAddress/cac:AddressLine",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:TaxRepresentativeParty/cac:PostalAddress/cac:AddressLine MUST contain exactly one cbc:Line.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:Line) = 1"
+  },
+  "PEPPOL-EN16931-R199": {
+    "context": "ubl-creditnote:CreditNote/cac:TaxRepresentativeParty/cac:PostalAddress",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:TaxRepresentativeParty/cac:PostalAddress MUST contain exactly one cac:Country.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:Country) = 1"
+  },
+  "PEPPOL-EN16931-R200": {
+    "context": "ubl-creditnote:CreditNote/cac:TaxRepresentativeParty/cac:PostalAddress/cac:Country",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:TaxRepresentativeParty/cac:PostalAddress/cac:Country MUST contain exactly one cbc:IdentificationCode.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:IdentificationCode) = 1"
+  },
+  "PEPPOL-EN16931-R201": {
+    "context": "ubl-creditnote:CreditNote/cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory MUST contain exactly one cac:TaxScheme.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:TaxScheme) = 1"
+  },
+  "PEPPOL-EN16931-R202": {
+    "context": "ubl-creditnote:CreditNote/cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory/cac:TaxScheme",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory/cac:TaxScheme MUST contain exactly one cbc:ID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:ID) = 1"
+  },
+  "PEPPOL-EN16931-R203": {
+    "context": "ubl-creditnote:CreditNote/cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory MUST contain exactly one cbc:ID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:ID) = 1"
+  },
+  "PEPPOL-EN16931-R204": {
+    "context": "ubl-creditnote:CreditNote/cac:TaxTotal/cac:TaxSubtotal",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote/cac:TaxTotal/cac:TaxSubtotal MUST contain exactly one cbc:TaxableAmount.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:TaxableAmount) = 1"
+  },
+  "PEPPOL-EN16931-R205": {
+    "context": "ubl-creditnote:CreditNote",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote MUST contain exactly one cbc:CreditNoteTypeCode.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:CreditNoteTypeCode) = 1"
+  },
+  "PEPPOL-EN16931-R206": {
+    "context": "ubl-creditnote:CreditNote",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote MUST contain exactly one cbc:CustomizationID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:CustomizationID) = 1"
+  },
+  "PEPPOL-EN16931-R207": {
+    "context": "ubl-creditnote:CreditNote",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote MUST contain exactly one cbc:DocumentCurrencyCode.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:DocumentCurrencyCode) = 1"
+  },
+  "PEPPOL-EN16931-R208": {
+    "context": "ubl-creditnote:CreditNote",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-creditnote:CreditNote MUST contain exactly one cbc:ProfileID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:ProfileID) = 1"
+  },
+  "PEPPOL-EN16931-R209": {
+    "context": "ubl-invoice:Invoice",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice MUST contain exactly one cac:AccountingCustomerParty.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:AccountingCustomerParty) = 1"
+  },
+  "PEPPOL-EN16931-R210": {
+    "context": "ubl-invoice:Invoice/cac:AccountingCustomerParty",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:AccountingCustomerParty MUST contain exactly one cac:Party.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:Party) = 1"
+  },
+  "PEPPOL-EN16931-R211": {
+    "context": "ubl-invoice:Invoice/cac:AccountingCustomerParty/cac:Party",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:AccountingCustomerParty/cac:Party MUST contain exactly one cac:PartyLegalEntity.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:PartyLegalEntity) = 1"
+  },
+  "PEPPOL-EN16931-R212": {
+    "context": "ubl-invoice:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity MUST contain exactly one cbc:RegistrationName.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:RegistrationName) = 1"
+  },
+  "PEPPOL-EN16931-R213": {
+    "context": "ubl-invoice:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cac:TaxScheme",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cac:TaxScheme MUST contain exactly one cbc:ID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:ID) = 1"
+  },
+  "PEPPOL-EN16931-R214": {
+    "context": "ubl-invoice:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme MUST contain exactly one cbc:CompanyID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:CompanyID) = 1"
+  },
+  "PEPPOL-EN16931-R215": {
+    "context": "ubl-invoice:Invoice/cac:AccountingCustomerParty/cac:Party",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:AccountingCustomerParty/cac:Party MUST contain exactly one cac:PostalAddress.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:PostalAddress) = 1"
+  },
+  "PEPPOL-EN16931-R216": {
+    "context": "ubl-invoice:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cac:AddressLine",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cac:AddressLine MUST contain exactly one cbc:Line.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:Line) = 1"
+  },
+  "PEPPOL-EN16931-R217": {
+    "context": "ubl-invoice:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PostalAddress",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PostalAddress MUST contain exactly one cac:Country.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:Country) = 1"
+  },
+  "PEPPOL-EN16931-R218": {
+    "context": "ubl-invoice:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cac:Country",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:AccountingCustomerParty/cac:Party/cac:PostalAddress/cac:Country MUST contain exactly one cbc:IdentificationCode.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:IdentificationCode) = 1"
+  },
+  "PEPPOL-EN16931-R219": {
+    "context": "ubl-invoice:Invoice/cac:AccountingCustomerParty/cac:Party",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:AccountingCustomerParty/cac:Party MUST contain exactly one cbc:EndpointID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:EndpointID) = 1"
+  },
+  "PEPPOL-EN16931-R220": {
+    "context": "ubl-invoice:Invoice/cac:AccountingSupplierParty",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:AccountingSupplierParty MUST contain exactly one cac:Party.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:Party) = 1"
+  },
+  "PEPPOL-EN16931-R221": {
+    "context": "ubl-invoice:Invoice/cac:AccountingSupplierParty/cac:Party",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:AccountingSupplierParty/cac:Party MUST contain exactly one cac:PartyLegalEntity.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:PartyLegalEntity) = 1"
+  },
+  "PEPPOL-EN16931-R222": {
+    "context": "ubl-invoice:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity MUST contain exactly one cbc:RegistrationName.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:RegistrationName) = 1"
+  },
+  "PEPPOL-EN16931-R223": {
+    "context": "ubl-invoice:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cac:TaxScheme",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cac:TaxScheme MUST contain exactly one cbc:ID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:ID) = 1"
+  },
+  "PEPPOL-EN16931-R224": {
+    "context": "ubl-invoice:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme MUST contain exactly one cbc:CompanyID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:CompanyID) = 1"
+  },
+  "PEPPOL-EN16931-R225": {
+    "context": "ubl-invoice:Invoice/cac:AccountingSupplierParty/cac:Party",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:AccountingSupplierParty/cac:Party MUST contain exactly one cac:PostalAddress.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:PostalAddress) = 1"
+  },
+  "PEPPOL-EN16931-R226": {
+    "context": "ubl-invoice:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress/cac:AddressLine",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress/cac:AddressLine MUST contain exactly one cbc:Line.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:Line) = 1"
+  },
+  "PEPPOL-EN16931-R227": {
+    "context": "ubl-invoice:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress MUST contain exactly one cac:Country.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:Country) = 1"
+  },
+  "PEPPOL-EN16931-R228": {
+    "context": "ubl-invoice:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress/cac:Country",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PostalAddress/cac:Country MUST contain exactly one cbc:IdentificationCode.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:IdentificationCode) = 1"
+  },
+  "PEPPOL-EN16931-R229": {
+    "context": "ubl-invoice:Invoice/cac:AccountingSupplierParty/cac:Party",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:AccountingSupplierParty/cac:Party MUST contain exactly one cbc:EndpointID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:EndpointID) = 1"
+  },
+  "PEPPOL-EN16931-R230": {
+    "context": "ubl-invoice:Invoice/cac:AdditionalDocumentReference/cac:Attachment/cac:ExternalReference",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:AdditionalDocumentReference/cac:Attachment/cac:ExternalReference MUST contain exactly one cbc:URI.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:URI) = 1"
+  },
+  "PEPPOL-EN16931-R231": {
+    "context": "ubl-invoice:Invoice/cac:AllowanceCharge",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:AllowanceCharge MUST contain exactly one cac:TaxCategory.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:TaxCategory) = 1"
+  },
+  "PEPPOL-EN16931-R232": {
+    "context": "ubl-invoice:Invoice/cac:AllowanceCharge/cac:TaxCategory",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:AllowanceCharge/cac:TaxCategory MUST contain exactly one cac:TaxScheme.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:TaxScheme) = 1"
+  },
+  "PEPPOL-EN16931-R233": {
+    "context": "ubl-invoice:Invoice/cac:AllowanceCharge/cac:TaxCategory/cac:TaxScheme",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:AllowanceCharge/cac:TaxCategory/cac:TaxScheme MUST contain exactly one cbc:ID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:ID) = 1"
+  },
+  "PEPPOL-EN16931-R234": {
+    "context": "ubl-invoice:Invoice/cac:AllowanceCharge/cac:TaxCategory",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:AllowanceCharge/cac:TaxCategory MUST contain exactly one cbc:ID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:ID) = 1"
+  },
+  "PEPPOL-EN16931-R235": {
+    "context": "ubl-invoice:Invoice/cac:BillingReference",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:BillingReference MUST contain exactly one cac:InvoiceDocumentReference.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:InvoiceDocumentReference) = 1"
+  },
+  "PEPPOL-EN16931-R236": {
+    "context": "ubl-invoice:Invoice/cac:Delivery/cac:DeliveryLocation/cac:Address/cac:AddressLine",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:Delivery/cac:DeliveryLocation/cac:Address/cac:AddressLine MUST contain exactly one cbc:Line.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:Line) = 1"
+  },
+  "PEPPOL-EN16931-R237": {
+    "context": "ubl-invoice:Invoice/cac:Delivery/cac:DeliveryLocation/cac:Address",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:Delivery/cac:DeliveryLocation/cac:Address MUST contain exactly one cac:Country.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:Country) = 1"
+  },
+  "PEPPOL-EN16931-R238": {
+    "context": "ubl-invoice:Invoice/cac:Delivery/cac:DeliveryLocation/cac:Address/cac:Country",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:Delivery/cac:DeliveryLocation/cac:Address/cac:Country MUST contain exactly one cbc:IdentificationCode.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:IdentificationCode) = 1"
+  },
+  "PEPPOL-EN16931-R239": {
+    "context": "ubl-invoice:Invoice/cac:Delivery/cac:DeliveryParty",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:Delivery/cac:DeliveryParty MUST contain exactly one cac:PartyName.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:PartyName) = 1"
+  },
+  "PEPPOL-EN16931-R240": {
+    "context": "ubl-invoice:Invoice/cac:InvoiceLine/cac:DocumentReference",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:InvoiceLine/cac:DocumentReference MUST contain exactly one cbc:DocumentTypeCode.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:DocumentTypeCode) = 1"
+  },
+  "PEPPOL-EN16931-R241": {
+    "context": "ubl-invoice:Invoice/cac:InvoiceLine/cac:Item/cac:AdditionalItemProperty",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:InvoiceLine/cac:Item/cac:AdditionalItemProperty MUST contain exactly one cbc:Value.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:Value) = 1"
+  },
+  "PEPPOL-EN16931-R242": {
+    "context": "ubl-invoice:Invoice/cac:InvoiceLine/cac:Item",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:InvoiceLine/cac:Item MUST contain exactly one cac:ClassifiedTaxCategory.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:ClassifiedTaxCategory) = 1"
+  },
+  "PEPPOL-EN16931-R243": {
+    "context": "ubl-invoice:Invoice/cac:InvoiceLine/cac:Item/cac:ClassifiedTaxCategory",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:InvoiceLine/cac:Item/cac:ClassifiedTaxCategory MUST contain exactly one cac:TaxScheme.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:TaxScheme) = 1"
+  },
+  "PEPPOL-EN16931-R244": {
+    "context": "ubl-invoice:Invoice/cac:InvoiceLine/cac:Item/cac:ClassifiedTaxCategory/cac:TaxScheme",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:InvoiceLine/cac:Item/cac:ClassifiedTaxCategory/cac:TaxScheme MUST contain exactly one cbc:ID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:ID) = 1"
+  },
+  "PEPPOL-EN16931-R245": {
+    "context": "ubl-invoice:Invoice/cac:InvoiceLine/cac:Item/cac:ClassifiedTaxCategory",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:InvoiceLine/cac:Item/cac:ClassifiedTaxCategory MUST contain exactly one cbc:ID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:ID) = 1"
+  },
+  "PEPPOL-EN16931-R246": {
+    "context": "ubl-invoice:Invoice/cac:InvoiceLine/cac:Item/cac:CommodityClassification",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:InvoiceLine/cac:Item/cac:CommodityClassification MUST contain exactly one cbc:ItemClassificationCode.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:ItemClassificationCode) = 1"
+  },
+  "PEPPOL-EN16931-R247": {
+    "context": "ubl-invoice:Invoice/cac:InvoiceLine/cac:Item/cac:OriginCountry",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:InvoiceLine/cac:Item/cac:OriginCountry MUST contain exactly one cbc:IdentificationCode.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:IdentificationCode) = 1"
+  },
+  "PEPPOL-EN16931-R248": {
+    "context": "ubl-invoice:Invoice/cac:InvoiceLine/cac:Item",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:InvoiceLine/cac:Item MUST contain exactly one cbc:Name.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:Name) = 1"
+  },
+  "PEPPOL-EN16931-R249": {
+    "context": "ubl-invoice:Invoice/cac:InvoiceLine",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:InvoiceLine MUST contain exactly one cac:Price.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:Price) = 1"
+  },
+  "PEPPOL-EN16931-R250": {
+    "context": "ubl-invoice:Invoice/cac:InvoiceLine",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:InvoiceLine MUST contain exactly one cbc:InvoicedQuantity.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:InvoicedQuantity) = 1"
+  },
+  "PEPPOL-EN16931-R251": {
+    "context": "ubl-invoice:Invoice/cac:InvoiceLine",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:InvoiceLine MUST contain exactly one cbc:LineExtensionAmount.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:LineExtensionAmount) = 1"
+  },
+  "PEPPOL-EN16931-R252": {
+    "context": "ubl-invoice:Invoice/cac:LegalMonetaryTotal",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:LegalMonetaryTotal MUST contain exactly one cbc:LineExtensionAmount.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:LineExtensionAmount) = 1"
+  },
+  "PEPPOL-EN16931-R253": {
+    "context": "ubl-invoice:Invoice/cac:LegalMonetaryTotal",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:LegalMonetaryTotal MUST contain exactly one cbc:TaxExclusiveAmount.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:TaxExclusiveAmount) = 1"
+  },
+  "PEPPOL-EN16931-R254": {
+    "context": "ubl-invoice:Invoice/cac:LegalMonetaryTotal",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:LegalMonetaryTotal MUST contain exactly one cbc:TaxInclusiveAmount.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:TaxInclusiveAmount) = 1"
+  },
+  "PEPPOL-EN16931-R255": {
+    "context": "ubl-invoice:Invoice/cac:PayeeParty/cac:PartyLegalEntity",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:PayeeParty/cac:PartyLegalEntity MUST contain exactly one cbc:CompanyID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:CompanyID) = 1"
+  },
+  "PEPPOL-EN16931-R256": {
+    "context": "ubl-invoice:Invoice/cac:PayeeParty",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:PayeeParty MUST contain exactly one cac:PartyName.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:PartyName) = 1"
+  },
+  "PEPPOL-EN16931-R257": {
+    "context": "ubl-invoice:Invoice/cac:PaymentMeans/cac:PayeeFinancialAccount/cac:FinancialInstitutionBranch",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:PaymentMeans/cac:PayeeFinancialAccount/cac:FinancialInstitutionBranch MUST contain exactly one cbc:ID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:ID) = 1"
+  },
+  "PEPPOL-EN16931-R258": {
+    "context": "ubl-invoice:Invoice/cac:PaymentMeans/cac:PayeeFinancialAccount",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:PaymentMeans/cac:PayeeFinancialAccount MUST contain exactly one cbc:ID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:ID) = 1"
+  },
+  "PEPPOL-EN16931-R259": {
+    "context": "ubl-invoice:Invoice/cac:PaymentMeans/cac:PaymentMandate/cac:PayerFinancialAccount",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:PaymentMeans/cac:PaymentMandate/cac:PayerFinancialAccount MUST contain exactly one cbc:ID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:ID) = 1"
+  },
+  "PEPPOL-EN16931-R260": {
+    "context": "ubl-invoice:Invoice/cac:PaymentTerms",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:PaymentTerms MUST contain exactly one cbc:Note.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:Note) = 1"
+  },
+  "PEPPOL-EN16931-R261": {
+    "context": "ubl-invoice:Invoice/cac:TaxRepresentativeParty",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:TaxRepresentativeParty MUST contain exactly one cac:PartyName.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:PartyName) = 1"
+  },
+  "PEPPOL-EN16931-R262": {
+    "context": "ubl-invoice:Invoice/cac:TaxRepresentativeParty",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:TaxRepresentativeParty MUST contain exactly one cac:PartyTaxScheme.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:PartyTaxScheme) = 1"
+  },
+  "PEPPOL-EN16931-R263": {
+    "context": "ubl-invoice:Invoice/cac:TaxRepresentativeParty/cac:PartyTaxScheme/cac:TaxScheme",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:TaxRepresentativeParty/cac:PartyTaxScheme/cac:TaxScheme MUST contain exactly one cbc:ID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:ID) = 1"
+  },
+  "PEPPOL-EN16931-R264": {
+    "context": "ubl-invoice:Invoice/cac:TaxRepresentativeParty/cac:PartyTaxScheme",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:TaxRepresentativeParty/cac:PartyTaxScheme MUST contain exactly one cbc:CompanyID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:CompanyID) = 1"
+  },
+  "PEPPOL-EN16931-R265": {
+    "context": "ubl-invoice:Invoice/cac:TaxRepresentativeParty",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:TaxRepresentativeParty MUST contain exactly one cac:PostalAddress.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:PostalAddress) = 1"
+  },
+  "PEPPOL-EN16931-R266": {
+    "context": "ubl-invoice:Invoice/cac:TaxRepresentativeParty/cac:PostalAddress/cac:AddressLine",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:TaxRepresentativeParty/cac:PostalAddress/cac:AddressLine MUST contain exactly one cbc:Line.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:Line) = 1"
+  },
+  "PEPPOL-EN16931-R267": {
+    "context": "ubl-invoice:Invoice/cac:TaxRepresentativeParty/cac:PostalAddress",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:TaxRepresentativeParty/cac:PostalAddress MUST contain exactly one cac:Country.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:Country) = 1"
+  },
+  "PEPPOL-EN16931-R268": {
+    "context": "ubl-invoice:Invoice/cac:TaxRepresentativeParty/cac:PostalAddress/cac:Country",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:TaxRepresentativeParty/cac:PostalAddress/cac:Country MUST contain exactly one cbc:IdentificationCode.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:IdentificationCode) = 1"
+  },
+  "PEPPOL-EN16931-R269": {
+    "context": "ubl-invoice:Invoice/cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory MUST contain exactly one cac:TaxScheme.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cac:TaxScheme) = 1"
+  },
+  "PEPPOL-EN16931-R270": {
+    "context": "ubl-invoice:Invoice/cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory/cac:TaxScheme",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory/cac:TaxScheme MUST contain exactly one cbc:ID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:ID) = 1"
+  },
+  "PEPPOL-EN16931-R271": {
+    "context": "ubl-invoice:Invoice/cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory MUST contain exactly one cbc:ID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:ID) = 1"
+  },
+  "PEPPOL-EN16931-R272": {
+    "context": "ubl-invoice:Invoice/cac:TaxTotal/cac:TaxSubtotal",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice/cac:TaxTotal/cac:TaxSubtotal MUST contain exactly one cbc:TaxableAmount.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:TaxableAmount) = 1"
+  },
+  "PEPPOL-EN16931-R273": {
+    "context": "ubl-invoice:Invoice",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice MUST contain exactly one cbc:CustomizationID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:CustomizationID) = 1"
+  },
+  "PEPPOL-EN16931-R274": {
+    "context": "ubl-invoice:Invoice",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice MUST contain exactly one cbc:DocumentCurrencyCode.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:DocumentCurrencyCode) = 1"
+  },
+  "PEPPOL-EN16931-R275": {
+    "context": "ubl-invoice:Invoice",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice MUST contain exactly one cbc:InvoiceTypeCode.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:InvoiceTypeCode) = 1"
+  },
+  "PEPPOL-EN16931-R276": {
+    "context": "ubl-invoice:Invoice",
+    "family": "PEPPOL-EN16931-R",
+    "flag": "fatal",
+    "message": "ubl-invoice:Invoice MUST contain exactly one cbc:ProfileID.",
+    "source": "peppol",
+    "status": "active",
+    "test": "count(cbc:ProfileID) = 1"
+  },
   "SE-R-001": {
     "context": "//cac:AccountingSupplierParty/cac:Party[cac:PostalAddress/cac:Country/cbc:IdentificationCode = 'SE' and cac:PartyTaxScheme[cac:TaxScheme/cbc:ID = 'VAT']/substring(cbc:CompanyID, 1, 2) = 'SE']",
     "family": "national:SE",
@@ -3414,7 +4656,7 @@
     "context": "//cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity[../cac:PostalAddress/cac:Country/cbc:IdentificationCode = 'SE' and cbc:CompanyID]",
     "family": "national:SE",
     "flag": "fatal",
-    "message": "Swedish organisation numbers should be numeric.",
+    "message": "Swedish organisation numbers SHOULD be numeric.",
     "source": "peppol",
     "status": "active",
     "test": "string(number(cbc:CompanyID)) != 'NaN'"
@@ -3438,10 +4680,10 @@
     "test": "normalize-space(upper-case(.)) = 'GODKÄND FÖR F-SKATT'"
   },
   "SE-R-006": {
-    "context": "//cac:TaxCategory[//cac:AccountingSupplierParty/cac:Party[cac:PostalAddress/cac:Country/cbc:IdentificationCode = 'SE' and cac:PartyTaxScheme[cac:TaxScheme/cbc:ID = 'VAT']/substring(cbc:CompanyID, 1, 2) = 'SE'] and cbc:ID = 'S'] | //cac:ClassifiedTaxCategory[//cac:AccountingSupplierParty/cac:Party[cac:PostalAddress/cac:Country/cbc:IdentificationCode = 'SE' and cac:PartyTaxScheme[cac:TaxScheme/cbc:ID = 'VAT']/substring(cbc:CompanyID, 1, 2) = 'SE'] and cbc:ID = 'S']",
+    "context": "//cac:TaxCategory[//cac:AccountingSupplierParty/cac:Party[cac:PostalAddress/cac:Country/cbc:IdentificationCode = 'SE' and cac:PartyTaxScheme[cac:TaxScheme/cbc:ID = 'VAT']/substring(cbc:CompanyID, 1, 2) = 'SE'] and //cac:AccountingCustomerParty/cac:Party[cac:PostalAddress/cac:Country/cbc:IdentificationCode = 'SE'] and cbc:ID = 'S'] | //cac:ClassifiedTaxCategory[//cac:AccountingSupplierParty/cac:Party[cac:PostalAddress/cac:Country/cbc:IdentificationCode = 'SE' and cac:PartyTaxScheme[cac:TaxScheme/cbc:ID = 'VAT']/substring(cbc:CompanyID, 1, 2) = 'SE'] and //cac:AccountingCustomerParty/cac:Party[cac:PostalAddress/cac:Country/cbc:IdentificationCode = 'SE'] and cbc:ID = 'S']",
     "family": "national:SE",
     "flag": "fatal",
-    "message": "For Swedish suppliers, only standard VAT rate of 6, 12 or 25 are used",
+    "message": "For Swedish suppliers invoicing Swedish buyers, only standard VAT rate of 6, 12 or 25 are used",
     "source": "peppol",
     "status": "active",
     "test": "number(cbc:Percent) = 25 or number(cbc:Percent) = 12 or number(cbc:Percent) = 6"
@@ -3495,7 +4737,7 @@
     "context": "//cac:PaymentMeans[//cac:AccountingSupplierParty/cac:Party[cac:PostalAddress/cac:Country/cbc:IdentificationCode = 'SE']  and //cac:AccountingCustomerParty/cac:Party[cac:PostalAddress/cac:Country/cbc:IdentificationCode = 'SE'] and (cbc:PaymentMeansCode = normalize-space('31'))]",
     "family": "national:SE",
     "flag": "warning",
-    "message": "For domestic transactions between Swedish trading partners, credit transfer should be indicated by PaymentMeansCode=\"30\"",
+    "message": "For domestic transactions between Swedish trading partners, credit transfer SHOULD be indicated by PaymentMeansCode=\"30\"",
     "source": "peppol",
     "status": "active",
     "test": "false()"
@@ -3508,6 +4750,69 @@
     "source": "peppol",
     "status": "active",
     "test": "u:checkSEOrgnr(normalize-space(cbc:CompanyID))"
+  },
+  "SK-R-001": {
+    "context": "ubl-invoice:Invoice[$supplierCountry = 'SK' and $customerCountry = 'SK']",
+    "family": "national:SK",
+    "flag": "warning",
+    "message": "If both supplier and customer are located in Slovakia, and if \"Invoice type code\" (BT-3) contains the code 384 (Corrected invoice), \"Preceding invoice reference\" (BG-3) SHOULD be provided at least once.",
+    "source": "peppol",
+    "status": "active",
+    "test": "not(normalize-space(cbc:InvoiceTypeCode) = '384') or cac:BillingReference"
+  },
+  "SK-R-002": {
+    "context": "cac:AccountingSupplierParty/cac:Party/cac:PostalAddress[$supplierPostalCountryIsSK and $customerPostalCountryIsSK]",
+    "family": "national:SK",
+    "flag": "warning",
+    "message": "For domestic Slovak transactions, BT-35 Seller street name shall be provided.",
+    "source": "peppol",
+    "status": "active",
+    "test": "cbc:StreetName"
+  },
+  "SK-R-003": {
+    "context": "cac:AccountingSupplierParty/cac:Party/cac:PostalAddress[$supplierPostalCountryIsSK and $customerPostalCountryIsSK]",
+    "family": "national:SK",
+    "flag": "warning",
+    "message": "For domestic Slovak transactions, BT-37 Seller city name shall be provided.",
+    "source": "peppol",
+    "status": "active",
+    "test": "cbc:CityName"
+  },
+  "SK-R-004": {
+    "context": "cac:AccountingSupplierParty/cac:Party/cac:PostalAddress[$supplierPostalCountryIsSK and $customerPostalCountryIsSK]",
+    "family": "national:SK",
+    "flag": "warning",
+    "message": "For domestic Slovak transactions, BT-38 Seller postal code shall be provided.",
+    "source": "peppol",
+    "status": "active",
+    "test": "cbc:PostalZone"
+  },
+  "SK-R-005": {
+    "context": "cac:AccountingCustomerParty/cac:Party/cac:PostalAddress[$supplierPostalCountryIsSK and $customerPostalCountryIsSK]",
+    "family": "national:SK",
+    "flag": "warning",
+    "message": "For domestic Slovak transactions, BT-50 Buyer street name shall be provided.",
+    "source": "peppol",
+    "status": "active",
+    "test": "cbc:StreetName"
+  },
+  "SK-R-006": {
+    "context": "cac:AccountingCustomerParty/cac:Party/cac:PostalAddress[$supplierPostalCountryIsSK and $customerPostalCountryIsSK]",
+    "family": "national:SK",
+    "flag": "warning",
+    "message": "For domestic Slovak transactions, BT-52 Buyer city name shall be provided.",
+    "source": "peppol",
+    "status": "active",
+    "test": "cbc:CityName"
+  },
+  "SK-R-007": {
+    "context": "cac:AccountingCustomerParty/cac:Party/cac:PostalAddress[$supplierPostalCountryIsSK and $customerPostalCountryIsSK]",
+    "family": "national:SK",
+    "flag": "warning",
+    "message": "For domestic Slovak transactions, BT-53 Buyer postal code shall be provided.",
+    "source": "peppol",
+    "status": "active",
+    "test": "cbc:PostalZone"
   },
   "UBL-CR-001": {
     "context": "/ubl:Invoice | /cn:CreditNote",
@@ -9537,7 +10842,7 @@
     "message": "A UBL invoice should not include the PrimaryAccountNumber schemeID",
     "source": "cen",
     "status": "active",
-    "test": "not(//cbc:PrimaryAccountNumber/@schemeID)"
+    "test": "not(//cbc:PrimaryAccountNumberID/@schemeID)"
   },
   "UBL-CR-675": {
     "context": "/ubl:Invoice | /cn:CreditNote",
@@ -10032,7 +11337,7 @@
     "message": "Seller tax representative VAT identifier shall occur maximum once, if the Seller has a tax representative",
     "source": "cen",
     "status": "active",
-    "test": "(count(cac:Party/cac:PartyTaxScheme/cbc:CompanyID) <= 1)"
+    "test": "(count(cac:PartyTaxScheme/cbc:CompanyID) <= 1)"
   },
   "UBL-SR-24": {
     "context": "/ubl:Invoice | /cn:CreditNote",
@@ -10303,5 +11608,14 @@
     "source": "cen",
     "status": "active",
     "test": "count(cac:PaymentMeans/cac:PaymentMandate) <= 1"
+  },
+  "UBL-SR-56": {
+    "context": "/ubl:Invoice | /cn:CreditNote",
+    "family": "UBL-SR",
+    "flag": "fatal",
+    "message": "An Invoice shall contain maximum one Originator document reference identifier (BT-17).",
+    "source": "cen",
+    "status": "active",
+    "test": "count(cac:OriginatorDocumentReference/cbc:ID) <= 1"
   }
 }

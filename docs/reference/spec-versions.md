@@ -5,16 +5,18 @@ Peppol release reaches the library.
 
 ## This release
 
-| Specification                          | Version           | Source                                                                                                                 |
-| -------------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Peppol BIS Billing 3.0                 | 3.0.21 (May 2026) | [OpenPEPPOL/peppol-bis-invoice-3](https://github.com/OpenPEPPOL/peppol-bis-invoice-3), branch `2026-Q2-MR`             |
-| EN 16931 rules (CEN TC 434 Schematron) | 1.3.15            | the Schematron shipped inside Peppol BIS 3.0.21                                                                        |
-| EN 16931 unit tests                    | 1.3.16            | [ConnectingEurope/eInvoicing-EN16931](https://github.com/ConnectingEurope/eInvoicing-EN16931), tag `validation-1.3.16` |
-| UBL                                    | 2.1               | [OASIS UBL 2.1 schemas](https://docs.oasis-open.org/ubl/os-UBL-2.1/xsd/)                                               |
-| CIUS-ES-FACE                           | 1.0.0             | the CIUS document of the Spanish administration for FACe; there is no Schematron to pin                                |
+| Specification                          | Version                | Source                                                                                                                 |
+| -------------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Peppol BIS Billing 3.0                 | 3.0.22 (November 2026) | [OpenPEPPOL/peppol-bis-invoice-3](https://github.com/OpenPEPPOL/peppol-bis-invoice-3), branch `2026-Q4-MR`             |
+| EN 16931 rules (CEN TC 434 Schematron) | 1.3.16                 | the Schematron shipped inside Peppol BIS 3.0.22                                                                        |
+| EN 16931 unit tests                    | 1.3.17                 | [ConnectingEurope/eInvoicing-EN16931](https://github.com/ConnectingEurope/eInvoicing-EN16931), tag `validation-1.3.17` |
+| UBL                                    | 2.1                    | [OASIS UBL 2.1 schemas](https://docs.oasis-open.org/ubl/os-UBL-2.1/xsd/)                                               |
+| CIUS-ES-FACE                           | 1.0.0                  | the CIUS document of the Spanish administration for FACe; there is no Schematron to pin                                |
 
 The EN 16931 rules come from the Schematron embedded in the Peppol release, because that is what
-Peppol validators run; the newer CEN repository supplies test cases only. In code, the versions are
+Peppol validators run; the newer CEN repository supplies test cases only. CEN 1.3.17 renames the
+`BR-AF-*` and `BR-AG-*` rules (IGIC and IPSI) to `BR-IG-*` and `BR-IP-*`, but Peppol 3.0.22 still
+runs 1.3.16, so the library reports the old ids and the renamed CEN tests are not run against it. In code, the versions are
 `SPEC_VERSIONS` of `@einvoice-ts/core` and `SPEC` of `@einvoice-ts/validator`, and each ruleset
 constant carries them in `spec` (`esFaceRuleset` adds `ciusEsFace`).
 

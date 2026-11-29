@@ -9,8 +9,9 @@ the network, the AS4 transport and the participant lookup.
 
 Most likely the national rules. The official Peppol validator applies them by the supplier's
 country; this library runs them only when you list them, and version 0.1.0 has the Danish rules
-only (`dkRuleset`). The German, Greek, Icelandic, Italian, Dutch, Norwegian and Swedish rules of the
-Peppol release are in the [rule index](/reference/generated/rules-index) but not implemented yet.
+only (`dkRuleset`). The German, Greek, Icelandic, Italian, Dutch, Norwegian, Swedish and Slovak rules
+of the Peppol release are in the [rule index](/reference/generated/rules-index) but not implemented
+yet.
 See [which rules run by default](/guide/concepts#which-rules-run-by-default).
 
 ## How do I validate a Spanish invoice?
@@ -22,12 +23,13 @@ with EN 16931 and `esFaceRuleset`; see
 has no Spanish national rules, so any other Spanish invoice is validated with EN 16931, and with
 the Peppol rules when it declares the Peppol customization id.
 
-## Why is my French profile id rejected?
+## Which profile ids does Peppol accept?
 
-Peppol BIS Billing 3.0.21 knows two profile ids: billing
-(`urn:fdc:peppol.eu:2017:poacc:billing:01:1.0`) and billing with response
-(`urn:peppol:bis:billing_with_response`). `PROFILE_IDS` lists exactly those. Any other id, including
-the French profile ids, is unknown to the Peppol rules, and `PEPPOL-EN16931-R007` fails.
+Peppol BIS Billing 3.0.22 knows four profile ids. Three are billing (`01`):
+`urn:fdc:peppol.eu:2017:poacc:billing:01:1.0` and the French `urn:peppol:france:billing:regulated`
+and `urn:peppol:france:billing:non-regulated`. One is billing with response (`02`):
+`urn:peppol:bis:billing_with_response`. `PROFILE_IDS` lists exactly those. Any other id is unknown
+to the Peppol rules, and `PEPPOL-EN16931-R007` fails.
 
 ## Is it as strict as the official Schematron?
 

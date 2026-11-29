@@ -1,7 +1,7 @@
 {
   "oracle": {
     "corpus": {
-      "documents": 1877,
+      "documents": 1919,
       "excluded": 4,
       "parts": {
         "cen-testfile": 29,
@@ -9,7 +9,7 @@
         "fixture": 14,
         "national-example": 3,
         "probe": 26,
-        "testset": 1795
+        "testset": 1837
       }
     },
     "knownDifferences": {
@@ -41,10 +41,6 @@
         "category": "schematron-error",
         "differences": 3
       },
-      "a second seller legal entity, which the official pipeline accepts and the parser rejects": {
-        "category": "library-bug",
-        "differences": 1
-      },
       "an element two UBL-CR rules forbid, reported under the more specific one": {
         "category": "overlapping-forbidden-element",
         "differences": 4
@@ -63,11 +59,15 @@
       },
       "national rules postponed to #1 (DE, GR, IT, NL)": {
         "category": "postponed-national",
-        "differences": 255
+        "differences": 249
       },
       "national rules postponed to #2 (IS, NO, SE)": {
         "category": "postponed-national",
         "differences": 73
+      },
+      "national rules postponed to #44 (SK)": {
+        "category": "postponed-national",
+        "differences": 7
       },
       "payee against seller, with a name the model does not hold": {
         "category": "payee-seller-comparison",
@@ -79,7 +79,7 @@
       },
       "rules inside an element the parser dropped": {
         "category": "dropped-element",
-        "differences": 64
+        "differences": 66
       },
       "tax schemes with wrong-namespace children, counted by local name": {
         "category": "library-bug",
@@ -98,9 +98,9 @@
       "implementedBy": ["validator"],
       "officialTests": 4,
       "parity": {
-        "documents": 1667,
+        "documents": 1695,
         "knownDifferences": [],
-        "reports": 1667,
+        "reports": 1695,
         "status": "exercised"
       },
       "status": "implemented"
@@ -111,9 +111,9 @@
       "implementedBy": ["validator"],
       "officialTests": 4,
       "parity": {
-        "documents": 1655,
+        "documents": 1685,
         "knownDifferences": [],
-        "reports": 1655,
+        "reports": 1685,
         "status": "exercised"
       },
       "status": "implemented"
@@ -124,9 +124,9 @@
       "implementedBy": ["validator"],
       "officialTests": 4,
       "parity": {
-        "documents": 1657,
+        "documents": 1687,
         "knownDifferences": [],
-        "reports": 1657,
+        "reports": 1687,
         "status": "exercised"
       },
       "status": "implemented"
@@ -137,9 +137,9 @@
       "implementedBy": ["validator"],
       "officialTests": 4,
       "parity": {
-        "documents": 1654,
+        "documents": 1680,
         "knownDifferences": [],
-        "reports": 1654,
+        "reports": 1680,
         "status": "exercised"
       },
       "status": "implemented"
@@ -150,9 +150,9 @@
       "implementedBy": ["validator"],
       "officialTests": 4,
       "parity": {
-        "documents": 1630,
+        "documents": 1658,
         "knownDifferences": [],
-        "reports": 1630,
+        "reports": 1658,
         "status": "exercised"
       },
       "status": "implemented"
@@ -163,9 +163,9 @@
       "implementedBy": ["validator"],
       "officialTests": 10,
       "parity": {
-        "documents": 1643,
+        "documents": 1671,
         "knownDifferences": ["dropped-element"],
-        "reports": 1643,
+        "reports": 1671,
         "status": "exercised"
       },
       "status": "implemented"
@@ -176,9 +176,9 @@
       "implementedBy": ["validator"],
       "officialTests": 10,
       "parity": {
-        "documents": 1628,
+        "documents": 1656,
         "knownDifferences": [],
-        "reports": 1628,
+        "reports": 1656,
         "status": "exercised"
       },
       "status": "implemented"
@@ -189,9 +189,9 @@
       "implementedBy": ["validator"],
       "officialTests": 10,
       "parity": {
-        "documents": 1451,
+        "documents": 1477,
         "knownDifferences": [],
-        "reports": 1451,
+        "reports": 1477,
         "status": "exercised"
       },
       "status": "implemented"
@@ -215,9 +215,9 @@
       "implementedBy": ["validator"],
       "officialTests": 10,
       "parity": {
-        "documents": 1526,
+        "documents": 1548,
         "knownDifferences": [],
-        "reports": 1526,
+        "reports": 1548,
         "status": "exercised"
       },
       "status": "implemented"
@@ -293,9 +293,9 @@
       "implementedBy": ["validator"],
       "officialTests": 4,
       "parity": {
-        "documents": 1209,
+        "documents": 1237,
         "knownDifferences": ["dropped-element"],
-        "reports": 1209,
+        "reports": 1237,
         "status": "exercised"
       },
       "status": "implemented"
@@ -319,9 +319,9 @@
       "implementedBy": ["validator"],
       "officialTests": 4,
       "parity": {
-        "documents": 117,
+        "documents": 118,
         "knownDifferences": [],
-        "reports": 117,
+        "reports": 118,
         "status": "exercised"
       },
       "status": "implemented"
@@ -332,9 +332,9 @@
       "implementedBy": ["validator"],
       "officialTests": 6,
       "parity": {
-        "documents": 106,
+        "documents": 107,
         "knownDifferences": [],
-        "reports": 106,
+        "reports": 107,
         "status": "exercised"
       },
       "status": "implemented"
@@ -670,9 +670,9 @@
       "implementedBy": ["validator"],
       "officialTests": 4,
       "parity": {
-        "documents": 7,
+        "documents": 10,
         "knownDifferences": [],
-        "reports": 7,
+        "reports": 10,
         "status": "exercised"
       },
       "status": "implemented"
@@ -980,7 +980,7 @@
       "family": "BR-AF",
       "files": ["packages/validator/src/rules/en16931/vat/af.ts"],
       "implementedBy": ["validator"],
-      "officialTests": 8,
+      "officialTests": 0,
       "parity": {
         "documents": 48,
         "knownDifferences": [],
@@ -993,7 +993,7 @@
       "family": "BR-AF",
       "files": ["packages/validator/src/rules/en16931/vat/af.ts"],
       "implementedBy": ["validator"],
-      "officialTests": 9,
+      "officialTests": 0,
       "parity": {
         "documents": 29,
         "knownDifferences": [],
@@ -1006,7 +1006,7 @@
       "family": "BR-AF",
       "files": ["packages/validator/src/rules/en16931/vat/af.ts"],
       "implementedBy": ["validator"],
-      "officialTests": 9,
+      "officialTests": 0,
       "parity": {
         "documents": 17,
         "knownDifferences": [],
@@ -1019,7 +1019,7 @@
       "family": "BR-AF",
       "files": ["packages/validator/src/rules/en16931/vat/af.ts"],
       "implementedBy": ["validator"],
-      "officialTests": 9,
+      "officialTests": 0,
       "parity": {
         "documents": 16,
         "knownDifferences": [],
@@ -1032,7 +1032,7 @@
       "family": "BR-AF",
       "files": ["packages/validator/src/rules/en16931/vat/af.ts"],
       "implementedBy": ["validator"],
-      "officialTests": 3,
+      "officialTests": 0,
       "parity": {
         "documents": 14,
         "knownDifferences": [],
@@ -1045,7 +1045,7 @@
       "family": "BR-AF",
       "files": ["packages/validator/src/rules/en16931/vat/af.ts"],
       "implementedBy": ["validator"],
-      "officialTests": 3,
+      "officialTests": 0,
       "parity": {
         "documents": 13,
         "knownDifferences": [],
@@ -1058,7 +1058,7 @@
       "family": "BR-AF",
       "files": ["packages/validator/src/rules/en16931/vat/af.ts"],
       "implementedBy": ["validator"],
-      "officialTests": 3,
+      "officialTests": 0,
       "parity": {
         "documents": 13,
         "knownDifferences": [],
@@ -1071,7 +1071,7 @@
       "family": "BR-AF",
       "files": ["packages/validator/src/rules/en16931/vat/af.ts"],
       "implementedBy": ["validator"],
-      "officialTests": 16,
+      "officialTests": 0,
       "parity": {
         "documents": 10,
         "knownDifferences": [],
@@ -1084,7 +1084,7 @@
       "family": "BR-AF",
       "files": ["packages/validator/src/rules/en16931/vat/af.ts"],
       "implementedBy": ["validator"],
-      "officialTests": 4,
+      "officialTests": 0,
       "parity": {
         "documents": 25,
         "knownDifferences": [],
@@ -1097,7 +1097,7 @@
       "family": "BR-AF",
       "files": ["packages/validator/src/rules/en16931/vat/af.ts"],
       "implementedBy": ["validator"],
-      "officialTests": 4,
+      "officialTests": 0,
       "parity": {
         "documents": 3,
         "knownDifferences": [],
@@ -1110,7 +1110,7 @@
       "family": "BR-AG",
       "files": ["packages/validator/src/rules/en16931/vat/ag.ts"],
       "implementedBy": ["validator"],
-      "officialTests": 8,
+      "officialTests": 0,
       "parity": {
         "documents": 40,
         "knownDifferences": [],
@@ -1123,7 +1123,7 @@
       "family": "BR-AG",
       "files": ["packages/validator/src/rules/en16931/vat/ag.ts"],
       "implementedBy": ["validator"],
-      "officialTests": 7,
+      "officialTests": 0,
       "parity": {
         "documents": 28,
         "knownDifferences": [],
@@ -1136,7 +1136,7 @@
       "family": "BR-AG",
       "files": ["packages/validator/src/rules/en16931/vat/ag.ts"],
       "implementedBy": ["validator"],
-      "officialTests": 6,
+      "officialTests": 0,
       "parity": {
         "documents": 15,
         "knownDifferences": [],
@@ -1149,7 +1149,7 @@
       "family": "BR-AG",
       "files": ["packages/validator/src/rules/en16931/vat/ag.ts"],
       "implementedBy": ["validator"],
-      "officialTests": 6,
+      "officialTests": 0,
       "parity": {
         "documents": 15,
         "knownDifferences": [],
@@ -1162,7 +1162,7 @@
       "family": "BR-AG",
       "files": ["packages/validator/src/rules/en16931/vat/ag.ts"],
       "implementedBy": ["validator"],
-      "officialTests": 3,
+      "officialTests": 0,
       "parity": {
         "documents": 12,
         "knownDifferences": [],
@@ -1175,7 +1175,7 @@
       "family": "BR-AG",
       "files": ["packages/validator/src/rules/en16931/vat/ag.ts"],
       "implementedBy": ["validator"],
-      "officialTests": 3,
+      "officialTests": 0,
       "parity": {
         "documents": 10,
         "knownDifferences": [],
@@ -1188,7 +1188,7 @@
       "family": "BR-AG",
       "files": ["packages/validator/src/rules/en16931/vat/ag.ts"],
       "implementedBy": ["validator"],
-      "officialTests": 3,
+      "officialTests": 0,
       "parity": {
         "documents": 10,
         "knownDifferences": [],
@@ -1201,7 +1201,7 @@
       "family": "BR-AG",
       "files": ["packages/validator/src/rules/en16931/vat/ag.ts"],
       "implementedBy": ["validator"],
-      "officialTests": 16,
+      "officialTests": 0,
       "parity": {
         "documents": 10,
         "knownDifferences": [],
@@ -1214,7 +1214,7 @@
       "family": "BR-AG",
       "files": ["packages/validator/src/rules/en16931/vat/ag.ts"],
       "implementedBy": ["validator"],
-      "officialTests": 4,
+      "officialTests": 0,
       "parity": {
         "documents": 25,
         "knownDifferences": [],
@@ -1227,7 +1227,7 @@
       "family": "BR-AG",
       "files": ["packages/validator/src/rules/en16931/vat/ag.ts"],
       "implementedBy": ["validator"],
-      "officialTests": 4,
+      "officialTests": 0,
       "parity": {
         "documents": 3,
         "knownDifferences": [],
@@ -1762,9 +1762,9 @@
       "implementedBy": ["validator"],
       "officialTests": 3,
       "parity": {
-        "documents": 1314,
+        "documents": 1340,
         "knownDifferences": [],
-        "reports": 1314,
+        "reports": 1340,
         "status": "exercised"
       },
       "status": "implemented"
@@ -1843,19 +1843,6 @@
         "documents": 16,
         "knownDifferences": [],
         "reports": 23,
-        "status": "exercised"
-      },
-      "status": "implemented"
-    },
-    "BR-CO-25": {
-      "family": "BR-CO",
-      "files": ["packages/validator/src/rules/en16931/co.ts"],
-      "implementedBy": ["validator"],
-      "officialTests": 6,
-      "parity": {
-        "documents": 30,
-        "knownDifferences": [],
-        "reports": 30,
         "status": "exercised"
       },
       "status": "implemented"
@@ -2750,9 +2737,9 @@
       "implementedBy": ["validator"],
       "officialTests": 8,
       "parity": {
-        "documents": 119,
+        "documents": 121,
         "knownDifferences": [],
-        "reports": 119,
+        "reports": 121,
         "status": "exercised"
       },
       "status": "implemented"
@@ -2841,9 +2828,9 @@
       "implementedBy": ["validator"],
       "officialTests": 16,
       "parity": {
-        "documents": 38,
+        "documents": 40,
         "knownDifferences": ["double-arithmetic"],
-        "reports": 40,
+        "reports": 42,
         "status": "exercised"
       },
       "status": "implemented"
@@ -3011,9 +2998,9 @@
       "note": "postponed: the national pack is still to be implemented (https://github.com/albertfdp/einvoice-ts/issues/1)",
       "officialTests": 2,
       "parity": {
-        "documents": 3,
+        "documents": 4,
         "knownDifferences": ["postponed-national"],
-        "reports": 3,
+        "reports": 4,
         "status": "postponed"
       },
       "status": "postponed"
@@ -3025,9 +3012,9 @@
       "note": "postponed: the national pack is still to be implemented (https://github.com/albertfdp/einvoice-ts/issues/1)",
       "officialTests": 2,
       "parity": {
-        "documents": 3,
+        "documents": 4,
         "knownDifferences": ["postponed-national"],
-        "reports": 3,
+        "reports": 4,
         "status": "postponed"
       },
       "status": "postponed"
@@ -3179,9 +3166,9 @@
       "note": "postponed: the national pack is still to be implemented (https://github.com/albertfdp/einvoice-ts/issues/1)",
       "officialTests": 2,
       "parity": {
-        "documents": 3,
+        "documents": 4,
         "knownDifferences": ["postponed-national"],
-        "reports": 3,
+        "reports": 4,
         "status": "postponed"
       },
       "status": "postponed"
@@ -3676,20 +3663,6 @@
       },
       "status": "postponed"
     },
-    "GR-R-001-5": {
-      "family": "national:GR",
-      "files": [],
-      "implementedBy": [],
-      "note": "postponed: the national pack is still to be implemented (https://github.com/albertfdp/einvoice-ts/issues/1)",
-      "officialTests": 3,
-      "parity": {
-        "documents": 3,
-        "knownDifferences": ["postponed-national"],
-        "reports": 3,
-        "status": "postponed"
-      },
-      "status": "postponed"
-    },
     "GR-R-001-6": {
       "family": "national:GR",
       "files": [],
@@ -3725,9 +3698,9 @@
       "note": "postponed: the national pack is still to be implemented (https://github.com/albertfdp/einvoice-ts/issues/1)",
       "officialTests": 2,
       "parity": {
-        "documents": 33,
+        "documents": 31,
         "knownDifferences": ["postponed-national"],
-        "reports": 33,
+        "reports": 31,
         "status": "postponed"
       },
       "status": "postponed"
@@ -3753,9 +3726,9 @@
       "note": "postponed: the national pack is still to be implemented (https://github.com/albertfdp/einvoice-ts/issues/1)",
       "officialTests": 4,
       "parity": {
-        "documents": 34,
+        "documents": 32,
         "knownDifferences": ["postponed-national"],
-        "reports": 34,
+        "reports": 32,
         "status": "postponed"
       },
       "status": "postponed"
@@ -3865,9 +3838,9 @@
       "note": "postponed: the national pack is still to be implemented (https://github.com/albertfdp/einvoice-ts/issues/1)",
       "officialTests": 2,
       "parity": {
-        "documents": 38,
+        "documents": 36,
         "knownDifferences": ["postponed-national"],
-        "reports": 38,
+        "reports": 36,
         "status": "postponed"
       },
       "status": "postponed"
@@ -4240,11 +4213,11 @@
       "family": "PEPPOL-COMMON",
       "files": ["packages/validator/src/rules/peppol/common.ts"],
       "implementedBy": ["validator"],
-      "officialTests": 2,
+      "officialTests": 4,
       "parity": {
-        "documents": 15,
+        "documents": 17,
         "knownDifferences": [],
-        "reports": 20,
+        "reports": 22,
         "status": "exercised"
       },
       "status": "implemented"
@@ -4449,11 +4422,11 @@
       "family": "PEPPOL-COMMON",
       "files": ["packages/validator/src/rules/peppol/common.ts"],
       "implementedBy": ["validator"],
-      "officialTests": 0,
+      "officialTests": 2,
       "parity": {
-        "documents": 3,
+        "documents": 4,
         "knownDifferences": [],
-        "reports": 3,
+        "reports": 4,
         "status": "exercised"
       },
       "status": "implemented"
@@ -4468,6 +4441,45 @@
         "knownDifferences": ["dropped-element"],
         "reports": 18,
         "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-COMMON-R058": {
+      "family": "PEPPOL-COMMON",
+      "files": ["packages/validator/src/rules/peppol/common.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 7,
+      "parity": {
+        "documents": 3,
+        "knownDifferences": [],
+        "reports": 3,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-COMMON-R059": {
+      "family": "PEPPOL-COMMON",
+      "files": ["packages/validator/src/rules/peppol/common.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 7,
+      "parity": {
+        "documents": 3,
+        "knownDifferences": [],
+        "reports": 3,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-COMMON-R062": {
+      "family": "PEPPOL-COMMON",
+      "files": ["packages/validator/src/rules/peppol/common.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
       },
       "status": "implemented"
     },
@@ -4542,9 +4554,9 @@
       "implementedBy": ["validator"],
       "officialTests": 6,
       "parity": {
-        "documents": 43,
+        "documents": 53,
         "knownDifferences": ["dropped-element"],
-        "reports": 80,
+        "reports": 92,
         "status": "exercised"
       },
       "status": "implemented"
@@ -4696,11 +4708,11 @@
       "family": "PEPPOL-EN16931-P",
       "files": ["packages/validator/src/rules/peppol/p.ts"],
       "implementedBy": ["validator"],
-      "officialTests": 4,
+      "officialTests": 9,
       "parity": {
-        "documents": 1,
+        "documents": 4,
         "knownDifferences": [],
-        "reports": 1,
+        "reports": 4,
         "status": "exercised"
       },
       "status": "implemented"
@@ -4711,9 +4723,9 @@
       "implementedBy": ["validator"],
       "officialTests": 2,
       "parity": {
-        "documents": 524,
+        "documents": 545,
         "knownDifferences": [],
-        "reports": 524,
+        "reports": 545,
         "status": "exercised"
       },
       "status": "implemented"
@@ -4737,9 +4749,9 @@
       "implementedBy": ["validator"],
       "officialTests": 4,
       "parity": {
-        "documents": 542,
+        "documents": 570,
         "knownDifferences": [],
-        "reports": 542,
+        "reports": 570,
         "status": "exercised"
       },
       "status": "implemented"
@@ -4750,9 +4762,9 @@
       "implementedBy": ["validator"],
       "officialTests": 5,
       "parity": {
-        "documents": 546,
+        "documents": 574,
         "knownDifferences": [],
-        "reports": 546,
+        "reports": 574,
         "status": "exercised"
       },
       "status": "implemented"
@@ -4774,11 +4786,11 @@
       "family": "PEPPOL-EN16931-R",
       "files": ["packages/validator/src/rules/peppol/r-document.ts"],
       "implementedBy": ["validator"],
-      "officialTests": 2,
+      "officialTests": 7,
       "parity": {
-        "documents": 528,
+        "documents": 549,
         "knownDifferences": [],
-        "reports": 528,
+        "reports": 549,
         "status": "exercised"
       },
       "status": "implemented"
@@ -4802,9 +4814,9 @@
       "implementedBy": ["validator"],
       "officialTests": 2,
       "parity": {
-        "documents": 192,
+        "documents": 198,
         "knownDifferences": [],
-        "reports": 192,
+        "reports": 198,
         "status": "exercised"
       },
       "status": "implemented"
@@ -4815,9 +4827,9 @@
       "implementedBy": ["validator"],
       "officialTests": 2,
       "parity": {
-        "documents": 253,
+        "documents": 266,
         "knownDifferences": ["dropped-element"],
-        "reports": 253,
+        "reports": 266,
         "status": "exercised"
       },
       "status": "implemented"
@@ -4906,9 +4918,9 @@
       "implementedBy": ["validator"],
       "officialTests": 6,
       "parity": {
-        "documents": 84,
+        "documents": 86,
         "knownDifferences": [],
-        "reports": 196,
+        "reports": 202,
         "status": "exercised"
       },
       "status": "implemented"
@@ -4919,9 +4931,9 @@
       "implementedBy": ["validator"],
       "officialTests": 3,
       "parity": {
-        "documents": 508,
+        "documents": 534,
         "knownDifferences": [],
-        "reports": 508,
+        "reports": 534,
         "status": "exercised"
       },
       "status": "implemented"
@@ -5069,6 +5081,1787 @@
       },
       "status": "implemented"
     },
+    "PEPPOL-EN16931-R140": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 47,
+        "knownDifferences": [],
+        "reports": 47,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R141": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R142": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 12,
+        "knownDifferences": [],
+        "reports": 12,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R143": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R144": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R145": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R146": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 10,
+        "knownDifferences": [],
+        "reports": 10,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R147": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R148": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R149": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R150": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 27,
+        "knownDifferences": [],
+        "reports": 27,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R151": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R152": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 18,
+        "knownDifferences": [],
+        "reports": 18,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R153": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R154": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R155": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R156": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 2,
+        "knownDifferences": [],
+        "reports": 2,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R157": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R158": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R159": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R160": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 28,
+        "knownDifferences": [],
+        "reports": 28,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R161": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R162": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 6,
+        "knownDifferences": [],
+        "reports": 6,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R163": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R164": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R165": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R166": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R167": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R168": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 14,
+        "knownDifferences": [],
+        "reports": 14,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R169": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R170": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R171": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R172": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R173": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R174": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R175": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R176": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R177": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 12,
+        "knownDifferences": [],
+        "reports": 12,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R178": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 12,
+        "knownDifferences": [],
+        "reports": 12,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R179": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 13,
+        "knownDifferences": [],
+        "reports": 13,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R180": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R181": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R182": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R183": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R184": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 2,
+        "knownDifferences": [],
+        "reports": 2,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R185": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 2,
+        "knownDifferences": [],
+        "reports": 2,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R186": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 2,
+        "knownDifferences": [],
+        "reports": 2,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R187": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R188": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R189": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R190": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R191": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R192": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R193": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R194": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R195": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R196": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R197": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R198": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R199": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R200": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R201": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R202": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R203": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R204": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R205": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 68,
+        "knownDifferences": [],
+        "reports": 68,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R206": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 74,
+        "knownDifferences": [],
+        "reports": 74,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R207": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 74,
+        "knownDifferences": [],
+        "reports": 74,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R208": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 65,
+        "knownDifferences": [],
+        "reports": 65,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R209": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 276,
+        "knownDifferences": [],
+        "reports": 276,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R210": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R211": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 192,
+        "knownDifferences": [],
+        "reports": 192,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R212": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R213": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R214": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R215": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 98,
+        "knownDifferences": [],
+        "reports": 98,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R216": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R217": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R218": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 2,
+        "knownDifferences": [],
+        "reports": 2,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R219": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 171,
+        "knownDifferences": [],
+        "reports": 171,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R220": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R221": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 250,
+        "knownDifferences": [],
+        "reports": 250,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R222": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 12,
+        "knownDifferences": [],
+        "reports": 12,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R223": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 2,
+        "knownDifferences": [],
+        "reports": 3,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R224": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 1,
+        "knownDifferences": [],
+        "reports": 2,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R225": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 90,
+        "knownDifferences": ["dropped-element"],
+        "reports": 90,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R226": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R227": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R228": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R229": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 238,
+        "knownDifferences": ["dropped-element"],
+        "reports": 238,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R230": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R231": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 18,
+        "knownDifferences": [],
+        "reports": 18,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R232": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R233": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R234": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R235": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 1,
+        "knownDifferences": [],
+        "reports": 1,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R236": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R237": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R238": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R239": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R240": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R241": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R242": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 13,
+        "knownDifferences": [],
+        "reports": 13,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R243": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R244": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R245": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R246": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R247": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R248": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 12,
+        "knownDifferences": [],
+        "reports": 12,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R249": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 33,
+        "knownDifferences": [],
+        "reports": 34,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R250": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 56,
+        "knownDifferences": [],
+        "reports": 57,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R251": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 50,
+        "knownDifferences": [],
+        "reports": 51,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R252": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 10,
+        "knownDifferences": [],
+        "reports": 10,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R253": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 10,
+        "knownDifferences": [],
+        "reports": 10,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R254": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 10,
+        "knownDifferences": [],
+        "reports": 10,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R255": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R256": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 2,
+        "knownDifferences": [],
+        "reports": 2,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R257": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 3,
+      "parity": {
+        "documents": 3,
+        "knownDifferences": [],
+        "reports": 3,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R258": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 3,
+      "parity": {
+        "documents": 4,
+        "knownDifferences": [],
+        "reports": 4,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R259": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 2,
+        "knownDifferences": [],
+        "reports": 2,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R260": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R261": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 7,
+        "knownDifferences": [],
+        "reports": 7,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R262": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 1,
+        "knownDifferences": [],
+        "reports": 1,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R263": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R264": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R265": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 6,
+        "knownDifferences": [],
+        "reports": 6,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R266": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R267": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R268": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R269": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R270": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R271": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R272": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 10,
+        "knownDifferences": [],
+        "reports": 11,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R273": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 492,
+        "knownDifferences": [],
+        "reports": 492,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R274": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 483,
+        "knownDifferences": [],
+        "reports": 483,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R275": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 485,
+        "knownDifferences": [],
+        "reports": 485,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
+    "PEPPOL-EN16931-R276": {
+      "family": "PEPPOL-EN16931-R",
+      "files": ["packages/validator/src/rules/peppol/r-cardinality.ts"],
+      "implementedBy": ["validator"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 480,
+        "knownDifferences": [],
+        "reports": 480,
+        "status": "exercised"
+      },
+      "status": "implemented"
+    },
     "SE-R-001": {
       "family": "national:SE",
       "files": [],
@@ -5144,7 +6937,7 @@
       "files": [],
       "implementedBy": [],
       "note": "postponed: the national pack is still to be implemented (https://github.com/albertfdp/einvoice-ts/issues/2)",
-      "officialTests": 4,
+      "officialTests": 6,
       "parity": {
         "documents": 2,
         "knownDifferences": ["postponed-national"],
@@ -5247,6 +7040,104 @@
         "documents": 34,
         "knownDifferences": ["postponed-national"],
         "reports": 34,
+        "status": "postponed"
+      },
+      "status": "postponed"
+    },
+    "SK-R-001": {
+      "family": "national:SK",
+      "files": [],
+      "implementedBy": [],
+      "note": "postponed: the national pack is still to be implemented (https://github.com/albertfdp/einvoice-ts/issues/44)",
+      "officialTests": 3,
+      "parity": {
+        "documents": 1,
+        "knownDifferences": ["postponed-national"],
+        "reports": 1,
+        "status": "postponed"
+      },
+      "status": "postponed"
+    },
+    "SK-R-002": {
+      "family": "national:SK",
+      "files": [],
+      "implementedBy": [],
+      "note": "postponed: the national pack is still to be implemented (https://github.com/albertfdp/einvoice-ts/issues/44)",
+      "officialTests": 8,
+      "parity": {
+        "documents": 1,
+        "knownDifferences": ["postponed-national"],
+        "reports": 1,
+        "status": "postponed"
+      },
+      "status": "postponed"
+    },
+    "SK-R-003": {
+      "family": "national:SK",
+      "files": [],
+      "implementedBy": [],
+      "note": "postponed: the national pack is still to be implemented (https://github.com/albertfdp/einvoice-ts/issues/44)",
+      "officialTests": 8,
+      "parity": {
+        "documents": 1,
+        "knownDifferences": ["postponed-national"],
+        "reports": 1,
+        "status": "postponed"
+      },
+      "status": "postponed"
+    },
+    "SK-R-004": {
+      "family": "national:SK",
+      "files": [],
+      "implementedBy": [],
+      "note": "postponed: the national pack is still to be implemented (https://github.com/albertfdp/einvoice-ts/issues/44)",
+      "officialTests": 8,
+      "parity": {
+        "documents": 1,
+        "knownDifferences": ["postponed-national"],
+        "reports": 1,
+        "status": "postponed"
+      },
+      "status": "postponed"
+    },
+    "SK-R-005": {
+      "family": "national:SK",
+      "files": [],
+      "implementedBy": [],
+      "note": "postponed: the national pack is still to be implemented (https://github.com/albertfdp/einvoice-ts/issues/44)",
+      "officialTests": 8,
+      "parity": {
+        "documents": 1,
+        "knownDifferences": ["postponed-national"],
+        "reports": 1,
+        "status": "postponed"
+      },
+      "status": "postponed"
+    },
+    "SK-R-006": {
+      "family": "national:SK",
+      "files": [],
+      "implementedBy": [],
+      "note": "postponed: the national pack is still to be implemented (https://github.com/albertfdp/einvoice-ts/issues/44)",
+      "officialTests": 8,
+      "parity": {
+        "documents": 1,
+        "knownDifferences": ["postponed-national"],
+        "reports": 1,
+        "status": "postponed"
+      },
+      "status": "postponed"
+    },
+    "SK-R-007": {
+      "family": "national:SK",
+      "files": [],
+      "implementedBy": [],
+      "note": "postponed: the national pack is still to be implemented (https://github.com/albertfdp/einvoice-ts/issues/44)",
+      "officialTests": 8,
+      "parity": {
+        "documents": 1,
+        "knownDifferences": ["postponed-national"],
+        "reports": 1,
         "status": "postponed"
       },
       "status": "postponed"
@@ -13824,10 +15715,10 @@
       "implementedBy": ["parser"],
       "officialTests": 0,
       "parity": {
-        "documents": 0,
+        "documents": 2,
         "knownDifferences": [],
-        "reports": 0,
-        "status": "not-exercised"
+        "reports": 2,
+        "status": "exercised"
       },
       "status": "implemented"
     },
@@ -13952,13 +15843,12 @@
       "family": "UBL-CR",
       "files": ["packages/parser/src/generated/structural.generated.ts"],
       "implementedBy": ["parser"],
-      "note": "forbids //cbc:PrimaryAccountNumber/@schemeID, but UBL 2.1 has no PrimaryAccountNumber element (the card number is cbc:PrimaryAccountNumberID), so the assert never fires on a schema-valid document; the row is kept as written (SEGMENT_QUIRKS)",
       "officialTests": 0,
       "parity": {
         "documents": 1,
         "knownDifferences": [],
         "reports": 1,
-        "status": "unreachable"
+        "status": "exercised"
       },
       "status": "implemented"
     },
@@ -14686,13 +16576,12 @@
       "family": "UBL-SR",
       "files": ["packages/parser/src/generated/structural.generated.ts"],
       "implementedBy": ["parser"],
-      "note": "counts cac:TaxRepresentativeParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID, but UBL has no cac:Party under cac:TaxRepresentativeParty (it is a party itself), so the assert never fires on a schema-valid document",
       "officialTests": 0,
       "parity": {
         "documents": 1,
         "knownDifferences": [],
         "reports": 1,
-        "status": "unreachable"
+        "status": "exercised"
       },
       "status": "implemented"
     },
@@ -15085,7 +16974,20 @@
         "status": "not-exercised"
       },
       "status": "implemented"
+    },
+    "UBL-SR-56": {
+      "family": "UBL-SR",
+      "files": ["packages/parser/src/generated/structural.generated.ts"],
+      "implementedBy": ["parser"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
     }
   },
-  "source": "OpenPEPPOL/peppol-bis-invoice-3@f90a3914dde62b7ccb680e6442261fb5db79a8e5 (3.0.21)"
+  "source": "OpenPEPPOL/peppol-bis-invoice-3@c4277579a9a73398e92e098405a6dd8c6e3f4a6d (3.0.22)"
 }

@@ -54,6 +54,7 @@ describe('ruleFamily', () => {
     ['NL-R-009', 'national:NL'],
     ['NO-R-002', 'national:NO'],
     ['SE-R-013', 'national:SE'],
+    ['SK-R-001', 'national:SK'],
   ])('classifies %s as %s', (id, family) => {
     expect(ruleFamily(id)).toBe(family);
   });
@@ -310,10 +311,10 @@ describe('the pinned Schematron files', () => {
   const familyCount = (family: string): number =>
     ids.filter((id) => index[id]?.family === family).length;
 
-  it('yields 1145 rules: 979 from the CEN file and 166 from the Peppol one', () => {
-    expect(ids).toHaveLength(1145);
+  it('yields 1291 rules: 979 from the CEN file and 312 from the Peppol one', () => {
+    expect(ids).toHaveLength(1291);
     expect(ids.filter((id) => index[id]?.source === 'cen')).toHaveLength(979);
-    expect(ids.filter((id) => index[id]?.source === 'peppol')).toHaveLength(166);
+    expect(ids.filter((id) => index[id]?.source === 'peppol')).toHaveLength(312);
   });
 
   it('records PEPPOL-COMMON-R048, the rule commented out in 3.0.21, as disabled', () => {
@@ -328,37 +329,38 @@ describe('the pinned Schematron files', () => {
 
   it('counts the structural families the parser tables are built from', () => {
     expect(familyCount('UBL-CR')).toBe(678);
-    expect(familyCount('UBL-SR')).toBe(53);
+    expect(familyCount('UBL-SR')).toBe(54);
     expect(familyCount('UBL-DT')).toBe(24);
   });
 
-  it('splits the 1144 active rules into 404 for the validator and 740 for the parser', () => {
+  it('splits the 1290 active rules into 549 for the validator and 741 for the parser', () => {
     const active = ids.filter((id) => index[id]?.status === 'active');
     const structural = active.filter((id) => isStructuralTableRule(id));
 
-    expect(active).toHaveLength(1144);
-    expect(structural).toHaveLength(740);
+    expect(active).toHaveLength(1290);
+    expect(structural).toHaveLength(741);
     expect(structural.filter((id) => id.startsWith('UBL-CR-'))).toHaveLength(678);
-    expect(structural.filter((id) => id.startsWith('UBL-SR-'))).toHaveLength(41);
+    expect(structural.filter((id) => id.startsWith('UBL-SR-'))).toHaveLength(42);
     expect(structural.filter((id) => id.startsWith('UBL-DT-'))).toHaveLength(21);
     expect(structural).not.toContain('UBL-SR-19');
     expect(structural).not.toContain('UBL-DT-01');
   });
 
   it('counts the Peppol and national families', () => {
-    expect(familyCount('PEPPOL-EN16931-R')).toBe(28);
+    expect(familyCount('PEPPOL-EN16931-R')).toBe(165);
     expect(familyCount('PEPPOL-EN16931-CL')).toBe(6);
     expect(familyCount('PEPPOL-EN16931-P')).toBe(11);
     expect(familyCount('PEPPOL-EN16931-F')).toBe(1);
-    expect(familyCount('PEPPOL-COMMON')).toBe(18);
+    expect(familyCount('PEPPOL-COMMON')).toBe(21);
     expect(familyCount('national:DE')).toBe(31);
     expect(familyCount('national:DK')).toBe(14);
-    expect(familyCount('national:GR')).toBe(19);
+    expect(familyCount('national:GR')).toBe(18);
     expect(familyCount('national:IS')).toBe(10);
     expect(familyCount('national:IT')).toBe(4);
     expect(familyCount('national:NL')).toBe(9);
     expect(familyCount('national:NO')).toBe(2);
     expect(familyCount('national:SE')).toBe(13);
+    expect(familyCount('national:SK')).toBe(7);
   });
 
   it('gives every rule a family, a severity, a message and a documentation URL', () => {

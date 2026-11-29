@@ -24,12 +24,7 @@ export const INTENTIONAL_DIFFERENCES: Readonly<Record<string, string>> = {
  * recorded, and checked by the gate, so that a specification bump that makes one reachable is
  * reviewed.
  */
-export const UNREACHABLE_UPSTREAM: Readonly<Record<string, string>> = {
-  'UBL-CR-674':
-    'forbids //cbc:PrimaryAccountNumber/@schemeID, but UBL 2.1 has no PrimaryAccountNumber element (the card number is cbc:PrimaryAccountNumberID), so the assert never fires on a schema-valid document; the row is kept as written (SEGMENT_QUIRKS)',
-  'UBL-SR-23':
-    'counts cac:TaxRepresentativeParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID, but UBL has no cac:Party under cac:TaxRepresentativeParty (it is a party itself), so the assert never fires on a schema-valid document',
-};
+export const UNREACHABLE_UPSTREAM: Readonly<Record<string, string>> = {};
 
 /** A national rule pack still to be implemented. */
 export interface PostponedPack {
@@ -40,7 +35,7 @@ export interface PostponedPack {
 }
 
 /**
- * The national rule packs postponed to #1 (DE, GR, IT, NL) and #2 (IS, NO, SE), with every active
+ * The national rule packs postponed to #1 (DE, GR, IT, NL), #2 (IS, NO, SE) and #44 (SK), with every active
  * id each one has in the pinned Peppol Schematron. The Danish pack is implemented (`dkRuleset`).
  * Implementing a pack means deleting its entry here.
  */
@@ -87,7 +82,6 @@ export const POSTPONED: Readonly<Record<string, PostponedPack>> = {
       'GR-R-001-2',
       'GR-R-001-3',
       'GR-R-001-4',
-      'GR-R-001-5',
       'GR-R-001-6',
       'GR-R-001-7',
       'GR-R-002',
@@ -159,5 +153,9 @@ export const POSTPONED: Readonly<Record<string, PostponedPack>> = {
       'SE-R-013',
     ],
     issue: `${ISSUES}/2`,
+  },
+  SK: {
+    ids: ['SK-R-001', 'SK-R-002', 'SK-R-003', 'SK-R-004', 'SK-R-005', 'SK-R-006', 'SK-R-007'],
+    issue: `${ISSUES}/44`,
   },
 };
