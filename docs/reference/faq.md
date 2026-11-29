@@ -42,7 +42,7 @@ is implemented, how many official tests exercise it and whether the two agree.
 ## How fast is it?
 
 On an Apple M4 Pro, validating a complete Peppol example takes about half a millisecond (median
-0.42 ms), about three and a half times faster than the official Schematron on Saxon-HE in Java.
+0.42 ms), about four times faster than the official Schematron on Saxon-HE in Java.
 [Comparison with other libraries](/reference/comparison) has the method and the figures, next to
 other TypeScript, PHP and Java libraries. CI enforces bundle size budgets for the packages
 (`.size-limit.json`).
