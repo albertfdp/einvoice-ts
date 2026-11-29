@@ -40,6 +40,8 @@ const jsdocRules = {
         'TSTypeAliasDeclaration',
         'VariableDeclaration',
       ],
+      // The plugin exempts parameterless constructors by default; a public constructor is API too.
+      exemptEmptyConstructors: false,
       publicOnly: true,
       require: {
         ArrowFunctionExpression: true,
