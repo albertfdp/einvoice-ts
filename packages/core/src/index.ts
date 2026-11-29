@@ -4,6 +4,7 @@ export * from './decimal';
 export * from './errors';
 export * from './issue';
 export type * from './model';
+export * from './xml-char';
 
 /**
  * The npm name of this package.

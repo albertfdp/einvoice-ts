@@ -888,6 +888,18 @@ describe('validate() lexical pre-pass', () => {
     ).toBe(rules);
   });
 
+  it('reports a character XML does not allow in a note as one issue more, at the note', () => {
+    const valid = validate(patch(baseInvoice(), 'note', ['Pasted text']));
+    const result = validate(patch(baseInvoice(), 'note', ['Pasted text\u0001']));
+
+    expect(valid.ok).toBe(true);
+    expect(result.ok).toBe(false);
+    expect(result.issues.map((issue) => [issue.id, issue.pathString])).toEqual([
+      [LEXICAL, 'note[0]'],
+      ...valid.issues.map((issue) => [issue.id, issue.pathString]),
+    ]);
+  });
+
   it('runs on the normalized document and accepts whitespace the cast collapses', () => {
     const ruleset = defineRuleset({
       id: 'normalizing',

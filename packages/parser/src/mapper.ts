@@ -72,6 +72,13 @@ const UBL_FAMILY = /^UBL-(CR|DT|SR)-/;
 /** The family the parser's own diagnostics belong to. */
 const XML_FAMILY = 'xml';
 
+/**
+ * XML whitespace (space, tab, CR, LF), the only characters XPath's `normalize-space()` strips.
+ * JavaScript's `\s` and `trim()` also strip `U+00A0` and other Unicode spaces, which the
+ * Schematron counts as content.
+ */
+const XML_SPACE = '\t\n\r ';
+
 /** What one document's walk accumulates. */
 interface MapperState {
   /** The child position of each aggregate's children, cached per schema node. */
@@ -388,8 +395,27 @@ function exemptsAmounts(isPrice: boolean, element: XmlElement): boolean {
 }
 
 /**
+ * Strips the XML whitespace at both ends of a text, as `normalize-space()` does at its edges.
+ *
+ * @param text - The text.
+ * @returns The text without its leading and trailing space, tab, CR and LF.
+ */
+function xmlTrim(text: string): string {
+  // A loop, not a regex: `/[\t\n\r ]+$/` backtracks quadratically over a long inner run.
+  let start = 0;
+  let end = text.length;
+  while (start < end && XML_SPACE.includes(text.charAt(start))) {
+    start += 1;
+  }
+  while (end > start && XML_SPACE.includes(text.charAt(end - 1))) {
+    end -= 1;
+  }
+  return text.slice(start, end);
+}
+
+/**
  * Whether an element is empty in the sense of `PEPPOL-EN16931-R008`: no child elements and no
- * text beyond whitespace.
+ * text beyond XML whitespace (space, tab, CR, LF).
  *
  * @param element - The element.
  * @returns `true` when the element carries nothing.
@@ -399,7 +425,7 @@ function isEmpty(element: XmlElement): boolean {
     if (child instanceof XmlElement) {
       return false;
     }
-    if (child instanceof XmlText && /\S/.test(child.text)) {
+    if (child instanceof XmlText && xmlTrim(child.text) !== '') {
       return false;
     }
   }
@@ -1131,11 +1157,15 @@ function reportFractionDigits(context: DroppedContext, state: MapperState): void
  * @param text - The text node.
  */
 function reportMixedContent(context: ElementContext, state: MapperState, text: XmlText): void {
-  if (context.node.kind === 'text' || !/\S/.test(text.text)) {
+  if (context.node.kind === 'text') {
+    return;
+  }
+  const own = xmlTrim(text.text);
+  if (own === '') {
     return;
   }
   emit(state, {
-    data: { text: text.text.trim() },
+    data: { text: own },
     id: CODES.mixedContent,
     message: `Element ${context.node.ns}:${context.node.name} must not carry text of its own.`,
     offset: text.start,

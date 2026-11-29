@@ -6,7 +6,7 @@
  */
 import type { DocumentKind, Issue, ModelPath, RulesetInfo } from '@einvoice-ts/core';
 
-import { createIssue } from '@einvoice-ts/core';
+import { createIssue, nonXmlChar } from '@einvoice-ts/core';
 import { nodeAt, toXPath } from '@einvoice-ts/core/schema';
 
 import type { Hit, Rule, Verdict } from './rule';
@@ -26,7 +26,8 @@ export const RULE_ERROR_ID = 'EINV-RULE-ERROR';
 /**
  * Id of the issue the engine reports for a leaf whose text is not in the lexical space of its
  * XSD datatype: an amount, quantity, percentage or numeric that is not an `xs:decimal`, a
- * `cbc:ChargeIndicator` that is not an `xs:boolean`, or a date that is not an `xs:date`. It
+ * `cbc:ChargeIndicator` that is not an `xs:boolean`, a date that is not an `xs:date`, or any
+ * other text or attribute value that holds a character XML 1.0 does not allow (`xs:string`). It
  * stands for the XSD validation step that runs before the Schematron in the official pipeline,
  * and the rules that cast the value are skipped, as the Schematron would never have run.
  *
@@ -38,7 +39,8 @@ export const RULE_ERROR_ID = 'EINV-RULE-ERROR';
  *   wherever `EINV-XSD-LEXICAL` or `PEPPOL-EN16931-R008` exists at the same XPath leaves one
  *   finding per leaf.
  * - The parser emits nothing for text that is merely outside the lexical space (`-1E2`,
- *   `2017-02-30`, `TRUE`), so nothing else can coincide.
+ *   `2017-02-30`, `TRUE`), so nothing else can coincide. A character XML does not allow never
+ *   reaches `validate()` from `parse()`, which throws an `XmlSyntaxError` on it instead.
  * - Rules that read the text without casting it still fire on the same leaf and are separate
  *   findings, not duplicates: `PEPPOL-EN16931-F001` (date format), `PEPPOL-EN16931-R043` and
  *   `R044` (the literal `true`/`false` of a charge indicator), `BR-03` and `PEPPOL-EN16931-R008`
@@ -58,6 +60,8 @@ const XSD_FAMILY = 'xsd';
 
 /**
  * The XSD datatypes whose lexical space the engine checks, named as the schema names them.
+ * `xs:string` is every text and attribute value without one of the other three, and its only
+ * constraint is the characters of XML 1.0.
  *
  * @example
  * ```ts
@@ -66,7 +70,7 @@ const XSD_FAMILY = 'xsd';
  * const space: LexicalSpace = 'xs:decimal';
  * ```
  */
-export type LexicalSpace = 'xs:boolean' | 'xs:date' | 'xs:decimal';
+export type LexicalSpace = 'xs:boolean' | 'xs:date' | 'xs:decimal' | 'xs:string';
 
 /**
  * What a cast throws for a value outside its lexical space: `ctx.dec()` and `ctx.sum()` for a
@@ -130,17 +134,21 @@ export interface LexicalIssueInput {
   readonly expected: LexicalSpace;
   /** Which document the leaf is in. */
   readonly kind: DocumentKind;
-  /** Model path of the leaf. */
+  /** Model path of the leaf, or of the leaf's attribute. */
   readonly path: ModelPath;
-  /** The leaf's text, exactly as it appears in the document. */
+  /** The leaf's text or the attribute's value, exactly as it appears in the document. */
   readonly value: string;
 }
 
 /**
- * The fatal issue for a leaf whose text the XSD datatype would reject.
+ * The fatal issue for a leaf whose text, or an attribute whose value, the XSD datatype would
+ * reject.
  *
  * The issue is a `structure` one of family `xsd`: it belongs to no ruleset, so it carries no
- * `ruleset` or `definedBy`, and its `bt` comes from the schema node when the leaf has one.
+ * `ruleset` or `definedBy`, and its `bt` comes from the schema node when the leaf has one (an
+ * attribute has none of its own). The message quotes the value, unless the value holds a
+ * character XML does not allow: then it names that code point (`U+000C`) instead of carrying
+ * a control character into a log or a page, and `data.value` keeps the text as it is.
  *
  * @param input - The leaf, its text and the lexical space it is not in.
  * @returns The issue.
@@ -152,19 +160,30 @@ export interface LexicalIssueInput {
  * lexicalIssue({ expected: 'xs:date', kind: 'Invoice', path: ['dueDate'], value: '2017-02-30' })
  *   .message;
  * // 'cbc:DueDate value `2017-02-30` is not in the lexical space of xs:date.'
+ *
+ * lexicalIssue({ expected: 'xs:string', kind: 'Invoice', path: ['note', 0], value: '\f' })
+ *   .message;
+ * // 'cbc:Note[1] value holds U+000C, which is not an XML character, so it is not in the
+ * // lexical space of xs:string.'
  * ```
  */
 export function lexicalIssue(input: LexicalIssueInput): Issue {
   const { expected, kind, path, value } = input;
   const xpath = toXPath(path, kind);
   const node = nodeAt(path, kind);
-  const element = xpath.slice(xpath.lastIndexOf('/') + 1);
+  // The last element step, followed by the attribute step when the path ends at an attribute.
+  const element = xpath.replace(/^.*\/(?=[^/@][^/]*(?:\/@[^/]+)?$)/, '');
+  const offending = nonXmlChar(value);
+  const message =
+    offending === undefined
+      ? `${element} value \`${value}\` is not in the lexical space of ${expected}.`
+      : `${element} value holds U+${offending.toString(16).toUpperCase().padStart(4, '0')}, which is not an XML character, so it is not in the lexical space of ${expected}.`;
   return createIssue({
     ...(node?.bt === undefined ? {} : { bt: node.bt }),
     data: { expected, value },
     family: XSD_FAMILY,
     id: XSD_LEXICAL_ID,
-    message: `${element} value \`${value}\` is not in the lexical space of ${expected}.`,
+    message,
     path,
     severity: 'fatal',
     source: 'structure',
