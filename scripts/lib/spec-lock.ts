@@ -57,8 +57,8 @@ interface SpecLockSourceBase {
 export type GitHubRefType = 'branch' | 'commit' | 'tag';
 
 /**
- * How the nightly drift check finds upstream's newest release. Upstream names each release ref
- * after its quarter or version, so the lock records the naming rule rather than one name.
+ * How the nightly drift check finds upstream's newest release. Upstream names each release tag
+ * after its version, so the lock records the naming rule rather than one name.
  */
 export interface DriftRef {
   /** Regular expression every release ref's name matches; the highest by its numbers wins. */
@@ -71,8 +71,11 @@ export interface DriftRef {
 export interface GitHubSpecLockSource extends SpecLockSourceBase {
   /** The pinned commit SHA - the actual pin. */
   readonly commit: string;
-  /** How the nightly drift check finds the newest upstream release to compare against. */
-  readonly driftRef: DriftRef;
+  /**
+   * How the nightly drift check finds the newest upstream release to compare against. Without
+   * it the drift check re-resolves {@link ref}, which still reports a pin that moved.
+   */
+  readonly driftRef?: DriftRef;
   /** Path globs selecting the artefacts to fetch out of the repository tree. */
   readonly include: readonly string[];
   /** Discriminant. */

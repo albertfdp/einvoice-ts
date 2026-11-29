@@ -1,8 +1,8 @@
 name: Spec drift
 
-# Compares the pins with upstream's newest release (each source's `driftRef` in
-# spec/spec.lock.json: the newest `YYYY-QN-MR` branch for Peppol, the newest `validation-x.y.z`
-# tag for CEN) and reports what a re-pin would change. Drift never changes the pins: it opens or
+# Compares the pins with upstream's newest release (the `driftRef` in spec/spec.lock.json: the
+# newest version tag for Peppol; the other sources are compared with their own pins) and reports
+# what a re-pin would change. Drift never changes the pins: it opens or
 # updates one issue so the next spec upgrade is a decision, not a surprise. The run fails only
 # when the check or the issue update cannot run, so a broken check is a red nightly run.
 on:

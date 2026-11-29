@@ -30,9 +30,9 @@ any package: the artefacts are an input to the build, never an output of it.
 
 ## How the pin works
 
-`spec.lock.json` pins every source **by commit SHA**, because upstream branches move and upstream
-tags lag behind the published releases (`3.0.21` only exists on branches). `ref`/`refType` record
-where the SHA came from and are informational — except that `refType` matters:
+`spec.lock.json` pins every source **by commit SHA**, because upstream branches move and a tag
+can be re-pointed. `ref`/`refType` record where the SHA came from and are informational — except
+that `refType` matters:
 `ConnectingEurope/eInvoicing-EN16931` has a branch _and_ a tag named `validation-1.3.16` pointing
 at different commits.
 
@@ -47,12 +47,18 @@ Each source lists:
 whose bytes differ, and **fails hard** when a download still does not match: the lock, not the
 network, decides what this repository is built against.
 
+Pin releases, never drafts. OpenPEPPOL publishes each release as a GitHub release with a version
+tag (`3.0.22`, or `v3.0.20` for older ones). Its `YYYY-QN-MR` and `YYYY-QN-QA*` branches are the
+member-review and QA drafts of the next release, and they change until it ships. The `en16931`
+source is CEN's test corpus, so it is pinned to the CEN version that the pinned Peppol release
+embeds in `rules/sch/CEN-EN16931-UBL.sch`, not to CEN's newest tag.
+
 ## Re-pinning (a spec upgrade)
 
 ```sh
 pnpm spec:fetch --update                                             # re-resolve the pinned refs
-pnpm spec:fetch --update --source peppol-bis --ref 2026-Q4-MR        # move to another branch
-pnpm spec:fetch --update --source en16931 --ref validation-1.3.17 --ref-type tag
+pnpm spec:fetch --update --source peppol-bis --ref 3.0.22 --ref-type tag
+pnpm spec:fetch --update --source en16931 --ref validation-1.3.16 --ref-type tag
 pnpm spec:fetch --update --drift --dry-run                           # what the moving refs would change
 ```
 
@@ -60,10 +66,11 @@ An update prints a file-level diff, rewrites `spec.lock.json` and refreshes `spe
 it with `pnpm codegen`, review the generated diff, and add a changeset — a spec bump is a minor
 release.
 
-Each GitHub source's `driftRef` names how upstream publishes releases, not one release: a ref
-type and a pattern (`YYYY-QN-MR` branches for Peppol, `validation-x.y.z` tags for CEN). `--drift`
-lists the matching refs and compares the pin against the highest by its numbers, and fails when
-no ref matches.
+`peppol-bis` has a `driftRef` that names how upstream publishes releases, not one release: a ref
+type and a pattern (version tags). `--drift` lists the matching refs, compares the pin against the
+highest by its numbers, and fails when no ref matches. A source without a `driftRef` (`en16931`,
+`ubl-2.1`) is compared against its own pin, which still reports a pin that moved. A CEN bump
+arrives through the Peppol release that embeds it.
 
 `.github/workflows/spec-drift.yml` runs the last command nightly and opens or updates an issue
 when a newer release exists or the pinned release moved. Drift never fails the run; a check that

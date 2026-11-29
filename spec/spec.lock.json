@@ -3,7 +3,6 @@
   "sources": {
     "en16931": {
       "commit": "b6c9e06a59812fb1a83585da40923b3678a649ad",
-      "driftRef": { "pattern": "^validation-\\d+(\\.\\d+)*$", "refType": "tag" },
       "files": [
         {
           "path": "test/CreditNote-unit-UBL/BR-01.xml",
@@ -1245,7 +1244,7 @@
     },
     "peppol-bis": {
       "commit": "f90a3914dde62b7ccb680e6442261fb5db79a8e5",
-      "driftRef": { "pattern": "^\\d{4}-Q[1-4]-MR$", "refType": "branch" },
+      "driftRef": { "pattern": "^v?\\d+\\.\\d+\\.\\d+$", "refType": "tag" },
       "files": [
         {
           "path": "rules/examples/Allowance-example.xml",

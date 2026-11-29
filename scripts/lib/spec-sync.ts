@@ -14,6 +14,7 @@ import { dirname } from 'node:path';
 
 import type { FetchSpecOptions, TreeEntry } from './spec-fetch.ts';
 import type {
+  DriftRef,
   GitHubSpecLockSource,
   HttpSpecLockSource,
   SpecLock,
@@ -363,17 +364,18 @@ async function resolveCommit(
  * Finds upstream's newest release ref, the one the drift check compares the pin against.
  *
  * @param io - The effects to use.
- * @param source - The lock entry.
+ * @param repo - `owner/repo` on github.com.
+ * @param driftRef - How upstream names its releases.
  * @returns The name of the newest release ref.
  * @throws {Error} When no ref matches the pattern, so a renamed release scheme fails the nightly
  * run instead of passing it silently.
  */
-async function resolveLatestRelease(io: SpecIo, source: GitHubSpecLockSource): Promise<string> {
-  const { pattern, refType } = source.driftRef;
+async function resolveLatestRelease(io: SpecIo, repo: string, driftRef: DriftRef): Promise<string> {
+  const { pattern, refType } = driftRef;
   const namespace = refType === 'branch' ? 'heads' : 'tags';
   const refs = await getJson<{ ref: string }[]>(
     io,
-    `https://api.github.com/repos/${source.repo}/git/matching-refs/${namespace}/`,
+    `https://api.github.com/repos/${repo}/git/matching-refs/${namespace}/`,
   );
   const prefix = `refs/${namespace}/`;
   const release = selectLatestRelease(
@@ -382,7 +384,7 @@ async function resolveLatestRelease(io: SpecIo, source: GitHubSpecLockSource): P
   );
   if (release === undefined) {
     throw new Error(
-      `No ${refType} of ${source.repo} matches the drift pattern \`${pattern}\`; fix \`driftRef\` in spec/spec.lock.json.`,
+      `No ${refType} of ${repo} matches the drift pattern \`${pattern}\`; fix \`driftRef\` in spec/spec.lock.json.`,
     );
   }
   return release;
@@ -523,9 +525,11 @@ async function resolveSource(
     return { files, source: { ...source, files: toLockFiles(files) } };
   }
 
-  const drifting = options.drift && options.ref === undefined;
-  const ref = options.ref ?? (drifting ? await resolveLatestRelease(io, source) : source.ref);
-  const refType = drifting ? source.driftRef.refType : (options.refType ?? source.refType);
+  const drift = options.drift && options.ref === undefined ? source.driftRef : undefined;
+  const ref =
+    options.ref ??
+    (drift === undefined ? source.ref : await resolveLatestRelease(io, source.repo, drift));
+  const refType = drift?.refType ?? options.refType ?? source.refType;
   const commit = await resolveCommit(io, source.repo, ref, refType);
   const resolved: GitHubSpecLockSource = { ...source, commit, ref, refType };
   const files = await collectGitHubFiles(io, resolved);
