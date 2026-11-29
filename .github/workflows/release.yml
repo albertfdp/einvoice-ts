@@ -8,10 +8,12 @@ concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
-# Packages are published to the public npm registry with provenance. `id-token: write` lets npm
-# attest the build (and, once each package has a trusted publisher configured on npmjs.com, replaces
-# the NPM_TOKEN secret); `contents: write` and `pull-requests: write` let changesets/action push the
-# version branch, open the "Version Packages" pull request and create the release tags.
+# Packages are published to the public npm registry through npm trusted publishing: there is no npm
+# token anywhere. `id-token: write` lets the publish exchange the job's OIDC token for a short-lived
+# npm credential, which npm only grants to this repository's `release.yml` (each package has it as
+# its trusted publisher on npmjs.com), and it signs the provenance attestation. `contents: write`
+# and `pull-requests: write` let changesets/action push the version branch, open the "Version
+# Packages" pull request and create the release tags.
 permissions:
   contents: write
   pull-requests: write
@@ -28,16 +30,6 @@ jobs:
         with:
           fetch-depth: 0
       - uses: ./.github/actions/setup
-      - name: Configure npm registry auth
-        # actions/setup-node writes `//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}` - a
-        # literal environment-variable reference, not the token value - to the runner's
-        # user-level ~/.npmrc. The credential is only read from the environment of the publish
-        # step below. Never write a credential line into the repo-root `.npmrc`: it is tracked,
-        # and changesets/action commits the working tree into the "Version Packages" PR.
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version-file: .nvmrc
-          registry-url: https://registry.npmjs.org
       - name: Build
         run: pnpm build
       - name: Version packages or publish
@@ -56,10 +48,7 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Read through the `//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}` line that
-          # actions/setup-node wrote to ~/.npmrc above. Remove it once every package publishes
-          # through npm trusted publishing (OIDC).
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          # No NODE_AUTH_TOKEN: a configured token would be used instead of the OIDC exchange.
           NPM_CONFIG_PROVENANCE: 'true'
 
   # The documentation site is deployed only when this run published new versions, built from this
