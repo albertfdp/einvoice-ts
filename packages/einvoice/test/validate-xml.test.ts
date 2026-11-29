@@ -537,6 +537,38 @@ describe('validateXml reports an empty element once', () => {
   });
 });
 
+describe('validateXml evaluates the rules inside an element the Peppol syntax forbids', () => {
+  const COMPANY_ID = '<cbc:CompanyID>GB983294</cbc:CompanyID>';
+  const ADDRESS_XPATH =
+    '/ubl:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity/cac:RegistrationAddress';
+  const withRegistrationCountry = (code: string) =>
+    edit(
+      BASE,
+      COMPANY_ID,
+      `${COMPANY_ID}<cac:RegistrationAddress><cac:Country><cbc:IdentificationCode>${code}</cbc:IdentificationCode></cac:Country></cac:RegistrationAddress>`,
+    );
+
+  it('rejects an invalid country code there, as BR-CL-14 at its own XPath', () => {
+    const xml = withRegistrationCountry('XX');
+    const result = validateXml(xml);
+    const countryXPath = `${ADDRESS_XPATH}/cac:Country/cbc:IdentificationCode`;
+
+    expect(result.ok).toBe(false);
+    expect(summary(result.issues)).toEqual([
+      `warning UBL-CR-185 ${ADDRESS_XPATH}`,
+      `fatal BR-CL-14 ${countryXPath}`,
+    ]);
+    expect(result.issues[1]?.location).toEqual(parse(xml).locate(countryXPath));
+  });
+
+  it('accepts a valid one, with the UBL-CR warning alone', () => {
+    const result = validateXml(withRegistrationCountry('GB'));
+
+    expect(result.ok).toBe(true);
+    expect(summary(result.issues)).toEqual([`warning UBL-CR-185 ${ADDRESS_XPATH}`]);
+  });
+});
+
 describe('validateXml applies the structural ids the composition disables or overrides', () => {
   it('dropping the diagnostics of a disabled id, which stay in the raw diagnostics', () => {
     const noUblCr = defineRuleset({ disable: ['UBL-CR-*'], id: 'no-ubl-cr', version: '1.0.0' });
