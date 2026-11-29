@@ -45,12 +45,17 @@ describe('einvoice-ts types', () => {
     expectTypeOf<SchemaNode>().toEqualTypeOf<coreSchema.SchemaNode>();
   });
 
-  it('takes the options of validate() without the diagnostics, which come from the parser', () => {
-    expectTypeOf<ValidateXmlOptions>().toEqualTypeOf<Omit<ValidateOptions, 'diagnostics'>>();
+  it('takes the options of validate() without the diagnostics and the dropped elements, which come from the parser', () => {
+    expectTypeOf<ValidateXmlOptions>().toEqualTypeOf<
+      Omit<ValidateOptions, 'diagnostics' | 'dropped'>
+    >();
+    expectTypeOf<keyof ValidateXmlOptions>().toEqualTypeOf<'ruleset'>();
     expectTypeOf(validateXml).parameter(0).toEqualTypeOf<string>();
     expectTypeOf(validateXml).parameter(1).toEqualTypeOf<undefined | ValidateXmlOptions>();
     // @ts-expect-error the diagnostics are the parser's, not the caller's
     validateXml('<Invoice/>', { diagnostics: [] });
+    // @ts-expect-error so are the dropped elements
+    validateXml('<Invoice/>', { dropped: [] });
   });
 
   it('returns a validation result with the raw parser diagnostics', () => {
