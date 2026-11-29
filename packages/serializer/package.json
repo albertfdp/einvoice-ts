@@ -1,6 +1,6 @@
 {
   "name": "@einvoice-ts/serializer",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Deterministic, schema-ordered UBL XML serializer for Peppol BIS Billing 3.0 documents",
   "keywords": [
     "peppol",

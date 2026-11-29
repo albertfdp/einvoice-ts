@@ -1,5 +1,18 @@
 # einvoice-ts
 
+## 0.4.1
+
+### Patch Changes
+
+- [#24](https://github.com/albertfdp/einvoice-ts/pull/24) [`59af24c`](https://github.com/albertfdp/einvoice-ts/commit/59af24c91acccce276eb95d383f5826696b7d690) Thanks [@albertfdp](https://github.com/albertfdp)! - The packages' `homepage` now points at the documentation site,
+  https://albertfdp.github.io/einvoice-ts/: the umbrella package at its home page, the others at
+  their API reference. No code changes.
+- Updated dependencies [[`59af24c`](https://github.com/albertfdp/einvoice-ts/commit/59af24c91acccce276eb95d383f5826696b7d690)]:
+  - @einvoice-ts/core@0.4.1
+  - @einvoice-ts/parser@0.4.1
+  - @einvoice-ts/serializer@0.4.1
+  - @einvoice-ts/validator@0.4.1
+
 ## 0.4.0
 
 ### Minor Changes
