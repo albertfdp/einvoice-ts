@@ -4,21 +4,21 @@ How einvoice-ts compares with other libraries that validate Peppol BIS Billing 3
 TypeScript, JavaScript, PHP and Java: how much of the specification each one checks, and how fast.
 
 This is a one-off measurement, taken on 2026-11-29 with the versions listed below. einvoice-ts
-was built from `main` at commit `8d950f5`: release 0.4.1 plus the changes made since, not yet
-released, among them the pin to Peppol BIS Billing 3.0.22. The measurement is not re-run for each
-release, and every library in it, this one included, may have changed since.
+was 0.5.0, the first release pinned to Peppol BIS Billing 3.0.22: it was measured on commit
+`8d950f5`, which 0.5.0 publishes with only the version numbers changed. The measurement is not
+re-run for each release, and every library in it, this one included, may have changed since.
 
 ## The libraries
 
-| Library                                                                    | Version   | Language   | How it checks the rules                                                                     |
-| -------------------------------------------------------------------------- | --------- | ---------- | ------------------------------------------------------------------------------------------- |
-| [einvoice-ts](https://github.com/albertfdp/einvoice-ts)                    | `8d950f5` | TypeScript | rules generated from the pinned CEN and Peppol Schematron                                   |
-| [`@attestwire/en16931`](https://github.com/attestwire/en16931)             | 0.14.1    | TypeScript | rules written by hand (294 rules, according to its README)                                  |
-| [`einvoicing`](https://github.com/esvit/einvoicing)                        | 0.0.3     | TypeScript | a UBL reader; `Document.validate()` runs its rulesets                                       |
-| [SaxonJS](https://www.saxonica.com/saxon-js/) with the official Schematron | 2.7.0     | JavaScript | the official Schematron, compiled to XSLT and run by SaxonJS                                |
-| [`intragile/php-einvoicing`](https://github.com/intragile/php-einvoicing)  | 1.3.0     | PHP        | the official Schematron, interpreted in PHP                                                 |
-| [`josemmo/einvoicing`](https://github.com/josemmo/einvoicing)              | 0.3.1     | PHP        | a UBL reader; rules written by hand (27 EN 16931 rules and 4 Peppol rules)                  |
-| [Saxon-HE](https://www.saxonica.com/) with the official Schematron (Java)  | 12.10     | Java       | the official validation pipeline, as phive and the KoSIT validator run it; performance only |
+| Library                                                                    | Version | Language   | How it checks the rules                                                                     |
+| -------------------------------------------------------------------------- | ------- | ---------- | ------------------------------------------------------------------------------------------- |
+| [einvoice-ts](https://github.com/albertfdp/einvoice-ts)                    | 0.5.0   | TypeScript | rules generated from the pinned CEN and Peppol Schematron                                   |
+| [`@attestwire/en16931`](https://github.com/attestwire/en16931)             | 0.14.1  | TypeScript | rules written by hand (294 rules, according to its README)                                  |
+| [`einvoicing`](https://github.com/esvit/einvoicing)                        | 0.0.3   | TypeScript | a UBL reader; `Document.validate()` runs its rulesets                                       |
+| [SaxonJS](https://www.saxonica.com/saxon-js/) with the official Schematron | 2.7.0   | JavaScript | the official Schematron, compiled to XSLT and run by SaxonJS                                |
+| [`intragile/php-einvoicing`](https://github.com/intragile/php-einvoicing)  | 1.3.0   | PHP        | the official Schematron, interpreted in PHP                                                 |
+| [`josemmo/einvoicing`](https://github.com/josemmo/einvoicing)              | 0.3.1   | PHP        | a UBL reader; rules written by hand (27 EN 16931 rules and 4 Peppol rules)                  |
+| [Saxon-HE](https://www.saxonica.com/) with the official Schematron (Java)  | 12.10   | Java       | the official validation pipeline, as phive and the KoSIT validator run it; performance only |
 
 Left out: libraries that validate through a remote service (`@pixeldrive/peppol-toolkit`), that
 generate or read UBL without checking rules (`peppol-bis-billing`, `@ekwo-ai/peppol-ubl`,
