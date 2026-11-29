@@ -1,6 +1,12 @@
 {
   "$schema": "https://unpkg.com/@changesets/config@4.0.0/schema.json",
-  "changelog": ["@changesets/changelog-github", { "repo": "albertfdp/einvoice-ts" }],
+  "changelog": [
+    "@changesets/changelog-github",
+    {
+      "repo": "albertfdp/einvoice-ts",
+      "template": "\n\n- {pull} {commit} {authors} - {summary}"
+    }
+  ],
   "commit": false,
   "fixed": [
     [

@@ -76,7 +76,7 @@
 
 ### Patch Changes
 
-- [#24](https://github.com/albertfdp/einvoice-ts/pull/24) [`59af24c`](https://github.com/albertfdp/einvoice-ts/commit/59af24c91acccce276eb95d383f5826696b7d690) Thanks [@albertfdp](https://github.com/albertfdp)! - The packages' `homepage` now points at the documentation site,
+- [#24](https://github.com/albertfdp/einvoice-ts/pull/24) [`59af24c`](https://github.com/albertfdp/einvoice-ts/commit/59af24c91acccce276eb95d383f5826696b7d690) [@albertfdp](https://github.com/albertfdp) - The packages' `homepage` now points at the documentation site,
   https://albertfdp.github.io/einvoice-ts/: the umbrella package at its home page, the others at
   their API reference. No code changes.
 - Updated dependencies [[`59af24c`](https://github.com/albertfdp/einvoice-ts/commit/59af24c91acccce276eb95d383f5826696b7d690)]:
@@ -89,19 +89,19 @@
 
 ### Minor Changes
 
-- [`c7df9d1`](https://github.com/albertfdp/einvoice-ts/commit/c7df9d1c9d8032a40c48c48b8554511ddd4e64ab) Thanks [@albertfdp](https://github.com/albertfdp)! - First public release. The packages are published to the public npm registry as `@einvoice-ts/core`,
+- [`c7df9d1`](https://github.com/albertfdp/einvoice-ts/commit/c7df9d1c9d8032a40c48c48b8554511ddd4e64ab) [@albertfdp](https://github.com/albertfdp) - First public release. The packages are published to the public npm registry as `@einvoice-ts/core`,
   `@einvoice-ts/parser`, `@einvoice-ts/serializer`, `@einvoice-ts/validator` and `einvoice-ts`,
   with npm provenance; the source is at `https://github.com/albertfdp/einvoice-ts`. Install
   them with `pnpm add einvoice-ts`; no `.npmrc` registry setting or access token is needed.
 
 ### Patch Changes
 
-- [`c7df9d1`](https://github.com/albertfdp/einvoice-ts/commit/c7df9d1c9d8032a40c48c48b8554511ddd4e64ab) Thanks [@albertfdp](https://github.com/albertfdp)! - Every package now ships a `NOTICE` that attributes the specification material in its generated
+- [`c7df9d1`](https://github.com/albertfdp/einvoice-ts/commit/c7df9d1c9d8032a40c48c48b8554511ddd4e64ab) [@albertfdp](https://github.com/albertfdp) - Every package now ships a `NOTICE` that attributes the specification material in its generated
   files: Peppol BIS Billing 3.0 (OpenPeppol AISBL), the EN 16931-1 business terms (CEN), the rule
   messages of the CEN EN 16931 Schematron (EUPL-1.2) and OASIS UBL 2.1. Each generated file names
   its source and licence in its header. No code changes.
 
-- [`c7df9d1`](https://github.com/albertfdp/einvoice-ts/commit/c7df9d1c9d8032a40c48c48b8554511ddd4e64ab) Thanks [@albertfdp](https://github.com/albertfdp)! - `parse()`, `parseInvoice()`, `parseCreditNote()` and `validateXml()` reject a document whose
+- [`c7df9d1`](https://github.com/albertfdp/einvoice-ts/commit/c7df9d1c9d8032a40c48c48b8554511ddd4e64ab) [@albertfdp](https://github.com/albertfdp) - `parse()`, `parseInvoice()`, `parseCreditNote()` and `validateXml()` reject a document whose
   elements nest deeper than 1,000 levels with an `XmlSyntaxError` that points at the start tag past
   the limit. Before, about 20,000 nested elements made the XML parser overflow the call stack, and a
   `RangeError` escaped instead of one of the documented errors.
@@ -115,7 +115,7 @@
 
 ### Minor Changes
 
-- Thanks [@albertfdp](https://github.com/albertfdp)! - CIUS-ES-FACE 1.0.0, the CIUS for invoices sent to Spanish public administrations through FACe.
+- [@albertfdp](https://github.com/albertfdp) - CIUS-ES-FACE 1.0.0, the CIUS for invoices sent to Spanish public administrations through FACe.
   `validate()` and `validateXml()` now resolve a document whose `cbc:CustomizationID` is
   `CIUS_ES_FACE_CUSTOMIZATION_ID` (new in `@einvoice-ts/core`) to
   `[en16931Ruleset, esFaceRuleset]` instead of EN 16931 alone. Such documents can now fail where they
@@ -147,7 +147,7 @@
 
 ### Minor Changes
 
-- Thanks [@albertfdp](https://github.com/albertfdp)! - `validateXml()` fills `location` (line, column and offset in the XML) on the validation issues,
+- [@albertfdp](https://github.com/albertfdp) - `validateXml()` fills `location` (line, column and offset in the XML) on the validation issues,
   not only on the parser's diagnostics. It uses the first of these XPaths that names an element of
   the document: `data.xpath`, when a rule sets it, names the element the issue is about (as
   `PEPPOL-EN16931-R008` does for an empty element the model does not hold); then the issue's
@@ -167,12 +167,12 @@
 
 ### Minor Changes
 
-- Thanks [@albertfdp](https://github.com/albertfdp)! - Rename the builder functions to `createInvoice()` and `createCreditNote()`, in `@einvoice-ts/core`
+- [@albertfdp](https://github.com/albertfdp) - Rename the builder functions to `createInvoice()` and `createCreditNote()`, in `@einvoice-ts/core`
   and in the `einvoice-ts` re-exports. The earlier `build`-prefixed names are gone, with no
   aliases; behaviour is unchanged. The serializer's error for input that needs normalizing now points
   at `createInvoice()` / `createCreditNote()`.
 
-- Thanks [@albertfdp](https://github.com/albertfdp)! - Ship the umbrella package: one install for the whole library.
+- [@albertfdp](https://github.com/albertfdp) - Ship the umbrella package: one install for the whole library.
   
   - `einvoice-ts` re-exports every public name of `@einvoice-ts/core`, `@einvoice-ts/parser`,
     `@einvoice-ts/serializer` and `@einvoice-ts/validator`, types included. `PACKAGE_NAME` is the
@@ -196,7 +196,7 @@
   - New types: `ValidateXmlOptions` (the options of `validate()` without `diagnostics`) and
     `XmlValidationResult`.
 
-- Thanks [@albertfdp](https://github.com/albertfdp)! - Make the document-level `cbc:Note` (BT-22) repeatable (0..n), as in UBL 2.1.
+- [@albertfdp](https://github.com/albertfdp) - Make the document-level `cbc:Note` (BT-22) repeatable (0..n), as in UBL 2.1.
   
   - **Breaking type change.** `note` on `Invoice`, `CreditNote`, their `Input` variants and their
     `Unchecked` variants is now `string[]` instead of `string`. The runtime schema's `max` for it is
@@ -214,7 +214,7 @@
 
 ### Patch Changes
 
-- Thanks [@albertfdp](https://github.com/albertfdp)! - Documentation: every package README now describes what the 0.1.0 release contains and links to the
+- [@albertfdp](https://github.com/albertfdp) - Documentation: every package README now describes what the 0.1.0 release contains and links to the
   guide and reference in the repository's `docs/`.
   `@einvoice-ts/validator` and `einvoice-ts` also export the `WithTaxScheme` and
   `SpecCodeListId` types, which `taxSchemeIsVatExact()`, `taxSchemeIsVatNorm()` and
