@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 
 import { createLocator } from '../src/locations.ts';
 import { mapDocument } from '../src/mapper.ts';
-import { childScope, ROOT_SCOPE } from '../src/namespaces.ts';
+import { childScope, EXT_NAMESPACE, ROOT_SCOPE } from '../src/namespaces.ts';
 import { parse, parseCreditNote, parseInvoice } from '../src/parse.ts';
 
 /** The nesting limit the README documents, the document element being the first level. */
@@ -830,6 +830,131 @@ describe('inside a dropped element', () => {
       'UBL-CR-137 /ubl:Invoice/cac:Signature',
       `EINV-XML-EMPTY /ubl:Invoice/cac:Signature/${'cbc:X/'.repeat(depth)}cbc:ID`,
     ]);
+  });
+});
+
+describe('the elements the model does not hold, returned as dropped', () => {
+  const SELLER = '/ubl:Invoice/cac:AccountingSupplierParty/cac:Party';
+  const sellerEntities = (...entities: readonly string[]): string =>
+    doc(
+      `<cac:AccountingSupplierParty><cac:Party>${entities.map((entity) => `<cac:PartyLegalEntity>${entity}</cac:PartyLegalEntity>`).join('')}</cac:Party></cac:AccountingSupplierParty>`,
+    );
+
+  it('keeps a forbidden element with its content, at the XPath of its diagnostic', () => {
+    const xml = sellerEntities(
+      '<cbc:RegistrationName>Seller</cbc:RegistrationName><cac:RegistrationAddress><cac:Country><cbc:IdentificationCode> XX </cbc:IdentificationCode></cac:Country></cac:RegistrationAddress>',
+    );
+    const address = `${SELLER}/cac:PartyLegalEntity/cac:RegistrationAddress`;
+    const result = parse(xml);
+
+    expect(result.dropped).toEqual([
+      {
+        attributes: {},
+        children: [
+          {
+            attributes: {},
+            children: [
+              {
+                attributes: {},
+                children: [],
+                name: 'cbc:IdentificationCode',
+                text: ' XX ',
+                xpath: `${address}/cac:Country/cbc:IdentificationCode`,
+              },
+            ],
+            name: 'cac:Country',
+            xpath: `${address}/cac:Country`,
+          },
+        ],
+        name: 'cac:RegistrationAddress',
+        parentPath: ['accountingSupplierParty', 'party', 'partyLegalEntity'],
+        xpath: address,
+      },
+    ]);
+    expect(only(result.diagnostics, 'UBL-CR-185').xpath).toBe(address);
+    expect(result.locate(`${address}/cac:Country/cbc:IdentificationCode`)).toMatchObject({
+      offset: xml.indexOf('<cbc:IdentificationCode>'),
+    });
+  });
+
+  it('keeps an occurrence over its cap with its true position, in the element the model holds', () => {
+    const result = parse(
+      sellerEntities(
+        '<cbc:RegistrationName>First</cbc:RegistrationName>',
+        '<cbc:RegistrationName>Second</cbc:RegistrationName><cbc:CompanyID schemeID="0088">1</cbc:CompanyID>',
+      ),
+    );
+    const second = `${SELLER}/cac:PartyLegalEntity[2]`;
+
+    expect(only(result.diagnostics, 'EINV-XML-CARDINALITY').xpath).toBe(second);
+    expect(result.dropped).toEqual([
+      {
+        attributes: {},
+        children: [
+          {
+            attributes: {},
+            children: [],
+            name: 'cbc:RegistrationName',
+            text: 'Second',
+            xpath: `${second}/cbc:RegistrationName`,
+          },
+          {
+            attributes: { schemeID: '0088' },
+            children: [],
+            name: 'cbc:CompanyID',
+            text: '1',
+            xpath: `${second}/cbc:CompanyID`,
+          },
+        ],
+        name: 'cac:PartyLegalEntity',
+        parentPath: ['accountingSupplierParty', 'party'],
+        xpath: second,
+      },
+    ]);
+  });
+
+  it('names an element of another namespace by its Clark name, without its text, and keeps the UBL content inside', () => {
+    const xml = doc(
+      `<ext:UBLExtensions xmlns:ext="${EXT_NAMESPACE}"><ext:UBLExtension><ext:ExtensionContent><x:Signature xmlns:x="urn:x" Id="s1" x:flag="y">signature</x:Signature><cac:Country><cbc:IdentificationCode/></cac:Country></ext:ExtensionContent></ext:UBLExtension></ext:UBLExtensions>`,
+    );
+    const content = '/ubl:Invoice/ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent';
+    const [extensions] = parse(xml).dropped;
+    const [extension] = extensions?.children ?? [];
+    const [signature, country] = extension?.children[0]?.children ?? [];
+
+    expect(extensions).toMatchObject({ name: 'ext:UBLExtensions', parentPath: [] });
+    expect(signature).toEqual({
+      attributes: { Id: 's1' },
+      children: [],
+      name: '{urn:x}Signature',
+      xpath: `${content}/x:Signature`,
+    });
+    expect(country?.children).toEqual([
+      {
+        attributes: {},
+        children: [],
+        name: 'cbc:IdentificationCode',
+        text: '',
+        xpath: `${content}/cac:Country/cbc:IdentificationCode`,
+      },
+    ]);
+    expect(Object.isFrozen(country?.attributes)).toBe(true);
+  });
+
+  it('lists every outermost one in document order, the unknown ones too', () => {
+    const result = parse(
+      doc('<cbc:UUID>1</cbc:UUID><cbc:Colour>blue</cbc:Colour><cbc:Note>n</cbc:Note>'),
+    );
+
+    expect(result.dropped.map((root) => [root.xpath, root.parentPath])).toEqual([
+      ['/ubl:Invoice/cbc:UUID', []],
+      ['/ubl:Invoice/cbc:Colour', []],
+    ]);
+    expect(ids(result.diagnostics)).toEqual(['UBL-CR-005', 'EINV-XML-UNKNOWN-ELEMENT']);
+  });
+
+  it('is empty when the model holds the whole document', () => {
+    expect(parse(doc('<cbc:Note>n</cbc:Note>')).dropped).toEqual([]);
   });
 });
 

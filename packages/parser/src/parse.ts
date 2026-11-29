@@ -9,6 +9,7 @@
  */
 import type {
   DocumentKind,
+  DroppedRoot,
   Issue,
   IssueLocation,
   UncheckedCreditNote,
@@ -50,6 +51,23 @@ export interface ParseResult<T> {
   readonly diagnostics: readonly Issue[];
   /** The model, mapped as far as the document allowed. */
   readonly document: T;
+  /**
+   * Every element the model has no place for, outermost first, in document order, each with its
+   * content: an element the Peppol syntax forbids (a `UBL-CR-*` warning), one UBL does not define
+   * there, or an occurrence over the cap the model puts on it. Empty when the model holds the
+   * whole document. Pass it to `validate()`, with `diagnostics`, so that the rules check this
+   * content too, as the Schematron does.
+   *
+   * @example
+   * ```ts
+   * import { parse, validate } from 'einvoice-ts';
+   *
+   * const { diagnostics, document, dropped } = parse(xml);
+   * dropped.map((element) => element.xpath); // ['/ubl:Invoice/cac:AccountingSupplierParty/...']
+   * validate(document, { diagnostics, dropped });
+   * ```
+   */
+  readonly dropped: readonly DroppedRoot[];
   /**
    * Where in the source XML the element an XPath names starts, as the diagnostics' `location`
    * gives it: the line and column of its start tag.
@@ -163,10 +181,16 @@ function parseUnchecked(xml: string, expected?: DocumentKind): ParseResult<Unche
   }
 
   const locator = createLocator(source);
-  const { diagnostics, document, starts } = mapDocument(root, scope, matched.kind, locator);
+  const { diagnostics, document, dropped, starts } = mapDocument(
+    root,
+    scope,
+    matched.kind,
+    locator,
+  );
   return {
     diagnostics,
     document: document as unknown as UncheckedDocument,
+    dropped,
     locate: createElementLocator(starts, locator),
     ok: !diagnostics.some(isFatal),
   };
