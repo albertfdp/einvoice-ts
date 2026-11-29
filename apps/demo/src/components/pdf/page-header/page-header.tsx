@@ -15,7 +15,13 @@ const wrapFixed = (fixed: boolean | undefined, node: React.ReactElement) => {
   return <Fixed position="header">{node}</Fixed>;
 };
 export type PageHeaderVariant =
-  'simple' | 'centered' | 'minimal' | 'branded' | 'logo-left' | 'logo-right' | 'two-column';
+  | 'simple'
+  | 'centered'
+  | 'minimal'
+  | 'branded'
+  | 'logo-left'
+  | 'logo-right'
+  | 'two-column';
 
 /**
  * Header row with layout variants, logo support, and optional fixed positioning.

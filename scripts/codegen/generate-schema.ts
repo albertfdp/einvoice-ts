@@ -47,7 +47,7 @@ interface Sharing {
  * Quotes a string as a TypeScript literal.
  *
  * @param value - The string.
- * @returns A double-quoted literal; prettier normalizes the quotes afterwards.
+ * @returns A double-quoted literal; oxfmt normalizes the quotes afterwards.
  */
 function literal(value: string): string {
   return JSON.stringify(value);
@@ -196,7 +196,7 @@ function hoist(node: ElementNode, sharing: Sharing, output: string[], used: Set<
  *
  * @param document - The parsed structure.
  * @param provenance - `<origin>@<revision> (<version>)` of the source.
- * @returns The module source, before prettier.
+ * @returns The module source, before oxfmt.
  * @example
  * ```ts
  * renderSchema(invoice, specProvenance('peppol-bis'));

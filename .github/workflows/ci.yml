@@ -29,8 +29,8 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=4096
         run: pnpm eslint --max-warnings 0 .
-      - name: Prettier
-        run: pnpm prettier --check .
+      - name: oxfmt
+        run: pnpm oxfmt --check
       - name: Commit messages
         if: github.event_name == 'pull_request'
         run: pnpm commitlint --from origin/main --to HEAD --verbose

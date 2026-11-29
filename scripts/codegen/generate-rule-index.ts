@@ -264,7 +264,7 @@ function disabledEntries(index: SpecIndex): [string, SpecIndexEntry][] {
 }
 
 /**
- * Quotes a string as a TypeScript literal; prettier normalizes the quotes afterwards.
+ * Quotes a string as a TypeScript literal; oxfmt normalizes the quotes afterwards.
  *
  * @param value - The string.
  * @returns A double-quoted literal.
@@ -299,7 +299,7 @@ function renderRuleEntries(entries: readonly (readonly [string, SpecIndexEntry])
  * @param index - The rule index.
  * @param provenance - `<origin>@<revision> (<version>)` of the source.
  * @param sources - The Schematron files the index was built from.
- * @returns The module source, before prettier.
+ * @returns The module source, before oxfmt.
  * @example
  * ```ts
  * renderSpecMessages(index, specProvenance('peppol-bis'), schSources(SCH_SOURCES, documents));
@@ -392,7 +392,7 @@ export function renderSpecMessages(index: SpecIndex, provenance: string, sources
  * @param index - The rule index.
  * @param provenance - `<origin>@<revision> (<version>)` of the source.
  * @param sources - The Schematron files the index was built from.
- * @returns The module source, before prettier.
+ * @returns The module source, before oxfmt.
  * @example
  * ```ts
  * renderStructuralMessages(index, specProvenance('peppol-bis'), schSources(SCH_SOURCES, documents));

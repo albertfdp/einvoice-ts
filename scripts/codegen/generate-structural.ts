@@ -46,7 +46,10 @@ const ROOT_CONTEXT = '/ubl:Invoice | /cn:CreditNote';
 
 /** A condition the tables cannot express, which the parser hard-codes against this marker. */
 export type UblCrSpecial =
-  'document-type-code-130' | 'document-type-code-not-130' | 'payment-due-date' | 'ubl-version';
+  | 'document-type-code-130'
+  | 'document-type-code-not-130'
+  | 'payment-due-date'
+  | 'ubl-version';
 
 /** A forbidden element. */
 export interface UblCrRule {
@@ -1126,7 +1129,7 @@ function requireDistinctPaths(rules: readonly UblCrRule[]): void {
 }
 
 /**
- * Quotes a string as a TypeScript literal; prettier normalizes the quotes afterwards.
+ * Quotes a string as a TypeScript literal; oxfmt normalizes the quotes afterwards.
  *
  * @param value - The string.
  * @returns A double-quoted literal.
@@ -1191,7 +1194,7 @@ function srRow(rule: UblSrRule): string {
  * @param tables - The tables to render.
  * @param provenance - `<origin>@<revision> (<version>)` of the source.
  * @param sources - The Schematron file the tables were built from.
- * @returns The module source, before prettier.
+ * @returns The module source, before oxfmt.
  * @example
  * ```ts
  * renderStructural(tables, specProvenance('peppol-bis'), schSources(['cen'], [document]));

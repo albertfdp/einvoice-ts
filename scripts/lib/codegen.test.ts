@@ -40,7 +40,7 @@ describe('staleOutputs', () => {
 });
 
 describe('formatGenerated', () => {
-  it("formats with the repository's prettier configuration, picked by file extension", async () => {
+  it("formats with the repository's oxfmt configuration, picked by file extension", async () => {
     expect(await formatGenerated('packages/core/src/codelists/x.ts', 'export const a = "x"')).toBe(
       "export const a = 'x';\n",
     );

@@ -30,7 +30,13 @@ import { listSpecFiles, readSpecFile } from '../../scripts/lib/spec-files.ts';
 
 /** Where a corpus document comes from. */
 export type CorpusPart =
-  'cen-testfile' | 'example' | 'fixture' | 'mutation' | 'national-example' | 'probe' | 'testset';
+  | 'cen-testfile'
+  | 'example'
+  | 'fixture'
+  | 'mutation'
+  | 'national-example'
+  | 'probe'
+  | 'testset';
 
 /** Which Schematron files run: `cen` the CEN file alone, `peppol` the CEN file and the Peppol one. */
 export type SchematronScope = 'cen' | 'peppol';

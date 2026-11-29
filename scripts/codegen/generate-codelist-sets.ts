@@ -312,7 +312,7 @@ export function codeListRules(
 }
 
 /**
- * Quotes a string as a TypeScript literal; prettier normalizes the quotes afterwards.
+ * Quotes a string as a TypeScript literal; oxfmt normalizes the quotes afterwards.
  *
  * @param value - The string.
  * @returns A double-quoted literal.
@@ -328,7 +328,7 @@ function literal(value: string): string {
  * @param rules - Rule ids mapped to the variables they read.
  * @param provenance - `<origin>@<revision> (<version>)` of the source.
  * @param sources - The Schematron files the lists were read from.
- * @returns The module source, before prettier.
+ * @returns The module source, before oxfmt.
  * @example
  * ```ts
  * renderCodeListSets(lists, rules, specProvenance('peppol-bis'), schSources(SCH_SOURCES, docs));

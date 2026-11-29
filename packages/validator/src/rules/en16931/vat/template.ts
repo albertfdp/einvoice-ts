@@ -123,7 +123,15 @@ export type TaxableRule = 'exact' | 'perRate' | 'perRateWithSource';
 
 /** The families the template builds; every `<prefix>-01` to `<prefix>-10` is a spec rule id. */
 export type VatPrefix =
-  'BR-AE' | 'BR-AF' | 'BR-AG' | 'BR-E' | 'BR-G' | 'BR-IC' | 'BR-O' | 'BR-S' | 'BR-Z';
+  | 'BR-AE'
+  | 'BR-AF'
+  | 'BR-AG'
+  | 'BR-E'
+  | 'BR-G'
+  | 'BR-IC'
+  | 'BR-O'
+  | 'BR-S'
+  | 'BR-Z';
 
 /** The ten slots. */
 type SlotNumber = '01' | '02' | '03' | '04' | '05' | '06' | '07' | '08' | '09' | '10';

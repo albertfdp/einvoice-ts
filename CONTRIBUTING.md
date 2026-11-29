@@ -12,7 +12,7 @@
 
 | Command                           | What it does                                                              |
 | --------------------------------- | ------------------------------------------------------------------------- |
-| `pnpm lint` / `lint:fix`          | ESLint (`--max-warnings 0`) and Prettier                                  |
+| `pnpm lint` / `lint:fix`          | ESLint (`--max-warnings 0`) and oxfmt                                     |
 | `pnpm typecheck`                  | `tsc` for dev code and for every workspace package                        |
 | `pnpm test` / `test:watch`        | Vitest across all projects except the Schematron oracle runs              |
 | `pnpm test:coverage`              | The library tests with v8 coverage; 100% per-file thresholds are enforced |
@@ -41,7 +41,7 @@ rule, the conformance tests and writing docs.
 
 ## Git hooks
 
-- pre-commit: `eslint --fix` and `prettier --write` on staged files, plus a guard that rejects
+- pre-commit: `eslint --fix` and `oxfmt` on staged files, plus a guard that rejects
   hand-edited generated files (`*.generated.*`, the code-list modules and the generated reference
   pages) unless a generator or `spec/spec.lock.json` change is staged with them, or, for the rule
   coverage data, one of its inputs (see "Schematron oracle" below); `ALLOW_GENERATED=1 git commit`

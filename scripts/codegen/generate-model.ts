@@ -953,7 +953,7 @@ function renderImports(imports: FileImports): string[] {
  * @param file - Which file.
  * @param sources - The inputs.
  * @param context - The render context.
- * @returns The source, before prettier.
+ * @returns The source, before oxfmt.
  */
 function renderFile(file: ModelFile, sources: ModelSources, context: RenderContext): string {
   const imports: FileImports = { codeLists: new Map(), files: new Map() };
@@ -993,7 +993,7 @@ function renderFile(file: ModelFile, sources: ModelSources, context: RenderConte
  * Renders the three model files.
  *
  * @param sources - The parsed structures, the code lists and the provenance.
- * @returns Repository-relative path to source (before prettier), sorted by path.
+ * @returns Repository-relative path to source (before oxfmt), sorted by path.
  * @throws {Error} When the structure cannot be named unambiguously or references an unknown
  *   code list.
  * @example

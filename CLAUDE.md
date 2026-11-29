@@ -26,7 +26,7 @@ See `apps/demo/README.md`.
 ## Commands (repo root; Node 24 from `.nvmrc`, pnpm from `packageManager`)
 
 - `pnpm install` - dependencies plus git hooks (lefthook)
-- `pnpm lint` / `pnpm lint:fix` - eslint (`--max-warnings 0`) and prettier
+- `pnpm lint` / `pnpm lint:fix` - eslint (`--max-warnings 0`) and oxfmt
 - `pnpm typecheck` - `tsc` for dev code (`tsconfig.dev.json`) and each package's `src`
 - `pnpm test` / `pnpm test:watch` - vitest across every project except the oracle runs
 - `pnpm test:coverage` then `pnpm coverage:check` - the coverage gate: `vitest.coverage.config.ts`
@@ -53,7 +53,7 @@ See `apps/demo/README.md`.
   refreshes `tools/oracle/parity-summary.json`, then run `pnpm codegen`
 - `pnpm changeset` - add a changeset; `pnpm changeset status` - what would be released
 
-CI is the full gate. Every PR runs `lint` (eslint, prettier, commitlint, `codegen:check`),
+CI is the full gate. Every PR runs `lint` (eslint, oxfmt, commitlint, `codegen:check`),
 `typecheck`, `test` (`test:coverage`, `coverage:check`, `test:demo`, `test:docs`), `build` (with
 `size` and `demo:build`), `smoke` and `docs:build`, and every PR that is not docs- or demo-only
 runs the oracle parity. Do not re-run that list locally to confirm a green CI. Before you push a
@@ -88,7 +88,7 @@ check, such as the demo in a browser.
   what its page showed before it: the module's imports outside regions, earlier regions of the same
   module, and earlier `helper*` regions of other modules. Only `pnpm test:docs` catches a region
   leaning on unshown code (`pnpm typecheck` does not). `docs/reference/generated/` comes from `scripts/codegen/generate-docs.ts`.
-- Prettier formats everything; perfectionist sorts imports, objects and unions. Run
+- oxfmt formats everything; perfectionist sorts imports, objects and unions. Run
   `pnpm lint:fix` rather than hand-sorting.
 - Dependencies are pinned exactly through the pnpm catalog (`pnpm-workspace.yaml`); Dependabot
   (`.github/dependabot.yml`) updates them and the SHA-pinned actions weekly. Do not touch
