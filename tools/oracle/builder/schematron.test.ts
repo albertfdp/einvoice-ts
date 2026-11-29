@@ -89,11 +89,4 @@ describe('the builder against the Schematron', () => {
     // The first few say enough; every failing input is in `saveTo`.
     expect(failures.slice(0, 20), `${String(failures.length)} failed asserts`).toEqual([]);
   });
-
-  // The same open finding as in totals.test.ts, confirmed by the Schematron: fails once fixed.
-  // It saves nothing, so the failure folder holds only failures of the property itself.
-  it.fails('builds documents that pass when an indicator has surrounding whitespace', () => {
-    const padded = fc.constantFrom('true', 'false', ' true ', 'false\n', '\ttrue');
-    expect(schematronFailures(oracle, builderInput(padded), 100)).toEqual([]);
-  });
 });

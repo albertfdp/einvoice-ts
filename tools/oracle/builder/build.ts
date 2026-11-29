@@ -68,6 +68,9 @@ const REFERENCE_SCALE = 40;
 /** Divisor of a percentage. */
 const HUNDRED = Decimal.from(100);
 
+/** A charge indicator that means "charge", with the XML whitespace an `xs:boolean` strips. */
+const PADDED_TRUE = /^[\t\n\r ]*true[\t\n\r ]*$/;
+
 /**
  * The document the builder makes from an input.
  *
@@ -96,8 +99,7 @@ export function buildXml(drawn: BuilderInput): string {
  * rate / 100). The Schematron tolerates far more (0.02 for the first two, 1 for the last), so a
  * builder that rounds to the wrong cent passes it; this is what catches that.
  *
- * Only for inputs of `builderInput()`, which state none of these amounts and only canonical
- * charge indicators.
+ * Only for inputs of `builderInput()`, which state none of these amounts.
  *
  * @param document - The built document.
  * @returns One line per amount off by more than half a cent.
@@ -128,7 +130,7 @@ export function centFailures(document: Document): string[] {
         check(`line ${line.id} allowance or charge ${String(index + 1)}`, charge.amount, computed);
       }
       const amount = Decimal.from(charge.amount.value);
-      exact = charge.chargeIndicator === 'true' ? exact.add(amount) : exact.sub(amount);
+      exact = PADDED_TRUE.test(charge.chargeIndicator) ? exact.add(amount) : exact.sub(amount);
     }
     check(`line ${line.id} net amount`, line.lineExtensionAmount, exact);
   }
@@ -170,15 +172,14 @@ export function calculationFailures(xml: string): string[] {
 
 /**
  * Everything the property finds wrong with one input: the calculation rules the library's
- * validator fails, then (with `cents`) the computed amounts {@link centFailures} rejects.
+ * validator fails, then the computed amounts {@link centFailures} rejects.
  *
  * @param drawn - The input.
- * @param cents - Whether to check the computed amounts to the cent.
  * @returns One line per problem; empty when the input builds a passing document.
  */
-export function problemsOf(drawn: BuilderInput, cents = true): string[] {
+export function problemsOf(drawn: BuilderInput): string[] {
   const document = build(drawn);
-  return [...calculationFailures(serialize(document)), ...(cents ? centFailures(document) : [])];
+  return [...calculationFailures(serialize(document)), ...centFailures(document)];
 }
 
 /**
@@ -187,22 +188,19 @@ export function problemsOf(drawn: BuilderInput, cents = true): string[] {
  *
  * @param inputs - The inputs to draw.
  * @param numRuns - How many.
- * @param options - What to check and where to save a failure.
- * @param options.cents - Whether every computed amount must also be exact to the cent
- * ({@link centFailures}); on by default, off for inputs outside `builderInput()`'s canonical
- * domain.
+ * @param options - Where to save a failure.
  * @param options.saveTo - The folder the shrunk input is written to; nothing is written without it.
  * @returns The report, or `undefined` when every input passes.
  */
 export function propertyFailure(
   inputs: fc.Arbitrary<BuilderInput>,
   numRuns: number,
-  options: { cents?: boolean; saveTo?: string } = {},
+  options: { saveTo?: string } = {},
 ): string | undefined {
-  const { cents = true, saveTo } = options;
+  const { saveTo } = options;
   const path = process.env['BUILDER_VERIFY_PATH'];
   const details = fc.check(
-    fc.property(inputs, (drawn) => problemsOf(drawn, cents).length === 0),
+    fc.property(inputs, (drawn) => problemsOf(drawn).length === 0),
     { numRuns, seed: SEED, ...(path === undefined ? {} : { path }) },
   );
   const drawn = details.counterexample?.[0];
@@ -212,7 +210,7 @@ export function propertyFailure(
   const saved = saveTo === undefined ? undefined : saveFailure(saveTo, 'counterexample', drawn);
   return [
     `The built ${drawn.kind} fails (input shrunk ${String(details.numShrinks)} times):`,
-    ...problemsOf(drawn, cents).map((line) => `  ${line}`),
+    ...problemsOf(drawn).map((line) => `  ${line}`),
     ...(saved === undefined
       ? [`Input: ${JSON.stringify(drawn)}`]
       : [`Input: ${saved}`, `Replay: pnpm exec tsx tools/oracle/builder/replay.ts ${saved}`]),
