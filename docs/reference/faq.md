@@ -40,8 +40,11 @@ is implemented, how many official tests exercise it and whether the two agree.
 
 ## How fast is it?
 
-This release publishes no performance figures; performance work is planned for a later release.
-CI enforces bundle size budgets for the packages (`.size-limit.json`).
+On an Apple M4 Pro, validating a complete Peppol example takes about half a millisecond (median
+0.42 ms), about three and a half times faster than the official Schematron on Saxon-HE in Java.
+[Comparison with other libraries](/reference/comparison) has the method and the figures, next to
+other TypeScript, PHP and Java libraries. CI enforces bundle size budgets for the packages
+(`.size-limit.json`).
 
 ## Known limitations
 
