@@ -161,6 +161,8 @@ jobs:
   passed:
     name: passed
     needs: [lint, typecheck, test, build, smoke]
+    # Each need by name: with `!contains(needs.*.result, ...)`, GitHub skipped this job on every
+    # pull request although all five passed (#81).
     if: >-
       ${{ !cancelled() && github.event_name == 'pull_request' && needs.lint.result == 'success' &&
       needs.typecheck.result == 'success' && needs.test.result == 'success' &&
@@ -181,14 +183,3 @@ jobs:
           name: ci-passed-${{ steps.tree.outputs.sha }}
           path: tested-commit
           retention-days: 7
-
-  probe-needs:
-    needs: [lint, typecheck, test, build, smoke]
-    if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
-    steps:
-      - env:
-          NEEDS: ${{ toJSON(needs) }}
-          OLD: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'skipped') }}
-          RESULTS: ${{ toJSON(needs.*.result) }}
-        run: printf '%s\nold-expression=%s\nresults=%s\n' "$NEEDS" "$OLD" "$RESULTS"
