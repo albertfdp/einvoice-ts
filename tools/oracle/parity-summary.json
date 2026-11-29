@@ -1,13 +1,13 @@
 {
   "corpus": {
-    "documents": 1889,
+    "documents": 1890,
     "excluded": 4,
     "parts": {
       "cen-testfile": 29,
       "example": 10,
       "fixture": 14,
       "national-example": 3,
-      "probe": 28,
+      "probe": 29,
       "testset": 1805
     }
   },
@@ -1133,7 +1133,7 @@
     "UBL-CR-674": { "documents": 1, "knownDifferences": [], "reports": 1 },
     "UBL-CR-678": { "documents": 84, "knownDifferences": [], "reports": 84 },
     "UBL-CR-679": { "documents": 36, "knownDifferences": [], "reports": 36 },
-    "UBL-DT-01": { "documents": 1, "knownDifferences": [], "reports": 14 },
+    "UBL-DT-01": { "documents": 2, "knownDifferences": [], "reports": 15 },
     "UBL-DT-06": { "documents": 3, "knownDifferences": [], "reports": 3 },
     "UBL-DT-07": {
       "documents": 9,
@@ -1182,7 +1182,7 @@
   },
   "verdicts": {
     "bothAccept": 74,
-    "bothReject": 1800,
+    "bothReject": 1801,
     "libraryAcceptsOfficialRejects": 14,
     "libraryRejectsOfficialAccepts": 1,
     "rejectedOnlyByXsd": 1

@@ -55,14 +55,18 @@ interface EmptyElementHit {
 }
 
 /**
- * The qualified name an XPath ends with, e.g. `cbc:UUID` for `/ubl:Invoice/cbc:UUID` and
- * `cac:InvoiceLine` for `/ubl:Invoice/cac:InvoiceLine[2]`.
+ * The qualified name an XPath ends with, e.g. `cbc:UUID` for `/ubl:Invoice/cbc:UUID`,
+ * `cac:InvoiceLine` for `/ubl:Invoice/cac:InvoiceLine[2]` and `Q{http://example.test/a}Foo` for
+ * an element of another namespace, whose URI may hold a `/`.
  *
  * @param xpath - The XPath.
  * @returns The qualified name of its last step.
  */
 function qualifiedName(xpath: string): string {
-  return xpath.slice(xpath.lastIndexOf('/') + 1).replace(/\[\d+\]$/, '');
+  const slash = xpath.lastIndexOf('/');
+  const brace = xpath.lastIndexOf('}');
+  const start = brace > slash ? xpath.lastIndexOf('Q{', brace) : slash + 1;
+  return xpath.slice(start).replace(/\[\d+\]$/, '');
 }
 
 /**

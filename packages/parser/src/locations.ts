@@ -113,17 +113,17 @@ export function createLocator(xml: string): Locator {
 /**
  * One element the walk visited, as the XPath index needs it:
  * - `parent`, the index of its parent's record, `-1` for the document element;
- * - `name`, its canonical qualified name (`cac:InvoiceLine`), and `position`, its position among
- *   its siblings of that name, from 1, which together are the last step of its XPath;
- * - `offset`, where it starts;
- * - `held`, whether the model holds it rather than dropping it.
+ * - `name`, its canonical qualified name (`cac:InvoiceLine`, `Q{urn:x}Note`), and `position`, its
+ *   position among its siblings of that name, from 1, which together are the last step of its
+ *   XPath;
+ * - `offset`, where it starts.
  *
  * A record never holds the element's whole XPath, whose length grows with its depth, so indexing a
  * document nested deep in dropped elements stays linear in its elements.
  *
  * @example
  * ```ts
- * const line: ElementStart = [0, 'cac:InvoiceLine', 2, 1432, true];
+ * const line: ElementStart = [0, 'cac:InvoiceLine', 2, 1432];
  * ```
  */
 export type ElementStart = readonly [
@@ -131,7 +131,6 @@ export type ElementStart = readonly [
   name: string,
   position: number,
   offset: number,
-  held: boolean,
 ];
 
 /**
@@ -147,7 +146,7 @@ export interface ElementEntry {
   /** The id that starts the keys of its children, unique within the index. */
   readonly id: string;
   /** The start offset of the element the XPath resolves to. */
-  offset: number;
+  readonly offset: number;
 }
 
 /** The document node, parent of the document element: the entry a lookup starts from. */
@@ -161,10 +160,8 @@ const FIRST = '[1]';
  *
  * The key of an element is its parent's id and its step, with the position left out for a first
  * occurrence (`0 cbc:DueDate`, `0 cbc:DueDate[2]`), so it stays as short as the step whatever the
- * depth. Elements that spell the same step under the same parent share an entry, and so their
- * children share keys: an element the model holds wins over a dropped one (a foreign namespace
- * can spell an element like a UBL one), and of two dropped ones the first wins. Records come
- * parent first, so a parent's entry exists when its children are indexed.
+ * depth. No two siblings spell the same step (see `qualify`), so every element has its own key.
+ * Records come parent first, so a parent's entry exists when its children are indexed.
  *
  * @param starts - The elements, in the order the walk recorded them.
  * @returns The entries, by key.
@@ -172,26 +169,44 @@ const FIRST = '[1]';
  * ```ts
  * import { indexElements } from './locations';
  *
- * const index = indexElements([[-1, 'ubl:Invoice', 1, 0, true], [0, 'cbc:ID', 1, 12, true]]);
+ * const index = indexElements([[-1, 'ubl:Invoice', 1, 0], [0, 'cbc:ID', 1, 12]]);
  * index.get('0 cbc:ID')?.offset; // 12
  * ```
  */
 export function indexElements(starts: readonly ElementStart[]): Map<string, ElementEntry> {
   const index = new Map<string, ElementEntry>();
   const entries: ElementEntry[] = [];
-  for (const [parent, name, position, offset, held] of starts) {
+  for (const [parent, name, position, offset] of starts) {
     const step = position === 1 ? name : `${name}[${String(position)}]`;
-    const key = `${(entries[parent] ?? DOCUMENT).id} ${step}`;
-    let entry = index.get(key);
-    if (entry === undefined) {
-      entry = { id: String(index.size), offset };
-      index.set(key, entry);
-    } else if (held) {
-      entry.offset = offset;
-    }
+    const entry = { id: String(entries.length), offset };
+    index.set(`${(entries[parent] ?? DOCUMENT).id} ${step}`, entry);
     entries.push(entry);
   }
   return index;
+}
+
+/**
+ * The steps of an absolute XPath, without the separators: a `/` inside the URI of an EQName step
+ * (`Q{http://example.test/a}Foo`) does not separate steps.
+ *
+ * @param xpath - The XPath, starting with `/`.
+ * @returns Its steps.
+ */
+function stepsOf(xpath: string): string[] {
+  const steps: string[] = [];
+  let start = 1;
+  let inUri = false;
+  for (let index = 1; index < xpath.length; index += 1) {
+    const char = xpath[index];
+    if (char === '{' || char === '}') {
+      inUri = char === '{';
+    } else if (char === '/' && !inUri) {
+      steps.push(xpath.slice(start, index));
+      start = index + 1;
+    }
+  }
+  steps.push(xpath.slice(start));
+  return steps;
 }
 
 /**
@@ -210,7 +225,7 @@ export function indexElements(starts: readonly ElementStart[]): Map<string, Elem
  * import { createElementLocator, createLocator } from './locations';
  *
  * const xml = '<Invoice>\n  <cbc:ID>1</cbc:ID>\n</Invoice>';
- * const starts: ElementStart[] = [[-1, 'ubl:Invoice', 1, 0, true], [0, 'cbc:ID', 1, 12, true]];
+ * const starts: ElementStart[] = [[-1, 'ubl:Invoice', 1, 0], [0, 'cbc:ID', 1, 12]];
  * createElementLocator(starts, createLocator(xml))('/ubl:Invoice/cbc:ID[1]'); // { column: 3, line: 2, offset: 12 }
  * ```
  */
@@ -225,11 +240,12 @@ export function createElementLocator(
       return undefined;
     }
     index ??= indexElements(starts);
-    const attribute = xpath.lastIndexOf('/@');
-    const path =
-      attribute === -1 || xpath.includes('/', attribute + 1) ? xpath : xpath.slice(0, attribute);
+    const steps = stepsOf(xpath);
+    if (steps.length > 1 && steps.at(-1)?.startsWith('@') === true) {
+      steps.pop();
+    }
     let entry = DOCUMENT;
-    for (const step of path.slice(1).split('/')) {
+    for (const step of steps) {
       const child = index.get(`${entry.id} ${step.endsWith(FIRST) ? step.slice(0, -3) : step}`);
       if (child === undefined) {
         return undefined;

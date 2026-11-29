@@ -60,9 +60,9 @@ export interface ParseResult<T> {
    * `[1]` is (`cac:InvoiceLine/cbc:ID` is `cac:InvoiceLine[1]/cbc:ID`), and an XPath that ends in
    * an attribute (`cbc:PayableAmount/@currencyID`) names the element that carries it. Elements
    * the model dropped can be found too, at the XPath their diagnostic reports
-   * (`/ubl:Invoice/cbc:DueDate[2]`). An element from another namespace written with a UBL prefix
-   * (`<cbc:Note xmlns:cbc="urn:x"/>`) shares its XPath with the UBL element of that name, so it
-   * locates to the element the model holds.
+   * (`/ubl:Invoice/cbc:DueDate[2]`), and so can elements of any other namespace, spelled as the
+   * EQName `Q{uri}local` whatever prefix the document gives them (`<cbc:Note xmlns:cbc="urn:x"/>`
+   * is `/ubl:Invoice/Q{urn:x}Note`).
    *
    * The index behind it is built on the first call, so a parse that never calls it does not pay
    * for it.

@@ -153,7 +153,7 @@ describe('ParseResult.locate', () => {
     expect(locate('/ubl:Invoice/cbc:DueDate[2]')).toEqual(positionOf(xml, '<cbc:DueDate>', 2));
   });
 
-  it('prefers the element the model holds over a foreign one its prefix spells the same', () => {
+  it('tells a foreign element its prefix spells like a UBL one from the UBL element', () => {
     const foreign = (element: string): string =>
       `<cbc:${element} xmlns:cbc="urn:x">foreign</cbc:${element}>`;
     const single = doc(`${foreign('IssueDate')}\n<cbc:IssueDate>2026-09-10</cbc:IssueDate>`);
@@ -164,15 +164,44 @@ describe('ParseResult.locate', () => {
     expect(parse(single).locate('/ubl:Invoice/cbc:IssueDate')).toEqual(
       positionOf(single, '<cbc:IssueDate>2026'),
     );
+    expect(parse(single).locate('/ubl:Invoice/Q{urn:x}IssueDate')).toEqual(
+      positionOf(single, '<cbc:IssueDate xmlns'),
+    );
     expect(parse(repeated).locate('/ubl:Invoice/cac:InvoiceLine/cbc:ID')).toEqual(
       positionOf(repeated, '<cbc:ID>1<'),
     );
+    expect(parse(repeated).locate('/ubl:Invoice/Q{urn:x}InvoiceLine/cbc:ID')).toEqual(
+      positionOf(repeated, '<cbc:ID>foreign<'),
+    );
   });
 
-  it('keeps the first of two foreign elements that spell the same XPath', () => {
-    const xml = doc('<x:Foo xmlns:x="urn:a"/>\n<x:Foo xmlns:x="urn:b"/>');
+  it('resolves foreign elements of the same name by namespace, a URI with slashes included', () => {
+    const xml = doc(
+      '<x:Foo xmlns:x="urn:a"/>\n<x:Foo xmlns:x="http://example.test/a/@b"><x:Bar z="1"/></x:Foo>\n<y:Foo xmlns:y="urn:a"/>',
+    );
+    const { locate } = parse(xml);
 
-    expect(parse(xml).locate('/ubl:Invoice/x:Foo')).toEqual(positionOf(xml, '<x:Foo'));
+    expect(locate('/ubl:Invoice/Q{urn:a}Foo')).toEqual(positionOf(xml, '<x:Foo'));
+    expect(locate('/ubl:Invoice/Q{urn:a}Foo[2]')).toEqual(positionOf(xml, '<y:Foo'));
+    expect(locate('/ubl:Invoice/Q{http://example.test/a/@b}Foo')).toEqual(
+      positionOf(xml, '<x:Foo', 2),
+    );
+    expect(
+      locate('/ubl:Invoice/Q{http://example.test/a/@b}Foo/Q{http://example.test/a/@b}Bar/@z'),
+    ).toEqual(positionOf(xml, '<x:Bar'));
+    expect(locate('/ubl:Invoice/x:Foo')).toBeUndefined();
+  });
+
+  it('never lets a dropped element shadow a held one, whatever names the document uses', () => {
+    const xml = doc(
+      '<q:cbc:Note>x</q:cbc:Note>\n<cbc:Note/>\n<Foo/>\n<cn:Foo xmlns:cn="' + NS.creditNote + '"/>',
+    );
+    const { locate } = parse(xml);
+
+    expect(locate('/ubl:Invoice/cbc:Note')).toEqual(positionOf(xml, '<cbc:Note/>'));
+    expect(locate('/ubl:Invoice/Q{}cbc:Note')).toEqual(positionOf(xml, '<q:cbc:Note>'));
+    expect(locate(`/ubl:Invoice/Q{${NS.invoice}}Foo`)).toEqual(positionOf(xml, '<Foo/>'));
+    expect(locate(`/ubl:Invoice/Q{${NS.creditNote}}Foo`)).toEqual(positionOf(xml, '<cn:Foo'));
   });
 
   it('spells the steps with the canonical prefixes, whatever prefixes the document uses', () => {
