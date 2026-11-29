@@ -24,8 +24,8 @@ type Unplaced = Map<string, DroppedRoot[]>;
 type LeafChild = Exclude<UblChild, { readonly kind: 'aggregate' }>;
 
 /**
- * Reads everything a parsed document states into the UBL 2.1 model: the elements the Peppol
- * model holds and the ones the parser dropped, each on the element it belongs to.
+ * Reads a parsed document into the UBL 2.1 model: the elements the Peppol model holds and the
+ * ones the parser dropped, each on the element it belongs to.
  *
  * The view follows the UBL 2.1 schemas, not the Peppol subset:
  *
@@ -44,7 +44,8 @@ type LeafChild = Exclude<UblChild, { readonly kind: 'aggregate' }>;
  *
  * Not in the view: an attribute the Peppol syntax does not declare on an element the model holds
  * (`parse()` reports it and does not keep it), the attributes of a text element (`languageID`),
- * and content outside the UBL namespaces.
+ * `ext:UBLExtensions` (an extension's content follows its own schema; it stays in `dropped`), and
+ * content outside the UBL namespaces.
  *
  * @param parsed - What `parse()` returned, or a document with its dropped elements.
  * @returns The view, with the `kind` of the document.

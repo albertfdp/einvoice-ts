@@ -9,8 +9,9 @@ use. To read what such a document states, read it as UBL 2.1 with `readUbl()` fr
 ## Read the document as UBL 2.1
 
 This OIOUBL 2.02 invoice, shortened to the elements this page reads, states its due date on the
-payment means, the street number in `cbc:BuildingNumber`, the VAT of its line and of its charge in
-`cac:TaxTotal`, and two payment terms. The Peppol model holds only the first payment terms:
+payment means, the street number in `cbc:BuildingNumber`, the seller's VAT number with OIOUBL's
+`schemeID="DK:SE"`, the VAT of its line and of its charge in `cac:TaxTotal`, and two payment terms.
+The Peppol model holds only the first payment terms:
 
 <<< @/snippets/oioubl/invoice.ts#xml
 
@@ -27,7 +28,18 @@ follows the UBL 2.1 schemas, not the Peppol subset:
 - An amount, quantity, measure, identifier, code or binary object is `{ value, ...attributes }`.
   Every other element is its text, as written.
 - An element that UBL 2.1 does not define where it stands is not in the view. It stays in
-  `dropped`.
+  `dropped`. So does `ext:UBLExtensions`, because what an extension states follows the
+  extension's own schema, which the view cannot type.
+
+The attributes have one exception. On an element the Peppol model holds, only the attributes the
+Peppol syntax declares are kept. `parse()` reports the others and does not keep them, so the view
+does not have them either. OIOUBL writes the seller's VAT number with `schemeID="DK:SE"`, which the
+Peppol syntax does not declare on `cac:PartyTaxScheme/cbc:CompanyID`:
+
+<<< @/snippets/oioubl/oioubl.ts#attributes
+
+An element that `parse()` dropped keeps every attribute UBL 2.1 gives it. So in one list, the
+occurrence the model holds can lack an attribute that a later occurrence keeps.
 
 The `Ubl*` types are generated from the UBL 2.1 schemas, one interface per complex type, named as
 the schemas name it: `AddressType` is `UblAddress`. After `parse()`, the view is a `UblInvoice` or

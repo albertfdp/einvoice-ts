@@ -135,6 +135,8 @@ describe('recipe snippets say what the libraries do', () => {
     expect(oioubl.lineVat).toEqual({ currencyId: 'DKK', value: '1250.00' });
     expect(oioubl.chargeVat).toEqual({ currencyId: 'DKK', value: '12.50' });
     expect(oioubl.terms).toEqual(['Netto 30 dage', 'Rykkergebyr 100 DKK']);
+    expect(oioubl.vatNumber).toEqual({ value: 'DK16356706' });
+    expect(oioubl.reported).toBe(true);
     expect(oioubl.fikLine).toEqual(['71', '000000000095678', '87654321']);
     expect(oioubl.ok).toBe(false);
     expect(oioubl.fatal).toEqual(['EINV-XML-CARDINALITY', 'UBL-SR-05', 'UBL-SR-48']);

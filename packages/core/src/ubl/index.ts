@@ -1,5 +1,5 @@
 /**
- * `@einvoice-ts/core/ubl`: everything a parsed document states, read into the UBL 2.1 model.
+ * `@einvoice-ts/core/ubl`: a parsed document, read whole into the UBL 2.1 model.
  *
  * `parse()` maps a document into the Peppol BIS model and drops the elements it has no place
  * for. `readUbl()` puts the two back together, typed as UBL 2.1, so that a document in another

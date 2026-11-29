@@ -19,6 +19,10 @@ export const xml = `<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd
         <cbc:PostalZone>2870</cbc:PostalZone>
         <cac:Country><cbc:IdentificationCode>DK</cbc:IdentificationCode></cac:Country>
       </cac:PostalAddress>
+      <cac:PartyTaxScheme>
+        <cbc:CompanyID schemeID="DK:SE">DK16356706</cbc:CompanyID>
+        <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
+      </cac:PartyTaxScheme>
     </cac:Party>
   </cac:AccountingSupplierParty>
   <cac:PaymentMeans>

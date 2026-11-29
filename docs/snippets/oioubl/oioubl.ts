@@ -15,6 +15,12 @@ const terms = ubl.paymentTerms?.map((paymentTerms) => paymentTerms.note?.[0]);
 // ['Netto 30 dage', 'Rykkergebyr 100 DKK']
 // #endregion read
 
+// #region attributes
+const vatNumber = ubl.accountingSupplierParty?.party?.partyTaxScheme?.[0]?.companyId;
+// { value: 'DK16356706' }, without a schemeId
+const reported = parsed.diagnostics.some((issue) => issue.id === 'UBL-CR-652'); // true
+// #endregion attributes
+
 // #region fik
 const fik = ubl.paymentMeans?.find((means) => means.paymentChannelCode?.value === 'DK:FIK');
 const fikLine = [
@@ -36,4 +42,16 @@ const fatal = parsed.diagnostics
 const taxExclusive = ubl.legalMonetaryTotal?.taxExclusiveAmount?.value; // '1262.50'
 // #endregion meaning
 
-export { buildingNumber, chargeVat, dueDate, fatal, fikLine, lineVat, ok, taxExclusive, terms };
+export {
+  buildingNumber,
+  chargeVat,
+  dueDate,
+  fatal,
+  fikLine,
+  lineVat,
+  ok,
+  reported,
+  taxExclusive,
+  terms,
+  vatNumber,
+};
