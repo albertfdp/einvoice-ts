@@ -9,14 +9,16 @@
  * that the engine loop can tell a rule skipped over one of them from a rule that is broken.
  *
  * The datatypes come from the schema's representation terms: `Amount`, `Quantity`, `Percent`
- * and `Numeric` are `xs:decimal`, `Boolean` is `xs:boolean`, `Date` is `xs:date`. Nothing
- * else is checked: identifiers, codes and text have no lexical constraints, and `Binary`
- * (base64) and `Time` do not occur in Peppol BIS Billing 3.0 documents.
+ * and `Numeric` are `xs:decimal`, `Boolean` is `xs:boolean`, `Date` is `xs:date`, and every
+ * other leaf (identifiers, codes, text, base64) is `xs:string`, whose only constraint is the one
+ * every datatype shares: the characters of XML 1.0 (`nonXmlChar()`). Attribute values are
+ * `xs:string` too. A document that holds any other character cannot be written as XML at all,
+ * so the pre-pass reports it rather than letting `serialize()` be the first to notice.
  */
-import type { DocumentKind, Issue } from '@einvoice-ts/core';
+import type { DocumentKind, Issue, ModelPath } from '@einvoice-ts/core';
 import type { SchemaNode, SchemaNodeType } from '@einvoice-ts/core/schema';
 
-import { Decimal } from '@einvoice-ts/core';
+import { Decimal, nonXmlChar } from '@einvoice-ts/core';
 import { walk } from '@einvoice-ts/core/schema';
 
 import type { LexicalSpace } from './issue';
@@ -66,29 +68,30 @@ const EDGE_WHITESPACE = /^[\t\n\r ]+|[\t\n\r ]+$/g;
 const XS_BOOLEAN = /^(?:true|false|1|0)$/;
 
 /**
- * The lexical space a schema node's text must be in, if the engine checks one.
+ * The lexical space a schema node's text must be in.
  *
  * @param node - The schema node.
- * @returns `xs:decimal`, `xs:boolean` or `xs:date`; `undefined` for aggregates and for text
- * without a lexical constraint.
+ * @returns `xs:decimal`, `xs:boolean` or `xs:date` by the representation term, `xs:string` for
+ * every other leaf; `undefined` for aggregates, which carry no text.
  * @example
  * ```ts
  * import { nodeAt } from '@einvoice-ts/core/schema';
  * import { lexicalSpaceOf } from '@einvoice-ts/validator';
  *
  * lexicalSpaceOf(nodeAt(['dueDate'], 'Invoice')!); // 'xs:date'
- * lexicalSpaceOf(nodeAt(['id'], 'Invoice')!); // undefined
+ * lexicalSpaceOf(nodeAt(['id'], 'Invoice')!); // 'xs:string'
+ * lexicalSpaceOf(nodeAt(['accountingSupplierParty'], 'Invoice')!); // undefined
  * ```
  */
 export function lexicalSpaceOf(node: SchemaNode): LexicalSpace | undefined {
-  return node.type === undefined ? undefined : SPACE_OF_TYPE[node.type];
+  return node.type === undefined ? undefined : (SPACE_OF_TYPE[node.type] ?? 'xs:string');
 }
 
 /**
- * Whether a text is in the lexical space of a datatype, after the `collapse` whitespace facet
- * XSD applies to all three: `xs:decimal` allows an optional sign, digits and one point but no
- * exponent, `INF` or `NaN`; `xs:boolean` is `true`, `false`, `1` or `0`; `xs:date` is a real
- * calendar date with an optional timezone.
+ * Whether a text is in the lexical space of a datatype: `xs:string` is any text of XML
+ * characters; the other three apply the `collapse` whitespace facet first, then `xs:decimal`
+ * allows an optional sign, digits and one point but no exponent, `INF` or `NaN`; `xs:boolean` is
+ * `true`, `false`, `1` or `0`; `xs:date` is a real calendar date with an optional timezone.
  *
  * @param space - The datatype.
  * @param raw - The text, exactly as it appears in the document.
@@ -101,9 +104,14 @@ export function lexicalSpaceOf(node: SchemaNode): LexicalSpace | undefined {
  * isLexical('xs:decimal', '-1E2'); // false
  * isLexical('xs:boolean', 'TRUE'); // false
  * isLexical('xs:date', '2024-02-30'); // false
+ * isLexical('xs:string', 'R&D <x>'); // true
+ * isLexical('xs:string', 'form feed\f'); // false
  * ```
  */
 export function isLexical(space: LexicalSpace, raw: string): boolean {
+  if (space === 'xs:string') {
+    return nonXmlChar(raw) === undefined;
+  }
   const text = raw.replace(EDGE_WHITESPACE, '');
   switch (space) {
     case 'xs:boolean':
@@ -133,11 +141,13 @@ function textOf(value: unknown): string | undefined {
 }
 
 /**
- * Walks a document in schema order and reports every decimal, boolean and date leaf whose text
- * is outside its lexical space, once each, at the leaf's path.
+ * Walks a document in schema order and reports every leaf whose text is outside its lexical
+ * space, once each, at the leaf's path, then every attribute value of the leaf that holds a
+ * character XML does not allow, at the attribute's path. A decimal, boolean or date that holds
+ * such a character is outside its own space, so it is one issue in that space.
  *
  * Only strings are judged: a leaf object without a string `value` has nothing the XSD could
- * reject, and the rules treat it as absent.
+ * reject, and the rules treat it as absent; likewise for an attribute.
  *
  * @param document - A parsed or built document, after the ruleset's `normalize` hook.
  * @param kind - Which document it is.
@@ -154,17 +164,26 @@ export function lexicalPrePass(document: object, kind: DocumentKind): LexicalFin
   const issues: Issue[] = [];
   const reported = new Set<string>();
   const key = (expected: LexicalSpace, value: string): string => `${expected} ${value}`;
+  const check = (expected: LexicalSpace, path: ModelPath, raw: unknown): void => {
+    if (typeof raw !== 'string' || isLexical(expected, raw)) {
+      return;
+    }
+    issues.push(lexicalIssue({ expected, kind, path, value: raw }));
+    reported.add(key(expected, raw));
+  };
   walk(document, kind, (node, value, path) => {
     const expected = lexicalSpaceOf(node);
     if (expected === undefined) {
       return;
     }
-    const raw = textOf(value);
-    if (raw === undefined || isLexical(expected, raw)) {
+    check(expected, path, textOf(value));
+    if (typeof value !== 'object' || value === null) {
       return;
     }
-    issues.push(lexicalIssue({ expected, kind, path, value: raw }));
-    reported.add(key(expected, raw));
+    const record = value as Readonly<Record<string, unknown>>;
+    for (const { prop } of node.attrs ?? []) {
+      check('xs:string', [...path, prop], record[prop]);
+    }
   });
   return Object.freeze({
     covers: (error: unknown): boolean =>

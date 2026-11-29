@@ -31,6 +31,7 @@ describe('@einvoice-ts/core', () => {
       'fractionDigits',
       'isFatal',
       'isWarning',
+      'nonXmlChar',
       'pathToString',
       'ruleDocsUrl',
     ]);
