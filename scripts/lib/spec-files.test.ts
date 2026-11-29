@@ -29,6 +29,28 @@ const lock: SpecLock = {
       title: 'CEN',
       version: '1.3.16',
     },
+    oioubl: {
+      archive: {
+        path: 'released/oioubl/OIOUBL_Schematron_2026-05-01_v1.17.2.ec0bcd89.zip',
+        sha256: 'dd',
+      },
+      commit: 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',
+      driftRef: {
+        branch: 'master',
+        directory: 'released/oioubl',
+        pattern: String.raw`^OIOUBL_Schematron_\d{4}-\d{2}-\d{2}_v(\d+\.\d+\.\d+)\.[0-9a-f]+\.zip$`,
+      },
+      files: [{ path: 'Stylesheets/OIOUBL_Invoice_Schematron.xsl', sha256: '' }],
+      host: 'https://git.erst.dk',
+      include: ['Stylesheets/OIOUBL_Invoice_Schematron.xsl'],
+      kind: 'gitlab-archive',
+      license: 'Common Creative License',
+      project: 'openebusiness/common',
+      ref: 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',
+      refType: 'commit',
+      title: 'OIOUBL 2.1 Schematron',
+      version: '1.17.2',
+    },
     'peppol-bis': {
       commit: 'd'.repeat(40),
       driftRef: { pattern: '^v?\\d+\\.\\d+\\.\\d+$', refType: 'tag' },
@@ -147,6 +169,12 @@ describe('createSpecFiles', () => {
         revision: 'd'.repeat(40),
         version: '3.0.21',
       });
+      expect(files.versions.oioubl).toEqual({
+        origin: 'git.erst.dk/openebusiness/common',
+        ref: 'e'.repeat(40),
+        revision: 'e'.repeat(40),
+        version: '1.17.2',
+      });
       expect(files.versions['ubl-2.1']).toEqual({
         origin: 'https://docs.oasis-open.org/ubl/os-UBL-2.1/xsd/',
         ref: 'os-UBL-2.1',
@@ -163,6 +191,18 @@ describe('the accessors bound to the committed lock', () => {
     expect(SPEC_VERSIONS['peppol-bis'].origin).toBe('OpenPEPPOL/peppol-bis-invoice-3');
     expect(SPEC_VERSIONS.en16931.version).toBe('1.3.16');
     expect(SPEC_VERSIONS['ubl-2.1'].version).toBe('2.1');
+  });
+
+  it('pins the OIOUBL 2.1 Schematron 1.17.2 at the commit that published it', () => {
+    expect(SPEC_VERSIONS.oioubl).toEqual({
+      origin: 'git.erst.dk/openebusiness/common',
+      ref: '43bc563ef00845511db3176161398750b10eda6d',
+      revision: '43bc563ef00845511db3176161398750b10eda6d',
+      version: '1.17.2',
+    });
+    expect(readSpecFile('oioubl', 'Stylesheets/OIOUBL_Invoice_Schematron.xsl')).toContain(
+      'Version 1.17.2',
+    );
   });
 
   it('renders provenance for the generated-file headers', () => {

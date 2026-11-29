@@ -1242,6 +1242,82 @@
       "title": "CEN/TC 434 EN 16931 validation artefacts (official test corpus)",
       "version": "1.3.16"
     },
+    "oioubl": {
+      "archive": {
+        "path": "released/oioubl/OIOUBL_Schematron_2026-05-01_v1.17.2.ec0bcd89.zip",
+        "sha256": "d8b84ac521abacebde7d15f799f2fcb6dfce01f98ca706fe3c09b7c13c5d4bff"
+      },
+      "commit": "43bc563ef00845511db3176161398750b10eda6d",
+      "driftRef": {
+        "branch": "master",
+        "directory": "released/oioubl",
+        "pattern": "^OIOUBL_Schematron_\\d{4}-\\d{2}-\\d{2}_v(\\d+\\.\\d+\\.\\d+)\\.[0-9a-f]+\\.zip$"
+      },
+      "files": [
+        {
+          "path": "Eksempelfiler/OIOUBL_CreditNoteCertificate.xml",
+          "sha256": "0af2e20a9c60083630de68e6b3b5123262aeed0bb3c02dd846267f1679d93a70"
+        },
+        {
+          "path": "Eksempelfiler/OIOUBL_CreditNote_v2p2.xml",
+          "sha256": "13cc4df2dab3c3bbaa081b25293ecce4b1af101faedaf03f752b1b10500c148c"
+        },
+        {
+          "path": "Eksempelfiler/OIOUBL_InvoiceCerticate.xml",
+          "sha256": "4fb9685f731b1f9a54bb627a4331c71810457697239d3fea8f80021daefe37e1"
+        },
+        {
+          "path": "Eksempelfiler/OIOUBL_Invoice_UBLExtensions_v2p2.xml",
+          "sha256": "b6571f463dc274138668ebcebd8570ed81b75a56c2cd8d35e07e059a52cd17a8"
+        },
+        {
+          "path": "Eksempelfiler/OIOUBL_Invoice_v2p2.xml",
+          "sha256": "f6d039cdf4c25ed26a6529b87a9ff2604ecc587a59beb43d2e5a6b7939f06435"
+        },
+        {
+          "path": "Stylesheets/OIOUBL_CreditNote_Schematron.xsl",
+          "sha256": "ad800bf1ec4104052ecdb1cd023dfe16f22513ad5909e65dbf83570ccc671e0e"
+        },
+        {
+          "path": "Stylesheets/OIOUBL_Invoice_Schematron.xsl",
+          "sha256": "ed7866e88439add5b1ee3702b053e839c89ad03df316c3ffb090bb217be31ba7"
+        },
+        {
+          "path": "Stylesheets/SCH/OIOUBL_Codelist_Schematron.xml",
+          "sha256": "8c41da0edcaa7040784709dd54636af2f28ae2f97c735962501546d9f8bccd57"
+        },
+        {
+          "path": "Stylesheets/SCH/OIOUBL_Common_Schematron.xml",
+          "sha256": "86127faf9f1ac480c930e41aa2e25cb984981663b68d2c058a51289f76221f54"
+        },
+        {
+          "path": "Stylesheets/SCH/OIOUBL_CreditNote_Schematron.xml",
+          "sha256": "791df09cbc6a8b0967eef7358f36a8032fd99c3dd475a9f0174e05dec322071d"
+        },
+        {
+          "path": "Stylesheets/SCH/OIOUBL_Invoice_Schematron.xml",
+          "sha256": "9b057a52bf8ae7f3b797dcbcecff0f305e59f0401127d5636a61a97614d8b258"
+        }
+      ],
+      "host": "https://git.erst.dk",
+      "include": [
+        "Eksempelfiler/OIOUBL_CreditNote*.xml",
+        "Eksempelfiler/OIOUBL_Invoice*.xml",
+        "Stylesheets/OIOUBL_CreditNote_Schematron.xsl",
+        "Stylesheets/OIOUBL_Invoice_Schematron.xsl",
+        "Stylesheets/SCH/OIOUBL_Codelist_Schematron.xml",
+        "Stylesheets/SCH/OIOUBL_Common_Schematron.xml",
+        "Stylesheets/SCH/OIOUBL_CreditNote_Schematron.xml",
+        "Stylesheets/SCH/OIOUBL_Invoice_Schematron.xml"
+      ],
+      "kind": "gitlab-archive",
+      "license": "No licence file; the Schematron headers say it \"can be used following the Common Creative License\"",
+      "project": "openebusiness/common",
+      "ref": "43bc563ef00845511db3176161398750b10eda6d",
+      "refType": "commit",
+      "title": "OIOUBL 2.1 Schematron of the Danish Business Authority (sources, compiled stylesheets, examples)",
+      "version": "1.17.2"
+    },
     "peppol-bis": {
       "commit": "38d693d71d28d813781323a6ca97324edcc4d239",
       "driftRef": { "pattern": "^v?\\d+\\.\\d+\\.\\d+$", "refType": "tag" },
