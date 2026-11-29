@@ -32,9 +32,7 @@ updates:
           - vite-plugin-wasm
           - zod
       # oxlint and the ESLint plugins it loads as JS plugins (eslint is their peer dependency). JS
-      # plugin support is alpha and outside semver, so these move in their own PR, and
-      # `pnpm exec tsx scripts/lint-parity/parity.ts` on that PR shows whether lint still fails on
-      # every seeded violation.
+      # plugin support is alpha and outside semver, so these move in their own PR.
       lint:
         patterns:
           - eslint
