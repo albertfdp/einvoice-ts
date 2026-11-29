@@ -49,17 +49,6 @@ const QUANTITY_ELEMENTS: ReadonlySet<string> = new Set([
   'InvoicedQuantity',
 ]);
 
-/**
- * Where a `cac:Country` can be, in document order. Exported for the test that checks it against
- * the runtime schema; not part of the package API.
- */
-export const COUNTRIES: readonly Extract<keyof DocumentPaths, `${string}.country`>[] = [
-  'accountingSupplierParty.party.postalAddress.country',
-  'accountingCustomerParty.party.postalAddress.country',
-  'taxRepresentativeParty.postalAddress.country',
-  'delivery.deliveryLocation.address.country',
-];
-
 /** BR-CL-10's `ancestor::cac:AccountingSupplierParty or ancestor::cac:PayeeParty`, as root properties. */
 const SEPA_ANCESTORS: ReadonlySet<unknown> = new Set(['accountingSupplierParty', 'payeeParty']);
 
@@ -271,11 +260,7 @@ export const rules: readonly Rule[] = [
   }),
   // cac:Country/cbc:IdentificationCode
   rule('BR-CL-14', {
-    context: (view) =>
-      children(
-        COUNTRIES.flatMap((key) => selectKey(view, key)),
-        'identificationCode',
-      ),
+    context: (view) => view.match<string>('cac:Country/cbc:IdentificationCode'),
     test: (code, ctx) => inList(ctx, 'BR-CL-14', code),
   }),
   // cac:OriginCountry/cbc:IdentificationCode
