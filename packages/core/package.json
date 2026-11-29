@@ -1,6 +1,6 @@
 {
   "name": "@albertfdp/core",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Model types, runtime schema, code lists, Decimal, Issue and error classes, constants and builders for Peppol BIS Billing 3.0 UBL documents",
   "keywords": [
     "peppol",
