@@ -54,6 +54,25 @@ describe('readUbl() over parse()', () => {
     expect(readUbl(parsed).paymentMeans?.[0]?.paymentDueDate).toBe('2026-12-01');
   });
 
+  it('reads the attributes the Peppol syntax does not declare on an element the model holds', () => {
+    const parsed = parse(
+      REPRODUCTION.replace(
+        '  <cac:PaymentMeans>',
+        `  <cac:AccountingSupplierParty><cac:Party><cac:PartyTaxScheme>
+    <cbc:CompanyID schemeID="DK:SE">DK16356706</cbc:CompanyID>
+    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
+  </cac:PartyTaxScheme></cac:Party></cac:AccountingSupplierParty>
+  <cac:PaymentMeans>`,
+      ),
+    );
+
+    expect(parsed.diagnostics.map((issue) => issue.id)).toContain('UBL-CR-652');
+    expect(readUbl(parsed).accountingSupplierParty?.party?.partyTaxScheme?.[0]?.companyId).toEqual({
+      schemeId: 'DK:SE',
+      value: 'DK16356706',
+    });
+  });
+
   it.each(['invoice', 'credit-note'] as const)(
     'reads the four facts of #80 from an OIOUBL 2.02 %s, and both of its payment terms',
     (kind) => {
