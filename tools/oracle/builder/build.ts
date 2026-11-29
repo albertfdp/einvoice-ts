@@ -109,9 +109,7 @@ export function centFailures(document: Document): string[] {
       failures.push(`${what} is ${stated.value}, exactly ${exact.toString()}`);
     }
   };
-  const percentOf = (
-    charge: Pick<LineAllowanceCharge, 'baseAmount' | 'multiplierFactorNumeric'>,
-  ) =>
+  const percentOf = (charge: Pick<LineAllowanceCharge, 'baseAmount' | 'multiplierFactorNumeric'>) =>
     charge.baseAmount === undefined || charge.multiplierFactorNumeric === undefined
       ? undefined
       : Decimal.from(charge.baseAmount.value)
