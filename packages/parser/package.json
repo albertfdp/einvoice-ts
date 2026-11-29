@@ -1,6 +1,6 @@
 {
   "name": "@albertfdp/parser",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Namespace-aware, schema-driven UBL XML parser for Peppol BIS Billing 3.0 documents with structural diagnostics",
   "keywords": [
     "peppol",

@@ -1,6 +1,6 @@
 {
   "name": "@albertfdp/einvoice",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Peppol BIS Billing 3.0 UBL invoices for TypeScript: parse, build, validate and serialize (umbrella package)",
   "keywords": [
     "peppol",

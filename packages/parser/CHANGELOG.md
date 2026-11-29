@@ -1,5 +1,28 @@
 # @albertfdp/parser
 
+## 0.4.0
+
+### Minor Changes
+
+- [`c7df9d1`](https://github.com/albertfdp/einvoice-ts/commit/c7df9d1c9d8032a40c48c48b8554511ddd4e64ab) Thanks [@albertfdp](https://github.com/albertfdp)! - First public release. The packages are published to the public npm registry as `@albertfdp/core`,
+  `@albertfdp/parser`, `@albertfdp/serializer`, `@albertfdp/validator` and `@albertfdp/einvoice`,
+  with npm provenance; the source is at `https://github.com/albertfdp/einvoice-ts`. Install
+  them with `pnpm add @albertfdp/einvoice`; no `.npmrc` registry setting or access token is needed.
+
+### Patch Changes
+
+- [`c7df9d1`](https://github.com/albertfdp/einvoice-ts/commit/c7df9d1c9d8032a40c48c48b8554511ddd4e64ab) Thanks [@albertfdp](https://github.com/albertfdp)! - Every package now ships a `NOTICE` that attributes the specification material in its generated
+  files: Peppol BIS Billing 3.0 (OpenPeppol AISBL), the EN 16931-1 business terms (CEN), the rule
+  messages of the CEN EN 16931 Schematron (EUPL-1.2) and OASIS UBL 2.1. Each generated file names
+  its source and licence in its header. No code changes.
+
+- [`c7df9d1`](https://github.com/albertfdp/einvoice-ts/commit/c7df9d1c9d8032a40c48c48b8554511ddd4e64ab) Thanks [@albertfdp](https://github.com/albertfdp)! - `parse()`, `parseInvoice()`, `parseCreditNote()` and `validateXml()` reject a document whose
+  elements nest deeper than 1,000 levels with an `XmlSyntaxError` that points at the start tag past
+  the limit. Before, about 20,000 nested elements made the XML parser overflow the call stack, and a
+  `RangeError` escaped instead of one of the documented errors.
+- Updated dependencies [[`c7df9d1`](https://github.com/albertfdp/einvoice-ts/commit/c7df9d1c9d8032a40c48c48b8554511ddd4e64ab), [`c7df9d1`](https://github.com/albertfdp/einvoice-ts/commit/c7df9d1c9d8032a40c48c48b8554511ddd4e64ab)]:
+  - @albertfdp/core@0.4.0
+
 ## 0.3.0
 
 ### Patch Changes
