@@ -9,6 +9,7 @@
  */
 import type {
   DocumentKind,
+  DroppedRoot,
   ModelPath,
   UncheckedAllowanceCharge,
   UncheckedAmount,
@@ -28,12 +29,13 @@ import type {
 } from '@einvoice-ts/core';
 import type { SchemaNode } from '@einvoice-ts/core/schema';
 
-import { walk } from '@einvoice-ts/core/schema';
+import { toXPath, walk } from '@einvoice-ts/core/schema';
 
 import type { Hit } from './rule';
 import type { AllowanceOrCharge, ChargeIndicatorSemantics } from './selectors';
 
 import { isLexical } from './lexical';
+import { droppedXPath, matchPattern } from './match';
 import {
   chargeIndicatorCast,
   chargeIndicatorKind,
@@ -316,6 +318,44 @@ export interface DocumentView {
    */
   lines(): readonly Hit<UncheckedLine>[];
   /**
+   * The elements a Schematron context selects, wherever they are: the ones the model holds, in
+   * document order, then the ones the parser dropped (`ParseResult.dropped`, passed to
+   * `validate()`), in document order.
+   *
+   * A pattern is the rule's Schematron context without its predicates, which stay in TypeScript
+   * as a `.filter()` on the hits:
+   *
+   * - `cac:TaxTotal/cac:TaxSubtotal` selects an element whose name and the names of its nearest
+   *   ancestors are those steps, at any depth;
+   * - `/cac:AccountingSupplierParty/cac:Party` starts at the document element, of either kind;
+   * - `cbc:IssueDate | cbc:DueDate` selects what each alternative selects.
+   *
+   * The model's elements are located through the runtime schema, so a pattern reaches every place
+   * the schema has the element. A dropped element is selected by its name and the names of its
+   * ancestors, held ones included, and is given the model shape of the schema nodes the pattern
+   * names (a string, `{ value, ...attributes }` or an object of child properties), so a test
+   * written for the model reads it unchanged. An alternative whose elements differ in shape
+   * throws on any document; lengthen it until they do not.
+   *
+   * A held hit has its model path and the aggregate it sits in as `parent`. A dropped hit has the
+   * path `[xpath]`, its XPath as the parser spells it, and model steps after it name its children
+   * and attributes; its `parent` is the element the model holds it in, or its dropped parent when
+   * the pattern names that parent, and is absent otherwise. Memoized per pattern.
+   *
+   * @param pattern - The Schematron context, without predicates.
+   * @returns The hits.
+   * @throws {RangeError} When an alternative names no element of either document's syntax, or
+   *   the places it names differ in shape (a `cbc:ID` with and without `schemeID`).
+   * @example
+   * ```ts
+   * import type { DocumentView } from '@einvoice-ts/validator';
+   *
+   * const countryCodes = (view: DocumentView) =>
+   *   view.match<string>('cac:Country/cbc:IdentificationCode');
+   * ```
+   */
+  match<N = unknown, P = unknown>(pattern: string): readonly Hit<N, P>[];
+  /**
    * The parties present in the document.
    *
    * @returns The parties.
@@ -482,20 +522,39 @@ function readerFor(selection: AllowanceChargeSelection | undefined): typeof char
   return selection?.unreadable === 'throw' ? chargeIndicatorCast : chargeIndicatorKind;
 }
 
+/**
+ * Where a hit path points: the model path an issue carries, and the XPath.
+ *
+ * @example
+ * ```ts
+ * const resolved: ResolvedHitPath = { path: ['dueDate'], xpath: '/ubl:Invoice/cbc:DueDate' };
+ * ```
+ */
+export interface ResolvedHitPath {
+  /** The model path: the path itself, or the parent path of the dropped element it points into. */
+  readonly path: ModelPath;
+  /** The XPath of what the path points at. */
+  readonly xpath: string;
+}
+
 /** The view implementation; see {@link DocumentView}. */
 class View implements DocumentView {
   readonly kind: DocumentKind;
   readonly root: UncheckedDocument;
+  readonly #dropped: readonly DroppedRoot[];
   readonly #memo = new Map<string, unknown>();
+  #roots: ReadonlyMap<string, DroppedRoot> | undefined;
 
   /**
    * Creates the view of a document.
    *
    * @param document - The document.
+   * @param dropped - What the parser dropped from it.
    */
-  constructor(document: UncheckedDocument) {
+  constructor(document: UncheckedDocument, dropped: readonly DroppedRoot[]) {
     this.kind = document.kind;
     this.root = document;
+    this.#dropped = dropped;
   }
 
   amounts(): readonly AmountLeaf[] {
@@ -607,6 +666,12 @@ class View implements DocumentView {
     );
   }
 
+  match<N = unknown, P = unknown>(pattern: string): readonly Hit<N, P>[] {
+    return this.#once(`match:${pattern}`, () =>
+      matchPattern(this.root, this.#dropped, pattern),
+    ) as readonly Hit<N, P>[];
+  }
+
   parties(): Parties {
     return this.#once('parties', () => {
       const root = this.root;
@@ -683,6 +748,28 @@ class View implements DocumentView {
     return quantity === undefined
       ? undefined
       : { node: quantity, parent: line.node, path: [...line.path, prop] };
+  }
+
+  /**
+   * Where a hit path points; see {@link resolveHitPath}.
+   *
+   * @param path - A hit path, refined or not.
+   * @returns The model path and the XPath.
+   * @throws {RangeError} When the path is in neither the model nor a dropped element.
+   */
+  resolve(path: ModelPath): ResolvedHitPath {
+    const [head, ...below] = path;
+    if (typeof head !== 'string' || !head.startsWith('/')) {
+      return { path, xpath: toXPath(path, this.kind) };
+    }
+    this.#roots ??= new Map(this.#dropped.map((root) => [root.xpath, root]));
+    for (let end = head.length; end > 0; end = head.lastIndexOf('/', end - 1)) {
+      const root = this.#roots.get(head.slice(0, end));
+      if (root !== undefined) {
+        return { path: root.parentPath, xpath: droppedXPath(head, below) };
+      }
+    }
+    throw new RangeError(`${head} is neither an element the parser dropped nor inside one.`);
   }
 
   select(key: string): readonly Hit<object>[] {
@@ -841,6 +928,9 @@ class View implements DocumentView {
  * Creates the memoized view of a document.
  *
  * @param document - An invoice or credit note of any family (canonical or unchecked).
+ * @param options - What the caller knows beyond the document.
+ * @param options.dropped - The elements `@einvoice-ts/parser` dropped from it
+ *   (`ParseResult.dropped`), which {@link DocumentView.match} selects too; none by default.
  * @returns The view.
  * @example
  * ```ts
@@ -848,8 +938,36 @@ class View implements DocumentView {
  *
  * const view = createDocumentView(invoice);
  * view.lines().length; // 2
+ *
+ * const parsed = parse(xml);
+ * createDocumentView(parsed.document, { dropped: parsed.dropped }).match(
+ *   'cac:Country/cbc:IdentificationCode',
+ * );
  * ```
  */
-export function createDocumentView(document: UncheckedDocument): DocumentView {
-  return new View(document);
+export function createDocumentView(
+  document: UncheckedDocument,
+  options: { readonly dropped?: readonly DroppedRoot[] } = {},
+): DocumentView {
+  return new View(document, options.dropped ?? []);
+}
+
+/**
+ * Where a hit path points, for the issue it becomes and for `ctx.xpath()`: a model path renders
+ * through the schema as itself; a path that starts with the XPath of an element the parser
+ * dropped renders below that XPath, and its model path is the parent path of the outermost
+ * dropped element it is in, which the model holds.
+ *
+ * @param view - The document view the hit came from.
+ * @param path - A hit path, with or without a refinement appended.
+ * @returns The model path and the XPath.
+ * @throws {RangeError} When a model path is not in the schema, an XPath is not at or inside an
+ *   element the view's dropped elements hold, or a step below it is not in the syntax.
+ * @example
+ * ```ts
+ * resolveHitPath(view, ['dueDate']); // { path: ['dueDate'], xpath: '/ubl:Invoice/cbc:DueDate' }
+ * ```
+ */
+export function resolveHitPath(view: DocumentView, path: ModelPath): ResolvedHitPath {
+  return view instanceof View ? view.resolve(path) : { path, xpath: toXPath(path, view.kind) };
 }

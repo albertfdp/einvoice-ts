@@ -17,7 +17,6 @@ import type {
 } from '@einvoice-ts/core';
 
 import { fractionDigits as countFractionDigits, Decimal, PROFILE_IDS } from '@einvoice-ts/core';
-import { toXPath } from '@einvoice-ts/core/schema';
 
 import type { SpecCodeListId } from '../generated/codelists.generated';
 import type { Verdict } from './rule';
@@ -27,6 +26,7 @@ import { SPEC_CODE_LISTS } from '../generated/codelists.generated';
 import * as identifiers from '../identifiers';
 import { LexicalError } from './issue';
 import { normalizeSpace } from './selectors';
+import { resolveHitPath } from './view';
 
 /**
  * The process a document declares, as the Schematron's `$profile` variable computes it from
@@ -216,10 +216,12 @@ export interface RuleContext {
    */
   within1(a: Decimal, b: Decimal): boolean;
   /**
-   * The XPath of a model path in this document.
+   * The XPath of a hit path in this document: a model path, or the path of a hit
+   * `view.match()` found in an element the parser dropped, which starts with its XPath.
    *
-   * @param path - The model path.
+   * @param path - The path, with or without model steps appended.
    * @returns The XPath, with `ubl:`, `cac:` and `cbc:` prefixes.
+   * @throws {RangeError} When the path is neither in the schema nor inside a dropped element.
    */
   xpath(path: ModelPath): string;
 }
@@ -442,6 +444,6 @@ export function createRuleContext(
     view,
     within1: (a: Decimal, b: Decimal): boolean =>
       a.sub(Decimal.ONE).lt(b) && a.add(Decimal.ONE).gt(b),
-    xpath: (path: ModelPath): string => toXPath(path, view.kind),
+    xpath: (path: ModelPath): string => resolveHitPath(view, path).xpath,
   });
 }

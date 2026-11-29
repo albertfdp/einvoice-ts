@@ -55,7 +55,13 @@ export interface Hit<N = unknown, P = unknown> {
   readonly node: N;
   /** The aggregate the node sits in, when the node is not the document root. */
   readonly parent?: P;
-  /** Model path of the node, from the document root. */
+  /**
+   * Model path of the node, from the document root. A node `view.match()` found in an element
+   * the parser dropped has no model path: its path starts with its XPath instead
+   * (`['/ubl:Invoice/cac:Signature/cbc:ID']`), and model steps after it name its children and
+   * attributes, so `[...hit.path, 'currencyId']` still names its `@currencyID`. `ctx.xpath()`
+   * and the issues resolve both kinds.
+   */
   readonly path: ModelPath;
   /**
    * XPath of the node, when its model path cannot name it: an element the parser dropped, whose

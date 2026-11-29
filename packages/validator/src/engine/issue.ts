@@ -206,6 +206,12 @@ export interface IssueEnvironment {
   readonly definedBy: string;
   /** Which document is being validated. */
   readonly kind: DocumentKind;
+  /**
+   * Where a hit path points: the model path and the XPath an issue carries. `validate()` resolves
+   * the paths of the hits `view.match()` finds in dropped elements, which start with an XPath.
+   * Without it, a path is a model path, rendered through the schema.
+   */
+  readonly resolve?: (path: ModelPath) => { readonly path: ModelPath; readonly xpath: string };
   /** The ruleset being run. */
   readonly ruleset: RulesetInfo;
 }
@@ -213,9 +219,10 @@ export interface IssueEnvironment {
 /**
  * The issue for a rule that failed on one of its context nodes.
  *
- * The context XPath is the hit's own `xpath` when it has one, else the XPath of its model path.
- * The issue's `xpath` is the context XPath, or the XPath of the refined path when the verdict
- * has an `at`.
+ * The context XPath is the hit's own `xpath` when it has one, else the XPath of its hit path.
+ * The issue's `xpath` is the context XPath, or the XPath of the hit refined by `at`. Its `path`
+ * and `contextPath` are model paths: the hit's, refined by `at`, or, for a hit in an element the
+ * parser dropped, the path of the element the model holds it in.
  *
  * @param rule - The rule.
  * @param hit - The context node.
@@ -238,23 +245,25 @@ export function failureIssue(
   env: IssueEnvironment,
 ): Issue {
   const refinement = verdict === false ? {} : verdict;
-  const path = refinement.at === undefined ? hit.path : [...hit.path, ...refinement.at];
-  const contextXPath = hit.xpath ?? toXPath(hit.path, env.kind);
+  const resolve = env.resolve ?? ((path: ModelPath) => ({ path, xpath: toXPath(path, env.kind) }));
+  const context =
+    hit.xpath === undefined ? resolve(hit.path) : { path: hit.path, xpath: hit.xpath };
+  const target = refinement.at === undefined ? context : resolve([...hit.path, ...refinement.at]);
   return createIssue({
     bt: rule.bt,
-    contextPath: hit.path,
-    contextXPath,
+    contextPath: context.path,
+    contextXPath: context.xpath,
     ...(refinement.data === undefined ? {} : { data: refinement.data }),
     definedBy: env.definedBy,
     ...(rule.docsUrl === undefined ? {} : { docsUrl: rule.docsUrl }),
     family: rule.family,
     id: rule.id,
     message: rule.message,
-    path,
+    path: target.path,
     ruleset: env.ruleset,
     severity: rule.severity,
     source: 'rule',
-    xpath: refinement.at === undefined ? contextXPath : toXPath(path, env.kind),
+    xpath: target.xpath,
   });
 }
 
