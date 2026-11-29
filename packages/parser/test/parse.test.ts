@@ -274,6 +274,15 @@ describe('unknown elements', () => {
     expect(ids(parse(doc(reference('130'))).diagnostics)).toEqual(['UBL-CR-673']);
     expect(only(parse(doc(reference('130'))).diagnostics, 'UBL-CR-673').severity).toBe('fatal');
     expect(ids(parse(doc(reference('916'))).diagnostics)).toEqual([]);
+    expect(
+      ids(
+        parse(
+          doc(
+            '<cac:AdditionalDocumentReference><cbc:ID>1</cbc:ID><x:DocumentTypeCode xmlns:x="urn:x">130</x:DocumentTypeCode><cbc:DocumentDescription>d</cbc:DocumentDescription></cac:AdditionalDocumentReference>',
+          ),
+        ).diagnostics,
+      ),
+    ).toEqual(['EINV-XML-UNKNOWN-ELEMENT']);
   });
 });
 
@@ -356,12 +365,26 @@ describe('cardinality', () => {
 
   it('picks the rule that matches the charge indicator of the parent', () => {
     const allowance = (indicator: string): string =>
-      `<cac:AllowanceCharge><cbc:ChargeIndicator>${indicator}</cbc:ChargeIndicator>` +
+      `<cac:AllowanceCharge>${indicator}` +
       '<cbc:AllowanceChargeReason>a</cbc:AllowanceChargeReason>' +
       '<cbc:AllowanceChargeReason>b</cbc:AllowanceChargeReason></cac:AllowanceCharge>';
 
-    expect(ids(parse(doc(allowance('false'))).diagnostics)).toEqual(['UBL-SR-30']);
-    expect(ids(parse(doc(allowance('true'))).diagnostics)).toEqual(['UBL-SR-31']);
+    const indicator = (value: string): string =>
+      `<cbc:ChargeIndicator>${value}</cbc:ChargeIndicator>`;
+
+    expect(ids(parse(doc(allowance(indicator('false')))).diagnostics)).toEqual(['UBL-SR-30']);
+    expect(ids(parse(doc(allowance(indicator('true')))).diagnostics)).toEqual(['UBL-SR-31']);
+    expect(
+      ids(
+        parse(
+          doc(
+            allowance(
+              `<x:ChargeIndicator xmlns:x="urn:x">false</x:ChargeIndicator>${indicator('true')}`,
+            ),
+          ),
+        ).diagnostics,
+      ),
+    ).toEqual(['EINV-XML-UNKNOWN-ELEMENT', 'UBL-SR-31']);
   });
 
   it('names the rules the Schematron writes as an exact count', () => {
@@ -693,6 +716,9 @@ describe('inside a dropped element', () => {
     expect(digits(line('<cbc:ExtraAmount>1.234</cbc:ExtraAmount>'))).toEqual([
       '/ubl:Invoice/cac:InvoiceLine[1]/cac:Price/cbc:ExtraAmount',
     ]);
+    expect(
+      digits(line('<cbc:ExtraAmount>1.234</cbc:ExtraAmount><x:AllowanceCharge xmlns:x="urn:x"/>')),
+    ).toEqual(['/ubl:Invoice/cac:InvoiceLine[1]/cac:Price/cbc:ExtraAmount']);
     // The same, for a cac:Price the parser dropped itself.
     expect(
       digits(doc(`<cac:Signature><cac:Price>${allowance('1.234')}</cac:Price></cac:Signature>`)),
@@ -700,6 +726,13 @@ describe('inside a dropped element', () => {
     expect(
       digits(
         doc('<cac:Signature><cac:Price><cbc:Amount>1.234</cbc:Amount></cac:Price></cac:Signature>'),
+      ),
+    ).toEqual(['/ubl:Invoice/cac:Signature/cac:Price/cbc:Amount']);
+    expect(
+      digits(
+        doc(
+          '<cac:Signature><cac:Price><cbc:Amount>1.234</cbc:Amount><x:AllowanceCharge xmlns:x="urn:x"/></cac:Price></cac:Signature>',
+        ),
       ),
     ).toEqual(['/ubl:Invoice/cac:Signature/cac:Price/cbc:Amount']);
   });
