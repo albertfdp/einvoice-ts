@@ -136,9 +136,9 @@ ubl.accountingSupplierParty?.party?.postalAddress?.buildingNumber; // '11'
 
 A property is a list exactly where UBL 2.1 lets the element repeat. Amounts, quantities, measures,
 identifiers, codes and binary objects are `{ value, ...attributes }`, and every other element is
-its text. On an element the Peppol model holds, only the attributes the Peppol syntax declares are
-kept, so OIOUBL's `schemeID="DK:SE"` on the seller's VAT number is reported by `parse()` and not
-kept. The `Ubl*` types are generated from the OASIS UBL 2.1 schemas, one per complex type
+its text. The attributes include those the Peppol syntax does not declare on an element the model
+holds: `parse()` reports them and keeps them in `droppedAttributes`, so OIOUBL's
+`schemeID="DK:SE"` on the seller's VAT number is in the view. The `Ubl*` types are generated from the OASIS UBL 2.1 schemas, one per complex type
 (`AddressType` is `UblAddress`). The view judges nothing: `ok` is still the Peppol verdict. See
 [OIOUBL and other UBL documents](../../docs/recipes/oioubl.md).
 

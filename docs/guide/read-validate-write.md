@@ -22,9 +22,10 @@ library's `EINV-XML-*` codes. `ok` is `false` when one of them is fatal.
 `dropped` lists the elements the model has no place for, each with its content: an element the
 Peppol subset forbids, one UBL does not define there, or an occurrence past the model's cap. Pass
 it to `validate()` with `diagnostics`, as below, so that the rules check that content too, as the
-official validator does.
-To read what a document states beyond the Peppol model, such as an OIOUBL invoice's due date, see
-[OIOUBL and other UBL documents](/recipes/oioubl).
+official validator does. `droppedAttributes` lists the attributes the Peppol subset does not
+declare on an element the model holds, such as OIOUBL's `schemeID="DK:SE"` on a VAT number; the
+validator does not read it. To read what a document states beyond the Peppol model, such as an
+OIOUBL invoice's due date, see [OIOUBL and other UBL documents](/recipes/oioubl).
 
 Three errors are thrown instead, because they are about the call rather than the document:
 

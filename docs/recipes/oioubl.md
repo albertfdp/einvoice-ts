@@ -19,27 +19,25 @@ Pass what `parse()` returned to `readUbl()`:
 
 <<< @/snippets/oioubl/oioubl.ts#read
 
-`readUbl()` puts each element that `parse()` dropped back on the element it belongs to. The view
-follows the UBL 2.1 schemas, not the Peppol subset:
+`readUbl()` puts each element that `parse()` dropped back on the element it belongs to, and each
+attribute it did not keep back on its element. The view follows the UBL 2.1 schemas, not the Peppol
+subset:
 
 - A property is the element's local name in lower camel case, as in the model.
 - A property is a list exactly where UBL 2.1 lets the element repeat. `paymentTerms` is a list, and
   the second payment terms follow the first.
-- An amount, quantity, measure, identifier, code or binary object is `{ value, ...attributes }`.
-  Every other element is its text, as written.
+- An amount, quantity, measure, identifier, code or binary object is `{ value, ...attributes }`,
+  with every attribute UBL 2.1 gives it that the document states. Every other element is its text,
+  as written.
 - An element that UBL 2.1 does not define where it stands is not in the view. It stays in
   `dropped`. So does `ext:UBLExtensions`, because what an extension states follows the
   extension's own schema, which the view cannot type.
 
-The attributes have one exception. On an element the Peppol model holds, only the attributes the
-Peppol syntax declares are kept. `parse()` reports the others and does not keep them, so the view
-does not have them either. OIOUBL writes the seller's VAT number with `schemeID="DK:SE"`, which the
-Peppol syntax does not declare on `cac:PartyTaxScheme/cbc:CompanyID`:
+An element the Peppol model holds reads the same way. OIOUBL writes the seller's VAT number with
+`schemeID="DK:SE"`, which the Peppol syntax does not declare on `cac:PartyTaxScheme/cbc:CompanyID`.
+`parse()` reports it and keeps it in `droppedAttributes`, and the view has it:
 
 <<< @/snippets/oioubl/oioubl.ts#attributes
-
-An element that `parse()` dropped keeps every attribute UBL 2.1 gives it. So in one list, the
-occurrence the model holds can lack an attribute that a later occurrence keeps.
 
 The `Ubl*` types are generated from the UBL 2.1 schemas, one interface per complex type, named as
 the schemas name it: `AddressType` is `UblAddress`. After `parse()`, the view is a `UblInvoice` or

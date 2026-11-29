@@ -57,10 +57,9 @@ import { toXPath } from 'einvoice-ts/schema';
 import { readUbl } from 'einvoice-ts/ubl';
 ```
 
-`readUbl(parse(xml))` reads a document as UBL 2.1, the elements the Peppol model drops included,
-so that a Danish OIOUBL 2.0x invoice can be read whole. On an element the Peppol model holds, only
-the attributes the Peppol syntax declares are kept, so OIOUBL's `schemeID="DK:SE"` on the seller's
-VAT number is reported by `parse()` and not kept. See
+`readUbl(parse(xml))` reads a document as UBL 2.1, the elements and attributes the Peppol model
+drops included, so that a Danish OIOUBL 2.0x invoice can be read whole, down to the
+`schemeID="DK:SE"` on the seller's VAT number. See
 [OIOUBL and other UBL documents](../../docs/recipes/oioubl.md).
 
 ## License
