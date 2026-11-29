@@ -32,13 +32,15 @@ describe('guide snippets say what the libraries do', () => {
     );
   });
 
-  it('concepts: the compositions the customization ids resolve to, and the two profile ids', () => {
+  it('concepts: the compositions the customization ids resolve to, and the four profile ids', () => {
     expect(resolution.peppol).toEqual(['en16931', 'peppol']);
     expect(resolution.suffixed).toEqual(['en16931', 'peppol']);
     expect(resolution.plain).toEqual(['en16931']);
     expect(resolution.profiles).toEqual([
       'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0',
       'urn:peppol:bis:billing_with_response',
+      'urn:peppol:france:billing:non-regulated',
+      'urn:peppol:france:billing:regulated',
     ]);
   });
 
@@ -113,7 +115,7 @@ describe('recipe snippets say what the libraries do', () => {
     expect(issues.where).toEqual(['EINV-XML-UNKNOWN-ELEMENT line 9']);
     expect(issues.lexical).toEqual(['EINV-XSD-LEXICAL line 80']);
     expect(issues.summary).toBe(
-      'Validation against en16931+peppol@1.3.15+3.0.21 failed with 1 fatal issue(s): PEPPOL-EN16931-R003.',
+      'Validation against en16931+peppol@1.3.16+3.0.22 failed with 1 fatal issue(s): PEPPOL-EN16931-R003.',
     );
   });
 

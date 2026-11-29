@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/einvoice-ts)](https://www.npmjs.com/package/einvoice-ts)
 [![CI](https://github.com/albertfdp/einvoice-ts/actions/workflows/ci.yml/badge.svg)](https://github.com/albertfdp/einvoice-ts/actions/workflows/ci.yml)
-![Peppol BIS Billing 3.0.21](https://img.shields.io/badge/Peppol_BIS_Billing-3.0.21-2f6fb3)
+![Peppol BIS Billing 3.0.22](https://img.shields.io/badge/Peppol_BIS_Billing-3.0.22-2f6fb3)
 ![License MIT](https://img.shields.io/badge/license-MIT-555)
 
 Build, read and validate Peppol e-invoices in TypeScript.
@@ -115,7 +115,7 @@ The packages are pre-1.0. A minor release, such as 0.4 to 0.5, may change the AP
 validation stricter. A patch release only fixes bugs. All five packages are released together with
 the same version, and the [changelog](packages/einvoice/CHANGELOG.md) lists every release.
 
-This release implements Peppol BIS Billing 3.0.21 and CIUS-ES-FACE 1.0.0. The national rule packs of
+This release implements Peppol BIS Billing 3.0.22 and CIUS-ES-FACE 1.0.0. The national rule packs of
 the Peppol release other than the Danish one are not implemented yet. See
 [Specification versions](https://albertfdp.github.io/einvoice-ts/reference/spec-versions) and the
 [open issues](https://github.com/albertfdp/einvoice-ts/issues).

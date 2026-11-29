@@ -22,7 +22,7 @@ describe('officialCorpus', () => {
     expect(count('example')).toBe(10);
     expect(count('national-example')).toBe(3);
     expect(count('cen-testfile')).toBe(29);
-    expect(count('testset')).toBe(1795);
+    expect(count('testset')).toBe(1805);
     expect(new Set(corpus.documents.map((document) => document.name)).size).toBe(
       corpus.documents.length,
     );

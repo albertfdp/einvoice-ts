@@ -1,4 +1,4 @@
-<!-- AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@f90a3914dde62b7ccb680e6442261fb5db79a8e5 (3.0.21) by scripts/codegen/generate-docs.ts — do not edit. -->
+<!-- AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@38d693d71d28d813781323a6ca97324edcc4d239 (3.0.22) by scripts/codegen/generate-docs.ts — do not edit. -->
 <!-- Source: structure/codelist/UNCL1153.xml. -->
 <!-- Licence: code lists of Peppol BIS Billing 3.0 (OpenPeppol AISBL); see NOTICE. -->
 
@@ -632,6 +632,7 @@ narrows a string to it and `invoicedObjectSchemeCodeList` is the list as data. `
 | `AXQ` | Product specification reference number |
 | `AXR` | Payroll deduction advice reference |
 | `AXS` | TRACES party identification |
+| `AXU` | Block Stowage Reference |
 | `BA` | Beginning meter reading actual |
 | `BC` | Buyer's contract number |
 | `BD` | Bid number |
@@ -835,6 +836,5 @@ narrows a string to it and `invoicedObjectSchemeCodeList` is the list as data. `
 | `XC` | Cargo control number |
 | `XP` | Previous cargo control number |
 | `ZZZ` | Mutually defined reference number |
-| `AXU` | Block Stowage Reference |
 
 :::

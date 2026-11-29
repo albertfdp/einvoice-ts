@@ -1,5 +1,5 @@
-// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@f90a3914dde62b7ccb680e6442261fb5db79a8e5 (3.0.21) by scripts/codegen/generate-structural.ts — do not edit.
-// Source: rules/sch/CEN-EN16931-UBL.sch (Schematron version 1.3.15).
+// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@38d693d71d28d813781323a6ca97324edcc4d239 (3.0.22) by scripts/codegen/generate-structural.ts — do not edit.
+// Source: rules/sch/CEN-EN16931-UBL.sch (Schematron version 1.3.16).
 // Licence: rule text from CEN-EN16931-UBL.sch (CEN/TC 434, EUPL-1.2) and PEPPOL-EN16931-UBL.sch (OpenPeppol AISBL); see NOTICE.
 
 import type { Severity } from '@einvoice-ts/core';
@@ -2845,7 +2845,7 @@ export const UBL_CR_ATTRIBUTE_TABLE: readonly UblCrAttributeRule[] = [
     attribute: 'schemeID',
     anywhere: true,
     id: 'UBL-CR-674',
-    segments: ['cbc:PrimaryAccountNumber'],
+    segments: ['cbc:PrimaryAccountNumberID'],
   },
   {
     attribute: 'schemeID',
@@ -2880,7 +2880,7 @@ export const UBL_CR_ATTRIBUTE_TABLE: readonly UblCrAttributeRule[] = [
 ];
 
 /**
- * The 54 cardinality caps of the EN 16931 UBL subset, one row per
+ * The 55 cardinality caps of the EN 16931 UBL subset, one row per
  * context alternative. The parser counts each one per element the context selects, and reports
  * it once for that element.
  *
@@ -3056,7 +3056,7 @@ export const UBL_SR_TABLE: readonly UblSrRule[] = [
   },
   {
     anywhere: true,
-    childSegments: ['cac:Party', 'cac:PartyTaxScheme', 'cbc:CompanyID'],
+    childSegments: ['cac:PartyTaxScheme', 'cbc:CompanyID'],
     contextSegments: ['cac:TaxRepresentativeParty'],
     id: 'UBL-SR-23',
     max: 1,
@@ -3284,6 +3284,12 @@ export const UBL_SR_TABLE: readonly UblSrRule[] = [
     id: 'UBL-SR-55',
     max: 1,
   },
+  {
+    childSegments: ['cac:OriginatorDocumentReference', 'cbc:ID'],
+    contextSegments: [],
+    id: 'UBL-SR-56',
+    max: 1,
+  },
 ];
 
 /**
@@ -3321,7 +3327,7 @@ export const UBL_DT_ATTRIBUTE_TABLE: Readonly<Record<string, UblDtAttributeRule>
 };
 
 /**
- * What each of the 746 rules of the tables above says when it fires: the
+ * What each of the 747 rules of the tables above says when it fires: the
  * Schematron message and the severity it is flagged with, so a structural diagnostic is worded
  * by the specification without the parser depending on the validator. `UBL-DT-01` is worded
  * too: the parser reports it on the amounts inside an element it dropped.
@@ -6406,6 +6412,11 @@ export const UBL_RULE_TABLE: Readonly<Record<string, UblRuleInfo>> = {
   },
   'UBL-SR-55': {
     message: 'An Invoice shall contain maximum one Payment Mandate (BG-19).',
+    severity: 'fatal',
+  },
+  'UBL-SR-56': {
+    message:
+      'An Invoice shall contain maximum one Originator document reference identifier (BT-17).',
     severity: 'fatal',
   },
 };

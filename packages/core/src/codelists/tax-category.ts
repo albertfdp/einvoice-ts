@@ -1,4 +1,4 @@
-// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@f90a3914dde62b7ccb680e6442261fb5db79a8e5 (3.0.21) by scripts/codegen/generate-codelists.ts — do not edit.
+// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@38d693d71d28d813781323a6ca97324edcc4d239 (3.0.22) by scripts/codegen/generate-codelists.ts — do not edit.
 // Licence: code lists of Peppol BIS Billing 3.0 (OpenPeppol AISBL); see NOTICE.
 
 import type { CodeList } from './code-list';
@@ -15,7 +15,7 @@ import type { CodeList } from './code-list';
  * ```
  * @see https://docs.peppol.eu/poacc/billing/3.0/codelist/UNCL5305/
  */
-export const TAX_CATEGORY_CODES = ['AE', 'E', 'S', 'Z', 'G', 'O', 'K', 'L', 'M', 'B'] as const;
+export const TAX_CATEGORY_CODES = ['AE', 'B', 'E', 'G', 'K', 'L', 'M', 'O', 'S', 'Z'] as const;
 
 /**
  * One of the 10 codes of the `UNCL5305` code list.

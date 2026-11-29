@@ -686,7 +686,7 @@ describe('Danish national rules (DK-R-*)', () => {
     }
   });
 
-  it('reports DK-R-003 and DK-R-017 as warnings, the others as fatal', () => {
+  it('reports every DK rule as fatal, DK-R-003 and DK-R-017 included since 3.0.22', () => {
     const result = validate(
       patch(
         withClassifications(invoice, [['TST', '1']]),
@@ -698,8 +698,11 @@ describe('Danish national rules (DK-R-*)', () => {
       { ruleset: PEPPOL_DK },
     );
 
+    expect(result.warnings.filter((issue) => issue.id.startsWith('DK-'))).toEqual([]);
     expect(
-      result.warnings.filter((issue) => issue.id.startsWith('DK-')).map((issue) => issue.id),
+      result.fatal
+        .filter((issue) => issue.id === 'DK-R-017' || issue.id === 'DK-R-003')
+        .map((issue) => issue.id),
     ).toEqual(['DK-R-017', 'DK-R-003']);
     expect(result.issues.find((issue) => issue.id === 'DK-R-003')).toMatchObject({
       contextPath: ['invoiceLine', 0],

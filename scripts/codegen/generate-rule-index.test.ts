@@ -328,18 +328,18 @@ describe('the pinned Schematron files', () => {
 
   it('counts the structural families the parser tables are built from', () => {
     expect(familyCount('UBL-CR')).toBe(678);
-    expect(familyCount('UBL-SR')).toBe(53);
+    expect(familyCount('UBL-SR')).toBe(54);
     expect(familyCount('UBL-DT')).toBe(24);
   });
 
-  it('splits the 1144 active rules into 404 for the validator and 740 for the parser', () => {
+  it('splits the 1144 active rules into 403 for the validator and 741 for the parser', () => {
     const active = ids.filter((id) => index[id]?.status === 'active');
     const structural = active.filter((id) => isStructuralTableRule(id));
 
     expect(active).toHaveLength(1144);
-    expect(structural).toHaveLength(740);
+    expect(structural).toHaveLength(741);
     expect(structural.filter((id) => id.startsWith('UBL-CR-'))).toHaveLength(678);
-    expect(structural.filter((id) => id.startsWith('UBL-SR-'))).toHaveLength(41);
+    expect(structural.filter((id) => id.startsWith('UBL-SR-'))).toHaveLength(42);
     expect(structural.filter((id) => id.startsWith('UBL-DT-'))).toHaveLength(21);
     expect(structural).not.toContain('UBL-SR-19');
     expect(structural).not.toContain('UBL-DT-01');

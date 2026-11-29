@@ -1,4 +1,4 @@
-// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@f90a3914dde62b7ccb680e6442261fb5db79a8e5 (3.0.21) by scripts/codegen/generate-model.ts — do not edit.
+// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@38d693d71d28d813781323a6ca97324edcc4d239 (3.0.22) by scripts/codegen/generate-model.ts — do not edit.
 // The credit note document and the interfaces only it uses.
 // Licence: business terms and descriptions of EN 16931-1 (© CEN) as reproduced in Peppol BIS Billing 3.0 (OpenPeppol AISBL); see NOTICE.
 

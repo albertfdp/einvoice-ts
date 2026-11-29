@@ -102,7 +102,7 @@ const lists: {
   },
   {
     codes: CURRENCY_CODES,
-    count: 179,
+    count: 178,
     guard: isCurrencyCode,
     id: 'ISO4217',
     list: currencyCodeList,
@@ -110,7 +110,7 @@ const lists: {
   },
   {
     codes: EAS_CODES,
-    count: 94,
+    count: 83,
     guard: isEasCode,
     id: 'eas',
     list: easCodeList,
@@ -118,7 +118,7 @@ const lists: {
   },
   {
     codes: ICD_CODES,
-    count: 240,
+    count: 243,
     guard: isIcdCode,
     id: 'ICD',
     list: icdCodeList,

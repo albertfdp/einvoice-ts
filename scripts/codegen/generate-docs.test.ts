@@ -220,9 +220,10 @@ describe('renderRulesIndexPage with the committed coverage data', () => {
     expect(row('DE-R-001')).toMatch(
       /\| not implemented yet \| \d+ \| not compared<br>postponed: the national pack is still to be implemented \(https:\/\/github\.com\/[\w-]+\/einvoice-ts\/issues\/1\) \|$/,
     );
-    expect(row('UBL-CR-674')).toMatch(
-      /\| 0 \| not compared<br>forbids \/\/cbc:PrimaryAccountNumber\/@schemeID, but UBL 2\.1 has no PrimaryAccountNumber element .* \|$/,
+    expect(row('PEPPOL-COMMON-R048')).toMatch(
+      /\| 0 \| not compared<br>disabled upstream: the assert .* is commented out in the pinned Peppol Schematron, .* \|$/,
     );
+    expect(row('UBL-CR-674')).toMatch(/\| agrees in [1-9]\d* documents? \|$/);
   });
 });
 

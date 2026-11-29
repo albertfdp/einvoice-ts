@@ -252,12 +252,12 @@ describe('the official test suites', () => {
     },
   );
 
-  it('covers 1795 fragments, all but one set holding invoices or credit notes', () => {
+  it('covers 1805 fragments, all but one set holding invoices or credit notes', () => {
     const counts = testSets.map(
       ([source, path]) => [path, fragmentsOf(readSpecFile(source, path)).length] as const,
     );
 
-    expect(counts.reduce((total, [, count]) => total + count, 0)).toBe(1795);
+    expect(counts.reduce((total, [, count]) => total + count, 0)).toBe(1805);
     // The only test set built on another UBL document type: it checks an organisation number on
     // a `ubl:Order`, which this library does not parse.
     expect(counts.filter(([, count]) => count === 0).map(([path]) => path)).toEqual([

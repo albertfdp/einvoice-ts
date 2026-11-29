@@ -1,4 +1,4 @@
-<!-- AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@f90a3914dde62b7ccb680e6442261fb5db79a8e5 (3.0.21) by scripts/codegen/generate-docs.ts — do not edit. -->
+<!-- AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@38d693d71d28d813781323a6ca97324edcc4d239 (3.0.22) by scripts/codegen/generate-docs.ts — do not edit. -->
 <!-- Source: structure/codelist/UNCL5305.xml. -->
 <!-- Licence: code lists of Peppol BIS Billing 3.0 (OpenPeppol AISBL); see NOTICE. -->
 
@@ -19,14 +19,14 @@ narrows a string to it and `taxCategoryCodeList` is the list as data. `@einvoice
 | Code | Name |
 | --- | --- |
 | `AE` | Vat Reverse Charge |
+| `B` | Transferred (VAT), In Italy |
 | `E` | Exempt from Tax |
-| `S` | Standard rate |
-| `Z` | Zero rated goods |
 | `G` | Free export item, VAT not charged |
-| `O` | Services outside scope of tax |
 | `K` | VAT exempt for EEA intra-community supply of goods and services |
 | `L` | Canary Islands general indirect tax |
 | `M` | Tax for production, services and importation in Ceuta and Melilla |
-| `B` | Transferred (VAT), In Italy |
+| `O` | Services outside scope of tax |
+| `S` | Standard rate |
+| `Z` | Zero rated goods |
 
 :::

@@ -11,11 +11,11 @@ pnpm spec:fetch    # download and verify everything spec.lock.json pins (a secon
 
 ## Provenance
 
-| Source (`spec/vendor/<source>`) | Upstream                                                                                        | Pinned                               | Licence / terms                                                                                       |
-| ------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `peppol-bis`                    | [`OpenPEPPOL/peppol-bis-invoice-3`](https://github.com/OpenPEPPOL/peppol-bis-invoice-3)         | release 3.0.21 (branch `2026-Q2-MR`) | OpenPEPPOL AISBL specification terms of use; its embedded `rules/sch/CEN-EN16931-UBL.sch` is EUPL-1.2 |
-| `en16931`                       | [`ConnectingEurope/eInvoicing-EN16931`](https://github.com/ConnectingEurope/eInvoicing-EN16931) | tag `validation-1.3.16`              | EUPL-1.2                                                                                              |
-| `ubl-2.1`                       | [OASIS UBL 2.1 schemas](https://docs.oasis-open.org/ubl/os-UBL-2.1/xsd/)                        | OASIS Standard `os-UBL-2.1`          | OASIS IPR Policy                                                                                      |
+| Source (`spec/vendor/<source>`) | Upstream                                                                                        | Pinned                        | Licence / terms                                                                                       |
+| ------------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `peppol-bis`                    | [`OpenPEPPOL/peppol-bis-invoice-3`](https://github.com/OpenPEPPOL/peppol-bis-invoice-3)         | release 3.0.22 (tag `3.0.22`) | OpenPEPPOL AISBL specification terms of use; its embedded `rules/sch/CEN-EN16931-UBL.sch` is EUPL-1.2 |
+| `en16931`                       | [`ConnectingEurope/eInvoicing-EN16931`](https://github.com/ConnectingEurope/eInvoicing-EN16931) | tag `validation-1.3.16`       | EUPL-1.2                                                                                              |
+| `ubl-2.1`                       | [OASIS UBL 2.1 schemas](https://docs.oasis-open.org/ubl/os-UBL-2.1/xsd/)                        | OASIS Standard `os-UBL-2.1`   | OASIS IPR Policy                                                                                      |
 
 The artefacts stay upstream's. What this repository publishes is the code generated **from** them
 (types, runtime schema, code lists, rules) plus the lock file. The generated files reproduce upstream

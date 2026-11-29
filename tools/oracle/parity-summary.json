@@ -1,6 +1,6 @@
 {
   "corpus": {
-    "documents": 1877,
+    "documents": 1887,
     "excluded": 4,
     "parts": {
       "cen-testfile": 29,
@@ -8,7 +8,7 @@
       "fixture": 14,
       "national-example": 3,
       "probe": 26,
-      "testset": 1795
+      "testset": 1805
     }
   },
   "knownDifferences": {
@@ -62,7 +62,7 @@
     },
     "national rules postponed to #1 (DE, GR, IT, NL)": {
       "category": "postponed-national",
-      "differences": 255
+      "differences": 258
     },
     "national rules postponed to #2 (IS, NO, SE)": {
       "category": "postponed-national",
@@ -90,29 +90,29 @@
     }
   },
   "rules": {
-    "BR-01": { "documents": 1667, "knownDifferences": [], "reports": 1667 },
-    "BR-02": { "documents": 1655, "knownDifferences": [], "reports": 1655 },
-    "BR-03": { "documents": 1657, "knownDifferences": [], "reports": 1657 },
-    "BR-04": { "documents": 1654, "knownDifferences": [], "reports": 1654 },
-    "BR-05": { "documents": 1630, "knownDifferences": [], "reports": 1630 },
+    "BR-01": { "documents": 1674, "knownDifferences": [], "reports": 1674 },
+    "BR-02": { "documents": 1662, "knownDifferences": [], "reports": 1662 },
+    "BR-03": { "documents": 1664, "knownDifferences": [], "reports": 1664 },
+    "BR-04": { "documents": 1659, "knownDifferences": [], "reports": 1659 },
+    "BR-05": { "documents": 1637, "knownDifferences": [], "reports": 1637 },
     "BR-06": {
-      "documents": 1643,
+      "documents": 1650,
       "knownDifferences": ["dropped-element"],
-      "reports": 1643
+      "reports": 1650
     },
-    "BR-07": { "documents": 1628, "knownDifferences": [], "reports": 1628 },
-    "BR-08": { "documents": 1451, "knownDifferences": [], "reports": 1451 },
+    "BR-07": { "documents": 1635, "knownDifferences": [], "reports": 1635 },
+    "BR-08": { "documents": 1456, "knownDifferences": [], "reports": 1456 },
     "BR-09": { "documents": 6, "knownDifferences": [], "reports": 6 },
-    "BR-10": { "documents": 1526, "knownDifferences": [], "reports": 1526 },
+    "BR-10": { "documents": 1531, "knownDifferences": [], "reports": 1531 },
     "BR-11": { "documents": 8, "knownDifferences": [], "reports": 8 },
     "BR-12": { "documents": 77, "knownDifferences": [], "reports": 77 },
     "BR-13": { "documents": 64, "knownDifferences": [], "reports": 64 },
     "BR-14": { "documents": 81, "knownDifferences": [], "reports": 81 },
     "BR-15": { "documents": 77, "knownDifferences": [], "reports": 77 },
     "BR-16": {
-      "documents": 1209,
+      "documents": 1216,
       "knownDifferences": ["dropped-element"],
-      "reports": 1209
+      "reports": 1216
     },
     "BR-17": { "documents": 6, "knownDifferences": [], "reports": 6 },
     "BR-18": { "documents": 117, "knownDifferences": [], "reports": 117 },
@@ -294,14 +294,13 @@
     "BR-CO-15": { "documents": 32, "knownDifferences": [], "reports": 32 },
     "BR-CO-16": { "documents": 104, "knownDifferences": [], "reports": 104 },
     "BR-CO-17": { "documents": 296, "knownDifferences": [], "reports": 318 },
-    "BR-CO-18": { "documents": 1314, "knownDifferences": [], "reports": 1314 },
+    "BR-CO-18": { "documents": 1321, "knownDifferences": [], "reports": 1321 },
     "BR-CO-19": { "documents": 3, "knownDifferences": [], "reports": 3 },
     "BR-CO-20": { "documents": 1, "knownDifferences": [], "reports": 1 },
     "BR-CO-21": { "documents": 187, "knownDifferences": [], "reports": 196 },
     "BR-CO-22": { "documents": 204, "knownDifferences": [], "reports": 225 },
     "BR-CO-23": { "documents": 19, "knownDifferences": [], "reports": 19 },
     "BR-CO-24": { "documents": 16, "knownDifferences": [], "reports": 23 },
-    "BR-CO-25": { "documents": 30, "knownDifferences": [], "reports": 30 },
     "BR-CO-26": { "documents": 273, "knownDifferences": [], "reports": 273 },
     "BR-DEC-09": { "documents": 1, "knownDifferences": [], "reports": 1 },
     "BR-DEC-10": { "documents": 1, "knownDifferences": [], "reports": 1 },
@@ -385,14 +384,14 @@
     "BR-Z-09": { "documents": 21, "knownDifferences": [], "reports": 22 },
     "BR-Z-10": { "documents": 3, "knownDifferences": [], "reports": 3 },
     "DE-R-001": {
-      "documents": 3,
+      "documents": 4,
       "knownDifferences": ["postponed-national"],
-      "reports": 3
+      "reports": 4
     },
     "DE-R-002": {
-      "documents": 3,
+      "documents": 4,
       "knownDifferences": ["postponed-national"],
-      "reports": 3
+      "reports": 4
     },
     "DE-R-003": {
       "documents": 1,
@@ -445,9 +444,9 @@
       "reports": 3
     },
     "DE-R-015": {
-      "documents": 3,
+      "documents": 4,
       "knownDifferences": ["postponed-national"],
-      "reports": 3
+      "reports": 4
     },
     "DE-R-016": {
       "documents": 1,
@@ -833,9 +832,9 @@
       "reports": 4
     },
     "PEPPOL-EN16931-CL008": {
-      "documents": 43,
+      "documents": 53,
       "knownDifferences": ["dropped-element"],
-      "reports": 80
+      "reports": 92
     },
     "PEPPOL-EN16931-F001": {
       "documents": 1,
@@ -843,9 +842,9 @@
       "reports": 6
     },
     "PEPPOL-EN16931-P0100": {
-      "documents": 2,
+      "documents": 4,
       "knownDifferences": [],
-      "reports": 2
+      "reports": 4
     },
     "PEPPOL-EN16931-P0101": {
       "documents": 2,
@@ -893,9 +892,9 @@
       "reports": 2
     },
     "PEPPOL-EN16931-P0112": {
-      "documents": 1,
+      "documents": 4,
       "knownDifferences": [],
-      "reports": 1
+      "reports": 4
     },
     "PEPPOL-EN16931-R001": {
       "documents": 524,
@@ -908,14 +907,14 @@
       "reports": 4
     },
     "PEPPOL-EN16931-R003": {
-      "documents": 542,
+      "documents": 549,
       "knownDifferences": [],
-      "reports": 542
+      "reports": 549
     },
     "PEPPOL-EN16931-R004": {
-      "documents": 546,
+      "documents": 553,
       "knownDifferences": [],
-      "reports": 546
+      "reports": 553
     },
     "PEPPOL-EN16931-R005": {
       "documents": 7,
@@ -978,9 +977,9 @@
       "reports": 196
     },
     "PEPPOL-EN16931-R053": {
-      "documents": 508,
+      "documents": 515,
       "knownDifferences": [],
-      "reports": 508
+      "reports": 515
     },
     "PEPPOL-EN16931-R054": {
       "documents": 8,
@@ -1193,10 +1192,10 @@
     "UBL-SR-53": { "documents": 69, "knownDifferences": [], "reports": 72 }
   },
   "verdicts": {
-    "bothAccept": 72,
-    "bothReject": 1790,
+    "bothAccept": 74,
+    "bothReject": 1798,
     "libraryAcceptsOfficialRejects": 14,
     "libraryRejectsOfficialAccepts": 1,
-    "rejectedOnlyByXsd": 2
+    "rejectedOnlyByXsd": 1
   }
 }

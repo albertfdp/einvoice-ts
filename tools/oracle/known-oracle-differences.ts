@@ -687,12 +687,6 @@ export const COMPARISON_POLICIES: readonly ComparisonPolicy[] = [
   {
     link: `${SOURCE}/tools/oracle/README.md`,
     reason:
-      'UBL-CR-674 and UBL-SR-23 name paths UBL 2.1 does not define (UNREACHABLE_UPSTREAM in packages/validator/test/intentional-differences.ts). The probes put those non-UBL elements in a document anyway, and the parser and the Schematron agree on them.',
-    title: 'UBL-CR-674 and UBL-SR-23 are unreachable on schema-valid documents',
-  },
-  {
-    link: `${SOURCE}/tools/oracle/README.md`,
-    reason:
       'The official verdict validates against the pinned UBL 2.1 XSDs with xmllint, independently of the library, then applies the Schematron. A document the XSD rejects is a verdict difference only when the library accepts it, or when the library rejects an XSD-valid document the Schematron accepts through its structural checks alone; either is recorded as an `(xsd)` difference that must be explained.',
     title: 'the XSD step is run for real, and compared only through the verdict',
   },

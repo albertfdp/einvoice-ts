@@ -6,7 +6,7 @@ Peppol BIS Billing 3.0, the Danish national rules and CIUS-ES-FACE 1.0.0), compo
 validating invoices and credit notes. Depends only on
 `@einvoice-ts/core`; validating an in-memory model never pulls in an XML parser.
 
-Every active rule of the EN 16931 and Peppol BIS Billing 3.0.21 Schematron files is implemented,
+Every active rule of the EN 16931 and Peppol BIS Billing 3.0.22 Schematron files is implemented,
 here or in the parser's structural tables, and so are the Danish national rules. The German, Greek,
 Icelandic, Italian, Dutch, Norwegian and Swedish national rules of the release are not implemented
 yet; `test/coverage-gate.test.ts` reports them. CIUS-ES-FACE 1.0.0, the CIUS for invoices sent to
@@ -71,10 +71,10 @@ after the constant that needs it (`[peppolRuleset, en16931Ruleset]`), throws a `
 | `esFaceRuleset`        | `es-face`         | `en16931Ruleset` | `ES-FACE-R*`: type codes, attachments, DIR3 units in BT-10, FacturaE lengths and decimals |
 | `esFaceLenientRuleset` | `es-face-lenient` | `esFaceRuleset`  | disables `ES-FACE-R007`, the closing `\|` of the last DIR3 unit                           |
 
-All carry `spec: { cen: '1.3.15', cenTests: '1.3.16', peppol: '3.0.21', release: '2026-05' }`
+All carry `spec: { cen: '1.3.16', cenTests: '1.3.16', peppol: '3.0.22', release: '2026-10' }`
 (`esFaceRuleset` adds `ciusEsFace: '1.0.0'`):
-the rules come from the EN 16931 Schematron embedded in the pinned Peppol 3.0.21 release (which
-declares itself 1.3.15 and is what Peppol validators run); the CEN repository tag
+the rules come from the EN 16931 Schematron embedded in the pinned Peppol 3.0.22 release (which
+declares itself 1.3.16 and is what Peppol validators run); the CEN repository tag
 `validation-1.3.16` supplies the unit-test corpus only. The table-driven `UBL-CR`/`UBL-SR`/`UBL-DT`
 rules are reported by `@einvoice-ts/parser` from its structural tables, not by this package.
 

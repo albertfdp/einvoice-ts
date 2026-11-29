@@ -1,5 +1,5 @@
-// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@f90a3914dde62b7ccb680e6442261fb5db79a8e5 (3.0.21) by scripts/codegen/generate-codelist-sets.ts — do not edit.
-// Source: rules/sch/CEN-EN16931-UBL.sch (Schematron version 1.3.15), rules/sch/PEPPOL-EN16931-UBL.sch.
+// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@38d693d71d28d813781323a6ca97324edcc4d239 (3.0.22) by scripts/codegen/generate-codelist-sets.ts — do not edit.
+// Source: rules/sch/CEN-EN16931-UBL.sch (Schematron version 1.3.16), rules/sch/PEPPOL-EN16931-UBL.sch.
 // Licence: rule text from CEN-EN16931-UBL.sch (CEN/TC 434, EUPL-1.2) and PEPPOL-EN16931-UBL.sch (OpenPeppol AISBL); see NOTICE.
 
 /**
@@ -44,17 +44,19 @@ export type SpecCodeListId =
   | 'NL-R-008'
   | 'PEPPOL-EN16931-P0100'
   | 'PEPPOL-EN16931-P0101'
+  | 'PEPPOL-EN16931-P0112'
   | 'UNCL2005'
   | 'UNCL5189'
   | 'UNCL5305'
   | 'UNCL7161'
   | 'eaid'
   | 'greekDocumentType'
+  | 'profile'
   | 'supportedInvAndCNTypeCodes'
   | 'supportedVATCodes';
 
 /**
- * The 44 code lists (7183 codes) the pinned Schematron files check
+ * The 46 code lists (7189 codes) the pinned Schematron files check
  * against, exactly as they are written there.
  *
  * They are not the same lists as `@einvoice-ts/core/codelists`, which come from the published
@@ -104,8 +106,6 @@ export const SPEC_CODE_LISTS: Readonly<Record<SpecCodeListId, ReadonlySet<string
     '473',
     '500',
     '501',
-    '502',
-    '503',
     '527',
     '553',
     '575',
@@ -131,6 +131,8 @@ export const SPEC_CODE_LISTS: Readonly<Record<SpecCodeListId, ReadonlySet<string
     '396',
     '420',
     '458',
+    '502',
+    '503',
     '532',
   ]),
   'BR-CL-03': new Set([
@@ -138,7 +140,6 @@ export const SPEC_CODE_LISTS: Readonly<Record<SpecCodeListId, ReadonlySet<string
     'AFN',
     'ALL',
     'AMD',
-    'ANG',
     'AOA',
     'ARS',
     'AUD',
@@ -147,7 +148,6 @@ export const SPEC_CODE_LISTS: Readonly<Record<SpecCodeListId, ReadonlySet<string
     'BAM',
     'BBD',
     'BDT',
-    'BGN',
     'BHD',
     'BIF',
     'BMD',
@@ -300,6 +300,7 @@ export const SPEC_CODE_LISTS: Readonly<Record<SpecCodeListId, ReadonlySet<string
     'XBC',
     'XBD',
     'XCD',
+    'XCG',
     'XDR',
     'XOF',
     'XPD',
@@ -319,7 +320,6 @@ export const SPEC_CODE_LISTS: Readonly<Record<SpecCodeListId, ReadonlySet<string
     'AFN',
     'ALL',
     'AMD',
-    'ANG',
     'AOA',
     'ARS',
     'AUD',
@@ -328,7 +328,6 @@ export const SPEC_CODE_LISTS: Readonly<Record<SpecCodeListId, ReadonlySet<string
     'BAM',
     'BBD',
     'BDT',
-    'BGN',
     'BHD',
     'BIF',
     'BMD',
@@ -481,6 +480,7 @@ export const SPEC_CODE_LISTS: Readonly<Record<SpecCodeListId, ReadonlySet<string
     'XBC',
     'XBD',
     'XCD',
+    'XCG',
     'XDR',
     'XOF',
     'XPD',
@@ -500,7 +500,6 @@ export const SPEC_CODE_LISTS: Readonly<Record<SpecCodeListId, ReadonlySet<string
     'AFN',
     'ALL',
     'AMD',
-    'ANG',
     'AOA',
     'ARS',
     'AUD',
@@ -509,7 +508,6 @@ export const SPEC_CODE_LISTS: Readonly<Record<SpecCodeListId, ReadonlySet<string
     'BAM',
     'BBD',
     'BDT',
-    'BGN',
     'BHD',
     'BIF',
     'BMD',
@@ -662,6 +660,7 @@ export const SPEC_CODE_LISTS: Readonly<Record<SpecCodeListId, ReadonlySet<string
     'XBC',
     'XBD',
     'XCD',
+    'XCG',
     'XDR',
     'XOF',
     'XPD',
@@ -2123,6 +2122,9 @@ export const SPEC_CODE_LISTS: Readonly<Record<SpecCodeListId, ReadonlySet<string
     '0243',
     '0244',
     '0245',
+    '0246',
+    '0247',
+    '0248',
   ]),
   'BR-CL-11': new Set([
     '0002',
@@ -2365,6 +2367,9 @@ export const SPEC_CODE_LISTS: Readonly<Record<SpecCodeListId, ReadonlySet<string
     '0243',
     '0244',
     '0245',
+    '0246',
+    '0247',
+    '0248',
   ]),
   'BR-CL-13': new Set([
     'AA',
@@ -3589,6 +3594,9 @@ export const SPEC_CODE_LISTS: Readonly<Record<SpecCodeListId, ReadonlySet<string
     '0243',
     '0244',
     '0245',
+    '0246',
+    '0247',
+    '0248',
   ]),
   'BR-CL-22': new Set([
     'VATEX-EU-79-C',
@@ -5907,7 +5915,10 @@ export const SPEC_CODE_LISTS: Readonly<Record<SpecCodeListId, ReadonlySet<string
     '0235',
     '0240',
     '0244',
+    '0242',
     '0245',
+    '0246',
+    '0248',
     '9910',
     '9913',
     '9914',
@@ -6196,6 +6207,9 @@ export const SPEC_CODE_LISTS: Readonly<Record<SpecCodeListId, ReadonlySet<string
     '0243',
     '0244',
     '0245',
+    '0246',
+    '0247',
+    '0248',
   ]),
   'BR-CO-09': new Set([
     '1A',
@@ -6714,7 +6728,6 @@ export const SPEC_CODE_LISTS: Readonly<Record<SpecCodeListId, ReadonlySet<string
     'AFN',
     'ALL',
     'AMD',
-    'ANG',
     'AOA',
     'ARS',
     'AUD',
@@ -6723,7 +6736,6 @@ export const SPEC_CODE_LISTS: Readonly<Record<SpecCodeListId, ReadonlySet<string
     'BAM',
     'BBD',
     'BDT',
-    'BGN',
     'BHD',
     'BIF',
     'BMD',
@@ -6841,7 +6853,7 @@ export const SPEC_CODE_LISTS: Readonly<Record<SpecCodeListId, ReadonlySet<string
     'SOS',
     'SRD',
     'SSP',
-    'STD',
+    'STN',
     'SVC',
     'SYP',
     'SZL',
@@ -6889,6 +6901,7 @@ export const SPEC_CODE_LISTS: Readonly<Record<SpecCodeListId, ReadonlySet<string
     'ZWG',
     'XXX',
     'CNH',
+    'XCG',
   ]),
   MIMECODE: new Set([
     'application/pdf',
@@ -6928,6 +6941,7 @@ export const SPEC_CODE_LISTS: Readonly<Record<SpecCodeListId, ReadonlySet<string
     '877',
   ]),
   'PEPPOL-EN16931-P0101': new Set(['381', '396', '81', '83', '532']),
+  'PEPPOL-EN16931-P0112': new Set(['326', '384', '389']),
   UNCL2005: new Set(['3', '35', '432']),
   UNCL5189: new Set([
     '41',
@@ -7135,7 +7149,6 @@ export const SPEC_CODE_LISTS: Readonly<Record<SpecCodeListId, ReadonlySet<string
     '0002',
     '0007',
     '0009',
-    '0037',
     '0060',
     '0088',
     '0096',
@@ -7145,34 +7158,36 @@ export const SPEC_CODE_LISTS: Readonly<Record<SpecCodeListId, ReadonlySet<string
     '0135',
     '0142',
     '0151',
-    '0177',
+    '0158',
     '0183',
     '0184',
     '0188',
     '0190',
     '0191',
     '0192',
-    '0193',
     '0195',
     '0196',
     '0198',
     '0199',
     '0200',
     '0201',
-    '0202',
     '0204',
     '0208',
     '0209',
     '0210',
     '0211',
-    '0212',
-    '0213',
-    '0215',
     '0216',
     '0218',
     '0221',
+    '0225',
     '0230',
     '0235',
+    '0240',
+    '0242',
+    '0244',
+    '0245',
+    '0246',
+    '0248',
     '9910',
     '9913',
     '9914',
@@ -7214,20 +7229,13 @@ export const SPEC_CODE_LISTS: Readonly<Record<SpecCodeListId, ReadonlySet<string
     '9953',
     '9957',
     '9959',
-    '0147',
-    '0154',
-    '0158',
-    '0170',
-    '0194',
-    '0203',
-    '0205',
-    '0217',
-    '0225',
-    '0240',
-    '0244',
-    '0245',
   ]),
   greekDocumentType: new Set(['1.1', '1.6', '2.1', '2.4', '5.1', '5.2']),
+  profile: new Set([
+    'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0',
+    'urn:peppol:france:billing:regulated',
+    'urn:peppol:france:billing:non-regulated',
+  ]),
   supportedInvAndCNTypeCodes: new Set(['326', '380', '384', '389', '381', '875', '876', '877']),
   supportedVATCodes: new Set(['S', 'Z', 'E', 'AE', 'K', 'G', 'L', 'M']),
 };
@@ -7253,4 +7261,7 @@ export const SPEC_CODE_LIST_RULES: Readonly<Record<string, readonly SpecCodeList
   'PEPPOL-EN16931-CL006': ['UNCL2005'],
   'PEPPOL-EN16931-CL007': ['ISO4217'],
   'PEPPOL-EN16931-CL008': ['eaid'],
+  'PEPPOL-EN16931-P0100': ['profile'],
+  'PEPPOL-EN16931-P0101': ['profile'],
+  'PEPPOL-EN16931-R007': ['profile'],
 };

@@ -1,4 +1,4 @@
-// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@f90a3914dde62b7ccb680e6442261fb5db79a8e5 (3.0.21) by scripts/codegen/generate-model.ts — do not edit.
+// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@38d693d71d28d813781323a6ca97324edcc4d239 (3.0.22) by scripts/codegen/generate-model.ts — do not edit.
 // Interfaces shared by the invoice and the credit note, and the datatype objects.
 // Licence: business terms and descriptions of EN 16931-1 (© CEN) as reproduced in Peppol BIS Billing 3.0 (OpenPeppol AISBL); see NOTICE.
 
@@ -1524,7 +1524,7 @@ export interface PaymentTerms {
    * either the Payment due date (BT-9) or the Payment terms (BT-20) shall be present.
    *
    * @cardinality 1..1
-   * @rules BR-CO-25, DE-R-018
+   * @rules DE-R-018
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-PaymentTerms/cbc-Note/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-PaymentTerms/cbc-Note/
    */
@@ -4233,7 +4233,7 @@ export interface PaymentTermsInput {
    * either the Payment due date (BT-9) or the Payment terms (BT-20) shall be present.
    *
    * @cardinality 1..1
-   * @rules BR-CO-25, DE-R-018
+   * @rules DE-R-018
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-PaymentTerms/cbc-Note/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-PaymentTerms/cbc-Note/
    */
@@ -7022,7 +7022,7 @@ export interface UncheckedPaymentTerms {
    * either the Payment due date (BT-9) or the Payment terms (BT-20) shall be present.
    *
    * @cardinality 1..1
-   * @rules BR-CO-25, DE-R-018
+   * @rules DE-R-018
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-PaymentTerms/cbc-Note/
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-PaymentTerms/cbc-Note/
    */

@@ -72,11 +72,6 @@ export const rules: readonly Rule[] = Object.freeze([
   }),
   rule('BR-B-02', {
     at: 'document',
-    // The assert's breakdown term for `S` reads `cac:TaxTotal/cac:TaxSubtotal/cbc:ID = 'S'`, a
-    // child a breakdown never has, so only allowances, charges and lines can carry the `S`.
-    test: (_document, ctx) =>
-      !carries(ctx.view, 'B') ||
-      (documentCategories(ctx.view, 'S', EXACT).length === 0 &&
-        lineCategories(ctx.view, 'S', EXACT).length === 0),
+    test: (_document, ctx) => !carries(ctx.view, 'B') || !carries(ctx.view, 'S'),
   }),
 ]);

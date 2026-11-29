@@ -29,7 +29,6 @@ describe('issueField', () => {
     ['PEPPOL-EN16931-R003', ['buyerReference'], 'buyerReference'],
     ['X', ['documentCurrencyCode'], 'currency'],
     ['X', ['orderReference', 'id'], 'orderReference'],
-    ['BR-CO-25', ['legalMonetaryTotal', 'payableAmount'], 'dueDate'],
     ['BR-S-02', [], 'seller.vatId'],
     ['BR-61', ['paymentMeans', 0, 'payeeFinancialAccount', 'id'], 'payment.iban'],
     ['X', ['paymentMeans', 0, 'payeeFinancialAccount', 'name'], 'payment.accountName'],

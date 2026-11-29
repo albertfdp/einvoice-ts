@@ -1,10 +1,10 @@
-// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@f90a3914dde62b7ccb680e6442261fb5db79a8e5 (3.0.21) by scripts/codegen/generate-codelists.ts — do not edit.
+// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@38d693d71d28d813781323a6ca97324edcc4d239 (3.0.22) by scripts/codegen/generate-codelists.ts — do not edit.
 // Licence: code lists of Peppol BIS Billing 3.0 (OpenPeppol AISBL); see NOTICE.
 
 import type { CodeList } from './code-list';
 
 /**
- * ISO 6523 ICD list: the 240 codes of the Peppol BIS Billing 3.0 code list `ICD`.
+ * ISO 6523 ICD list: the 243 codes of the Peppol BIS Billing 3.0 code list `ICD`.
  *
  * @example
  * ```ts
@@ -255,10 +255,13 @@ export const ICD_CODES = [
   '0243',
   '0244',
   '0245',
+  '0246',
+  '0247',
+  '0248',
 ] as const;
 
 /**
- * One of the 240 codes of the `ICD` code list.
+ * One of the 243 codes of the `ICD` code list.
  *
  * @example
  * ```ts
@@ -271,7 +274,7 @@ export type IcdCode = (typeof ICD_CODES)[number];
 const ICD_CODE_SET: ReadonlySet<string> = new Set(ICD_CODES);
 
 /**
- * Whether a string is one of the 240 `ICD` codes.
+ * Whether a string is one of the 243 `ICD` codes.
  *
  * @param value - The string to check.
  * @returns `true` when `value` is a code of the list, narrowing it to {@link IcdCode}.
@@ -291,7 +294,7 @@ export function isIcdCode(value: string): value is IcdCode {
  *
  * @example
  * ```ts
- * icdCodeList.codes.length; // 240
+ * icdCodeList.codes.length; // 243
  * ```
  * @see https://docs.peppol.eu/poacc/billing/3.0/codelist/ICD/
  */

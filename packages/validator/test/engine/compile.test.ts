@@ -107,8 +107,8 @@ describe('compileRulesets', () => {
     expect(compileRulesets(PEPPOL_DK).info).toEqual({
       id: 'en16931+peppol+dk',
       ids: ['en16931', 'peppol', 'dk'],
-      version: '1.3.15+3.0.21+3.0.21',
-      versions: ['1.3.15', '3.0.21', '3.0.21'],
+      version: '1.3.16+3.0.22+3.0.22',
+      versions: ['1.3.16', '3.0.22', '3.0.22'],
     });
     const built = defineRuleset({ id: 'built', version: '1.0.0+build.7' });
     expect(compileRulesets([base, built]).info).toMatchObject({

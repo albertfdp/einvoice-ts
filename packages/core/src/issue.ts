@@ -89,8 +89,8 @@ export interface IssueLocation {
  * const ruleset: RulesetInfo = {
  *   id: 'en16931+peppol',
  *   ids: ['en16931', 'peppol'],
- *   version: '1.3.15+3.0.21',
- *   versions: ['1.3.15', '3.0.21'],
+ *   version: '1.3.16+3.0.22',
+ *   versions: ['1.3.16', '3.0.22'],
  * };
  * ```
  */
@@ -99,7 +99,7 @@ export interface RulesetInfo {
   readonly id: string;
   /** Ids of the composed rulesets, in list order. */
   readonly ids: readonly string[];
-  /** The members' versions joined with `+`, in the order of `ids`, for example `1.3.15+3.0.21`. */
+  /** The members' versions joined with `+`, in the order of `ids`, for example `1.3.16+3.0.22`. */
   readonly version: string;
   /** Versions of the composed rulesets, parallel to `ids`. */
   readonly versions: readonly string[];

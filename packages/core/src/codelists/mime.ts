@@ -1,4 +1,4 @@
-// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@f90a3914dde62b7ccb680e6442261fb5db79a8e5 (3.0.21) by scripts/codegen/generate-codelists.ts — do not edit.
+// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@38d693d71d28d813781323a6ca97324edcc4d239 (3.0.22) by scripts/codegen/generate-codelists.ts — do not edit.
 // Licence: code lists of Peppol BIS Billing 3.0 (OpenPeppol AISBL); see NOTICE.
 
 import type { CodeList } from './code-list';
@@ -11,17 +11,17 @@ import type { CodeList } from './code-list';
  * ```ts
  * import { MIME_CODES } from '@einvoice-ts/core/codelists/mime';
  *
- * MIME_CODES.includes('text/csv'); // true
+ * MIME_CODES.includes('application/pdf'); // true
  * ```
  * @see https://docs.peppol.eu/poacc/billing/3.0/codelist/MimeCode/
  */
 export const MIME_CODES = [
-  'text/csv',
   'application/pdf',
-  'image/png',
-  'image/jpeg',
-  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   'application/vnd.oasis.opendocument.spreadsheet',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'image/jpeg',
+  'image/png',
+  'text/csv',
 ] as const;
 
 /**
@@ -29,7 +29,7 @@ export const MIME_CODES = [
  *
  * @example
  * ```ts
- * const code: MimeCode = 'text/csv';
+ * const code: MimeCode = 'application/pdf';
  * ```
  * @see https://docs.peppol.eu/poacc/billing/3.0/codelist/MimeCode/
  */
@@ -44,7 +44,7 @@ const MIME_CODE_SET: ReadonlySet<string> = new Set(MIME_CODES);
  * @returns `true` when `value` is a code of the list, narrowing it to {@link MimeCode}.
  * @example
  * ```ts
- * isMimeCode('text/csv'); // true
+ * isMimeCode('application/pdf'); // true
  * ```
  * @see https://docs.peppol.eu/poacc/billing/3.0/codelist/MimeCode/
  */

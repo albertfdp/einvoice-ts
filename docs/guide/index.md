@@ -53,7 +53,7 @@ documents you build. The validator never loads the XML parser. See [Installation
 
 ## Status
 
-The current release implements Peppol BIS Billing 3.0.21 with its EN 16931 rules, its Peppol rules and
+The current release implements Peppol BIS Billing 3.0.22 with its EN 16931 rules, its Peppol rules and
 the Danish national rules. It also implements CIUS-ES-FACE 1.0.0, for invoices sent to Spanish
 public administrations through FACe. The other national rule packs of the Peppol release are not
 implemented yet; see [Specification versions](/reference/spec-versions) and the

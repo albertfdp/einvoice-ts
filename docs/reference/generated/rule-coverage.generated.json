@@ -1,7 +1,7 @@
 {
   "oracle": {
     "corpus": {
-      "documents": 1877,
+      "documents": 1887,
       "excluded": 4,
       "parts": {
         "cen-testfile": 29,
@@ -9,7 +9,7 @@
         "fixture": 14,
         "national-example": 3,
         "probe": 26,
-        "testset": 1795
+        "testset": 1805
       }
     },
     "knownDifferences": {
@@ -63,7 +63,7 @@
       },
       "national rules postponed to #1 (DE, GR, IT, NL)": {
         "category": "postponed-national",
-        "differences": 255
+        "differences": 258
       },
       "national rules postponed to #2 (IS, NO, SE)": {
         "category": "postponed-national",
@@ -98,9 +98,9 @@
       "implementedBy": ["validator"],
       "officialTests": 4,
       "parity": {
-        "documents": 1667,
+        "documents": 1674,
         "knownDifferences": [],
-        "reports": 1667,
+        "reports": 1674,
         "status": "exercised"
       },
       "status": "implemented"
@@ -111,9 +111,9 @@
       "implementedBy": ["validator"],
       "officialTests": 4,
       "parity": {
-        "documents": 1655,
+        "documents": 1662,
         "knownDifferences": [],
-        "reports": 1655,
+        "reports": 1662,
         "status": "exercised"
       },
       "status": "implemented"
@@ -124,9 +124,9 @@
       "implementedBy": ["validator"],
       "officialTests": 4,
       "parity": {
-        "documents": 1657,
+        "documents": 1664,
         "knownDifferences": [],
-        "reports": 1657,
+        "reports": 1664,
         "status": "exercised"
       },
       "status": "implemented"
@@ -137,9 +137,9 @@
       "implementedBy": ["validator"],
       "officialTests": 4,
       "parity": {
-        "documents": 1654,
+        "documents": 1659,
         "knownDifferences": [],
-        "reports": 1654,
+        "reports": 1659,
         "status": "exercised"
       },
       "status": "implemented"
@@ -150,9 +150,9 @@
       "implementedBy": ["validator"],
       "officialTests": 4,
       "parity": {
-        "documents": 1630,
+        "documents": 1637,
         "knownDifferences": [],
-        "reports": 1630,
+        "reports": 1637,
         "status": "exercised"
       },
       "status": "implemented"
@@ -163,9 +163,9 @@
       "implementedBy": ["validator"],
       "officialTests": 10,
       "parity": {
-        "documents": 1643,
+        "documents": 1650,
         "knownDifferences": ["dropped-element"],
-        "reports": 1643,
+        "reports": 1650,
         "status": "exercised"
       },
       "status": "implemented"
@@ -176,9 +176,9 @@
       "implementedBy": ["validator"],
       "officialTests": 10,
       "parity": {
-        "documents": 1628,
+        "documents": 1635,
         "knownDifferences": [],
-        "reports": 1628,
+        "reports": 1635,
         "status": "exercised"
       },
       "status": "implemented"
@@ -189,9 +189,9 @@
       "implementedBy": ["validator"],
       "officialTests": 10,
       "parity": {
-        "documents": 1451,
+        "documents": 1456,
         "knownDifferences": [],
-        "reports": 1451,
+        "reports": 1456,
         "status": "exercised"
       },
       "status": "implemented"
@@ -215,9 +215,9 @@
       "implementedBy": ["validator"],
       "officialTests": 10,
       "parity": {
-        "documents": 1526,
+        "documents": 1531,
         "knownDifferences": [],
-        "reports": 1526,
+        "reports": 1531,
         "status": "exercised"
       },
       "status": "implemented"
@@ -293,9 +293,9 @@
       "implementedBy": ["validator"],
       "officialTests": 4,
       "parity": {
-        "documents": 1209,
+        "documents": 1216,
         "knownDifferences": ["dropped-element"],
-        "reports": 1209,
+        "reports": 1216,
         "status": "exercised"
       },
       "status": "implemented"
@@ -1762,9 +1762,9 @@
       "implementedBy": ["validator"],
       "officialTests": 3,
       "parity": {
-        "documents": 1314,
+        "documents": 1321,
         "knownDifferences": [],
-        "reports": 1314,
+        "reports": 1321,
         "status": "exercised"
       },
       "status": "implemented"
@@ -1843,19 +1843,6 @@
         "documents": 16,
         "knownDifferences": [],
         "reports": 23,
-        "status": "exercised"
-      },
-      "status": "implemented"
-    },
-    "BR-CO-25": {
-      "family": "BR-CO",
-      "files": ["packages/validator/src/rules/en16931/co.ts"],
-      "implementedBy": ["validator"],
-      "officialTests": 6,
-      "parity": {
-        "documents": 30,
-        "knownDifferences": [],
-        "reports": 30,
         "status": "exercised"
       },
       "status": "implemented"
@@ -3011,9 +2998,9 @@
       "note": "postponed: the national pack is still to be implemented (https://github.com/albertfdp/einvoice-ts/issues/1)",
       "officialTests": 2,
       "parity": {
-        "documents": 3,
+        "documents": 4,
         "knownDifferences": ["postponed-national"],
-        "reports": 3,
+        "reports": 4,
         "status": "postponed"
       },
       "status": "postponed"
@@ -3025,9 +3012,9 @@
       "note": "postponed: the national pack is still to be implemented (https://github.com/albertfdp/einvoice-ts/issues/1)",
       "officialTests": 2,
       "parity": {
-        "documents": 3,
+        "documents": 4,
         "knownDifferences": ["postponed-national"],
-        "reports": 3,
+        "reports": 4,
         "status": "postponed"
       },
       "status": "postponed"
@@ -3179,9 +3166,9 @@
       "note": "postponed: the national pack is still to be implemented (https://github.com/albertfdp/einvoice-ts/issues/1)",
       "officialTests": 2,
       "parity": {
-        "documents": 3,
+        "documents": 4,
         "knownDifferences": ["postponed-national"],
-        "reports": 3,
+        "reports": 4,
         "status": "postponed"
       },
       "status": "postponed"
@@ -4542,9 +4529,9 @@
       "implementedBy": ["validator"],
       "officialTests": 6,
       "parity": {
-        "documents": 43,
+        "documents": 53,
         "knownDifferences": ["dropped-element"],
-        "reports": 80,
+        "reports": 92,
         "status": "exercised"
       },
       "status": "implemented"
@@ -4568,9 +4555,9 @@
       "implementedBy": ["validator"],
       "officialTests": 6,
       "parity": {
-        "documents": 2,
+        "documents": 4,
         "knownDifferences": [],
-        "reports": 2,
+        "reports": 4,
         "status": "exercised"
       },
       "status": "implemented"
@@ -4696,11 +4683,11 @@
       "family": "PEPPOL-EN16931-P",
       "files": ["packages/validator/src/rules/peppol/p.ts"],
       "implementedBy": ["validator"],
-      "officialTests": 4,
+      "officialTests": 9,
       "parity": {
-        "documents": 1,
+        "documents": 4,
         "knownDifferences": [],
-        "reports": 1,
+        "reports": 4,
         "status": "exercised"
       },
       "status": "implemented"
@@ -4737,9 +4724,9 @@
       "implementedBy": ["validator"],
       "officialTests": 4,
       "parity": {
-        "documents": 542,
+        "documents": 549,
         "knownDifferences": [],
-        "reports": 542,
+        "reports": 549,
         "status": "exercised"
       },
       "status": "implemented"
@@ -4750,9 +4737,9 @@
       "implementedBy": ["validator"],
       "officialTests": 5,
       "parity": {
-        "documents": 546,
+        "documents": 553,
         "knownDifferences": [],
-        "reports": 546,
+        "reports": 553,
         "status": "exercised"
       },
       "status": "implemented"
@@ -4774,7 +4761,7 @@
       "family": "PEPPOL-EN16931-R",
       "files": ["packages/validator/src/rules/peppol/r-document.ts"],
       "implementedBy": ["validator"],
-      "officialTests": 2,
+      "officialTests": 7,
       "parity": {
         "documents": 528,
         "knownDifferences": [],
@@ -4919,9 +4906,9 @@
       "implementedBy": ["validator"],
       "officialTests": 3,
       "parity": {
-        "documents": 508,
+        "documents": 515,
         "knownDifferences": [],
-        "reports": 508,
+        "reports": 515,
         "status": "exercised"
       },
       "status": "implemented"
@@ -13952,13 +13939,12 @@
       "family": "UBL-CR",
       "files": ["packages/parser/src/generated/structural.generated.ts"],
       "implementedBy": ["parser"],
-      "note": "forbids //cbc:PrimaryAccountNumber/@schemeID, but UBL 2.1 has no PrimaryAccountNumber element (the card number is cbc:PrimaryAccountNumberID), so the assert never fires on a schema-valid document; the row is kept as written (SEGMENT_QUIRKS)",
       "officialTests": 0,
       "parity": {
         "documents": 1,
         "knownDifferences": [],
         "reports": 1,
-        "status": "unreachable"
+        "status": "exercised"
       },
       "status": "implemented"
     },
@@ -14686,13 +14672,12 @@
       "family": "UBL-SR",
       "files": ["packages/parser/src/generated/structural.generated.ts"],
       "implementedBy": ["parser"],
-      "note": "counts cac:TaxRepresentativeParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID, but UBL has no cac:Party under cac:TaxRepresentativeParty (it is a party itself), so the assert never fires on a schema-valid document",
       "officialTests": 0,
       "parity": {
         "documents": 1,
         "knownDifferences": [],
         "reports": 1,
-        "status": "unreachable"
+        "status": "exercised"
       },
       "status": "implemented"
     },
@@ -15085,7 +15070,20 @@
         "status": "not-exercised"
       },
       "status": "implemented"
+    },
+    "UBL-SR-56": {
+      "family": "UBL-SR",
+      "files": ["packages/parser/src/generated/structural.generated.ts"],
+      "implementedBy": ["parser"],
+      "officialTests": 0,
+      "parity": {
+        "documents": 0,
+        "knownDifferences": [],
+        "reports": 0,
+        "status": "not-exercised"
+      },
+      "status": "implemented"
     }
   },
-  "source": "OpenPEPPOL/peppol-bis-invoice-3@f90a3914dde62b7ccb680e6442261fb5db79a8e5 (3.0.21)"
+  "source": "OpenPEPPOL/peppol-bis-invoice-3@38d693d71d28d813781323a6ca97324edcc4d239 (3.0.22)"
 }

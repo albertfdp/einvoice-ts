@@ -151,7 +151,7 @@ describe('coverage gate', () => {
 
   it('counts what is implemented', () => {
     expect(active).toHaveLength(1144);
-    expect(parserIds).toHaveLength(740);
+    expect(parserIds).toHaveLength(741);
     expect(validatorIds).toContain('BR-01');
     expect(validatorIds).toContain('PEPPOL-EN16931-R001');
     expect(validatorIds).toContain('DK-R-002');
@@ -199,7 +199,7 @@ describe('coverage gate', () => {
     const uncovered = structural.filter((id) => !implemented.has(id));
     const twice = validatorIds.filter((id) => STRUCTURAL_ID.test(id) && parserIds.includes(id));
 
-    expect(structural).toHaveLength(755);
+    expect(structural).toHaveLength(756);
     expect(uncovered).toEqual([]);
     expect(twice).toEqual([]);
     expect(validatorIds.filter((id) => STRUCTURAL_ID.test(id)).sort()).toEqual(

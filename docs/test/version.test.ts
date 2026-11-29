@@ -1,7 +1,9 @@
 /**
  * The version the site says it documents: the nav's version menu, read from the packages it
- * describes, so a site deployed by `release.yml` names the release it was built from.
+ * describes, so a site deployed by `release.yml` names the release it was built from, and the
+ * specification versions page, read against the pinned artefacts.
  */
+import { SPEC } from '@einvoice-ts/validator';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
@@ -42,5 +44,58 @@ describe('the version menu', () => {
       ],
       text: `v${current}`,
     });
+  });
+});
+
+/** A pinned source of `spec/spec.lock.json`, as far as the page states it. */
+interface PinnedSource {
+  readonly commit: string;
+  readonly ref: string;
+  readonly version: string;
+}
+
+describe('the specification versions page', () => {
+  const page = readFileSync(new URL('../reference/spec-versions.md', import.meta.url), 'utf8');
+  const { sources } = JSON.parse(
+    readFileSync(new URL('../../spec/spec.lock.json', import.meta.url), 'utf8'),
+  ) as { sources: Record<'en16931' | 'peppol-bis', PinnedSource> };
+  const peppol = sources['peppol-bis'];
+  const cells = (first: string): string[] =>
+    page
+      .split('\n')
+      .find((line) => line.startsWith(`| ${first} `))
+      ?.split('|')
+      .slice(2, -1)
+      .map((cell) => cell.trim()) ?? [];
+
+  it('states the pinned versions and refs in the table of this release', () => {
+    expect(cells('Peppol BIS Billing 3.0')[0]).toMatch(new RegExp(`^${peppol.version} `));
+    expect(cells('Peppol BIS Billing 3.0')[1]).toMatch(new RegExp(`, tag \`${peppol.ref}\`$`));
+    expect(cells('EN 16931 rules (CEN TC 434 Schematron)')).toEqual([
+      SPEC.cen,
+      `the Schematron shipped inside Peppol BIS ${SPEC.peppol}`,
+    ]);
+    expect(cells('EN 16931 unit tests')[0]).toBe(sources.en16931.version);
+    expect(cells('EN 16931 unit tests')[1]).toMatch(
+      new RegExp(`, tag \`${sources.en16931.ref}\`$`),
+    );
+    expect(SPEC.peppol).toBe(peppol.version);
+  });
+
+  it('maps the newest package minor to the pinned Peppol release', () => {
+    const newest = page
+      .split('## Choosing a Peppol version')[1]
+      ?.split('\n')
+      .filter((line) => line.startsWith('| `'))
+      .at(-1)
+      ?.split('|')
+      .slice(2, -1)
+      .map((cell) => cell.trim());
+
+    expect(newest).toEqual([
+      peppol.version,
+      `tag \`${peppol.ref}\` (\`${peppol.commit.slice(0, 8)}\`)`,
+      SPEC.cen,
+    ]);
   });
 });

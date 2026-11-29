@@ -1,11 +1,12 @@
 import type { UncheckedDocument, UncheckedInvoice } from '@einvoice-ts/core';
 
-import { createIssue, Decimal } from '@einvoice-ts/core';
+import { createIssue, Decimal, PROFILE_IDS } from '@einvoice-ts/core';
 import { describe, expect, it } from 'vitest';
 
 import { createRuleContext } from '../../src/engine/context.ts';
 import { LexicalError } from '../../src/engine/issue.ts';
 import { createDocumentView } from '../../src/engine/view.ts';
+import { SPEC_CODE_LISTS } from '../../src/generated/codelists.generated.ts';
 import * as identifiers from '../../src/identifiers/index.ts';
 import { baseInvoice } from '../fixtures/builders.ts';
 
@@ -143,13 +144,21 @@ describe('country', () => {
 });
 
 describe('profile', () => {
+  it('knows the billing profile ids the pinned $profile let lists, and no others', () => {
+    const billing = Object.entries(PROFILE_IDS)
+      .filter(([, code]) => code === '01')
+      .map(([id]) => id)
+      .sort();
+
+    expect(billing).toEqual([...SPEC_CODE_LISTS.profile].sort());
+  });
+
   it.each([
     ['urn:fdc:peppol.eu:2017:poacc:billing:01:1.0', '01'],
     ['  urn:fdc:peppol.eu:2017:poacc:billing:01:1.0\n', '01'],
     ['urn:peppol:bis:billing_with_response', '02'],
-    // Not in the pinned 3.0.21 $profile let, so Unknown (R007 fails them upstream too).
-    ['urn:peppol:france:billing:regulated', 'Unknown'],
-    ['urn:peppol:france:billing:non-regulated', 'Unknown'],
+    ['urn:peppol:france:billing:regulated', '01'],
+    ['urn:peppol:france:billing:non-regulated', '01'],
     ['urn:something:else', 'Unknown'],
     ['', 'Unknown'],
     [undefined, 'Unknown'],
