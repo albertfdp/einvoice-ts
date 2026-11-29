@@ -1,10 +1,10 @@
-// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@f90a3914dde62b7ccb680e6442261fb5db79a8e5 (3.0.21) by scripts/codegen/generate-codelists.ts — do not edit.
+// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@c4277579a9a73398e92e098405a6dd8c6e3f4a6d (3.0.22) by scripts/codegen/generate-codelists.ts — do not edit.
 // Licence: code lists of Peppol BIS Billing 3.0 (OpenPeppol AISBL); see NOTICE.
 
 import type { CodeList } from './code-list';
 
 /**
- * ISO 4217 Currency codes: the 179 codes of the Peppol BIS Billing 3.0 code list `ISO4217`.
+ * ISO 4217 Currency codes: the 178 codes of the Peppol BIS Billing 3.0 code list `ISO4217`.
  *
  * @example
  * ```ts
@@ -19,7 +19,6 @@ export const CURRENCY_CODES = [
   'AFN',
   'ALL',
   'AMD',
-  'ANG',
   'AOA',
   'ARS',
   'AUD',
@@ -28,7 +27,6 @@ export const CURRENCY_CODES = [
   'BAM',
   'BBD',
   'BDT',
-  'BGN',
   'BHD',
   'BIF',
   'BMD',
@@ -48,6 +46,7 @@ export const CURRENCY_CODES = [
   'CHW',
   'CLF',
   'CLP',
+  'CNH',
   'CNY',
   'COP',
   'COU',
@@ -180,6 +179,7 @@ export const CURRENCY_CODES = [
   'XBC',
   'XBD',
   'XCD',
+  'XCG',
   'XDR',
   'XOF',
   'XPD',
@@ -188,16 +188,15 @@ export const CURRENCY_CODES = [
   'XSU',
   'XTS',
   'XUA',
+  'XXX',
   'YER',
   'ZAR',
   'ZMW',
   'ZWG',
-  'XXX',
-  'CNH',
 ] as const;
 
 /**
- * One of the 179 codes of the `ISO4217` code list.
+ * One of the 178 codes of the `ISO4217` code list.
  *
  * @example
  * ```ts
@@ -210,7 +209,7 @@ export type CurrencyCode = (typeof CURRENCY_CODES)[number];
 const CURRENCY_CODE_SET: ReadonlySet<string> = new Set(CURRENCY_CODES);
 
 /**
- * Whether a string is one of the 179 `ISO4217` codes.
+ * Whether a string is one of the 178 `ISO4217` codes.
  *
  * @param value - The string to check.
  * @returns `true` when `value` is a code of the list, narrowing it to {@link CurrencyCode}.
@@ -230,7 +229,7 @@ export function isCurrencyCode(value: string): value is CurrencyCode {
  *
  * @example
  * ```ts
- * currencyCodeList.codes.length; // 179
+ * currencyCodeList.codes.length; // 178
  * ```
  * @see https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO4217/
  */

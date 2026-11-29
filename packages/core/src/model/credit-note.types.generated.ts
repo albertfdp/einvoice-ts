@@ -1,4 +1,4 @@
-// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@f90a3914dde62b7ccb680e6442261fb5db79a8e5 (3.0.21) by scripts/codegen/generate-model.ts — do not edit.
+// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@c4277579a9a73398e92e098405a6dd8c6e3f4a6d (3.0.22) by scripts/codegen/generate-model.ts — do not edit.
 // The credit note document and the interfaces only it uses.
 // Licence: business terms and descriptions of EN 16931-1 (© CEN) as reproduced in Peppol BIS Billing 3.0 (OpenPeppol AISBL); see NOTICE.
 
@@ -112,7 +112,7 @@ export interface CreditNote {
    *
    * @cardinality 1..1
    * @default urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0
-   * @rules PEPPOL-EN16931-R004, BR-01
+   * @rules PEPPOL-EN16931-R004, BR-01, PEPPOL-EN16931-R206
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cbc-CustomizationID/
    */
   customizationId: string;
@@ -124,7 +124,7 @@ export interface CreditNote {
    *
    * @cardinality 1..1
    * @default urn:fdc:peppol.eu:2017:poacc:billing:01:1.0
-   * @rules PEPPOL-EN16931-R001, PEPPOL-EN16931-R007
+   * @rules PEPPOL-EN16931-R001, PEPPOL-EN16931-R007, PEPPOL-EN16931-R208
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cbc-ProfileID/
    */
   profileId: string;
@@ -171,7 +171,7 @@ export interface CreditNote {
    *
    * @cardinality 1..1
    * @codelist UNCL1001-cn https://docs.peppol.eu/poacc/billing/3.0/codelist/UNCL1001-cn/
-   * @rules BR-04, BR-CL-01, PEPPOL-EN16931-P0101
+   * @rules BR-04, BR-CL-01, PEPPOL-EN16931-P0101, PEPPOL-EN16931-R205
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cbc-CreditNoteTypeCode/
    */
   creditNoteTypeCode: CreditNoteTypeCode;
@@ -198,7 +198,7 @@ export interface CreditNote {
    *
    * @cardinality 1..1
    * @codelist ISO4217 https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO4217/
-   * @rules BR-05, BR-CL-04
+   * @rules BR-05, BR-CL-04, PEPPOL-EN16931-R207
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cbc-DocumentCurrencyCode/
    */
   documentCurrencyCode: string;
@@ -321,6 +321,7 @@ export interface CreditNote {
    * A group of business terms providing information about the Buyer.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R140, PEPPOL-EN16931-R209
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingCustomerParty/
    */
   accountingCustomerParty: AccountingCustomerParty;
@@ -533,7 +534,7 @@ export interface CreditNoteLine {
    * alphanumeric code when used as a unit of measure.
    *
    * @cardinality 1..1
-   * @rules BR-22
+   * @rules BR-22, PEPPOL-EN16931-R178
    * @codelist unitCode: UNECERec20 https://docs.peppol.eu/poacc/billing/3.0/codelist/UNECERec20/
    * @rules unitCode: BR-23
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cbc-CreditedQuantity/
@@ -549,7 +550,7 @@ export interface CreditNoteLine {
    * Attribute `currencyID`: Mandatory attribute. Use BT-5
    *
    * @cardinality 1..1
-   * @rules BR-24, PEPPOL-EN16931-R120, BR-DEC-23, UBL-DT-01, BR-CL-03
+   * @rules BR-24, PEPPOL-EN16931-R120, BR-DEC-23, UBL-DT-01, BR-CL-03, PEPPOL-EN16931-R179
    * @codelist currencyID: ISO4217 https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO4217/
    * @rules currencyID: PEPPOL-EN16931-CL007, PEPPOL-EN16931-R051
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cbc-LineExtensionAmount/
@@ -606,6 +607,7 @@ export interface CreditNoteLine {
    * A group of business terms providing information about the goods and services invoiced.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R168
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Item/
    */
   item: Item;
@@ -616,6 +618,7 @@ export interface CreditNoteLine {
    * services invoiced on the Invoice line.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R177, PEPPOL-EN16931-R249
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Price/
    */
   price: Price;
@@ -643,7 +646,7 @@ export interface CreditNoteInput {
    *
    * @cardinality 1..1
    * @default urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0
-   * @rules PEPPOL-EN16931-R004, BR-01
+   * @rules PEPPOL-EN16931-R004, BR-01, PEPPOL-EN16931-R206
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cbc-CustomizationID/
    */
   customizationId?: string;
@@ -655,7 +658,7 @@ export interface CreditNoteInput {
    *
    * @cardinality 1..1
    * @default urn:fdc:peppol.eu:2017:poacc:billing:01:1.0
-   * @rules PEPPOL-EN16931-R001, PEPPOL-EN16931-R007
+   * @rules PEPPOL-EN16931-R001, PEPPOL-EN16931-R007, PEPPOL-EN16931-R208
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cbc-ProfileID/
    */
   profileId?: string;
@@ -702,7 +705,7 @@ export interface CreditNoteInput {
    *
    * @cardinality 1..1
    * @codelist UNCL1001-cn https://docs.peppol.eu/poacc/billing/3.0/codelist/UNCL1001-cn/
-   * @rules BR-04, BR-CL-01, PEPPOL-EN16931-P0101
+   * @rules BR-04, BR-CL-01, PEPPOL-EN16931-P0101, PEPPOL-EN16931-R205
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cbc-CreditNoteTypeCode/
    */
   creditNoteTypeCode: CreditNoteTypeCode;
@@ -729,7 +732,7 @@ export interface CreditNoteInput {
    *
    * @cardinality 1..1
    * @codelist ISO4217 https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO4217/
-   * @rules BR-05, BR-CL-04
+   * @rules BR-05, BR-CL-04, PEPPOL-EN16931-R207
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cbc-DocumentCurrencyCode/
    */
   documentCurrencyCode: string;
@@ -852,6 +855,7 @@ export interface CreditNoteInput {
    * A group of business terms providing information about the Buyer.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R140, PEPPOL-EN16931-R209
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingCustomerParty/
    */
   accountingCustomerParty: AccountingCustomerPartyInput;
@@ -1085,7 +1089,7 @@ export interface CreditNoteLineInput {
    * alphanumeric code when used as a unit of measure.
    *
    * @cardinality 1..1
-   * @rules BR-22
+   * @rules BR-22, PEPPOL-EN16931-R178
    * @codelist unitCode: UNECERec20 https://docs.peppol.eu/poacc/billing/3.0/codelist/UNECERec20/
    * @rules unitCode: BR-23
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cbc-CreditedQuantity/
@@ -1106,7 +1110,7 @@ export interface CreditNoteLineInput {
    * Attribute `currencyID`: Mandatory attribute. Use BT-5
    *
    * @cardinality 1..1
-   * @rules BR-24, PEPPOL-EN16931-R120, BR-DEC-23, UBL-DT-01, BR-CL-03
+   * @rules BR-24, PEPPOL-EN16931-R120, BR-DEC-23, UBL-DT-01, BR-CL-03, PEPPOL-EN16931-R179
    * @codelist currencyID: ISO4217 https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO4217/
    * @rules currencyID: PEPPOL-EN16931-CL007, PEPPOL-EN16931-R051
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cbc-LineExtensionAmount/
@@ -1163,6 +1167,7 @@ export interface CreditNoteLineInput {
    * A group of business terms providing information about the goods and services invoiced.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R168
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Item/
    */
   item: ItemInput;
@@ -1173,6 +1178,7 @@ export interface CreditNoteLineInput {
    * services invoiced on the Invoice line.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R177, PEPPOL-EN16931-R249
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Price/
    */
   price: PriceInput;
@@ -1200,7 +1206,7 @@ export interface UncheckedCreditNote {
    *
    * @cardinality 1..1
    * @default urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0
-   * @rules PEPPOL-EN16931-R004, BR-01
+   * @rules PEPPOL-EN16931-R004, BR-01, PEPPOL-EN16931-R206
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cbc-CustomizationID/
    */
   customizationId?: string;
@@ -1212,7 +1218,7 @@ export interface UncheckedCreditNote {
    *
    * @cardinality 1..1
    * @default urn:fdc:peppol.eu:2017:poacc:billing:01:1.0
-   * @rules PEPPOL-EN16931-R001, PEPPOL-EN16931-R007
+   * @rules PEPPOL-EN16931-R001, PEPPOL-EN16931-R007, PEPPOL-EN16931-R208
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cbc-ProfileID/
    */
   profileId?: string;
@@ -1259,7 +1265,7 @@ export interface UncheckedCreditNote {
    *
    * @cardinality 1..1
    * @codelist UNCL1001-cn https://docs.peppol.eu/poacc/billing/3.0/codelist/UNCL1001-cn/
-   * @rules BR-04, BR-CL-01, PEPPOL-EN16931-P0101
+   * @rules BR-04, BR-CL-01, PEPPOL-EN16931-P0101, PEPPOL-EN16931-R205
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cbc-CreditNoteTypeCode/
    */
   creditNoteTypeCode?: string;
@@ -1286,7 +1292,7 @@ export interface UncheckedCreditNote {
    *
    * @cardinality 1..1
    * @codelist ISO4217 https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO4217/
-   * @rules BR-05, BR-CL-04
+   * @rules BR-05, BR-CL-04, PEPPOL-EN16931-R207
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cbc-DocumentCurrencyCode/
    */
   documentCurrencyCode?: string;
@@ -1409,6 +1415,7 @@ export interface UncheckedCreditNote {
    * A group of business terms providing information about the Buyer.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R140, PEPPOL-EN16931-R209
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-AccountingCustomerParty/
    */
   accountingCustomerParty?: UncheckedAccountingCustomerParty;
@@ -1627,7 +1634,7 @@ export interface UncheckedCreditNoteLine {
    * alphanumeric code when used as a unit of measure.
    *
    * @cardinality 1..1
-   * @rules BR-22
+   * @rules BR-22, PEPPOL-EN16931-R178
    * @codelist unitCode: UNECERec20 https://docs.peppol.eu/poacc/billing/3.0/codelist/UNECERec20/
    * @rules unitCode: BR-23
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cbc-CreditedQuantity/
@@ -1643,7 +1650,7 @@ export interface UncheckedCreditNoteLine {
    * Attribute `currencyID`: Mandatory attribute. Use BT-5
    *
    * @cardinality 1..1
-   * @rules BR-24, PEPPOL-EN16931-R120, BR-DEC-23, UBL-DT-01, BR-CL-03
+   * @rules BR-24, PEPPOL-EN16931-R120, BR-DEC-23, UBL-DT-01, BR-CL-03, PEPPOL-EN16931-R179
    * @codelist currencyID: ISO4217 https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO4217/
    * @rules currencyID: PEPPOL-EN16931-CL007, PEPPOL-EN16931-R051
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cbc-LineExtensionAmount/
@@ -1700,6 +1707,7 @@ export interface UncheckedCreditNoteLine {
    * A group of business terms providing information about the goods and services invoiced.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R168
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Item/
    */
   item?: UncheckedItem;
@@ -1710,6 +1718,7 @@ export interface UncheckedCreditNoteLine {
    * services invoiced on the Invoice line.
    *
    * @cardinality 1..1
+   * @rules PEPPOL-EN16931-R177, PEPPOL-EN16931-R249
    * @see https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-creditnote/cac-CreditNoteLine/cac-Price/
    */
   price?: UncheckedPrice;

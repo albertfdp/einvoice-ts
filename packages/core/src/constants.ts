@@ -2,8 +2,8 @@
  * Identifiers, namespaces and documentation URLs of Peppol BIS Billing 3.0, plus the
  * specification identifier of the Spanish CIUS-ES-FACE.
  *
- * Every Peppol value is taken verbatim from the pinned specification artefacts (Peppol 3.0.21,
- * whose embedded EN 16931 Schematron declares 1.3.15), the CIUS-ES-FACE one from its
+ * Every Peppol value is taken verbatim from the pinned specification artefacts (Peppol 3.0.22,
+ * whose embedded EN 16931 Schematron declares 1.3.16), the CIUS-ES-FACE one from its
  * specification document (1.0.0); nothing here is derived at runtime.
  *
  * @module
@@ -14,7 +14,7 @@ const DOCS_BASE_URL = 'https://docs.peppol.eu/poacc/billing/3.0';
 
 /**
  * Rule id prefixes whose documentation lives under `rules/ubl-peppol` - the Peppol rules
- * themselves plus the national rules of the eight country packs (`GR-` also covers `GR-S-008-1`).
+ * themselves plus the national rules of the nine country packs (`GR-` also covers `GR-S-008-1`).
  */
 const PEPPOL_RULE_PREFIXES = [
   'DE-R-',
@@ -26,6 +26,7 @@ const PEPPOL_RULE_PREFIXES = [
   'NO-R-',
   'PEPPOL-',
   'SE-R-',
+  'SK-R-',
 ];
 
 /** Rule id prefixes whose documentation lives under `rules/ubl-tc434` (CEN TC 434 / UBL rules). */
@@ -82,10 +83,10 @@ export const PEPPOL_BIS_BILLING_3_PROFILE_ID = 'urn:fdc:peppol.eu:2017:poacc:bil
  * Every `cbc:ProfileID` recognised by Peppol BIS Billing 3.0, mapped to the process code the
  * Schematron computes for it.
  *
- * Taken verbatim from the `$profile` `let` of `PEPPOL-EN16931-UBL.sch` 3.0.21, which knows
- * exactly two ids: the billing `01` id and billing-with-response (`02`). Anything else (the
- * French profile ids included, which the pinned release does not list) is `Unknown` to the
- * Schematron and makes `PEPPOL-EN16931-R007` fail.
+ * Taken verbatim from the `$profile` `let` of `PEPPOL-EN16931-UBL.sch` 3.0.22, which knows
+ * four ids: the billing id and the two French billing ids (`regulated`, `non-regulated`) are
+ * `01`, billing with response is `02`. Anything else is `Unknown` to the Schematron and makes
+ * `PEPPOL-EN16931-R007` fail.
  *
  * @example
  * ```ts
@@ -97,6 +98,8 @@ export const PEPPOL_BIS_BILLING_3_PROFILE_ID = 'urn:fdc:peppol.eu:2017:poacc:bil
 export const PROFILE_IDS = {
   'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0': '01',
   'urn:peppol:bis:billing_with_response': '02',
+  'urn:peppol:france:billing:non-regulated': '01',
+  'urn:peppol:france:billing:regulated': '01',
 } as const;
 
 /**
@@ -123,16 +126,16 @@ export const NS = {
  *
  * `peppol` is the Peppol BIS Billing release, `cen` the EN 16931 (CEN TC 434) rule set version:
  * the one the Schematron embedded in that Peppol release declares about itself, which is what
- * Peppol validators run (the CEN repository tag `validation-1.3.16` only supplies the test corpus).
+ * Peppol validators run (the CEN repository tag `validation-1.3.17` only supplies the test corpus).
  *
  * @example
  * ```ts
  * import { SPEC_VERSIONS } from '@einvoice-ts/core';
  *
- * console.log(SPEC_VERSIONS.peppol); // '3.0.21'
+ * console.log(SPEC_VERSIONS.peppol); // '3.0.22'
  * ```
  */
-export const SPEC_VERSIONS = { cen: '1.3.15', peppol: '3.0.21' } as const;
+export const SPEC_VERSIONS = { cen: '1.3.16', peppol: '3.0.22' } as const;
 
 /**
  * Builds the documentation URL of a validation rule.

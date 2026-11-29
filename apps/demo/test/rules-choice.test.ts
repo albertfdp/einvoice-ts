@@ -159,6 +159,7 @@ describe('national rulesets', () => {
       'NL',
       'NO',
       'SE',
+      'SK',
     ]);
   });
 });

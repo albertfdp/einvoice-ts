@@ -12,6 +12,7 @@ import { rules as common } from '../rules/peppol/common';
 import { rules as f } from '../rules/peppol/f';
 import { rules as p } from '../rules/peppol/p';
 import { rules as rAllowances } from '../rules/peppol/r-allowances';
+import { rules as rCardinality } from '../rules/peppol/r-cardinality';
 import { rules as rCurrency } from '../rules/peppol/r-currency';
 import { rules as rDocument } from '../rules/peppol/r-document';
 import { rules as rEmptyElements } from '../rules/peppol/r-empty-elements';
@@ -46,6 +47,7 @@ export const peppolRuleset: Ruleset = defineRuleset({
     ...p,
     ...f,
     ...common,
+    ...rCardinality,
   ],
   spec: SPEC,
   version: SPEC_VERSIONS.peppol,

@@ -388,34 +388,9 @@ export const rules: readonly Rule[] = [
     context: (view) => view.lineCharges('cen'),
     test: hasReason,
   }),
-  // /ubl:Invoice/cac:LegalMonetaryTotal/cbc:PayableAmount:
-  // ((. > 0) and (exists(//cbc:DueDate) or exists(//cac:PaymentTerms/cbc:Note))) or (. <= 0)
-  //
-  // XPath compares the untyped amount with `0` as an xs:double; the UBL schema types the amount
-  // as xs:decimal, and the sign of a decimal is the sign of its double. An amount without a
-  // value is an empty sequence, so neither comparison holds.
-  rule('BR-CO-25', {
-    context: (view) => {
-      const total = view.root.kind === 'Invoice' ? view.root.legalMonetaryTotal : undefined;
-      const amount = total?.payableAmount;
-      return amount === undefined
-        ? []
-        : [{ node: amount, parent: total, path: ['legalMonetaryTotal', 'payableAmount'] }];
-    },
-    test: (amount, ctx) => {
-      const value = ctx.dec(amount);
-      if (value === null) {
-        return false;
-      }
-      return (
-        value.le(Decimal.ZERO) ||
-        ctx.view.dueDate() !== undefined ||
-        ctx.view.root.paymentTerms?.note !== undefined
-      );
-    },
-  }),
   // exists(cac:Party/cac:PartyTaxScheme[cac:TaxScheme/normalize-space(upper-case(cbc:ID))='VAT']/cbc:CompanyID) or
-  // exists(cac:Party/cac:PartyIdentification/cbc:ID) or exists(cac:Party/cac:PartyLegalEntity/cbc:CompanyID)
+  // exists(cac:Party/cac:PartyIdentification/cbc:ID[not(@schemeID = 'SEPA')]) or
+  // exists(cac:Party/cac:PartyLegalEntity/cbc:CompanyID)
   rule('BR-CO-26', {
     at: 'accountingSupplierParty',
     test: (supplier) => {
@@ -425,7 +400,7 @@ export const rules: readonly Rule[] = [
           (scheme) => taxSchemeIsVatNorm(scheme) && scheme.companyId !== undefined,
         ) ||
         (party?.partyIdentification ?? []).some(
-          (identification) => identification.id !== undefined,
+          ({ id }) => id !== undefined && id.schemeId !== 'SEPA',
         ) ||
         party?.partyLegalEntity?.companyId !== undefined
       );

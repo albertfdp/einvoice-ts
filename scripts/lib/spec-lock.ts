@@ -202,7 +202,7 @@ export async function formatSpecLock(lock: SpecLock): Promise<string> {
  * @example
  * ```ts
  * const { sources } = readSpecLock();
- * console.log(sources['peppol-bis'].version); // '3.0.21'
+ * console.log(sources['peppol-bis'].version); // '3.0.22'
  * ```
  */
 export function readSpecLock(path: string = SPEC_LOCK_PATH): SpecLock {

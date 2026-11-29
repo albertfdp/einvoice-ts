@@ -1,4 +1,4 @@
-<!-- AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@f90a3914dde62b7ccb680e6442261fb5db79a8e5 (3.0.21) by scripts/codegen/generate-docs.ts — do not edit. -->
+<!-- AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@c4277579a9a73398e92e098405a6dd8c6e3f4a6d (3.0.22) by scripts/codegen/generate-docs.ts — do not edit. -->
 <!-- Source: structure/codelist/ISO3166-1_Alpha2.xml. -->
 <!-- Licence: code lists of Peppol BIS Billing 3.0 (OpenPeppol AISBL); see NOTICE. -->
 
@@ -18,6 +18,7 @@ narrows a string to it and `countryCodeList` is the list as data. `@einvoice-ts/
 
 | Code | Name |
 | --- | --- |
+| `1A` | Kosovo |
 | `AD` | Andorra |
 | `AE` | United Arab Emirates |
 | `AF` | Afghanistan |
@@ -262,12 +263,11 @@ narrows a string to it and `countryCodeList` is the list as data. `@einvoice-ts/
 | `VU` | Vanuatu |
 | `WF` | Wallis and Futuna |
 | `WS` | Samoa |
+| `XI` | United Kingdom (Northern Ireland) |
 | `YE` | Yemen |
 | `YT` | Mayotte |
 | `ZA` | South Africa |
 | `ZM` | Zambia |
 | `ZW` | Zimbabwe |
-| `1A` | Kosovo |
-| `XI` | United Kingdom (Northern Ireland) |
 
 :::

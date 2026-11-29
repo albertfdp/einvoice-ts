@@ -10,7 +10,7 @@ describe('base examples', () => {
 
     expect(invoice).toMatchObject({
       accountingSupplierParty: {
-        party: { endpointId: { schemeId: '0088', value: '9482348239847239874' } },
+        party: { endpointId: { schemeId: '0088', value: '9482348239846' } },
       },
       customizationId: 'urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0',
       documentCurrencyCode: 'EUR',

@@ -129,7 +129,7 @@ const bound = createSpecFiles({ lock: readSpecLock(), vendorDir: SPEC_VENDOR_DIR
  *
  * @example
  * ```ts
- * SPEC_VERSIONS['peppol-bis'].version; // '3.0.21'
+ * SPEC_VERSIONS['peppol-bis'].version; // '3.0.22'
  * ```
  */
 export const SPEC_VERSIONS: Readonly<Record<SpecSource, SpecSourceInfo>> = bound.versions;
@@ -194,7 +194,7 @@ export function listSpecFiles(source: SpecSource, glob: string): string[] {
  * @example
  * ```ts
  * specProvenance('peppol-bis');
- * // 'OpenPEPPOL/peppol-bis-invoice-3@f90a3914...a8e5 (3.0.21)'
+ * // 'OpenPEPPOL/peppol-bis-invoice-3@c4277579...4a6d (3.0.22)'
  * ```
  */
 export function specProvenance(source: SpecSource): string {

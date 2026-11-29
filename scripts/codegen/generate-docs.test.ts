@@ -220,8 +220,8 @@ describe('renderRulesIndexPage with the committed coverage data', () => {
     expect(row('DE-R-001')).toMatch(
       /\| not implemented yet \| \d+ \| not compared<br>postponed: the national pack is still to be implemented \(https:\/\/github\.com\/[\w-]+\/einvoice-ts\/issues\/1\) \|$/,
     );
-    expect(row('UBL-CR-674')).toMatch(
-      /\| 0 \| not compared<br>forbids \/\/cbc:PrimaryAccountNumber\/@schemeID, but UBL 2\.1 has no PrimaryAccountNumber element .* \|$/,
+    expect(row('SK-R-001')).toMatch(
+      /\| not implemented yet \| \d+ \| not compared<br>postponed: the national pack is still to be implemented \(https:\/\/github\.com\/[\w-]+\/einvoice-ts\/issues\/44\) \|$/,
     );
   });
 });

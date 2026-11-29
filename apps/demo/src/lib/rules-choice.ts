@@ -47,7 +47,7 @@ export const NATIONAL_RULESETS: readonly {
   readonly ruleset: Ruleset;
 }[] = [{ code: 'DK', country: 'Denmark', ruleset: dkRuleset }];
 
-/** National rulesets postponed past v0.1.0 (#1, #2); the picker lists them as unavailable. */
+/** National rulesets postponed past v0.1.0 (#1, #2, #44); the picker lists them as unavailable. */
 export const POSTPONED_COUNTRIES: readonly { readonly code: string; readonly country: string }[] = [
   { code: 'DE', country: 'Germany' },
   { code: 'GR', country: 'Greece' },
@@ -56,6 +56,7 @@ export const POSTPONED_COUNTRIES: readonly { readonly code: string; readonly cou
   { code: 'NL', country: 'Netherlands' },
   { code: 'NO', country: 'Norway' },
   { code: 'SE', country: 'Sweden' },
+  { code: 'SK', country: 'Slovakia' },
 ];
 
 export const HIDE_UBL_CR_ID = 'demo-hide-ubl-cr';

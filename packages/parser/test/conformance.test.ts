@@ -199,7 +199,7 @@ describe('the national example documents', () => {
 
 describe('the official test suites', () => {
   it('holds every test set of both suites', () => {
-    expect(testSets).toHaveLength(430);
+    expect(testSets).toHaveLength(436);
   });
 
   it.each(testSets)('every fragment of %s/%s parses', (source, path) => {
@@ -252,12 +252,12 @@ describe('the official test suites', () => {
     },
   );
 
-  it('covers 1795 fragments, all but one set holding invoices or credit notes', () => {
+  it('covers 1837 fragments, all but one set holding invoices or credit notes', () => {
     const counts = testSets.map(
       ([source, path]) => [path, fragmentsOf(readSpecFile(source, path)).length] as const,
     );
 
-    expect(counts.reduce((total, [, count]) => total + count, 0)).toBe(1795);
+    expect(counts.reduce((total, [, count]) => total + count, 0)).toBe(1837);
     // The only test set built on another UBL document type: it checks an organisation number on
     // a `ubl:Order`, which this library does not parse.
     expect(counts.filter(([, count]) => count === 0).map(([path]) => path)).toEqual([

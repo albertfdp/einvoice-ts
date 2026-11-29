@@ -1,11 +1,11 @@
-<!-- AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@f90a3914dde62b7ccb680e6442261fb5db79a8e5 (3.0.21) by scripts/codegen/generate-docs.ts — do not edit. -->
+<!-- AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@c4277579a9a73398e92e098405a6dd8c6e3f4a6d (3.0.22) by scripts/codegen/generate-docs.ts — do not edit. -->
 <!-- Source: structure/syntax/ubl-invoice.xml, structure/syntax/ubl-creditnote.xml. -->
 <!-- Licence: business terms and descriptions of EN 16931-1 (© CEN) as reproduced in Peppol BIS Billing 3.0 (OpenPeppol AISBL); see NOTICE. -->
 
 # Business terms
 
 Where each business term (BT) and business group (BG) of EN 16931, as Peppol BIS Billing
-3.0.21 binds it to UBL, lives in the model of `@einvoice-ts/core`: the property path in an
+3.0.22 binds it to UBL, lives in the model of `@einvoice-ts/core`: the property path in an
 `Invoice` (and `InvoiceInput`) and in a `CreditNote` (and `CreditNoteInput`). `[]` marks a
 repeated element, whose property is an array; a path that ends in an attribute (`unitCode`,
 `currencyId`) names that attribute of the element before it. Each path links to the element's

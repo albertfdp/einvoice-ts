@@ -1,10 +1,11 @@
 /**
  * `u:mod97-0208`: the modulo-97 check digits of a Belgian enterprise number
- * (`PEPPOL-COMMON-R043`, scheme `0208`).
+ * (`PEPPOL-COMMON-R043`, scheme `0208`) or of the digits of a Belgian VAT number
+ * (`PEPPOL-COMMON-R062`).
  *
  * Port of the Schematron function: the last two digits must equal `97 - (first eight mod 97)`.
- * The rule guards the call with `matches(., '^[0-9]{10}$')`; this port returns `false` for
- * anything else.
+ * The rules guard the call with `^[01][0-9]{9}$` (after the `BE` prefix, for R062); this port
+ * returns `false` for anything that is not ten digits.
  *
  * @param value - The identifier, whitespace-normalized.
  * @returns `true` when the check digits are right.

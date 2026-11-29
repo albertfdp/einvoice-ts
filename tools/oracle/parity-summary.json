@@ -1,6 +1,6 @@
 {
   "corpus": {
-    "documents": 1877,
+    "documents": 1919,
     "excluded": 4,
     "parts": {
       "cen-testfile": 29,
@@ -8,7 +8,7 @@
       "fixture": 14,
       "national-example": 3,
       "probe": 26,
-      "testset": 1795
+      "testset": 1837
     }
   },
   "knownDifferences": {
@@ -40,10 +40,6 @@
       "category": "schematron-error",
       "differences": 3
     },
-    "a second seller legal entity, which the official pipeline accepts and the parser rejects": {
-      "category": "library-bug",
-      "differences": 1
-    },
     "an element two UBL-CR rules forbid, reported under the more specific one": {
       "category": "overlapping-forbidden-element",
       "differences": 4
@@ -62,11 +58,15 @@
     },
     "national rules postponed to #1 (DE, GR, IT, NL)": {
       "category": "postponed-national",
-      "differences": 255
+      "differences": 249
     },
     "national rules postponed to #2 (IS, NO, SE)": {
       "category": "postponed-national",
       "differences": 73
+    },
+    "national rules postponed to #44 (SK)": {
+      "category": "postponed-national",
+      "differences": 7
     },
     "payee against seller, with a name the model does not hold": {
       "category": "payee-seller-comparison",
@@ -78,7 +78,7 @@
     },
     "rules inside an element the parser dropped": {
       "category": "dropped-element",
-      "differences": 64
+      "differences": 66
     },
     "tax schemes with wrong-namespace children, counted by local name": {
       "category": "library-bug",
@@ -90,33 +90,33 @@
     }
   },
   "rules": {
-    "BR-01": { "documents": 1667, "knownDifferences": [], "reports": 1667 },
-    "BR-02": { "documents": 1655, "knownDifferences": [], "reports": 1655 },
-    "BR-03": { "documents": 1657, "knownDifferences": [], "reports": 1657 },
-    "BR-04": { "documents": 1654, "knownDifferences": [], "reports": 1654 },
-    "BR-05": { "documents": 1630, "knownDifferences": [], "reports": 1630 },
+    "BR-01": { "documents": 1695, "knownDifferences": [], "reports": 1695 },
+    "BR-02": { "documents": 1685, "knownDifferences": [], "reports": 1685 },
+    "BR-03": { "documents": 1687, "knownDifferences": [], "reports": 1687 },
+    "BR-04": { "documents": 1680, "knownDifferences": [], "reports": 1680 },
+    "BR-05": { "documents": 1658, "knownDifferences": [], "reports": 1658 },
     "BR-06": {
-      "documents": 1643,
+      "documents": 1671,
       "knownDifferences": ["dropped-element"],
-      "reports": 1643
+      "reports": 1671
     },
-    "BR-07": { "documents": 1628, "knownDifferences": [], "reports": 1628 },
-    "BR-08": { "documents": 1451, "knownDifferences": [], "reports": 1451 },
+    "BR-07": { "documents": 1656, "knownDifferences": [], "reports": 1656 },
+    "BR-08": { "documents": 1477, "knownDifferences": [], "reports": 1477 },
     "BR-09": { "documents": 6, "knownDifferences": [], "reports": 6 },
-    "BR-10": { "documents": 1526, "knownDifferences": [], "reports": 1526 },
+    "BR-10": { "documents": 1548, "knownDifferences": [], "reports": 1548 },
     "BR-11": { "documents": 8, "knownDifferences": [], "reports": 8 },
     "BR-12": { "documents": 77, "knownDifferences": [], "reports": 77 },
     "BR-13": { "documents": 64, "knownDifferences": [], "reports": 64 },
     "BR-14": { "documents": 81, "knownDifferences": [], "reports": 81 },
     "BR-15": { "documents": 77, "knownDifferences": [], "reports": 77 },
     "BR-16": {
-      "documents": 1209,
+      "documents": 1237,
       "knownDifferences": ["dropped-element"],
-      "reports": 1209
+      "reports": 1237
     },
     "BR-17": { "documents": 6, "knownDifferences": [], "reports": 6 },
-    "BR-18": { "documents": 117, "knownDifferences": [], "reports": 117 },
-    "BR-19": { "documents": 106, "knownDifferences": [], "reports": 106 },
+    "BR-18": { "documents": 118, "knownDifferences": [], "reports": 118 },
+    "BR-19": { "documents": 107, "knownDifferences": [], "reports": 107 },
     "BR-20": { "documents": 6, "knownDifferences": [], "reports": 6 },
     "BR-21": {
       "documents": 463,
@@ -170,7 +170,7 @@
     "BR-46": { "documents": 258, "knownDifferences": [], "reports": 278 },
     "BR-47": { "documents": 65, "knownDifferences": [], "reports": 72 },
     "BR-48": { "documents": 221, "knownDifferences": [], "reports": 235 },
-    "BR-49": { "documents": 7, "knownDifferences": [], "reports": 7 },
+    "BR-49": { "documents": 10, "knownDifferences": [], "reports": 10 },
     "BR-50": { "documents": 6, "knownDifferences": [], "reports": 6 },
     "BR-51": { "documents": 2, "knownDifferences": [], "reports": 2 },
     "BR-52": { "documents": 15, "knownDifferences": [], "reports": 16 },
@@ -294,14 +294,13 @@
     "BR-CO-15": { "documents": 32, "knownDifferences": [], "reports": 32 },
     "BR-CO-16": { "documents": 104, "knownDifferences": [], "reports": 104 },
     "BR-CO-17": { "documents": 296, "knownDifferences": [], "reports": 318 },
-    "BR-CO-18": { "documents": 1314, "knownDifferences": [], "reports": 1314 },
+    "BR-CO-18": { "documents": 1340, "knownDifferences": [], "reports": 1340 },
     "BR-CO-19": { "documents": 3, "knownDifferences": [], "reports": 3 },
     "BR-CO-20": { "documents": 1, "knownDifferences": [], "reports": 1 },
     "BR-CO-21": { "documents": 187, "knownDifferences": [], "reports": 196 },
     "BR-CO-22": { "documents": 204, "knownDifferences": [], "reports": 225 },
     "BR-CO-23": { "documents": 19, "knownDifferences": [], "reports": 19 },
     "BR-CO-24": { "documents": 16, "knownDifferences": [], "reports": 23 },
-    "BR-CO-25": { "documents": 30, "knownDifferences": [], "reports": 30 },
     "BR-CO-26": { "documents": 273, "knownDifferences": [], "reports": 273 },
     "BR-DEC-09": { "documents": 1, "knownDifferences": [], "reports": 1 },
     "BR-DEC-10": { "documents": 1, "knownDifferences": [], "reports": 1 },
@@ -360,7 +359,7 @@
     "BR-O-12": { "documents": 1, "knownDifferences": [], "reports": 1 },
     "BR-O-13": { "documents": 2, "knownDifferences": [], "reports": 2 },
     "BR-O-14": { "documents": 2, "knownDifferences": [], "reports": 2 },
-    "BR-S-01": { "documents": 119, "knownDifferences": [], "reports": 119 },
+    "BR-S-01": { "documents": 121, "knownDifferences": [], "reports": 121 },
     "BR-S-02": { "documents": 50, "knownDifferences": [], "reports": 50 },
     "BR-S-03": { "documents": 21, "knownDifferences": [], "reports": 21 },
     "BR-S-04": { "documents": 28, "knownDifferences": [], "reports": 28 },
@@ -368,9 +367,9 @@
     "BR-S-06": { "documents": 17, "knownDifferences": [], "reports": 17 },
     "BR-S-07": { "documents": 19, "knownDifferences": [], "reports": 19 },
     "BR-S-08": {
-      "documents": 38,
+      "documents": 40,
       "knownDifferences": ["double-arithmetic"],
-      "reports": 40
+      "reports": 42
     },
     "BR-S-09": { "documents": 40, "knownDifferences": [], "reports": 43 },
     "BR-S-10": { "documents": 19, "knownDifferences": [], "reports": 19 },
@@ -385,14 +384,14 @@
     "BR-Z-09": { "documents": 21, "knownDifferences": [], "reports": 22 },
     "BR-Z-10": { "documents": 3, "knownDifferences": [], "reports": 3 },
     "DE-R-001": {
-      "documents": 3,
+      "documents": 4,
       "knownDifferences": ["postponed-national"],
-      "reports": 3
+      "reports": 4
     },
     "DE-R-002": {
-      "documents": 3,
+      "documents": 4,
       "knownDifferences": ["postponed-national"],
-      "reports": 3
+      "reports": 4
     },
     "DE-R-003": {
       "documents": 1,
@@ -445,9 +444,9 @@
       "reports": 3
     },
     "DE-R-015": {
-      "documents": 3,
+      "documents": 4,
       "knownDifferences": ["postponed-national"],
-      "reports": 3
+      "reports": 4
     },
     "DE-R-016": {
       "documents": 1,
@@ -577,11 +576,6 @@
       "knownDifferences": ["postponed-national"],
       "reports": 3
     },
-    "GR-R-001-5": {
-      "documents": 3,
-      "knownDifferences": ["postponed-national"],
-      "reports": 3
-    },
     "GR-R-001-6": {
       "documents": 2,
       "knownDifferences": ["postponed-national"],
@@ -593,9 +587,9 @@
       "reports": 2
     },
     "GR-R-002": {
-      "documents": 33,
+      "documents": 31,
       "knownDifferences": ["postponed-national"],
-      "reports": 33
+      "reports": 31
     },
     "GR-R-003": {
       "documents": 9,
@@ -603,9 +597,9 @@
       "reports": 9
     },
     "GR-R-004-1": {
-      "documents": 34,
+      "documents": 32,
       "knownDifferences": ["postponed-national"],
-      "reports": 34
+      "reports": 32
     },
     "GR-R-004-2": {
       "documents": 2,
@@ -643,9 +637,9 @@
       "reports": 2
     },
     "GR-S-008-1": {
-      "documents": 38,
+      "documents": 36,
       "knownDifferences": ["postponed-national"],
-      "reports": 38
+      "reports": 36
     },
     "GR-S-011": {
       "documents": 20,
@@ -728,9 +722,9 @@
       "reports": 12
     },
     "PEPPOL-COMMON-R040": {
-      "documents": 15,
+      "documents": 17,
       "knownDifferences": [],
-      "reports": 20
+      "reports": 22
     },
     "PEPPOL-COMMON-R042": {
       "documents": 3,
@@ -798,14 +792,24 @@
       "reports": 19
     },
     "PEPPOL-COMMON-R056-2": {
-      "documents": 3,
+      "documents": 4,
       "knownDifferences": [],
-      "reports": 3
+      "reports": 4
     },
     "PEPPOL-COMMON-R057": {
       "documents": 18,
       "knownDifferences": ["dropped-element"],
       "reports": 18
+    },
+    "PEPPOL-COMMON-R058": {
+      "documents": 3,
+      "knownDifferences": [],
+      "reports": 3
+    },
+    "PEPPOL-COMMON-R059": {
+      "documents": 3,
+      "knownDifferences": [],
+      "reports": 3
     },
     "PEPPOL-EN16931-CL001": {
       "documents": 1,
@@ -833,9 +837,9 @@
       "reports": 4
     },
     "PEPPOL-EN16931-CL008": {
-      "documents": 43,
+      "documents": 53,
       "knownDifferences": ["dropped-element"],
-      "reports": 80
+      "reports": 92
     },
     "PEPPOL-EN16931-F001": {
       "documents": 1,
@@ -893,14 +897,14 @@
       "reports": 2
     },
     "PEPPOL-EN16931-P0112": {
-      "documents": 1,
+      "documents": 4,
       "knownDifferences": [],
-      "reports": 1
+      "reports": 4
     },
     "PEPPOL-EN16931-R001": {
-      "documents": 524,
+      "documents": 545,
       "knownDifferences": [],
-      "reports": 524
+      "reports": 545
     },
     "PEPPOL-EN16931-R002": {
       "documents": 4,
@@ -908,14 +912,14 @@
       "reports": 4
     },
     "PEPPOL-EN16931-R003": {
-      "documents": 542,
+      "documents": 570,
       "knownDifferences": [],
-      "reports": 542
+      "reports": 570
     },
     "PEPPOL-EN16931-R004": {
-      "documents": 546,
+      "documents": 574,
       "knownDifferences": [],
-      "reports": 546
+      "reports": 574
     },
     "PEPPOL-EN16931-R005": {
       "documents": 7,
@@ -923,9 +927,9 @@
       "reports": 7
     },
     "PEPPOL-EN16931-R007": {
-      "documents": 528,
+      "documents": 549,
       "knownDifferences": [],
-      "reports": 528
+      "reports": 549
     },
     "PEPPOL-EN16931-R008": {
       "documents": 60,
@@ -933,14 +937,14 @@
       "reports": 79
     },
     "PEPPOL-EN16931-R010": {
-      "documents": 192,
+      "documents": 198,
       "knownDifferences": [],
-      "reports": 192
+      "reports": 198
     },
     "PEPPOL-EN16931-R020": {
-      "documents": 253,
+      "documents": 266,
       "knownDifferences": ["dropped-element"],
-      "reports": 253
+      "reports": 266
     },
     "PEPPOL-EN16931-R040": {
       "documents": 11,
@@ -973,14 +977,14 @@
       "reports": 3
     },
     "PEPPOL-EN16931-R051": {
-      "documents": 84,
+      "documents": 86,
       "knownDifferences": [],
-      "reports": 196
+      "reports": 202
     },
     "PEPPOL-EN16931-R053": {
-      "documents": 508,
+      "documents": 534,
       "knownDifferences": [],
-      "reports": 508
+      "reports": 534
     },
     "PEPPOL-EN16931-R054": {
       "documents": 8,
@@ -1036,6 +1040,266 @@
       "documents": 2,
       "knownDifferences": [],
       "reports": 2
+    },
+    "PEPPOL-EN16931-R140": {
+      "documents": 47,
+      "knownDifferences": [],
+      "reports": 47
+    },
+    "PEPPOL-EN16931-R142": {
+      "documents": 12,
+      "knownDifferences": [],
+      "reports": 12
+    },
+    "PEPPOL-EN16931-R146": {
+      "documents": 10,
+      "knownDifferences": [],
+      "reports": 10
+    },
+    "PEPPOL-EN16931-R150": {
+      "documents": 27,
+      "knownDifferences": [],
+      "reports": 27
+    },
+    "PEPPOL-EN16931-R152": {
+      "documents": 18,
+      "knownDifferences": [],
+      "reports": 18
+    },
+    "PEPPOL-EN16931-R156": {
+      "documents": 2,
+      "knownDifferences": [],
+      "reports": 2
+    },
+    "PEPPOL-EN16931-R160": {
+      "documents": 28,
+      "knownDifferences": [],
+      "reports": 28
+    },
+    "PEPPOL-EN16931-R162": {
+      "documents": 6,
+      "knownDifferences": [],
+      "reports": 6
+    },
+    "PEPPOL-EN16931-R168": {
+      "documents": 14,
+      "knownDifferences": [],
+      "reports": 14
+    },
+    "PEPPOL-EN16931-R177": {
+      "documents": 12,
+      "knownDifferences": [],
+      "reports": 12
+    },
+    "PEPPOL-EN16931-R178": {
+      "documents": 12,
+      "knownDifferences": [],
+      "reports": 12
+    },
+    "PEPPOL-EN16931-R179": {
+      "documents": 13,
+      "knownDifferences": [],
+      "reports": 13
+    },
+    "PEPPOL-EN16931-R184": {
+      "documents": 2,
+      "knownDifferences": [],
+      "reports": 2
+    },
+    "PEPPOL-EN16931-R185": {
+      "documents": 2,
+      "knownDifferences": [],
+      "reports": 2
+    },
+    "PEPPOL-EN16931-R186": {
+      "documents": 2,
+      "knownDifferences": [],
+      "reports": 2
+    },
+    "PEPPOL-EN16931-R205": {
+      "documents": 68,
+      "knownDifferences": [],
+      "reports": 68
+    },
+    "PEPPOL-EN16931-R206": {
+      "documents": 74,
+      "knownDifferences": [],
+      "reports": 74
+    },
+    "PEPPOL-EN16931-R207": {
+      "documents": 74,
+      "knownDifferences": [],
+      "reports": 74
+    },
+    "PEPPOL-EN16931-R208": {
+      "documents": 65,
+      "knownDifferences": [],
+      "reports": 65
+    },
+    "PEPPOL-EN16931-R209": {
+      "documents": 276,
+      "knownDifferences": [],
+      "reports": 276
+    },
+    "PEPPOL-EN16931-R211": {
+      "documents": 192,
+      "knownDifferences": [],
+      "reports": 192
+    },
+    "PEPPOL-EN16931-R215": {
+      "documents": 98,
+      "knownDifferences": [],
+      "reports": 98
+    },
+    "PEPPOL-EN16931-R218": {
+      "documents": 2,
+      "knownDifferences": [],
+      "reports": 2
+    },
+    "PEPPOL-EN16931-R219": {
+      "documents": 171,
+      "knownDifferences": [],
+      "reports": 171
+    },
+    "PEPPOL-EN16931-R221": {
+      "documents": 250,
+      "knownDifferences": [],
+      "reports": 250
+    },
+    "PEPPOL-EN16931-R222": {
+      "documents": 12,
+      "knownDifferences": [],
+      "reports": 12
+    },
+    "PEPPOL-EN16931-R223": {
+      "documents": 2,
+      "knownDifferences": [],
+      "reports": 3
+    },
+    "PEPPOL-EN16931-R224": {
+      "documents": 1,
+      "knownDifferences": [],
+      "reports": 2
+    },
+    "PEPPOL-EN16931-R225": {
+      "documents": 90,
+      "knownDifferences": ["dropped-element"],
+      "reports": 90
+    },
+    "PEPPOL-EN16931-R229": {
+      "documents": 238,
+      "knownDifferences": ["dropped-element"],
+      "reports": 238
+    },
+    "PEPPOL-EN16931-R231": {
+      "documents": 18,
+      "knownDifferences": [],
+      "reports": 18
+    },
+    "PEPPOL-EN16931-R235": {
+      "documents": 1,
+      "knownDifferences": [],
+      "reports": 1
+    },
+    "PEPPOL-EN16931-R242": {
+      "documents": 13,
+      "knownDifferences": [],
+      "reports": 13
+    },
+    "PEPPOL-EN16931-R248": {
+      "documents": 12,
+      "knownDifferences": [],
+      "reports": 12
+    },
+    "PEPPOL-EN16931-R249": {
+      "documents": 33,
+      "knownDifferences": [],
+      "reports": 34
+    },
+    "PEPPOL-EN16931-R250": {
+      "documents": 56,
+      "knownDifferences": [],
+      "reports": 57
+    },
+    "PEPPOL-EN16931-R251": {
+      "documents": 50,
+      "knownDifferences": [],
+      "reports": 51
+    },
+    "PEPPOL-EN16931-R252": {
+      "documents": 10,
+      "knownDifferences": [],
+      "reports": 10
+    },
+    "PEPPOL-EN16931-R253": {
+      "documents": 10,
+      "knownDifferences": [],
+      "reports": 10
+    },
+    "PEPPOL-EN16931-R254": {
+      "documents": 10,
+      "knownDifferences": [],
+      "reports": 10
+    },
+    "PEPPOL-EN16931-R256": {
+      "documents": 2,
+      "knownDifferences": [],
+      "reports": 2
+    },
+    "PEPPOL-EN16931-R257": {
+      "documents": 3,
+      "knownDifferences": [],
+      "reports": 3
+    },
+    "PEPPOL-EN16931-R258": {
+      "documents": 4,
+      "knownDifferences": [],
+      "reports": 4
+    },
+    "PEPPOL-EN16931-R259": {
+      "documents": 2,
+      "knownDifferences": [],
+      "reports": 2
+    },
+    "PEPPOL-EN16931-R261": {
+      "documents": 7,
+      "knownDifferences": [],
+      "reports": 7
+    },
+    "PEPPOL-EN16931-R262": {
+      "documents": 1,
+      "knownDifferences": [],
+      "reports": 1
+    },
+    "PEPPOL-EN16931-R265": {
+      "documents": 6,
+      "knownDifferences": [],
+      "reports": 6
+    },
+    "PEPPOL-EN16931-R272": {
+      "documents": 10,
+      "knownDifferences": [],
+      "reports": 11
+    },
+    "PEPPOL-EN16931-R273": {
+      "documents": 492,
+      "knownDifferences": [],
+      "reports": 492
+    },
+    "PEPPOL-EN16931-R274": {
+      "documents": 483,
+      "knownDifferences": [],
+      "reports": 483
+    },
+    "PEPPOL-EN16931-R275": {
+      "documents": 485,
+      "knownDifferences": [],
+      "reports": 485
+    },
+    "PEPPOL-EN16931-R276": {
+      "documents": 480,
+      "knownDifferences": [],
+      "reports": 480
     },
     "SE-R-001": {
       "documents": 2,
@@ -1102,6 +1366,41 @@
       "knownDifferences": ["postponed-national"],
       "reports": 34
     },
+    "SK-R-001": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "SK-R-002": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "SK-R-003": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "SK-R-004": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "SK-R-005": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "SK-R-006": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "SK-R-007": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
     "UBL-CR-185": { "documents": 3, "knownDifferences": [], "reports": 3 },
     "UBL-CR-249": { "documents": 2, "knownDifferences": [], "reports": 2 },
     "UBL-CR-302": { "documents": 2, "knownDifferences": [], "reports": 2 },
@@ -1121,6 +1420,7 @@
     "UBL-CR-635": { "documents": 2, "knownDifferences": [], "reports": 2 },
     "UBL-CR-652": { "documents": 1, "knownDifferences": [], "reports": 1 },
     "UBL-CR-660": { "documents": 8, "knownDifferences": [], "reports": 8 },
+    "UBL-CR-664": { "documents": 2, "knownDifferences": [], "reports": 2 },
     "UBL-CR-665": { "documents": 1, "knownDifferences": [], "reports": 1 },
     "UBL-CR-666": { "documents": 2, "knownDifferences": [], "reports": 2 },
     "UBL-CR-669": {
@@ -1193,10 +1493,10 @@
     "UBL-SR-53": { "documents": 69, "knownDifferences": [], "reports": 72 }
   },
   "verdicts": {
-    "bothAccept": 72,
-    "bothReject": 1790,
-    "libraryAcceptsOfficialRejects": 14,
-    "libraryRejectsOfficialAccepts": 1,
-    "rejectedOnlyByXsd": 2
+    "bothAccept": 84,
+    "bothReject": 1822,
+    "libraryAcceptsOfficialRejects": 13,
+    "libraryRejectsOfficialAccepts": 0,
+    "rejectedOnlyByXsd": 1
   }
 }

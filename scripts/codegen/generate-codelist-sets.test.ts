@@ -229,9 +229,9 @@ describe('the pinned Schematron files', () => {
   const lists = collectCodeLists(documents);
   const byKey = new Map(lists.map((list) => [list.key, list.codes]));
 
-  it('yields the 44 code lists the two files spell out', () => {
-    expect(lists).toHaveLength(44);
-    expect(lists.reduce((count, list) => count + list.codes.length, 0)).toBe(7183);
+  it('yields the 45 code lists the two files spell out', () => {
+    expect(lists).toHaveLength(45);
+    expect(lists.reduce((count, list) => count + list.codes.length, 0)).toBe(7184);
   });
 
   it('reads the national lists whose left-hand side is a function call', () => {
@@ -267,7 +267,7 @@ describe('the pinned Schematron files', () => {
     const brCl = [...byKey.keys()].filter((key) => key.startsWith('BR-CL-'));
     expect(brCl).toHaveLength(24);
     expect(byKey.get('BR-CL-23')).toHaveLength(2162);
-    expect(byKey.get('BR-CL-25')).toHaveLength(101);
+    expect(byKey.get('BR-CL-25')).toHaveLength(104);
     expect(byKey.get('BR-CL-24')).toEqual([
       'application/pdf',
       'image/png',
@@ -280,12 +280,18 @@ describe('the pinned Schematron files', () => {
   });
 
   it('covers the Peppol variables, the profile type-code whitelists and the national lists', () => {
-    expect(byKey.get('eaid')).toHaveLength(94);
+    expect(byKey.get('eaid')).toHaveLength(83);
     expect(byKey.get('ISO3166')).toHaveLength(251);
-    expect(byKey.get('ISO4217')).toHaveLength(179);
+    expect(byKey.get('ISO4217')).toHaveLength(178);
     expect(byKey.get('MIMECODE')).toHaveLength(6);
     expect(byKey.get('UNCL5305')).toEqual(['AE', 'E', 'S', 'Z', 'G', 'O', 'K', 'L', 'M', 'B']);
-    expect(byKey.get('PEPPOL-EN16931-P0100')).toHaveLength(26);
+    expect(byKey.get('PEPPOL-EN16931-P0100')).toHaveLength(27);
+    expect(byKey.get('PEPPOL-EN16931-P0112')).toEqual(['326', '384', '389']);
+    expect(byKey.get('profile')).toEqual([
+      'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0',
+      'urn:peppol:france:billing:regulated',
+      'urn:peppol:france:billing:non-regulated',
+    ]);
     expect(byKey.get('PEPPOL-EN16931-P0101')).toEqual(['381', '396', '81', '83', '532']);
     expect(byKey.get('DK-R-005')).toEqual([
       '1',
@@ -300,21 +306,35 @@ describe('the pinned Schematron files', () => {
       '93',
       '97',
     ]);
-    expect(byKey.get('greekDocumentType')).toEqual(['1.1', '1.6', '2.1', '2.4', '5.1', '5.2']);
   });
 
   it('keeps the CEN and Peppol versions of a list apart, because they disagree', () => {
-    // UNTDID 1001 is broad, the Peppol profile narrows it down to 26 invoice type codes.
+    // UNTDID 1001 is broad, the Peppol profile narrows it down to 27 invoice type codes.
     const uncl1001 = byKey.get('BR-CL-01-1') ?? [];
     const profile = byKey.get('PEPPOL-EN16931-P0100') ?? [];
-    expect(uncl1001).toHaveLength(52);
+    expect(uncl1001).toHaveLength(50);
     expect(profile.filter((code) => !uncl1001.includes(code))).toEqual([]);
-    expect(uncl1001.filter((code) => !profile.includes(code))).toHaveLength(26);
+    expect(uncl1001.filter((code) => !profile.includes(code))).toHaveLength(23);
 
-    // The CEN electronic address scheme list has seven schemes `$eaid` does not.
+    // The CEN electronic address scheme list has 21 schemes `$eaid` does not: the 14 the Peppol
+    // code list withdrew in 3.0.21 among them.
     const eas = byKey.get('BR-CL-25') ?? [];
     const eaid = byKey.get('eaid') ?? [];
     expect(eas.filter((code) => !eaid.includes(code))).toEqual([
+      '0037',
+      '0147',
+      '0154',
+      '0170',
+      '0177',
+      '0193',
+      '0194',
+      '0202',
+      '0203',
+      '0205',
+      '0212',
+      '0213',
+      '0215',
+      '0217',
       '0219',
       '0220',
       'AN',
@@ -326,12 +346,15 @@ describe('the pinned Schematron files', () => {
     expect(eaid.filter((code) => !eas.includes(code))).toEqual([]);
   });
 
-  it('records that the currency and country lists hold the same codes in this release', () => {
-    // Same members, different order (`ISO4217` ends with `XXX CNH`), and still generated
-    // separately: a release that lets them drift apart has to show up here rather than silently
-    // change what a document is judged by.
+  it('records how far the currency and country lists agree in this release', () => {
+    // Generated separately, so a release that lets them drift apart shows up here rather than
+    // silently changing what a document is judged by. In 3.0.22 the Peppol `$ISO4217` has
+    // replaced the withdrawn São Tomé dobra `STD` with `STN`, the CEN list has not.
+    const only = (key: string, other: string): string[] =>
+      (byKey.get(key) ?? []).filter((code) => !(byKey.get(other) ?? []).includes(code));
+    expect(only('BR-CL-03', 'ISO4217')).toEqual(['STD']);
+    expect(only('ISO4217', 'BR-CL-03')).toEqual(['STN']);
     const sorted = (key: string): string[] => [...(byKey.get(key) ?? [])].sort();
-    expect(sorted('BR-CL-03')).toEqual(sorted('ISO4217'));
     expect(sorted('BR-CL-14')).toEqual(sorted('ISO3166'));
     expect(byKey.get('BR-CL-03')).not.toEqual(byKey.get('ISO4217'));
   });
@@ -340,13 +363,15 @@ describe('the pinned Schematron files', () => {
     expect(codeListRules(documents, new Set(byKey.keys()))).toEqual({
       'DE-R-016': ['supportedVATCodes'],
       'DE-R-017': ['supportedInvAndCNTypeCodes'],
-      'GR-R-001-5': ['greekDocumentType'],
       'PEPPOL-EN16931-CL001': ['MIMECODE'],
       'PEPPOL-EN16931-CL002': ['UNCL5189'],
       'PEPPOL-EN16931-CL003': ['UNCL7161'],
       'PEPPOL-EN16931-CL006': ['UNCL2005'],
       'PEPPOL-EN16931-CL007': ['ISO4217'],
       'PEPPOL-EN16931-CL008': ['eaid'],
+      'PEPPOL-EN16931-P0100': ['profile'],
+      'PEPPOL-EN16931-P0101': ['profile'],
+      'PEPPOL-EN16931-R007': ['profile'],
     });
   });
 });

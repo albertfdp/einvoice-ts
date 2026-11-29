@@ -41,12 +41,12 @@ import { EN16931, PEPPOL, PEPPOL_DK } from '../fixtures/rulesets.ts';
 const PEPPOL_INFO = {
   id: 'en16931+peppol',
   ids: ['en16931', 'peppol'],
-  version: '1.3.15+3.0.21',
-  versions: ['1.3.15', '3.0.21'],
+  version: '1.3.16+3.0.22',
+  versions: ['1.3.16', '3.0.22'],
 };
 
 /** What a run of a document that does not declare Peppol reports as its ruleset. */
-const EN16931_INFO = { id: 'en16931', ids: ['en16931'], version: '1.3.15', versions: ['1.3.15'] };
+const EN16931_INFO = { id: 'en16931', ids: ['en16931'], version: '1.3.16', versions: ['1.3.16'] };
 
 describe('validate()', () => {
   it('accepts the official base invoice and credit note', () => {
@@ -209,8 +209,8 @@ describe('validate()', () => {
       customizationId: CIUS_ES_FACE_CUSTOMIZATION_ID,
       id: 'en16931+es-face',
       ids: ['en16931', 'es-face'],
-      version: '1.3.15+1.0.0',
-      versions: ['1.3.15', '1.0.0'],
+      version: '1.3.16+1.0.0',
+      versions: ['1.3.16', '1.0.0'],
     });
     expect(face.issues.map((issue) => issue.id)).toContain('ES-FACE-R005');
     expect(face.issues.some((issue) => issue.id.startsWith('PEPPOL-'))).toBe(false);
@@ -245,8 +245,8 @@ describe('validate()', () => {
       customizationId: 'urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0',
       id: 'en16931+peppol+dk',
       ids: ['en16931', 'peppol', 'dk'],
-      version: '1.3.15+3.0.21+3.0.21',
-      versions: ['1.3.15', '3.0.21', '3.0.21'],
+      version: '1.3.16+3.0.22+3.0.22',
+      versions: ['1.3.16', '3.0.22', '3.0.22'],
     });
     expect(() => validate(danish, { ruleset: [dkRuleset, peppolRuleset, ...EN16931] })).toThrow(
       new RulesetError('Ruleset `dk` must come after `peppol`.', 'dk'),
@@ -478,7 +478,7 @@ describe('assertValid()', () => {
     expect(error.issues.map((issue) => issue.id)).toEqual(['BR-01']);
     expect(error.ruleset.id).toBe('en16931');
     expect(error.message).toBe(
-      'Validation against en16931@1.3.15 failed with 1 fatal issue(s): BR-01.',
+      'Validation against en16931@1.3.16 failed with 1 fatal issue(s): BR-01.',
     );
   });
 });
@@ -840,6 +840,7 @@ describe('validate() lexical pre-pass', () => {
       ...others.slice(0, 6),
       ['PEPPOL-EN16931-R043', 'allowanceCharge[0].chargeIndicator'],
       others[6],
+      ['PEPPOL-EN16931-R231', 'allowanceCharge[1]'],
     ]);
     expect(result.counts).toMatchObject({ rulesSkippedByLexical: 0, testsSkippedByLexical: 3 });
     expect(

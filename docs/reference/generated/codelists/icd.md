@@ -1,10 +1,10 @@
-<!-- AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@f90a3914dde62b7ccb680e6442261fb5db79a8e5 (3.0.21) by scripts/codegen/generate-docs.ts — do not edit. -->
+<!-- AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@c4277579a9a73398e92e098405a6dd8c6e3f4a6d (3.0.22) by scripts/codegen/generate-docs.ts — do not edit. -->
 <!-- Source: structure/codelist/icd.xml. -->
 <!-- Licence: code lists of Peppol BIS Billing 3.0 (OpenPeppol AISBL); see NOTICE. -->
 
 # ISO 6523 ICD list
 
-`ICD`, published by The International Organization for Standardization (ISO): 240 codes. [Specification page](https://docs.peppol.eu/poacc/billing/3.0/codelist/ICD/).
+`ICD`, published by The International Organization for Standardization (ISO): 243 codes. [Specification page](https://docs.peppol.eu/poacc/billing/3.0/codelist/ICD/).
 
 ```ts
 import { ICD_CODES, icdCodeList, isIcdCode } from '@einvoice-ts/core/codelists/icd';
@@ -111,7 +111,7 @@ narrows a string to it and `icdCodeList` is the list as data. `@einvoice-ts/core
 | `0093` | Revenue Canada Business Number Registration (EDIRA compliant) |
 | `0094` | DEUTSCHER INDUSTRIE- UND HANDELSTAG (DIHT) Scheme (EDIRA compliant) |
 | `0095` | Hewlett - Packard Company Internal AM Network |
-| `0096` | DANISH CHAMBER OF COMMERCE Scheme (EDIRA compliant) |
+| `0096` | The Danish Business Authority - P-number (DK:P) |
 | `0097` | FTI - Ediforum Italia, (EDIRA compliant) |
 | `0098` | CHAMBER OF COMMERCE TEL AVIV-JAFFA Scheme (EDIRA compliant) |
 | `0099` | Siemens Supervisory Systems Network |
@@ -172,7 +172,7 @@ narrows a string to it and `icdCodeList` is the list as data. `@einvoice-ts/core
 | `0155` | Global Crossing AESA (ATM End System Address) |
 | `0156` | AUNA |
 | `0157` | ATM interconnection with the Dutch KPN Telecom |
-| `0158` | Identification number of economic subject (ICO) Act on State Statistics of 29 November 2001, § 27 |
+| `0158` | Identification number of economic subject (ICO) Act on State Statistics of 29 November 2'001, § 27 |
 | `0159` | ACTALIS Object Identifiers |
 | `0160` | GTIN - Global Trade Item Number |
 | `0161` | ECCMA Open Technical Directory |
@@ -253,10 +253,13 @@ narrows a string to it and `icdCodeList` is the list as data. `@einvoice-ts/core
 | `0238` | Plateforme.s agréée.s à la facturation électronique (PPF/PDP) |
 | `0239` | EAEU |
 | `0240` | Register of legal persons (in French : Répertoire des personnes morales) |
-| `0241` | Name unknown |
+| `0241` | Hitachi Rail |
 | `0242` | OpenPeppol Service Provider Identification Scheme (SPIS) |
-| `0243` | Name unknown |
+| `0243` | Business Partner Number (Catena-X) |
 | `0244` | Tax Identification (Tax ID), Nigeria |
 | `0245` | Tax identification number (DIČ), Slovakia |
+| `0246` | German Electronic Business Address |
+| `0247` | Name unknown |
+| `0248` | Oman Value Added Tax Identification Number (VATIN) |
 
 :::

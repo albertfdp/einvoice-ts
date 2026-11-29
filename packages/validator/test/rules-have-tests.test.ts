@@ -2,13 +2,16 @@
  * Every rule the validator implements, the CIUS-ES-FACE ones included, must be exercised by at
  * least one test: an official testSet whose `<scope>` names it, or an own table test that uses
  * `fail('<id>')` / `pass('<id>')` from `test/fixtures/builders.ts`. Own tests are found by scanning the test sources, because
- * vitest runs files in isolation and a runtime registry would not see across them.
+ * vitest runs files in isolation and a runtime registry would not see across them. The rows of
+ * the generated `INFERRED_CARDINALITY` table are exercised one by one in
+ * `rules/peppol/r-cardinality.test.ts`, which iterates the table rather than naming each id.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
+import { INFERRED_CARDINALITY } from '../src/generated/inferred-cardinality.generated.ts';
 import { compileRulesets } from '../src/index.ts';
 import { ES_FACE, PEPPOL_NATIONAL } from './fixtures/rulesets.ts';
 import { loadOfficialTestSets } from './official/testset-runner.ts';
@@ -45,9 +48,10 @@ describe('rules have tests', () => {
   it('exercises every implemented spec rule through an official testSet or an own test', () => {
     const official = new Set(loadOfficialTestSets().flatMap((set) => set.scope));
     const own = ownTestedIds();
+    const tabled = new Set<string>(INFERRED_CARDINALITY.map((row) => row.id));
     const untested = [PEPPOL_NATIONAL, ES_FACE]
       .flatMap((composition) => compileRulesets(composition).rules.map((entry) => entry.rule.id))
-      .filter((id) => !official.has(id) && !own.has(id));
+      .filter((id) => !official.has(id) && !own.has(id) && !tabled.has(id));
 
     expect(untested).toEqual([]);
   });

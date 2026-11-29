@@ -4,8 +4,9 @@
  * `P0101`) and the VAT exemption reason code bindings
  * (`cac:TaxCategory[upper-case(cbc:TaxExemptionReasonCode)='VATEX-EU-X']`: `P0104`..`P0111`).
  *
- * `P0100`/`P0101` hold vacuously unless `$profile` is `01` or `02`. `P0112` gates on both
- * parties being German by address. `cac:TaxCategory` is the document level allowance or charge
+ * `P0100`/`P0101` hold vacuously unless `$profile` is `01` or `02`. `P0112` allows its codes when
+ * both parties are German by address, and `384` also when both are Slovak by `$supplierCountry`
+ * and `$customerCountry` (VAT prefix first, then address). `cac:TaxCategory` is the document level allowance or charge
  * category and the VAT breakdown category (`cac:ClassifiedTaxCategory` is another element); the
  * exemption reason code of the context is upper-cased but not whitespace-normalized.
  */
@@ -83,15 +84,17 @@ export const rules: readonly Rule[] = [
       ctx.codes.has('PEPPOL-EN16931-P0101', ctx.normSpace(code)) ||
       ctx.fail(),
   }),
-  // not(normalize-space(.) = '326' or normalize-space(.) = '384')
+  // not(normalize-space(.) = '326' or normalize-space(.) = '384' or normalize-space(.) = '389')
   //   or ($supplierCountryIsDE and $customerCountryIsDE)
+  //   or (normalize-space(.) = '384' and $supplierCountry = 'SK' and $customerCountry = 'SK')
   rule('PEPPOL-EN16931-P0112', {
     context: (view) => typeCode(view, 'Invoice'),
     test: (code, ctx) => {
       const normalized = ctx.normSpace(code);
       return (
-        (normalized !== '326' && normalized !== '384') ||
+        !ctx.codes.has('PEPPOL-EN16931-P0112', normalized) ||
         (ctx.country.supplierAddress === 'DE' && ctx.country.customerAddress === 'DE') ||
+        (normalized === '384' && ctx.country.supplier === 'SK' && ctx.country.customer === 'SK') ||
         ctx.fail()
       );
     },
