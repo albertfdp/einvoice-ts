@@ -57,6 +57,11 @@ export interface Hit<N = unknown, P = unknown> {
   readonly parent?: P;
   /** Model path of the node, from the document root. */
   readonly path: ModelPath;
+  /**
+   * XPath of the node, when its model path cannot name it: an element the parser dropped, whose
+   * path is the one the model would have given it. The issue's `xpath` and `contextXPath` use it.
+   */
+  readonly xpath?: string;
 }
 
 /**

@@ -49,10 +49,6 @@
         "category": "overlapping-forbidden-element",
         "differences": 4
       },
-      "empty elements inside a dropped element, reported at the path the model would use": {
-        "category": "library-bug",
-        "differences": 3
-      },
       "invoice lines in a credit note": {
         "category": "dropped-element",
         "differences": 2
@@ -4773,7 +4769,7 @@
       "officialTests": 0,
       "parity": {
         "documents": 60,
-        "knownDifferences": ["library-bug"],
+        "knownDifferences": [],
         "reports": 79,
         "status": "exercised"
       },

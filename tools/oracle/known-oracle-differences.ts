@@ -408,29 +408,6 @@ export const KNOWN_ORACLE_DIFFERENCES: readonly KnownOracleDifference[] = [
     title: 'rules inside an element the parser dropped',
   },
   {
-    category: 'library-bug',
-    link: `${ISSUES}/7`,
-    matches: (difference, document) => {
-      if (difference.id !== 'PEPPOL-EN16931-R008' || difference.kind !== 'location') {
-        return false;
-      }
-      const dropped = droppedElements(document.xml);
-      const missing = onlyInOracle(difference);
-      const extra = onlyInOurs(difference);
-      const names = new Set(missing.map((location) => namesOf(location).join('/')));
-      return (
-        missing.length === extra.length &&
-        missing.every((location) => insideDropped(location, dropped)) &&
-        extra.every(
-          (location) => DOCUMENT_ELEMENT.test(location) || names.has(namesOf(location).join('/')),
-        )
-      );
-    },
-    reason:
-      'Library bug, tracked in #7 (a location only; the verdict is unaffected): PEPPOL-EN16931-R008 counts the empty elements inside dropped elements from their parser diagnostics, so each is reported once; but the model has no path to a dropped element, so the issue carries the path the parser gave the diagnostic rather than its XPath: that of the first element of its kind (an empty cbc:DescriptionCode in a third cac:InvoicePeriod is reported at the first period), or the document element for an element the schema does not know.',
-    title: 'empty elements inside a dropped element, reported at the path the model would use',
-  },
-  {
     category: 'dropped-element',
     link: `${SOURCE}/packages/parser/src/mapper.ts`,
     matches: (difference, document) =>

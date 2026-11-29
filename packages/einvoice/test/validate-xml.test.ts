@@ -444,12 +444,39 @@ describe('validateXml reports an empty element once', () => {
   it('as PEPPOL-EN16931-R008 for an element the model does not hold', () => {
     const result = validateXml(afterTypeCode('<cbc:Foo/>'));
 
-    // R008 reports it at the parent's path, with the element's own XPath in its data.
     expect(summary(result.issues)).toEqual([
       'fatal EINV-XML-UNKNOWN-ELEMENT /ubl:Invoice/cbc:Foo',
-      'fatal PEPPOL-EN16931-R008 /ubl:Invoice',
+      'fatal PEPPOL-EN16931-R008 /ubl:Invoice/cbc:Foo',
     ]);
-    expect(result.issues[1]?.data).toMatchObject({ xpath: '/ubl:Invoice/cbc:Foo' });
+    expect(result.issues[1]).toMatchObject({
+      data: { xpath: '/ubl:Invoice/cbc:Foo' },
+      pathString: '',
+    });
+  });
+
+  it('as PEPPOL-EN16931-R008 at its own XPath inside an occurrence the parser dropped', () => {
+    const buyerReference = '<cbc:BuyerReference>0150abc</cbc:BuyerReference>';
+    const xpath = '/ubl:Invoice/cac:InvoicePeriod[3]/cbc:DescriptionCode';
+    const result = validateXml(
+      edit(
+        BASE,
+        buyerReference,
+        [
+          buyerReference,
+          '<cac:InvoicePeriod><cbc:DescriptionCode>35</cbc:DescriptionCode></cac:InvoicePeriod>',
+          '<cac:InvoicePeriod><cbc:DescriptionCode>3</cbc:DescriptionCode></cac:InvoicePeriod>',
+          '<cac:InvoicePeriod><cbc:DescriptionCode></cbc:DescriptionCode></cac:InvoicePeriod>',
+        ].join(''),
+      ),
+      { ruleset: PEPPOL },
+    );
+    const empty = (issues: readonly Issue[]): Issue[] =>
+      issues.filter((issue) => ['EINV-XML-EMPTY', 'PEPPOL-EN16931-R008'].includes(issue.id));
+
+    expect(empty(result.issues).map((issue) => [summary([issue])[0], issue.contextXPath])).toEqual([
+      [`fatal PEPPOL-EN16931-R008 ${xpath}`, xpath],
+    ]);
+    expect(summary(empty(result.diagnostics))).toEqual([`warning EINV-XML-EMPTY ${xpath}`]);
   });
 
   it('as EINV-XSD-LEXICAL and PEPPOL-EN16931-R008 for an empty amount, each once', () => {

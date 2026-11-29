@@ -79,12 +79,11 @@ export type XmlValidationResult = ValidationResult & {
  *
  * Every issue gets a `location`, the line and column in `xml`, wherever the source has an element
  * it names, tried in this order: `data.xpath`, which a rule sets to name the element the issue is
- * about (`PEPPOL-EN16931-R008` does, for an empty element the model does not hold); its `xpath`;
- * its `contextXPath`, so an issue about a missing element points at the element it is missing
- * from. The parser's diagnostics keep the `location` the parser gave them, and an issue none of
- * those XPaths names has none. An element from another namespace written with a UBL prefix
- * (`<cbc:Note xmlns:cbc="urn:x"/>`) shares its XPath with the UBL element of that name, so an
- * issue that names it by XPath locates to the element the model holds.
+ * about; its `xpath`; its `contextXPath`, so an issue about a missing element points at the
+ * element it is missing from. The parser's diagnostics keep the `location` the parser gave them,
+ * and an issue none of those XPaths names has none. An element from another namespace written
+ * with a UBL prefix (`<cbc:Note xmlns:cbc="urn:x"/>`) shares its XPath with the UBL element of
+ * that name, so an issue that names it by XPath locates to the element the model holds.
  *
  * @param xml - The document, as text.
  * @param options - Which rulesets to run; by default, the composition the document's
