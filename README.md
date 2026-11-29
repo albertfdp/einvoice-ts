@@ -3,129 +3,142 @@
 [![npm](https://img.shields.io/npm/v/einvoice-ts)](https://www.npmjs.com/package/einvoice-ts)
 [![CI](https://github.com/albertfdp/einvoice-ts/actions/workflows/ci.yml/badge.svg)](https://github.com/albertfdp/einvoice-ts/actions/workflows/ci.yml)
 ![Peppol BIS Billing 3.0.21](https://img.shields.io/badge/Peppol_BIS_Billing-3.0.21-2f6fb3)
-![EN 16931 rules 1.3.15](https://img.shields.io/badge/EN_16931_rules-1.3.15-2f6fb3)
-![ESM only](https://img.shields.io/badge/modules-ESM_only-555)
 ![License MIT](https://img.shields.io/badge/license-MIT-555)
 
-Peppol BIS Billing 3.0 (EN 16931) UBL invoices and credit notes for TypeScript: parse UBL XML into a
-typed model, build documents with computed totals, validate them against the EN 16931, Peppol and
-Danish rules without a Schematron engine, and serialize them to UBL XML. ESM-only and isomorphic (no
-Node.js APIs in the libraries), with one third-party runtime dependency (`@rgrove/parse-xml`, in the
-parser).
+Build, read and validate Peppol e-invoices in TypeScript.
 
-**Documentation:** [albertfdp.github.io/einvoice-ts](https://albertfdp.github.io/einvoice-ts/), built from [`docs/`](docs/index.md): a [guide](docs/guide/index.md) to read in
-order, [recipes](docs/recipes/parties.md) for each area of an invoice, the
-[rule index](docs/reference/generated/rules-index.md) and other reference pages, and an API reference
-generated with typedoc (`pnpm docs:dev` serves it locally).
+einvoice-ts handles UBL invoices and credit notes in the format of
+[Peppol BIS Billing 3.0](https://docs.peppol.eu/poacc/billing/3.0/), the Peppol profile of the
+European standard EN 16931. It runs the official validation rules in TypeScript, so you need no
+Java, XSLT or Schematron engine. The same code runs in Node.js, Bun, Deno and the browser.
 
-## Quickstart
-
-```ts
-import { createInvoice, parse, serialize, validate } from 'einvoice-ts';
-
-const { document } = parse(xml); // UBL XML to model; structural problems go to `diagnostics`
-const result = validate(document); // EN 16931 + Peppol, chosen by the customization id
-if (!result.ok) console.error(result.fatal.map((issue) => `${issue.id}: ${issue.message}`));
-
-const invoice = createInvoice(input); // an InvoiceInput: defaults applied, totals computed
-const out = serialize(invoice); // model to UBL 2.1 XML
-```
-
-Only `validate()` and `validateXml()` check rules; the parser, the builder and the serializer never
-do. [Your first invoice](docs/guide/first-invoice.md) builds a complete `input`.
-
-## Packages
-
-| Package                                          | Purpose                                                                                |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| [`einvoice-ts`](packages/einvoice)               | Umbrella: re-exports the four packages below and adds `validateXml()`                  |
-| [`@einvoice-ts/core`](packages/core)             | Model types, `createInvoice()`, runtime schema, code lists, `Decimal`, `Issue`, errors |
-| [`@einvoice-ts/parser`](packages/parser)         | UBL XML to model, with structural diagnostics                                          |
-| [`@einvoice-ts/serializer`](packages/serializer) | Model to deterministic, schema-ordered UBL XML                                         |
-| [`@einvoice-ts/validator`](packages/validator)   | Rule engine, the EN 16931, Peppol and Danish rulesets, and the extension API           |
-
-All five are versioned and released together.
+**[Documentation](https://albertfdp.github.io/einvoice-ts/)** ·
+**[Live demo](https://albertfdp.github.io/einvoice-ts/demo/)** ·
+[Rule index](https://albertfdp.github.io/einvoice-ts/reference/generated/rules-index)
 
 ## Install
 
-The packages are published to the npm registry:
-
 ```sh
-pnpm add einvoice-ts   # or npm, yarn, bun, `deno add npm:einvoice-ts`
+npm install einvoice-ts
 ```
 
-## Status and versioning
+It needs Node.js 22.12 or later, Bun, Deno, or a bundler for the browser. The packages are ES
+modules only.
 
-The packages are pre-1.0. They follow semver with the 0.x convention: a minor release (0.4 to 0.5)
-may change the API or make validation stricter, and a patch release only fixes bugs. All five
-packages are always released together with the same version. Known gaps are tracked as
-[issues](https://github.com/albertfdp/einvoice-ts/issues), and every release is in the package
-changelogs.
+## Build, write and validate an invoice
 
-## Runtimes
+```ts
+import { createInvoice, serialize, validateXml } from 'einvoice-ts';
 
-| Runtime         | Support                                                                          |
-| --------------- | -------------------------------------------------------------------------------- |
-| Node.js ≥ 22.12 | Supported. CI runs the tests and a smoke test of the packed packages on Node 24. |
-| Bun, Deno       | Supported by design (no Node.js APIs in the packages); not tested in CI.         |
-| Browsers        | Supported by design through a bundler; not tested in CI.                         |
+const invoice = createInvoice({
+  id: 'INV-1',
+  issueDate: '2026-11-13',
+  dueDate: '2026-12-01',
+  invoiceTypeCode: '380',
+  documentCurrencyCode: 'EUR',
+  buyerReference: 'PO-4711',
+  accountingSupplierParty: {
+    party: {
+      endpointId: { schemeId: '0088', value: '7300010000001' },
+      postalAddress: { cityName: 'London', country: { identificationCode: 'GB' } },
+      partyTaxScheme: [{ companyId: 'GB1232434' }],
+      partyLegalEntity: { registrationName: 'Seller Ltd' },
+    },
+  },
+  accountingCustomerParty: {
+    party: {
+      endpointId: { schemeId: '0002', value: '4598375937' },
+      postalAddress: { cityName: 'Stockholm', country: { identificationCode: 'SE' } },
+      partyLegalEntity: { registrationName: 'Buyer AB' },
+    },
+  },
+  invoiceLine: [
+    {
+      id: '1',
+      invoicedQuantity: { value: 7, unitCode: 'DAY' },
+      item: { name: 'Consulting', classifiedTaxCategory: { id: 'S', percent: 25 } },
+      price: { priceAmount: 400 },
+    },
+  ],
+});
 
-## What is validated
+invoice.legalMonetaryTotal.payableAmount; // { currencyId: 'EUR', value: '3500.00' }
 
-| Ruleset                | Rules                                                                | Default                                 |
-| ---------------------- | -------------------------------------------------------------------- | --------------------------------------- |
-| `en16931Ruleset`       | EN 16931 business and syntax rules (the Schematron in Peppol 3.0.21) | always                                  |
-| `peppolRuleset`        | Peppol BIS Billing 3.0.21 rules                                      | when the document declares Peppol       |
-| `dkRuleset`            | Danish national rules                                                | never: list it to use it                |
-| `esFaceRuleset`        | CIUS-ES-FACE 1.0.0, for Spanish public administrations (FACe)        | when the document declares CIUS-ES-FACE |
-| `esFaceLenientRuleset` | `esFaceRuleset` accepting a last DIR3 unit without its closing `\|`  | never: list it to use it                |
-
-The official Peppol validator applies national rules by the supplier's country; this library runs
-them only when you list them. The other national rule packs of the Peppol release are not implemented
-yet. Invoices for Spanish public administrations are covered by CIUS-ES-FACE; see
-[Non-Peppol EN 16931 invoices](docs/recipes/other-cius.md). See
-[E-invoicing concepts](docs/guide/concepts.md) and the [FAQ](docs/reference/faq.md).
-
-## Demo
-
-`pnpm demo` starts the demo app in [`apps/demo`](apps/demo): an invoice form with live validation,
-the UBL XML and a PDF preview, and an inspector for existing UBL files.
-
-The documentation site and the demo link to each other. Locally, run `pnpm docs:dev` and `pnpm demo`
-side by side, or `pnpm docs:preview` to build and serve the site as it is deployed, with the demo
-under `demo/`.
-
-## Development
-
-Requires Node 24 (`.nvmrc`) and pnpm (selected from `packageManager`).
-
-```sh
-pnpm install          # also installs the git hooks
-pnpm spec:fetch       # download the pinned specification artefacts
-pnpm lint             # eslint + prettier --check
-pnpm typecheck
-pnpm test:coverage    # vitest, 100% per-file coverage thresholds
-pnpm coverage:check   # fails when the coverage report is empty
-pnpm build            # tsdown + publint + attw
-pnpm test:docs        # run every documentation snippet
-pnpm docs:build       # API reference and documentation site
+const xml = serialize(invoice); // UBL 2.1 XML
+const result = validateXml(xml); // EN 16931 and Peppol rules
+for (const issue of result.fatal) console.error(issue.id, issue.xpath, issue.message);
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and releases, and [SECURITY.md](SECURITY.md)
-for reporting vulnerabilities.
+`createInvoice()` adds the Peppol identifiers and computes the line amounts, the VAT breakdown and
+the totals. It does not check the rules. Only `validate()` and `validateXml()` do that.
 
-## Specification sources and licence
+To check an invoice you received, pass its XML to `validateXml()`. Each issue carries the official
+rule id, its message, the XPath of the element and a link to the rule on docs.peppol.eu.
+[Your first invoice](https://albertfdp.github.io/einvoice-ts/guide/first-invoice) explains every
+field of the example.
 
-The code in this repository is [MIT](LICENSE) licensed. The specification artefacts it is generated
-from are not included: `pnpm spec:fetch` downloads them from pinned commits into `spec/vendor/`, which
-is never committed or published. They remain their owners': Peppol BIS Billing 3.0 belongs to
-OpenPeppol AISBL and is used under its terms of use; the EN 16931 validation artefacts of CEN/TC 434
-(`CEN-EN16931-UBL.sch`, embedded in the Peppol release, and the `ConnectingEurope/eInvoicing-EN16931`
-test material) are licensed under the EUPL-1.2; the EN 16931-1 business terms are CEN's; and the
-UBL 2.1 schemas are OASIS's, under the OASIS IPR Policy. The model types, runtime schema, code lists
-and rule tables in this repository are generated from them, and the rule messages are reproduced
-verbatim: [NOTICE](NOTICE) lists what comes from where, and every package ships it. See
-[spec/README.md](spec/README.md) for the pins.
+## What it checks
+
+`validateXml()` always runs the EN 16931 rules. It adds the Peppol rules when the document declares
+Peppol BIS Billing 3.0. Two more rulesets are built in. `dkRuleset` holds the Danish national rules
+and runs only when you list it. `esFaceRuleset` holds CIUS-ES-FACE, for invoices to Spanish public
+administrations, and runs when the document declares it. You can also write your own rules, and
+disable or soften the built-in ones. See
+[Rulesets and extensions](https://albertfdp.github.io/einvoice-ts/guide/rulesets).
+
+The rules are ports of the official Schematron, with its rule ids, messages and severities. On each
+pull request that changes code, and every night, CI runs the official XSDs and Schematron next to the
+library over the official test documents and compares the results. The
+[rule index](https://albertfdp.github.io/einvoice-ts/reference/generated/rules-index) shows, for each
+rule, how many official tests exercise it and whether the two agree. The
+[FAQ](https://albertfdp.github.io/einvoice-ts/reference/faq) lists the known differences.
+
+einvoice-ts does not send invoices over the Peppol network, which is the job of an access point. It
+does not render PDFs either.
+
+## Packages
+
+Most projects install `einvoice-ts`, which re-exports the other four. Each of them is also published
+on its own.
+
+| Package                                          | Contents                                                  |
+| ------------------------------------------------ | --------------------------------------------------------- |
+| [`einvoice-ts`](packages/einvoice)               | All of the below, plus `validateXml()`                    |
+| [`@einvoice-ts/core`](packages/core)             | Model types, `createInvoice()`, `Decimal`, code lists     |
+| [`@einvoice-ts/parser`](packages/parser)         | `parse()`: UBL XML to the model, with structural problems |
+| [`@einvoice-ts/serializer`](packages/serializer) | `serialize()`: the model to UBL XML                       |
+| [`@einvoice-ts/validator`](packages/validator)   | `validate()`, the built-in rulesets and the extension API |
+
+## Status
+
+The packages are pre-1.0. A minor release, such as 0.4 to 0.5, may change the API or make
+validation stricter. A patch release only fixes bugs. All five packages are released together with
+the same version, and the [changelog](packages/einvoice/CHANGELOG.md) lists every release.
+
+This release implements Peppol BIS Billing 3.0.21 and CIUS-ES-FACE 1.0.0. The national rule packs of
+the Peppol release other than the Danish one are not implemented yet. See
+[Specification versions](https://albertfdp.github.io/einvoice-ts/reference/spec-versions) and the
+[open issues](https://github.com/albertfdp/einvoice-ts/issues).
+
+## Contributing
+
+Bug reports and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers the setup, the
+tests and the release process. To get a working checkout with Node 24 and pnpm:
+
+```sh
+pnpm install      # dependencies and git hooks
+pnpm spec:fetch   # the pinned specification files
+pnpm test
+pnpm demo         # the demo app, on http://localhost:5173
+```
+
+To report a vulnerability, follow [SECURITY.md](SECURITY.md).
+
+## License
+
+The code is [MIT](LICENSE) licensed. Parts of it are generated from the Peppol, CEN and OASIS
+specifications, which this repository does not include. [NOTICE](NOTICE) lists each source and its
+licence, and [spec/README.md](spec/README.md) lists the pinned versions.
 
 Peppol is a trademark of OpenPeppol AISBL. This project is not affiliated with or endorsed by
 OpenPeppol AISBL, CEN or OASIS.
