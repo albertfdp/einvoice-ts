@@ -12,13 +12,14 @@ export interface InspectSource {
   /** Unique per load, so loading the same text again starts from a fresh view. */
   readonly id: number;
   readonly name: string;
-  readonly xml: string;
+  /** Pasted or generated text, or a file's bytes, which `inspectXml` decodes as UTF-8. */
+  readonly xml: string | Uint8Array;
 }
 
 let loads = 0;
 
 /** A source for `xml`; call it once per load (from an event handler, not while rendering). */
-export function createSource(name: string, xml: string): InspectSource {
+export function createSource(name: string, xml: string | Uint8Array): InspectSource {
   loads += 1;
   return { id: loads, name, xml };
 }
@@ -45,6 +46,8 @@ export interface InspectParsed {
   readonly status: 'parsed';
   /** `validateXml`'s result; `validation.diagnostics` holds the raw parser diagnostics. */
   readonly validation: XmlValidationResult;
+  /** The text that was parsed: the source's text, or its bytes decoded. */
+  readonly xml: string;
 }
 
 export type InspectResult = InspectParsed | InspectRejected;
@@ -55,13 +58,36 @@ export type InspectResult = InspectParsed | InspectRejected;
  * valid, so `parse` supplies the unchecked model the tree and the PDF show for any file. It never
  * throws: whatever goes wrong becomes a rejected result.
  */
-export function inspectXml(xml: string, options: InspectOptions = {}): InspectResult {
+export function inspectXml(
+  source: string | Uint8Array,
+  options: InspectOptions = {},
+): InspectResult {
+  const xml = typeof source === 'string' ? source : decodeUtf8(source);
+  if (xml === undefined) {
+    return {
+      message:
+        'Peppol BIS Billing 3.0 requires UTF-8, and this file is not valid UTF-8. It may be ' +
+        'Latin-1, Windows-1252 or UTF-16. Save it as UTF-8 and load it again.',
+      status: 'rejected',
+      title: 'Not a UTF-8 file',
+    };
+  }
   try {
     const { document } = parse(xml);
     const validation = validateXml(xml, { ruleset: options.ruleset });
-    return { document, issues: validation.issues, status: 'parsed', validation };
+    return { document, issues: validation.issues, status: 'parsed', validation, xml };
   } catch (error) {
     return rejection(error);
+  }
+}
+
+const utf8 = new TextDecoder('utf-8', { fatal: true });
+
+function decodeUtf8(bytes: Uint8Array): string | undefined {
+  try {
+    return utf8.decode(bytes);
+  } catch {
+    return undefined;
   }
 }
 

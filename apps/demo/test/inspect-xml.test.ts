@@ -11,7 +11,7 @@ import {
   withMode,
 } from '@/lib/rules-choice';
 
-function parsed(xml: string, options: InspectOptions = {}) {
+function parsed(xml: string | Uint8Array, options: InspectOptions = {}) {
   const result = inspectXml(xml, options);
   if (result.status !== 'parsed') throw new Error(result.message);
   return result;
@@ -117,6 +117,39 @@ describe('inspectXml', () => {
     expect(inspectXml(deep)).toMatchObject({
       status: 'rejected',
       title: 'Not well-formed XML',
+    });
+  });
+
+  describe('a file read as bytes', () => {
+    const accented = validSampleXml().replace(
+      /<cbc:RegistrationName>[^<]*</,
+      '<cbc:RegistrationName>Café Ñandú ApS<',
+    );
+    const utf8 = new TextEncoder().encode(accented);
+    const latin1 = Uint8Array.from(accented, (char) => char.charCodeAt(0));
+    const utf16 = Uint8Array.from(
+      [0xfeff, ...Array.from(accented, (char) => char.charCodeAt(0))].flatMap((unit) => [
+        unit & 0xff,
+        unit >> 8,
+      ]),
+    );
+
+    it('decodes UTF-8, with or without a byte order mark', () => {
+      const withBom = Uint8Array.from([0xef, 0xbb, 0xbf, ...utf8]);
+
+      expect(parsed(utf8)).toMatchObject({ issues: [], xml: accented });
+      expect(parsed(withBom)).toMatchObject({ issues: [], xml: accented });
+    });
+
+    it.each([
+      { bytes: latin1, name: 'Latin-1' },
+      { bytes: utf16, name: 'UTF-16' },
+    ])('rejects $name, because Peppol requires UTF-8', ({ bytes }) => {
+      expect(inspectXml(bytes)).toEqual({
+        message: expect.stringContaining('Peppol BIS Billing 3.0 requires UTF-8'),
+        status: 'rejected',
+        title: 'Not a UTF-8 file',
+      });
     });
   });
 

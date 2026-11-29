@@ -21,8 +21,8 @@ export function XmlInput({ onLoad }: XmlInputProps) {
 
   function load(file: File | undefined) {
     if (!file) return;
-    void file.text().then((xml) => {
-      onLoad(createSource(file.name, xml));
+    void file.arrayBuffer().then((buffer) => {
+      onLoad(createSource(file.name, new Uint8Array(buffer)));
     });
   }
 
