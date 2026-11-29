@@ -8,8 +8,9 @@ updates:
     schedule:
       interval: weekly
     groups:
-      # Dependencies only the private demo app (apps/demo) uses. Matched first, so a breaking React,
-      # Tailwind or 0.x Forme update lands in its own PR instead of holding back library tooling.
+      # Dependencies only the private demo app (apps/demo) uses, so a breaking React, Tailwind or
+      # 0.x Forme update lands in its own PR instead of holding back library tooling. The
+      # minor-and-patch group excludes the same list; keep the two in step.
       demo:
         patterns:
           - '@fontsource-variable/*'
@@ -31,7 +32,30 @@ updates:
           - tw-animate-css
           - vite-plugin-wasm
           - zod
+      # Everything else. Dependabot does not reliably give a dependency to the first group that
+      # matches it (a re-created group PR repeated the demo group's bumps), so the demo patterns
+      # are excluded here explicitly.
       minor-and-patch:
+        exclude-patterns:
+          - '@fontsource-variable/*'
+          - '@formepdf/*'
+          - '@hookform/resolvers'
+          - '@tailwindcss/vite'
+          - '@types/react'
+          - '@types/react-dom'
+          - '@vitejs/plugin-react'
+          - class-variance-authority
+          - cn
+          - eslint-plugin-react-hooks
+          - lucide-react
+          - radix-ui
+          - react
+          - react-dom
+          - react-hook-form
+          - tailwindcss
+          - tw-animate-css
+          - vite-plugin-wasm
+          - zod
         update-types:
           - minor
           - patch
