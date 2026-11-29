@@ -1,6 +1,6 @@
 import type { UncheckedInvoice } from '@einvoice-ts/core';
 
-import { invoiceSchema } from '@einvoice-ts/core/schema';
+import { invoiceSchema, nodeAt } from '@einvoice-ts/core/schema';
 import { describe, expect, it } from 'vitest';
 
 import { LexicalError, lexicalIssue, XSD_LEXICAL_ID } from '../../src/engine/issue.ts';
@@ -64,10 +64,29 @@ describe('isLexical()', () => {
   ])('judges %j as xs:date: %s', (raw, expected) => {
     expect(isLexical('xs:date', raw)).toBe(expected);
   });
+
+  it.each([
+    ['', true],
+    [' padded\t\r\n', true],
+    ['R&D <purchasing> ]]>', true],
+    ['\u{1F600} \uFFFD', true],
+    ['\u0001', false],
+    ['form\u000Cfeed', false],
+    ['\uFFFE', false],
+    ['half \uD83D', false],
+  ])('judges %j as xs:string: %s', (raw, expected) => {
+    expect(isLexical('xs:string', raw)).toBe(expected);
+  });
+
+  it('rejects a character XML does not allow in every space, not only in xs:string', () => {
+    expect(isLexical('xs:decimal', '1\u0000')).toBe(false);
+    expect(isLexical('xs:boolean', 'true\u000B')).toBe(false);
+    expect(isLexical('xs:date', '2024-01-01\uFFFF')).toBe(false);
+  });
 });
 
 describe('lexicalSpaceOf()', () => {
-  it('maps the decimal, boolean and date representation terms and nothing else', () => {
+  it('maps the decimal, boolean and date representation terms, and every other leaf to xs:string', () => {
     const spaces = new Map<string, string | undefined>();
     const visit = (node: typeof invoiceSchema): void => {
       if (node.type !== undefined) {
@@ -79,17 +98,18 @@ describe('lexicalSpaceOf()', () => {
 
     expect(Object.fromEntries(spaces)).toEqual({
       Amount: 'xs:decimal',
-      Binary: undefined,
+      Binary: 'xs:string',
       Boolean: 'xs:boolean',
-      Code: undefined,
+      Code: 'xs:string',
       Date: 'xs:date',
-      Identifier: undefined,
+      Identifier: 'xs:string',
       Numeric: 'xs:decimal',
       Percent: 'xs:decimal',
       Quantity: 'xs:decimal',
-      Text: undefined,
+      Text: 'xs:string',
     });
     expect(lexicalSpaceOf(invoiceSchema)).toBeUndefined();
+    expect(lexicalSpaceOf(nodeAt(['accountingSupplierParty'], 'Invoice')!)).toBeUndefined();
   });
 });
 
@@ -165,14 +185,79 @@ describe('lexicalPrePass()', () => {
         taxExclusiveAmount: { currencyId: 'EUR', value: ' 1.0 ' },
         taxInclusiveAmount: 42,
       },
+      note: [{ value: 'held in an object\u0001' }, { value: null }],
     } as unknown as UncheckedInvoice;
     const { issues } = lexicalPrePass(document, 'Invoice');
 
     expect(issues.map((issue) => [issue.pathString, issue.data?.['value']])).toEqual([
       ['issueDate', ''],
+      ['note[0]', 'held in an object\u0001'],
       ['allowanceCharge[0].chargeIndicator', 'maybe'],
       ['legalMonetaryTotal.payableAmount', 'abc'],
     ]);
+  });
+
+  it('reports a character XML does not allow in any text and any attribute value, at its path', () => {
+    const document = patch(
+      patch(
+        patch(
+          patch(baseInvoice(), 'note', ['First', 'Pasted\u0001']),
+          'legalMonetaryTotal.payableAmount.currencyId',
+          'EU\u000BR',
+        ),
+        'accountingSupplierParty.party.endpointId.value',
+        '\uD800',
+      ),
+      'invoiceLine[0].price.priceAmount.value',
+      '1\u0000',
+    );
+    const { issues } = lexicalPrePass(document, 'Invoice');
+
+    expect(issues).toEqual([
+      {
+        bt: ['BT-22'],
+        data: { expected: 'xs:string', value: 'Pasted\u0001' },
+        family: 'xsd',
+        id: 'EINV-XSD-LEXICAL',
+        message:
+          'cbc:Note[2] value holds U+0001, which is not an XML character, so it is not in the lexical space of xs:string.',
+        path: ['note', 1],
+        pathString: 'note[1]',
+        severity: 'fatal',
+        source: 'structure',
+        xpath: '/ubl:Invoice/cbc:Note[2]',
+      },
+      expect.objectContaining({
+        data: { expected: 'xs:string', value: '\uD800' },
+        path: ['accountingSupplierParty', 'party', 'endpointId'],
+      }),
+      {
+        data: { expected: 'xs:string', value: 'EU\u000BR' },
+        family: 'xsd',
+        id: 'EINV-XSD-LEXICAL',
+        message:
+          'cbc:PayableAmount/@currencyID value holds U+000B, which is not an XML character, so it is not in the lexical space of xs:string.',
+        path: ['legalMonetaryTotal', 'payableAmount', 'currencyId'],
+        pathString: 'legalMonetaryTotal.payableAmount.currencyId',
+        severity: 'fatal',
+        source: 'structure',
+        xpath: '/ubl:Invoice/cac:LegalMonetaryTotal/cbc:PayableAmount/@currencyID',
+      },
+      expect.objectContaining({
+        data: { expected: 'xs:decimal', value: '1\u0000' },
+        path: ['invoiceLine', 0, 'price', 'priceAmount'],
+      }),
+    ]);
+  });
+
+  it('leaves text and attribute values alone that XML allows, whatever else they hold', () => {
+    const document = patch(
+      patch(baseInvoice(), 'note', ['  R&D <x> ]]>\r\n', '', '\u{1F600}']),
+      'legalMonetaryTotal.payableAmount.currencyId',
+      ' not a currency\t',
+    );
+
+    expect(lexicalPrePass(document, 'Invoice').issues).toEqual([]);
   });
 
   it('covers exactly the lexical errors about values it reported, in the same space', () => {
@@ -235,5 +320,35 @@ describe('lexicalIssue()', () => {
         value: 'TRUE',
       }),
     ).not.toHaveProperty('bt');
+  });
+
+  it('names the code point XML does not allow instead of writing it into the message', () => {
+    const issue = lexicalIssue({
+      expected: 'xs:date',
+      kind: 'Invoice',
+      path: ['dueDate'],
+      value: '2024-01-01\u{10FFFF}\uFFFF',
+    });
+
+    expect(issue.message).toBe(
+      'cbc:DueDate value holds U+FFFF, which is not an XML character, so it is not in the lexical space of xs:date.',
+    );
+    expect(issue.data).toEqual({ expected: 'xs:date', value: '2024-01-01\u{10FFFF}\uFFFF' });
+  });
+
+  it('names an attribute with its element, and gives it no business terms of the element', () => {
+    const issue = lexicalIssue({
+      expected: 'xs:string',
+      kind: 'CreditNote',
+      path: ['creditNoteLine', 1, 'creditedQuantity', 'unitCode'],
+      value: '\u001F',
+    });
+
+    expect(issue).toMatchObject({
+      message:
+        'cbc:CreditedQuantity/@unitCode value holds U+001F, which is not an XML character, so it is not in the lexical space of xs:string.',
+      xpath: '/ubl:CreditNote/cac:CreditNoteLine[2]/cbc:CreditedQuantity/@unitCode',
+    });
+    expect(issue).not.toHaveProperty('bt');
   });
 });

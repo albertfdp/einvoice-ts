@@ -40,6 +40,11 @@ A decimal, boolean or date written in a form the UBL schema does not allow is re
 `EINV-XSD-LEXICAL`, and the rules that would read the value skip it rather than report follow-up
 errors.
 
+The same issue reports any text or attribute value that holds a character XML 1.0 does not allow:
+a control character other than tab, line feed and carriage return, `U+FFFE`, `U+FFFF`, or half of
+a surrogate pair. Its message names the code point (`U+000C`), and `data.value` keeps the text as
+it is. `parse()` never returns such a value, so this only concerns documents you build.
+
 <<< @/snippets/issues/issues.ts#lexical
 
 ## ValidationError

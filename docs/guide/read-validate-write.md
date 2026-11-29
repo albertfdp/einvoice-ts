@@ -49,6 +49,8 @@ a run always completes. Without a `ruleset` option, the rules come from the cust
 A decimal, boolean or date the UBL schema would reject (`12,50`, `TRUE`, `2017-13-01`) is reported
 once, as a fatal `EINV-XSD-LEXICAL` issue, and the rules that would read the value are skipped for
 it. That mirrors the official pipeline, which validates against the XSD before it runs the rules.
+So is any text or attribute value that holds a character XML 1.0 does not allow, such as a form feed
+or a NUL pasted from a PDF: no XML document can carry it.
 
 To fail fast instead, [`assertValid()`](/api/einvoice-ts/functions/assertValid) returns the
 canonical document or throws a [`ValidationError`](/api/einvoice-ts/classes/ValidationError)
