@@ -10,12 +10,9 @@ packages:
 #   installed as an optional dependency (@esbuild/<platform>).
 # - lefthook: its postinstall runs `lefthook install`, which the root `prepare` script already does;
 #   the binary comes from the lefthook-<platform> optional dependency.
-# - unrs-resolver (eslint-plugin-import-x): `napi-postinstall` only repairs missing native bindings
-#   for package managers that skip optional dependencies; pnpm installs @unrs/resolver-binding-*.
 allowBuilds:
   esbuild: false
   lefthook: false
-  unrs-resolver: false
 
 # One version per shared tool; the root and the packages reference these with `catalog:`.
 # The React, Tailwind, shadcn and Forme entries are used only by the private demo app (apps/demo).
@@ -25,7 +22,6 @@ catalog:
   '@changesets/cli': 3.0.3
   '@commitlint/cli': 21.2.4
   '@commitlint/config-conventional': 21.2.4
-  '@eslint/js': 10.0.1
   '@fontsource-variable/geist': 5.3.0
   '@formepdf/core': 0.34.1
   '@formepdf/react': 0.34.1
@@ -39,19 +35,19 @@ catalog:
   '@typescript/native': npm:typescript@7.0.2
   '@vitejs/plugin-react': 6.3.0
   '@vitest/coverage-v8': 5.1.2
-  '@vitest/eslint-plugin': 1.6.28
   class-variance-authority: 0.7.1
   cn: 0.5.2
+  # No script runs ESLint: eslint-plugin-jsdoc and eslint-plugin-perfectionist, which oxlint loads
+  # as JS plugins, declare it as a peer dependency, so it stays pinned here.
   eslint: 10.15.0
-  eslint-config-prettier: 10.1.8
-  eslint-plugin-import-x: 4.18.1
   eslint-plugin-jsdoc: 65.5.6
   eslint-plugin-perfectionist: 5.14.0
-  eslint-plugin-react-hooks: 7.1.1
   fast-check: 4.11.0
   lefthook: 2.2.4
   lucide-react: 1.81.0
   oxfmt: 0.80.0
+  oxlint: 1.95.0
+  oxlint-tsgolint: 7.0.2009
   publint: 0.3.25
   radix-ui: 1.8.1
   react: 19.3.1
@@ -67,7 +63,6 @@ catalog:
   typedoc-plugin-markdown: 4.14.1
   typedoc-vitepress-theme: 1.1.4
   typescript: npm:@typescript/typescript6@6.0.2
-  typescript-eslint: 8.74.0
   vite: 8.4.0
   vite-plugin-wasm: 3.6.0
   vitepress: 1.6.4

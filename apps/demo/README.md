@@ -55,7 +55,7 @@ and code lists. Business rules are left to the validator, and its issues appear 
 matching field.
 
 Vendored components are added with the shadcn CLI (`components.json` registers the `@pdfcn`
-registry), for example `pnpm dlx shadcn@latest add @pdfcn/forme/table -c apps/demo`. eslint skips
+registry), for example `pnpm dlx shadcn@latest add @pdfcn/forme/table -c apps/demo`. oxlint skips
 them; oxfmt still formats them. The pdfcn CLI writes the theme types to `src/types` and
 `src/lib/pdf-themes` but imports them from `@/components/...`, so fix those imports after adding
 a pdfcn item. Our copies also take the theme as an explicit `theme` prop instead of

@@ -22,7 +22,6 @@ updates:
           - '@vitejs/plugin-react'
           - class-variance-authority
           - cn
-          - eslint-plugin-react-hooks
           - lucide-react
           - radix-ui
           - react
@@ -32,9 +31,18 @@ updates:
           - tw-animate-css
           - vite-plugin-wasm
           - zod
+      # oxlint and the ESLint plugins it loads as JS plugins (eslint is their peer dependency). JS
+      # plugin support is alpha and outside semver, so these move in their own PR.
+      lint:
+        patterns:
+          - eslint
+          - eslint-plugin-jsdoc
+          - eslint-plugin-perfectionist
+          - oxlint
+          - oxlint-tsgolint
       # Everything else. Dependabot does not reliably give a dependency to the first group that
-      # matches it (a re-created group PR repeated the demo group's bumps), so the demo patterns
-      # are excluded here explicitly.
+      # matches it (a re-created group PR repeated the demo group's bumps), so the demo and lint
+      # patterns are excluded here explicitly.
       minor-and-patch:
         exclude-patterns:
           - '@fontsource-variable/*'
@@ -46,7 +54,6 @@ updates:
           - '@vitejs/plugin-react'
           - class-variance-authority
           - cn
-          - eslint-plugin-react-hooks
           - lucide-react
           - radix-ui
           - react
@@ -56,6 +63,11 @@ updates:
           - tw-animate-css
           - vite-plugin-wasm
           - zod
+          - eslint
+          - eslint-plugin-jsdoc
+          - eslint-plugin-perfectionist
+          - oxlint
+          - oxlint-tsgolint
         update-types:
           - minor
           - patch
