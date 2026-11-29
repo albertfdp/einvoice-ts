@@ -83,10 +83,10 @@ rule, the conformance tests and writing docs.
 - `docs.yml`: builds the API reference and the documentation site on every pull request. The live
   site documents the latest release, never unreleased work on `main`: `release.yml` calls
   `docs.yml` after it publishes new versions, which builds the site, with the demo under `demo/`,
-  from the published commit and deploys it to Cloudflare Pages, with a sitemap for search engines.
-  Run by hand on `main`, it redeploys the latest release tag. The nav shows the
-  version the site documents. Deploying needs the Pages project `einvoice-ts` and the repository
-  secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`.
+  from the published commit and deploys it to GitHub Pages (https://albertfdp.github.io/einvoice-ts/,
+  base path `/einvoice-ts/`), with a sitemap. Run by hand on `main`, it redeploys the latest release
+  tag. The nav shows the version the site documents. Deploying needs only the repository's Pages
+  source set to "GitHub Actions"; there are no secrets.
 - `spec-drift.yml`, nightly: opens or updates an issue when the moving upstream specification refs
   would change the pinned artefacts.
 

@@ -69,9 +69,10 @@ jobs:
     name: docs
     needs: release
     if: needs.release.outputs.published == 'true'
+    # The deploy job of docs.yml publishes to GitHub Pages, which needs `pages: write` and an OIDC
+    # token; a called workflow gets no more than this job grants it.
     permissions:
       contents: read
+      id-token: write
+      pages: write
     uses: ./.github/workflows/docs.yml
-    secrets:
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

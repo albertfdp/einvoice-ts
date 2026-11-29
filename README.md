@@ -13,7 +13,7 @@ Danish rules without a Schematron engine, and serialize them to UBL XML. ESM-onl
 Node.js APIs in the libraries), with one third-party runtime dependency (`@rgrove/parse-xml`, in the
 parser).
 
-**Documentation:** [einvoice-ts.pages.dev](https://einvoice-ts.pages.dev/), built from [`docs/`](docs/index.md): a [guide](docs/guide/index.md) to read in
+**Documentation:** [albertfdp.github.io/einvoice-ts](https://albertfdp.github.io/einvoice-ts/), built from [`docs/`](docs/index.md): a [guide](docs/guide/index.md) to read in
 order, [recipes](docs/recipes/parties.md) for each area of an invoice, the
 [rule index](docs/reference/generated/rules-index.md) and other reference pages, and an API reference
 generated with typedoc (`pnpm docs:dev` serves it locally).

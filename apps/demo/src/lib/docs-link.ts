@@ -6,7 +6,7 @@ const DOCS_DEV_SERVER = 'http://localhost:5174/';
 /**
  * Where the demo's "Docs" link goes.
  *
- * - Built into the documentation site (`pnpm docs:site`, the Cloudflare Pages deploy), the demo is
+ * - Built into the documentation site (`pnpm docs:site`, the GitHub Pages deploy), the demo is
  *   served from `demo/` under it, so the docs are one level up.
  * - In development (`pnpm demo`), it links to the docs dev server, which `pnpm docs:dev` starts.
  * - Built on its own, it links to the documentation sources on GitHub.

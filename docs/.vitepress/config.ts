@@ -37,7 +37,7 @@ function codeListSidebar(): DefaultTheme.SidebarItem[] {
  * Where the nav and the home page link to the demo app, or `undefined` for no link. The demo is a
  * separate Vite app, so the link only works where the demo is actually served:
  *
- * - `pnpm docs:site` (behind `docs:preview` and the Cloudflare Pages deploy) builds it into the
+ * - `pnpm docs:site` (behind `docs:preview` and the GitHub Pages deploy) builds it into the
  *   site: `/demo/`;
  * - `pnpm docs:dev` links to the demo's own dev server, `pnpm demo` on http://localhost:5173/;
  * - a plain `pnpm docs:build`, such as a pull request build, has no demo, and so no link.
@@ -69,7 +69,7 @@ export default defineConfig({
   // The demo's dev server takes Vite's default port, 5173; its Docs link expects the docs on 5174.
   vite: { server: { port: 5174 } },
   base: process.env['DOCS_BASE'] ?? '/',
-  sitemap: { hostname: 'https://einvoice-ts.pages.dev/' },
+  sitemap: { hostname: 'https://albertfdp.github.io/einvoice-ts/' },
   description:
     'Peppol BIS Billing 3.0 (EN 16931) UBL invoices and credit notes for TypeScript: parse, build, validate and serialize.',
   themeConfig: {

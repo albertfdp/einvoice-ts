@@ -105,8 +105,8 @@ Before opening a PR: `pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm 
   `commitlint.config.js`, `.changeset/config.json`, `.size-limit.json`.
 - CI: `.github/workflows/ci.yml` (jobs `lint`, `typecheck`, `test`, `build`, `smoke`; Node 24
   only), `docs.yml` (API reference and site build; only on a release, called by `release.yml`
-  after it publishes, it deploys the site and the demo to Cloudflare Pages at
-  `https://einvoice-ts.pages.dev/`, with a sitemap; run by hand, it redeploys the latest release tag),
+  after it publishes, it deploys the site and the demo to GitHub Pages at
+  `https://albertfdp.github.io/einvoice-ts/` (base `/einvoice-ts/`), with a sitemap; run by hand, it redeploys the latest release tag),
   `release.yml` (changesets, publishes to npm with provenance, then calls `docs.yml`), `conformance.yml` (Schematron oracle parity with
   Temurin 21 on pull requests except docs/demo-only ones, on `main` and nightly; the mutation suite
   nightly or with the `oracle-full` label) and `spec-drift.yml` (nightly; only ever opens an
