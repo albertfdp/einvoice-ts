@@ -49,7 +49,28 @@ To see what the Schematron says about any file:
 
 ```sh
 pnpm --filter @einvoice-ts/oracle oracle:run -- path/to/invoice.xml
+pnpm --filter @einvoice-ts/oracle oracle:run -- path/to/invoice.xml --oioubl   # OIOUBL 2.1
 ```
+
+## OIOUBL 2.1
+
+`oioubl.ts` runs the official OIOUBL 2.1 Schematron of the Danish Business Authority, release
+1.17.2 as pinned in `spec/spec.lock.json` (the `oioubl` source). The release ships its Schematron
+compiled, so the oracle runs `Stylesheets/OIOUBL_Invoice_Schematron.xsl` and
+`OIOUBL_CreditNote_Schematron.xsl` as published, through the same Saxon-HE, choosing the stylesheet
+by the document's root element; there is no SchXslt2 step. The stylesheets were written for
+msxsl, declare XSLT 2.0 and run on Saxon-HE 12 unchanged.
+
+They do not write SVRL. Their report is a `<Schematron>` element with one `<Error>` per failed
+assert (`<Description>`, `<Xpath>`), and the asserts have no `id` or `flag`: the rule id is the
+bracketed prefix of the message (`[F-INV012] …`), an `F-` id is fatal and a `W-` id a warning. The
+`OIOUBL-Common-GP*` emission-data rules have no letter; they count as fatal, as every failed assert
+is written as an `<Error>`. Locations are the stylesheets' own paths (`/Invoice[1]/cbc:Note[1]`),
+not SchXslt2's EQNames. Reports are cached like the SVRL ones, keyed by the stylesheet and the jars.
+
+`oioubl-examples.test.ts` (part of `pnpm test:oracle`) checks that the stylesheets accept every
+Invoice and CreditNote example of the release, and that two edited examples fail exactly the rules
+they break. The OIOUBL rules of the library and their parity with this Schematron come later.
 
 ## What is compared
 
