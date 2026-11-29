@@ -109,7 +109,8 @@ check, such as the demo in a browser.
   `tsdown.config.ts`, `vitest.config.ts`, `.oxlintrc.json`, `lefthook.yml`,
   `commitlint.config.js`, `.changeset/config.json`, `.size-limit.json`.
 - CI: `.github/workflows/ci.yml` (jobs `lint`, `typecheck`, `test`, `build`, `smoke`; Node 24
-  only), `docs.yml` (API reference and site build; only on a release, called by `release.yml`
+  only; a push to `main` skips them when a pull request run already passed on the same git tree,
+  which its `passed` job records as a `ci-passed-<tree>` artifact), `docs.yml` (API reference and site build; only on a release, called by `release.yml`
   after it publishes, it deploys the site and the demo to GitHub Pages at
   `https://albertfdp.github.io/einvoice-ts/` (base `/einvoice-ts/`), with a sitemap; run by hand, it redeploys the latest release tag),
   `release.yml` (changesets, publishes to npm with provenance, then calls `docs.yml`), `conformance.yml` (Schematron oracle parity with
