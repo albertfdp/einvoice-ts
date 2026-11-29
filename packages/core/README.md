@@ -119,6 +119,27 @@ toXPath(['invoiceLine', 2, 'item', 'name'], 'Invoice');
 nodeAt(['taxTotal'], 'Invoice')?.max; // 2
 ```
 
+## UBL view
+
+`@einvoice-ts/core/ubl` reads a parsed document whole, as UBL 2.1. `readUbl()` takes what `parse()`
+returned and puts each element the parser dropped back on the element it belongs to, so that a
+document in another UBL customization, such as Danish OIOUBL 2.0x, can be read:
+
+```ts
+import { readUbl } from '@einvoice-ts/core/ubl';
+import { parse } from '@einvoice-ts/parser';
+
+const ubl = readUbl(parse(xml)); // an OIOUBL 2.02 invoice
+ubl.paymentMeans?.[0]?.paymentDueDate; // '2026-12-01', which the Peppol model has no place for
+ubl.accountingSupplierParty?.party?.postalAddress?.buildingNumber; // '11'
+```
+
+A property is a list exactly where UBL 2.1 lets the element repeat. Amounts, quantities, measures,
+identifiers, codes and binary objects are `{ value, ...attributes }`, and every other element is
+its text. The `Ubl*` types are generated from the OASIS UBL 2.1 schemas, one per complex type
+(`AddressType` is `UblAddress`). The view judges nothing: `ok` is still the Peppol verdict. See
+[OIOUBL and other UBL documents](../../docs/recipes/oioubl.md).
+
 ## License
 
 MIT. Some generated files reproduce specification text from OpenPeppol, CEN (EUPL-1.2) and OASIS; see

@@ -49,12 +49,17 @@ element is reported once: the parser's `EINV-XML-EMPTY` warning is dropped where
 `PEPPOL-EN16931-R008` or `EINV-XSD-LEXICAL` already reports it. `result.diagnostics` keeps every
 parser diagnostic, unfiltered.
 
-The code lists and the runtime schema are subpaths, as in `@einvoice-ts/core`:
+The code lists, the runtime schema and the UBL view are subpaths, as in `@einvoice-ts/core`:
 
 ```ts
 import { isTaxCategoryCode } from 'einvoice-ts/codelists';
 import { toXPath } from 'einvoice-ts/schema';
+import { readUbl } from 'einvoice-ts/ubl';
 ```
+
+`readUbl(parse(xml))` reads everything a document states as UBL 2.1, the elements the Peppol model
+drops included, so that a Danish OIOUBL 2.0x invoice can be read whole. See
+[OIOUBL and other UBL documents](../../docs/recipes/oioubl.md).
 
 ## License
 

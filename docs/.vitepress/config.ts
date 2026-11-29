@@ -133,6 +133,7 @@ export default defineConfig({
             { link: '/recipes/amounts', text: 'Amounts, rounding and totals' },
             { link: '/recipes/issues', text: 'Handling validation issues' },
             { link: '/recipes/other-cius', text: 'Non-Peppol EN 16931 invoices' },
+            { link: '/recipes/oioubl', text: 'OIOUBL and other UBL documents' },
           ],
           text: 'Recipes',
         },
