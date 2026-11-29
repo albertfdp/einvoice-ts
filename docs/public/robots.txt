@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://einvoice-ts.pages.dev/sitemap.xml

@@ -8,11 +8,6 @@ name: Docs
 on:
   pull_request:
   workflow_call:
-    secrets:
-      CLOUDFLARE_ACCOUNT_ID:
-        required: true
-      CLOUDFLARE_API_TOKEN:
-        required: true
   workflow_dispatch:
 
 concurrency:
@@ -48,47 +43,37 @@ jobs:
       - name: API reference (typedoc, warnings are errors) and site (VitePress, dead links fail)
         if: github.event_name == 'pull_request'
         run: pnpm docs:build
-      # The site as it is deployed, at the root of its host with the demo app under demo/ and linked
-      # from the nav and the home page: the same `pnpm docs:site` that `pnpm docs:preview` serves.
+      # The site as it is deployed, under the GitHub Pages project path with the demo app under
+      # demo/ and linked from the nav and the home page: the same `pnpm docs:site` that
+      # `pnpm docs:preview` serves, with the base path of https://albertfdp.github.io/einvoice-ts/.
       - name: API reference, site and the demo app
         if: github.event_name != 'pull_request'
+        env:
+          DOCS_BASE: /einvoice-ts/
         run: pnpm docs:site
       - name: Upload the site
         if: github.event_name != 'pull_request'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          name: docs-site
           path: docs/.vitepress/dist
-          if-no-files-found: error
 
-  # Deploys the site to Cloudflare Pages, https://einvoice-ts.pages.dev/, when `release.yml` publishes
-  # a release and when the workflow is run by hand on `main`; no other branch is ever deployed, and
-  # never a commit that is not a release. `docs/public/robots.txt` allows crawling and points at the
-  # sitemap VitePress writes (`sitemap.hostname` in `docs/.vitepress/config.ts`). It needs the Pages
-  # project `einvoice-ts` (Direct Upload, production branch `main`) and the repository secrets
-  # CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN (a token with Account > Cloudflare Pages > Edit),
-  # passed on by `release.yml` when it calls this workflow. wrangler runs through npx
-  # on the downloaded site, so the job needs no checkout and no pnpm; Dependabot does not update its
-  # pinned version, so bump it by hand.
+  # Deploys the site to GitHub Pages, https://albertfdp.github.io/einvoice-ts/, when `release.yml`
+  # publishes a release and when the workflow is run by hand on `main`; no other branch is ever
+  # deployed, and never a commit that is not a release. VitePress writes a sitemap
+  # (`sitemap.hostname` in `docs/.vitepress/config.ts`). The repository's Pages source is
+  # "GitHub Actions"; `release.yml` grants the `pages: write` and `id-token: write` this job needs.
   deploy:
     name: deploy
     needs: build
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
-      name: docs
-      url: https://einvoice-ts.pages.dev/
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: docs-site
-          path: site
-      - name: Deploy to Cloudflare Pages
-        env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          # The release commit the site was built from, which differs from GITHUB_SHA when run by hand.
-          COMMIT: ${{ needs.build.outputs.sha }}
-        run: >-
-          npx --yes wrangler@4.129.0 pages deploy site --project-name einvoice-ts --branch main
-          --commit-hash "$COMMIT"
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
