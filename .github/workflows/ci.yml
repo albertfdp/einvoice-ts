@@ -1,0 +1,125 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# Node 24 only, everywhere: no version matrix, no Bun/Deno smoke.
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # commitlint needs origin/main
+      - uses: ./.github/actions/setup
+      - name: ESLint
+        # Type-aware linting of the whole workspace peaks at about 3.2 GB resident (measured on main
+        # at 576c574 and with the docs site), right at Node's default heap limit on this runner, so
+        # any growth made it abort out of memory. 4 GB leaves headroom on the 7 GB runner.
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+        run: pnpm eslint --max-warnings 0 .
+      - name: Prettier
+        run: pnpm prettier --check .
+      - name: Commit messages
+        if: github.event_name == 'pull_request'
+        run: pnpm commitlint --from origin/main --to HEAD --verbose
+      - name: Generated files are up to date
+        run: pnpm codegen:check
+
+  typecheck:
+    name: typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm typecheck
+
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Tests with coverage thresholds
+        run: pnpm test:coverage
+      # The thresholds pass vacuously on an empty report (as they did from a15b682 to 1eb9e48).
+      - name: Coverage report is not empty
+        run: pnpm coverage:check
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: coverage
+          path: coverage/
+          retention-days: 7
+      # Run apart from the coverage run, so demo tests cannot cover library lines for the gate.
+      - name: Demo app tests (apps/demo, outside the coverage gate)
+        run: pnpm test:demo
+      # Every code sample of the documentation, type-checked and run against the libraries, also
+      # outside the coverage gate.
+      - name: Documentation snippets (docs, outside the coverage gate)
+        run: pnpm test:docs
+
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Build (tsdown, publint, attw)
+        run: pnpm build
+      - name: Build leaves the committed exports maps untouched
+        run: git diff --exit-code -- packages/*/package.json
+      - name: Size budgets
+        run: pnpm size
+      - name: Pack tarballs
+        run: |
+          mkdir -p artifacts
+          pnpm --recursive --filter './packages/**' pack --pack-destination "$GITHUB_WORKSPACE/artifacts"
+          ls -l artifacts
+      - name: publint and attw on the packed tarballs
+        run: |
+          set -euo pipefail
+          for tarball in artifacts/*.tgz; do
+            echo "::group::$tarball"
+            pnpm publint "$tarball"
+            pnpm attw --profile esm-only "$tarball"
+            echo "::endgroup::"
+          done
+      - name: Upload tarballs
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: tarballs
+          path: artifacts/*.tgz
+          if-no-files-found: error
+          retention-days: 7
+      # Last, so a demo-only failure never skips packing the tarballs the smoke job needs.
+      - name: Demo app builds (apps/demo, not published)
+        run: pnpm demo:build
+
+  smoke:
+    name: smoke
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: tarballs
+          path: artifacts
+      - name: Install the tarballs into a temporary project and import every package
+        run: node tools/smoke/smoke.ts artifacts

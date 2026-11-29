@@ -1,0 +1,301 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  collectSchemaLocations,
+  deriveCenVersion,
+  derivePeppolVersion,
+  isRetryableStatus,
+  parseFetchArgs,
+  requestHeaders,
+  resolveRelativePath,
+  selectTreePaths,
+  sha256Hex,
+} from './spec-fetch.ts';
+
+describe('parseFetchArgs', () => {
+  it('fetches every source per the lock by default', () => {
+    expect(parseFetchArgs([])).toEqual({
+      drift: false,
+      dryRun: false,
+      ref: undefined,
+      refType: undefined,
+      sources: ['en16931', 'peppol-bis', 'ubl-2.1'],
+      update: false,
+    });
+  });
+
+  it('restricts the run to the selected sources, in lock order', () => {
+    expect(parseFetchArgs(['--source', 'ubl-2.1', '--source', 'peppol-bis']).sources).toEqual([
+      'peppol-bis',
+      'ubl-2.1',
+    ]);
+  });
+
+  it('parses an update that re-pins one source to a ref', () => {
+    expect(parseFetchArgs(['--update', '--source', 'peppol-bis', '--ref', '2026-Q4-DEV'])).toEqual({
+      drift: false,
+      dryRun: false,
+      ref: '2026-Q4-DEV',
+      refType: undefined,
+      sources: ['peppol-bis'],
+      update: true,
+    });
+  });
+
+  it('parses the nightly drift check', () => {
+    expect(parseFetchArgs(['--update', '--dry-run', '--drift'])).toEqual({
+      drift: true,
+      dryRun: true,
+      ref: undefined,
+      refType: undefined,
+      sources: ['en16931', 'peppol-bis', 'ubl-2.1'],
+      update: true,
+    });
+  });
+
+  it('makes `--drift` imply `--dry-run`, so a nightly run can never re-pin the lock', () => {
+    expect(parseFetchArgs(['--update', '--drift']).dryRun).toBe(true);
+    expect(parseFetchArgs(['--update', '--drift', '--source', 'peppol-bis']).dryRun).toBe(true);
+    expect(parseFetchArgs(['--update']).dryRun).toBe(false);
+  });
+
+  it('accepts `--source=value` and `--ref=value`', () => {
+    expect(parseFetchArgs(['--update', '--source=peppol-bis', '--ref=master']).ref).toBe('master');
+  });
+
+  it('parses the ref type, which disambiguates a branch and a tag of the same name', () => {
+    expect(
+      parseFetchArgs([
+        '--update',
+        '--source',
+        'en16931',
+        '--ref',
+        'validation-1.3.17',
+        '--ref-type',
+        'tag',
+      ]).refType,
+    ).toBe('tag');
+  });
+
+  it('rejects an unknown ref type', () => {
+    expect(() =>
+      parseFetchArgs(['--update', '--source', 'en16931', '--ref', 'x', '--ref-type', 'release']),
+    ).toThrow('Unknown ref type `release`; expected one of branch, commit, tag.');
+  });
+
+  it('rejects a ref type without a ref', () => {
+    expect(() => parseFetchArgs(['--update', '--ref-type', 'tag'])).toThrow(
+      '`--ref-type` is only valid together with `--ref`.',
+    );
+  });
+
+  it('rejects an unknown flag', () => {
+    expect(() => parseFetchArgs(['--force'])).toThrow('Unknown option `--force`.');
+  });
+
+  it('rejects an unknown source', () => {
+    expect(() => parseFetchArgs(['--source', 'cii'])).toThrow(
+      'Unknown source `cii`; expected one of en16931, peppol-bis, ubl-2.1.',
+    );
+  });
+
+  it('rejects a flag that needs a value but has none', () => {
+    expect(() => parseFetchArgs(['--source'])).toThrow('Option `--source` needs a value.');
+    expect(() => parseFetchArgs(['--update', '--ref'])).toThrow('Option `--ref` needs a value.');
+  });
+
+  it('rejects update-only options outside an update', () => {
+    expect(() => parseFetchArgs(['--ref', 'master'])).toThrow(
+      '`--ref` is only valid together with `--update`.',
+    );
+    expect(() => parseFetchArgs(['--dry-run'])).toThrow(
+      '`--dry-run` is only valid together with `--update`.',
+    );
+    expect(() => parseFetchArgs(['--drift'])).toThrow(
+      '`--drift` is only valid together with `--update`.',
+    );
+    expect(() => parseFetchArgs(['--ref-type', 'tag'])).toThrow(
+      '`--ref-type` is only valid together with `--update`.',
+    );
+  });
+
+  it('rejects a ref that is not aimed at exactly one source', () => {
+    expect(() => parseFetchArgs(['--update', '--ref', 'master'])).toThrow(
+      '`--ref` needs exactly one `--source`.',
+    );
+  });
+
+  it('rejects combining an explicit ref with the drift refs', () => {
+    expect(() =>
+      parseFetchArgs(['--update', '--drift', '--source', 'peppol-bis', '--ref', 'master']),
+    ).toThrow('`--drift` and `--ref` are mutually exclusive.');
+  });
+});
+
+describe('requestHeaders', () => {
+  const token = 'ghp_secret';
+
+  it('authorizes GitHub hosts, where the token buys a higher rate limit', () => {
+    expect(requestHeaders('https://api.github.com/repos/o/r/branches/main', 'a', token)).toEqual({
+      accept: 'a',
+      authorization: `Bearer ${token}`,
+      'user-agent': 'einvoice-ts-spec-fetch',
+    });
+    expect(requestHeaders('https://raw.githubusercontent.com/o/r/sha/f.xml', '*/*', token)).toEqual(
+      {
+        accept: '*/*',
+        authorization: `Bearer ${token}`,
+        'user-agent': 'einvoice-ts-spec-fetch',
+      },
+    );
+  });
+
+  it('never sends the token anywhere else, however the token got into the environment', () => {
+    for (const url of [
+      'https://docs.oasis-open.org/ubl/os-UBL-2.1/xsd/maindoc/UBL-Invoice-2.1.xsd',
+      'https://github.com/o/r',
+      'https://raw.githubusercontent.com.evil.example/o/r/sha/f.xml',
+      'http://localhost:8080/f.xml',
+    ]) {
+      expect(requestHeaders(url, '*/*', token)).toEqual({
+        accept: '*/*',
+        'user-agent': 'einvoice-ts-spec-fetch',
+      });
+    }
+  });
+
+  it('sends no authorization when there is no token', () => {
+    for (const value of [undefined, '']) {
+      expect(requestHeaders('https://api.github.com/repos/o/r', '*/*', value)).toEqual({
+        accept: '*/*',
+        'user-agent': 'einvoice-ts-spec-fetch',
+      });
+    }
+  });
+});
+
+describe('isRetryableStatus', () => {
+  it('retries rate limits, timeouts and server errors', () => {
+    for (const status of [408, 425, 429, 500, 502, 503, 504]) {
+      expect(isRetryableStatus(status)).toBe(true);
+    }
+  });
+
+  it('does not retry a definitive answer', () => {
+    for (const status of [400, 401, 403, 404, 410, 422]) {
+      expect(isRetryableStatus(status)).toBe(false);
+    }
+  });
+});
+
+describe('sha256Hex', () => {
+  it('hashes bytes into lowercase hex', () => {
+    expect(sha256Hex(new TextEncoder().encode('abc'))).toBe(
+      'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
+    );
+  });
+});
+
+describe('selectTreePaths', () => {
+  const tree = [
+    { path: 'structure/codelist', type: 'tree' },
+    { path: 'structure/codelist/eas.xml', type: 'blob' },
+    { path: 'structure/codelist/UNCL5305.xml', type: 'blob' },
+    { path: 'rules/sch/PEPPOL-EN16931-UBL.sch', type: 'blob' },
+    { path: 'rules/sch/README.md', type: 'blob' },
+    { path: 'guide/bis/index.adoc', type: 'blob' },
+  ];
+
+  it('keeps the blobs matching a glob, sorted, and drops trees', () => {
+    expect(selectTreePaths(tree, ['structure/codelist/*.xml', 'rules/sch/*.sch'])).toEqual([
+      'rules/sch/PEPPOL-EN16931-UBL.sch',
+      'structure/codelist/UNCL5305.xml',
+      'structure/codelist/eas.xml',
+    ]);
+  });
+
+  it('never returns the same path twice when globs overlap', () => {
+    expect(selectTreePaths(tree, ['structure/codelist/*.xml', 'structure/**'])).toEqual([
+      'structure/codelist/UNCL5305.xml',
+      'structure/codelist/eas.xml',
+    ]);
+  });
+
+  it('fails loudly when a glob matches nothing, because that means the upstream tree moved', () => {
+    expect(() => selectTreePaths(tree, ['structure/codelist/*.xml', 'rules/gone/*.xml'])).toThrow(
+      'Path glob `rules/gone/*.xml` matched no file in the repository tree.',
+    );
+  });
+});
+
+describe('collectSchemaLocations', () => {
+  const xsd = `<?xml version="1.0"?>
+    <xsd:schema>
+      <xsd:import namespace="urn:a"
+                  schemaLocation="../common/UBL-CommonAggregateComponents-2.1.xsd"/>
+      <xsd:include schemaLocation="../common/UBL-CommonBasicComponents-2.1.xsd"/>
+      <xsd:import schemaLocation="../common/UBL-CommonBasicComponents-2.1.xsd"/>
+    </xsd:schema>`;
+
+  it('collects every referenced schema once, in document order', () => {
+    expect(collectSchemaLocations(xsd)).toEqual([
+      '../common/UBL-CommonAggregateComponents-2.1.xsd',
+      '../common/UBL-CommonBasicComponents-2.1.xsd',
+    ]);
+  });
+
+  it('collects nothing from a schema without imports', () => {
+    expect(collectSchemaLocations('<xsd:schema/>')).toEqual([]);
+  });
+});
+
+describe('derivePeppolVersion', () => {
+  it('reads the release number out of the Schematron header comment', () => {
+    expect(
+      derivePeppolVersion('<!--\nLast update: 2026 May release 3.0.21.\n -->\n<schema/>'),
+    ).toBe('3.0.21');
+    expect(
+      derivePeppolVersion('<!--\nLast update: 2025 November release 3.0.20.\n -->\n<schema/>'),
+    ).toBe('3.0.20');
+  });
+
+  it('gives up rather than guess when the header does not say', () => {
+    expect(derivePeppolVersion('<schema/>')).toBeUndefined();
+  });
+});
+
+describe('deriveCenVersion', () => {
+  it('reads the version out of a `validation-x.y.z` tag', () => {
+    expect(deriveCenVersion('validation-1.3.16')).toBe('1.3.16');
+  });
+
+  it('gives up for a moving branch', () => {
+    expect(deriveCenVersion('master')).toBeUndefined();
+  });
+});
+
+describe('resolveRelativePath', () => {
+  it('resolves a reference against the directory of the referring file', () => {
+    expect(resolveRelativePath('maindoc/UBL-Invoice-2.1.xsd', '../common/CCTS.xsd')).toBe(
+      'common/CCTS.xsd',
+    );
+    expect(resolveRelativePath('common/UBL-QualifiedDataTypes-2.1.xsd', 'CCTS.xsd')).toBe(
+      'common/CCTS.xsd',
+    );
+    expect(resolveRelativePath('common/a/b.xsd', './c.xsd')).toBe('common/a/c.xsd');
+  });
+
+  it('refuses to escape the source root', () => {
+    expect(() => resolveRelativePath('maindoc/UBL-Invoice-2.1.xsd', '../../etc/passwd')).toThrow(
+      'Schema reference `../../etc/passwd` in `maindoc/UBL-Invoice-2.1.xsd` escapes the source root.',
+    );
+  });
+
+  it('refuses an absolute reference', () => {
+    expect(() =>
+      resolveRelativePath('maindoc/UBL-Invoice-2.1.xsd', 'http://example.com/a.xsd'),
+    ).toThrow(
+      'Schema reference `http://example.com/a.xsd` in `maindoc/UBL-Invoice-2.1.xsd` is not relative.',
+    );
+  });
+});

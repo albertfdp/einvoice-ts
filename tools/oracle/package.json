@@ -1,0 +1,21 @@
+{
+  "name": "@albertfdp/oracle",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Schematron oracle: runs the official Peppol and CEN Schematron through Saxon and compares the results with validateXml()",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "oracle:compile": "tsx compile.ts",
+    "oracle:run": "tsx run.ts"
+  },
+  "dependencies": {
+    "@albertfdp/core": "workspace:*",
+    "@albertfdp/einvoice": "workspace:*",
+    "@albertfdp/parser": "workspace:*",
+    "@albertfdp/serializer": "workspace:*",
+    "@albertfdp/validator": "workspace:*",
+    "@rgrove/parse-xml": "catalog:",
+    "xmllint-wasm": "catalog:"
+  }
+}

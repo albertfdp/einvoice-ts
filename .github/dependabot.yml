@@ -1,0 +1,50 @@
+# Dependency updates. Commit prefixes match the commitlint scope-enum (`deps`, `ci`).
+version: 2
+updates:
+  # pnpm workspace: root devDependencies (versions live in the pnpm-workspace.yaml catalog) and
+  # the packages' runtime dependencies. Minor and patch updates arrive as one grouped PR.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      # Dependencies only the private demo app (apps/demo) uses. Matched first, so a breaking React,
+      # Tailwind or 0.x Forme update lands in its own PR instead of holding back library tooling.
+      demo:
+        patterns:
+          - '@fontsource-variable/*'
+          - '@formepdf/*'
+          - '@hookform/resolvers'
+          - '@tailwindcss/vite'
+          - '@types/react'
+          - '@types/react-dom'
+          - '@vitejs/plugin-react'
+          - class-variance-authority
+          - cn
+          - eslint-plugin-react-hooks
+          - lucide-react
+          - radix-ui
+          - react
+          - react-dom
+          - react-hook-form
+          - tailwindcss
+          - tw-animate-css
+          - vite-plugin-wasm
+          - zod
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    commit-message:
+      prefix: chore(deps)
+
+  # GitHub Actions stay pinned by commit SHA with a version comment; Dependabot updates both.
+  - package-ecosystem: github-actions
+    # `/` covers the workflows; the composite action pins its own actions.
+    directories:
+      - /
+      - /.github/actions/*
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore(ci)

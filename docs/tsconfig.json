@@ -1,0 +1,6 @@
+{
+  // The documentation site: snippets (type-checked as the code readers copy), their test and the
+  // VitePress config. Node types are allowed, as for every other dev-time file.
+  "extends": "../tsconfig.dev.json",
+  "include": ["*.config.ts", ".vitepress/**/*.ts", "snippets/**/*.ts", "test/**/*.ts"]
+}

@@ -1,0 +1,22 @@
+{
+  // The demo is a browser app, not library code: DOM types, JSX and Vite's client types on top of
+  // the shared strict options. `paths` is app-internal (the shadcn CLI resolves `@/` through it).
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["es2023", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    "jsx": "react-jsx",
+    "isolatedDeclarations": false,
+    "declaration": false,
+    "declarationMap": false,
+    // Vendored shadcn/pdfcn components (copied, not authored here) are written against the default
+    // strict mode; these three flags go beyond it and would force edits to every copied file. A
+    // tsconfig cannot relax flags per file, so they are off for the whole app, deliberately; the
+    // libraries keep them on.
+    "exactOptionalPropertyTypes": false,
+    "noPropertyAccessFromIndexSignature": false,
+    "noUncheckedIndexedAccess": false,
+    "paths": { "@/*": ["./src/*"] }
+  },
+  "include": ["src", "test"]
+}

@@ -1,0 +1,227 @@
+# @albertfdp/core
+
+## 0.3.0
+
+### Minor Changes
+
+- Thanks [@albertfdp](https://github.com/albertfdp)! - CIUS-ES-FACE 1.0.0, the CIUS for invoices sent to Spanish public administrations through FACe.
+  `validate()` and `validateXml()` now resolve a document whose `cbc:CustomizationID` is
+  `CIUS_ES_FACE_CUSTOMIZATION_ID` (new in `@albertfdp/core`) to
+  `[en16931Ruleset, esFaceRuleset]` instead of EN 16931 alone. Such documents can now fail where they
+  passed before.
+  
+  `esFaceRuleset` adds the `ES-FACE-R*` rules:
+  
+  - invoice type code `380` or `384`;
+  - PDF or HTML attachments only;
+  - at most one preceding invoice reference;
+  - the DIR3 units of the accounting (`01`), managing (`02`) and executing (`03`) offices in the
+    buyer reference (BT-10), each as `ID|CODE|`;
+  - the FacturaE lengths of the CIUS's value-domain table;
+  - at most eight decimals for percentages, VAT rates and prices.
+  
+  Amounts keep EN 16931's two decimals. `esFaceLenientRuleset` disables only `ES-FACE-R007`, so a
+  last DIR3 unit without its closing `|`, as in FACe's own samples, is accepted. It is never applied
+  by default.
+
+## 0.2.0
+
+### Minor Changes
+
+- Thanks [@albertfdp](https://github.com/albertfdp)! - `@albertfdp/core` and `@albertfdp/serializer` export `PACKAGE_NAME`, as the parser, the
+  validator and the umbrella already do. `@albertfdp/einvoice` still exports its own.
+
+## 0.1.0
+
+### Minor Changes
+
+- Thanks [@albertfdp](https://github.com/albertfdp)! - Add `createInvoice()` and `createCreditNote()`: they turn an `InvoiceInput` / `CreditNoteInput`
+  into a canonical `Invoice` / `CreditNote` by applying the defaults of the syntax and computing
+  the amounts that follow from the lines, per BIS Billing 3.0 sections 9 and 10.
+  
+  - Defaults, read off the runtime schema: `customizationId` and `profileId`, `taxScheme` =
+    `{ id: 'VAT' }` wherever a tax scheme is absent, a line's `documentReference.documentTypeCode`
+    = `'130'`, a price allowance's `chargeIndicator` = `'false'`. Optional elements are never
+    invented, and nothing the caller stated is overwritten.
+  - Shapes: identifier shorthands (`id: 'X'`) become objects, numbers become decimal strings with
+    the precision they were written in, and every amount is stamped with the document currency -
+    except in a second `taxTotal`, which states BT-111 in the tax currency.
+  - Amounts: each line's net amount (quantity x price / base quantity, plus line charges, minus
+    line allowances), the VAT breakdown grouped by category and rate (`25` and `25.0` are one
+    category), and the document totals of BR-CO-10 to BR-CO-16, including `prepaidAmount` and
+    `payableRoundingAmount`. Computed amounts are rounded to two decimals the way XPath rounds;
+    totals are sums of amounts that are already rounded.
+
+- Thanks [@albertfdp](https://github.com/albertfdp)! - Add the 17 Peppol BIS Billing 3.0 code lists, generated from the pinned specification
+  (`OpenPEPPOL/peppol-bis-invoice-3` 3.0.21). Each list is its own subpath export, so importing one
+  does not pull in the others:
+  
+  ```ts
+  import { isTaxCategoryCode, TAX_CATEGORY_CODES } from '@albertfdp/core/codelists/tax-category';
+  ```
+  
+  Every module exports the codes (`TAX_CATEGORY_CODES`), the union type (`TaxCategoryCode`), a
+  `Set`-backed type guard (`isTaxCategoryCode`) and the list as data (`taxCategoryCodeList`, a
+  `CodeList`). `@albertfdp/core/codelists` re-exports all of them.
+
+- Thanks [@albertfdp](https://github.com/albertfdp)! - Add the shared runtime primitives of `@albertfdp/core`:
+  
+  - `Decimal`, an immutable BigInt fixed-point number with XSD-lexical parsing, exact
+    `add`/`sub`/`mul`, Saxon-style `div` and XPath `fn:round` semantics (halves towards positive
+    infinity), plus `fractionDigits()` for the raw document text.
+  - `Issue` and its `Severity`, `ModelPath`, `IssueLocation` and `RulesetInfo` types, with
+    `createIssue()`, `pathToString()`, `isFatal()` and `isWarning()`.
+  - The `EInvoiceError` hierarchy: `XmlSyntaxError`, `UnsupportedDocumentError`,
+    `DocumentKindError`, `InvalidDecimalError`, `RulesetError` and `ValidationError`.
+  - Peppol BIS Billing 3.0 constants: customization and profile ids, UBL namespaces, specification
+    versions and the `ruleDocsUrl` / `elementDocsUrl` / `codelistDocsUrl` builders.
+
+- Thanks [@albertfdp](https://github.com/albertfdp)! - Rename the builder functions to `createInvoice()` and `createCreditNote()`, in `@albertfdp/core`
+  and in the `@albertfdp/einvoice` re-exports. The earlier `build`-prefixed names are gone, with no
+  aliases; behaviour is unchanged. The serializer's error for input that needs normalizing now points
+  at `createInvoice()` / `createCreditNote()`.
+
+- Thanks [@albertfdp](https://github.com/albertfdp)! - Add the typed document model, the runtime schema and the `DocumentPaths` map, all generated
+  from the Peppol BIS Billing 3.0 structure files (`OpenPEPPOL/peppol-bis-invoice-3` 3.0.21):
+  
+  - Three families of interfaces, each with the specification's business term, name, description,
+    cardinality, code list, rules and documentation link on every property: `Invoice` /
+    `CreditNote` (the canonical, validated shape with a `kind` discriminant), `InvoiceInput` /
+    `CreditNoteInput` (builder input: decimals may be numbers, `currencyId` and defaultable
+    elements are optional) and `UncheckedInvoice` / `UncheckedCreditNote` (parser output: everything
+    optional). Structurally identical elements share one interface (`Address`, `Country`,
+    `TaxScheme`, ...); leaves with attributes use the shared `Amount`, `Quantity`, `Identifier`,
+    `BinaryObject`, `ClassificationCode` and `PaymentMeansCode` objects. Plus the `Document`,
+    `DocumentInput`, `UncheckedDocument` and `DocumentKind` unions.
+  - `@albertfdp/core/schema`: `invoiceSchema` and `creditNoteSchema` (`SchemaNode` trees in XSD
+    order, repeated subtrees shared by identity) with `schemaFor()`, `nodeAt()`, `childByQName()`,
+    `toXPath()` (model path to positional XPath) and `walk()`.
+  - `DocumentPaths`: every aggregate path pattern (`'invoiceLine[]'`, `'taxTotal[].taxSubtotal[]'`,
+    ...) mapped to its unchecked node type, and `DocumentPath`, the union of the patterns.
+
+- Thanks [@albertfdp](https://github.com/albertfdp)! - `AllowanceChargeInput.amount` and `LineAllowanceChargeInput.amount` are optional: an allowance or
+  charge may be given as a percentage of a base amount (`multiplierFactorNumeric` and `baseAmount`)
+  instead, and the builder computes the amount (base x percentage / 100, rounded to two decimals).
+  `PriceAllowanceChargeInput.amount` stays required, and the canonical and `Unchecked*` types are
+  unchanged.
+  
+  `createInvoice()` and `createCreditNote()` throw a `TypeError` when an allowance or charge of the
+  document or of a line states no `amount` and not both `multiplierFactorNumeric` and `baseAmount`.
+  
+  Every computed property of the builder input types now documents how the builder computes it
+  when it is omitted.
+
+- Thanks [@albertfdp](https://github.com/albertfdp)! - Make the document-level `cbc:Note` (BT-22) repeatable (0..n), as in UBL 2.1.
+  
+  - **Breaking type change.** `note` on `Invoice`, `CreditNote`, their `Input` variants and their
+    `Unchecked` variants is now `string[]` instead of `string`. The runtime schema's `max` for it is
+    `Infinity`. The same break reaches `@albertfdp/einvoice`, which re-exports these types: write
+    `note: ['A note']` instead of `note: 'A note'`.
+  - **Parser.** Every document-level note is kept. Before, a second note was reported as a fatal
+    `EINV-XML-CARDINALITY` and dropped. Diagnostics on a note now point at `note[i]` /
+    `cbc:Note[i+1]`. The line-level `cbc:Note` (BT-127) stays 0..1 and is still capped by UBL-SR-34.
+  - **Serializer.** Writes every note, in order.
+  - **Validator.**
+    - `PEPPOL-EN16931-R002` counts the notes in the model and reports the second one, unless both
+      the seller and the buyer are German by address. Two notes between German parties now pass
+      parsing and validation.
+    - `BR-CL-08` checks every note.
+
+- Thanks [@albertfdp](https://github.com/albertfdp)! - Replace the inheritance ruleset model with composable ruleset constants, and make national rules
+  opt-in.
+  
+  `@albertfdp/validator` now exports `en16931Ruleset`, `peppolRuleset` and `dkRuleset`, immutable
+  constants that callers compose as an ordered list of layers: `validate(doc, { ruleset:
+  [en16931Ruleset, peppolRuleset, dkRuleset] })`. Later entries modify earlier ones, as in an
+  ESLint flat config. `defineRuleset({ id, version, spec?, rules?, requires?, when?, disable?,
+  override?, normalize? })` stays the one way to author a constant, including a company's own;
+  `compileRulesets(list)` compiles a composition left to right, caches it per list and freezes it.
+  `requires` means "must appear earlier": a missing or later requirement throws (`[peppolRuleset,
+  en16931Ruleset]` is an error). A rule id already defined earlier, a constant listed twice, an
+  empty list and a `disable` or `override` that matches nothing earlier in the list throw a
+  `RulesetError`. An override of a gated rule keeps the gate, whether it patches or replaces the
+  rule (`override.when` replaced the pack gate before). `registerRuleset({ customizationId,
+  matchPrefix?, ruleset })` registers a composition for a customization id; `resolveRuleset()`
+  returns a composition.
+  
+  Removed: `peppolBis3`, `en16931Ubl`, `defineRuleset`'s `extends`, `packs`, `customizationId` and
+  `matchPrefix`, the `RulePack` and `CompileInput` types and `compileRuleset()`. Nothing was
+  released with them.
+  
+  Defaults: `validate(doc)` resolves `[en16931Ruleset, peppolRuleset]` for the Peppol BIS Billing
+  3.0 customization id (or an id starting with it) and `[en16931Ruleset]` for every other case (a
+  missing or unknown id, the plain EN 16931 id, another CIUS), so Peppol rules run only when a
+  document declares Peppol and a non-Peppol EN 16931 invoice gets no `PEPPOL-EN16931-R004` noise;
+  `BR-01` still reports a missing id. Only the Peppol registration is built in. National rules
+  are never part of a default composition: the official Peppol validator applies them by supplier
+  country, so without `dkRuleset` in the list a Danish invoice it rejects can pass here; add
+  `dkRuleset` to match it. `dkRuleset` carries the `$DKSupplierCountry = 'DK'` gate as its `when`.
+  
+  `disable` and `override` apply only to rules defined earlier in the list; when two constants
+  patch the same field of a rule, the later one wins; a disable cannot be undone later. A
+  constant's `when` gates its own rules, replacements included; patches apply unconditionally and
+  never touch a gate.
+  
+  Issues are reported in evaluation order, which is the list order: with `[en16931Ruleset,
+  peppolRuleset, dkRuleset]` that is EN 16931, then Peppol, then the Danish rules. With the former
+  `peppolBis3` the national pack ran between the EN 16931 and the Peppol rules, so a document with
+  `DK-R-*` issues now lists them after its `PEPPOL-*` ones. The issue sets and counts are
+  unchanged.
+  
+  `@albertfdp/core`: `RulesetInfo` describes a composition. `chain` (ancestors, parent first) is
+  replaced by `ids` and `versions` (the composed ruleset ids and versions, parallel, in list
+  order); `id` and `version` are display strings that join them with `+` (`en16931+peppol`,
+  `1.3.15+3.0.21`), so `ValidationError` still reads `Validation against <id>@<version> failed ...`.
+  Both packages are pre-0.1.0, so these breaking changes ship as minor bumps.
+
+### Patch Changes
+
+- Thanks [@albertfdp](https://github.com/albertfdp)! - `createInvoice()` and `createCreditNote()` throw a `TypeError` when a tax total other than the first
+  (such as the one stating the VAT total in the tax currency, BT-111) states no `taxAmount`, or when
+  one of its tax subtotals (`taxSubtotal`) states no `taxableAmount` or `taxAmount`. The builder
+  computes only the first tax total (the VAT total in the document currency, BT-110), and used to
+  return a canonical document missing those required amounts without an error. The message names the
+  tax total, the tax subtotal and the missing property.
+  
+  The JSDoc of the computed builder input properties now documents the throw, and the
+  `legalMonetaryTotal` note says that BT-107 is stated only when there are document level
+  allowances and BT-108 only when there are document level charges.
+
+- Thanks [@albertfdp](https://github.com/albertfdp)! - Documentation: every package README now describes what the 0.1.0 release contains and links to the
+  guide and reference in the repository's `docs/`.
+  `@albertfdp/validator` and `@albertfdp/einvoice` also export the `WithTaxScheme` and
+  `SpecCodeListId` types, which `taxSchemeIsVatExact()`, `taxSchemeIsVatNorm()` and
+  `RuleContext.codes.has()` are typed with.
+
+- Thanks [@albertfdp](https://github.com/albertfdp)! - Add the validation engine of `@albertfdp/validator` and its extension API:
+  
+  - `validate()` / `assertValid()`: run a composition of rulesets over a parsed or built invoice
+    or credit note and report every issue with its rule id, verbatim specification message,
+    severity, business terms, documentation URL, family, refined path and XPath, Schematron
+    context path and XPath, the composed ruleset ids and the defining ruleset. A rule that throws
+    becomes one fatal
+    `EINV-RULE-ERROR` issue; a run always completes. `validate()` narrows the returned document to
+    `Invoice` / `CreditNote` on success.
+  - `rule()` and `rule.custom()`: build rules from a `DocumentPaths` anchor or a selector over the
+    `DocumentView` (lines, quantities, due date, document/line/price allowances and charges under
+    CEN or Peppol `cbc:ChargeIndicator` semantics, tax totals and subtotals, a VAT category index,
+    amounts, attributes, empty elements, parties). The `RuleContext` ports the Schematron's
+    `xs:decimal`, `sum`, `round`, `u:slack`, `$profile`, `$documentCurrencyCode` and every country
+    derivation variant, plus code-list membership and the identifier checks.
+  - `defineRuleset()` (`requires`, a ruleset-level `when` gate, `disable` by id or glob,
+    `override`, own rules, `normalize` defaults hook) builds a frozen ruleset constant;
+    `compileRulesets()` compiles a list of constants with `RulesetError` on any inconsistency;
+    `registerRuleset()` and customization-id resolution (exact, longest prefix, default
+    `[en16931Ruleset]`).
+  - `en16931Ruleset` and `peppolRuleset`, wired to every rule family file (rule families land in
+    follow-up releases; `BR-01` and `PEPPOL-EN16931-R001` are included), with
+    `spec: { cen: '1.3.15', cenTests: '1.3.16', peppol: '3.0.21', release: '2026-05' }`.
+  - Ports of the Schematron identifier checks under `identifiers`: `gln`, `mod11`, `mod97Be`,
+    `luhnSe`, `abn`, `tinGr`, `checkCF`, `checkPIVAseIT`, `checkCodiceIPA`, the Danish CVR/P/SE and
+    the Dutch KVK/OIN/VAT formats.
+  - The generated runtime message table now holds only the rules the validator implements; the
+    table-driven `UBL-CR`/`UBL-SR`/`UBL-DT` messages moved to `structural-messages.generated.ts`.
+  
+  `@albertfdp/core`: `SPEC_VERSIONS.cen` is now `1.3.15`, the version the EN 16931 Schematron
+  embedded in the pinned Peppol 3.0.21 release declares (the CEN tag `validation-1.3.16` supplies
+  the unit-test corpus only).

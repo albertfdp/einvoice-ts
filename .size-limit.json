@@ -1,0 +1,37 @@
+[
+  {
+    "name": "@albertfdp/core",
+    "path": "packages/core/dist/index.js",
+    "limit": "60 kB"
+  },
+  {
+    "name": "@albertfdp/core/schema",
+    "path": "packages/core/dist/schema/index.js",
+    "limit": "4 kB"
+  },
+  {
+    "name": "@albertfdp/core/codelists/tax-category",
+    "path": "packages/core/dist/codelists/tax-category.js",
+    "limit": "1 kB"
+  },
+  {
+    "name": "@albertfdp/parser",
+    "path": "packages/parser/dist/index.js",
+    "limit": "30 kB"
+  },
+  {
+    "name": "@albertfdp/serializer",
+    "path": "packages/serializer/dist/index.js",
+    "limit": "10 kB"
+  },
+  {
+    "name": "@albertfdp/validator",
+    "path": "packages/validator/dist/index.js",
+    "limit": "50 kB"
+  },
+  {
+    "name": "@albertfdp/einvoice",
+    "path": "packages/einvoice/dist/index.js",
+    "limit": "70 kB"
+  }
+]

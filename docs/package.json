@@ -1,0 +1,15 @@
+{
+  "name": "@albertfdp/docs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Documentation site: guide, recipes, reference and API for the einvoice-ts packages",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@albertfdp/core": "workspace:*",
+    "@albertfdp/einvoice": "workspace:*",
+    "@albertfdp/parser": "workspace:*",
+    "@albertfdp/serializer": "workspace:*",
+    "@albertfdp/validator": "workspace:*"
+  }
+}

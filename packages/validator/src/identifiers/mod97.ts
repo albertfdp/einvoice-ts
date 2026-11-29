@@ -1,0 +1,24 @@
+/**
+ * `u:mod97-0208`: the modulo-97 check digits of a Belgian enterprise number
+ * (`PEPPOL-COMMON-R043`, scheme `0208`).
+ *
+ * Port of the Schematron function: the last two digits must equal `97 - (first eight mod 97)`.
+ * The rule guards the call with `matches(., '^[0-9]{10}$')`; this port returns `false` for
+ * anything else.
+ *
+ * @param value - The identifier, whitespace-normalized.
+ * @returns `true` when the check digits are right.
+ * @example
+ * ```ts
+ * import { mod97Be } from '@albertfdp/validator';
+ *
+ * mod97Be('0123456749'); // true
+ * mod97Be('0123456748'); // false
+ * ```
+ */
+export function mod97Be(value: string): boolean {
+  if (!/^[0-9]{10}$/.test(value)) {
+    return false;
+  }
+  return Number(value.slice(8, 10)) === 97 - (Number(value.slice(0, 8)) % 97);
+}

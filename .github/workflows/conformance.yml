@@ -1,0 +1,116 @@
+name: Conformance
+
+# Schematron oracle parity (tools/oracle): the pinned CEN and Peppol Schematron files run through
+# Saxon-HE, and the pinned UBL 2.1 XSDs through xmllint, over the official corpus, the fixtures and
+# the probes, and every document's failed asserts and verdict are compared with validateXml().
+# Runs on every pull request except those that only touch documentation or the demo app, on main
+# and nightly. The mutation suite runs nightly, on demand, and on pull requests labelled
+# `oracle-full`.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+    # The corpus depends on every package's src, the spec, the scripts that read it, the
+    # dependencies and the workflow setup; only paths that cannot change a report are ignored.
+    paths-ignore:
+      - '**/*.md'
+      - '.changeset/**'
+      - 'apps/demo/**'
+      - 'docs/**'
+      - 'LICENSE'
+  push:
+    branches: [main]
+  schedule:
+    - cron: '41 3 * * *'
+  workflow_dispatch:
+
+# Pull requests cancel their own superseded runs; a push to main never cancels the nightly run, or
+# the other way round.
+concurrency:
+  group: conformance-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  # Fail instead of skipping when Java is missing: here a skip would hide the oracle.
+  ORACLE_REQUIRE_JAVA: '1'
+
+jobs:
+  conformance:
+    name: conformance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Cache the oracle's jars and compiled Schematron
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            tools/oracle/.cache/artifacts
+            tools/oracle/.cache/xsl
+          key: oracle-${{ hashFiles('tools/oracle/oracle.lock.json', 'spec/spec.lock.json') }}
+      - name: Schematron parity
+        run: pnpm test:oracle
+      - name: Summarize the parity report
+        if: always()
+        run: cat tools/oracle/.cache/reports/parity.md >> "$GITHUB_STEP_SUMMARY" || true
+      # parity-summary.json is the file to commit when the parity test says it is stale; a
+      # contributor without Java downloads it from this artifact (see CONTRIBUTING.md).
+      - name: Upload the parity report and the regenerated parity-summary.json
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: parity-report
+          path: |
+            tools/oracle/.cache/reports/parity.json
+            tools/oracle/.cache/reports/parity.md
+            tools/oracle/.cache/reports/parity-summary.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+  mutation:
+    name: mutation
+    if: >-
+      github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' ||
+      contains(github.event.pull_request.labels.*.name, 'oracle-full')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Cache the oracle's jars and compiled Schematron
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            tools/oracle/.cache/artifacts
+            tools/oracle/.cache/xsl
+          key: oracle-${{ hashFiles('tools/oracle/oracle.lock.json', 'spec/spec.lock.json') }}
+      # The SVRL of each mutated document, keyed by its sha256 under the stylesheet digest: a new
+      # entry per run, restored from the latest one, so a run only pays Saxon for new documents.
+      - name: Cache the SVRL of mutated documents
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: tools/oracle/.cache/svrl
+          key: oracle-svrl-${{ hashFiles('tools/oracle/oracle.lock.json', 'spec/spec.lock.json') }}-${{ github.run_id }}
+          restore-keys: oracle-svrl-${{ hashFiles('tools/oracle/oracle.lock.json', 'spec/spec.lock.json') }}-
+      - name: Mutation suite
+        run: pnpm test:mutation
+      - name: Summarize the mutation report
+        if: always()
+        run: cat tools/oracle/.cache/reports/mutation.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Upload the mutation report
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: mutation-report
+          path: tools/oracle/.cache/reports/mutation.*
+          if-no-files-found: ignore
+          retention-days: 14

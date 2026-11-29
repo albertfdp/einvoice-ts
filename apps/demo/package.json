@@ -1,0 +1,45 @@
+{
+  "name": "@albertfdp/demo",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Demo SPA: build, validate, serialize, render and inspect Peppol BIS Billing 3.0 invoices",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@albertfdp/core": "workspace:*",
+    "@albertfdp/einvoice": "workspace:*",
+    "@albertfdp/parser": "workspace:*",
+    "@albertfdp/serializer": "workspace:*",
+    "@albertfdp/validator": "workspace:*",
+    "@fontsource-variable/geist": "catalog:",
+    "@formepdf/core": "catalog:",
+    "@formepdf/react": "catalog:",
+    "@hookform/resolvers": "catalog:",
+    "class-variance-authority": "catalog:",
+    "cn": "catalog:",
+    "lucide-react": "catalog:",
+    "radix-ui": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-hook-form": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "shadcn": "catalog:",
+    "tailwindcss": "catalog:",
+    "tw-animate-css": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plugin-wasm": "catalog:",
+    "vitest": "catalog:"
+  }
+}

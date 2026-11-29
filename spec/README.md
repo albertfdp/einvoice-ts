@@ -1,0 +1,68 @@
+# Official spec artefacts
+
+This directory pins the official Peppol, CEN and OASIS artefacts that `einvoice-ts` is built and
+tested against. **Nothing under `spec/vendor` is committed to git or shipped in an npm package.**
+It is fetched on demand, verified against `spec.lock.json`, and used only at development time by
+the code generators (`scripts/codegen/*`) and the conformance tests.
+
+```sh
+pnpm spec:fetch    # download and verify everything spec.lock.json pins (a second run is a no-op)
+```
+
+## Provenance
+
+| Source (`spec/vendor/<source>`) | Upstream                                                                                        | Pinned                               | Licence / terms                                                                                       |
+| ------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `peppol-bis`                    | [`OpenPEPPOL/peppol-bis-invoice-3`](https://github.com/OpenPEPPOL/peppol-bis-invoice-3)         | release 3.0.21 (branch `2026-Q2-MR`) | OpenPEPPOL AISBL specification terms of use; its embedded `rules/sch/CEN-EN16931-UBL.sch` is EUPL-1.2 |
+| `en16931`                       | [`ConnectingEurope/eInvoicing-EN16931`](https://github.com/ConnectingEurope/eInvoicing-EN16931) | tag `validation-1.3.16`              | EUPL-1.2                                                                                              |
+| `ubl-2.1`                       | [OASIS UBL 2.1 schemas](https://docs.oasis-open.org/ubl/os-UBL-2.1/xsd/)                        | OASIS Standard `os-UBL-2.1`          | OASIS IPR Policy                                                                                      |
+
+The artefacts stay upstream's. What this repository publishes is the code generated **from** them
+(types, runtime schema, code lists, rules) plus the lock file. The generated files reproduce upstream
+text verbatim: business-term descriptions (© CEN, through Peppol BIS), code lists (OpenPeppol) and
+rule identifiers and messages, the EN 16931 ones from `CEN-EN16931-UBL.sch` under the EUPL-1.2. Each
+generated file names its source and licence in its header, and the root [`NOTICE`](../NOTICE),
+copied into every package, lists them.
+
+`OpenPEPPOL/peppol-bis-invoice-3` has no licence file and OpenPEPPOL's terms of use restrict
+redistribution, which is exactly why `spec/vendor/` is in `.gitignore` and in no `files` array of
+any package: the artefacts are an input to the build, never an output of it.
+
+## How the pin works
+
+`spec.lock.json` pins every source **by commit SHA**, because upstream branches move and upstream
+tags lag behind the published releases (`3.0.21` only exists on branches). `ref`/`refType` record
+where the SHA came from and are informational — except that `refType` matters:
+`ConnectingEurope/eInvoicing-EN16931` has a branch _and_ a tag named `validation-1.3.16` pointing
+at different commits.
+
+Each source lists:
+
+- `include` — path globs selecting the artefacts to fetch out of the repository tree
+  (`entryPoints` instead, for the OASIS schemas: their set is the transitive
+  `xsd:import`/`xsd:include` closure, read from the schemas themselves).
+- `files` — every selected file with the sha256 of its bytes.
+
+`pnpm spec:fetch` skips a file that is already on disk with the recorded hash, re-downloads one
+whose bytes differ, and **fails hard** when a download still does not match: the lock, not the
+network, decides what this repository is built against.
+
+## Re-pinning (a spec upgrade)
+
+```sh
+pnpm spec:fetch --update                                             # re-resolve the pinned refs
+pnpm spec:fetch --update --source peppol-bis --ref 2026-Q4-MR        # move to another branch
+pnpm spec:fetch --update --source en16931 --ref validation-1.3.17 --ref-type tag
+pnpm spec:fetch --update --drift --dry-run                           # what the moving refs would change
+```
+
+An update prints a file-level diff, rewrites `spec.lock.json` and refreshes `spec/vendor`. Follow
+it with `pnpm codegen`, review the generated diff, and add a changeset — a spec bump is a minor
+release.
+
+`.github/workflows/spec-drift.yml` runs the last command nightly against each source's `driftRef`
+(the next release's `-DEV` branch) and opens or updates an issue when upstream moved. It never
+fails the build.
+
+`GITHUB_TOKEN` is used when the environment provides one (higher GitHub rate limits); it is not
+required for these public repositories.

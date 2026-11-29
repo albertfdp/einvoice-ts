@@ -1,0 +1,94 @@
+/**
+ * Pure helpers behind the pre-commit generated-file guard (`scripts/check-generated-untouched.ts`).
+ *
+ * Generated files are never edited by hand: they may only change together with the code
+ * generators (`scripts/codegen/`) or the spec lock (`spec/spec.lock.json`) they are derived from.
+ * Two conventions mark them, both recognised here:
+ *
+ * - the `<name>.generated.<ext>` file-name suffix;
+ * - directories a generator owns entirely, whose files keep their natural names because they are
+ *   public subpath exports (`@albertfdp/core/codelists/tax-category` would read badly as
+ *   `tax-category.generated`) or documentation pages (`docs/reference/generated/rules-index.md`,
+ *   `docs/reference/generated/codelists/unit.md`). Every file in such a directory carries an
+ *   `AUTO-GENERATED` header, `codelists/code-list.ts` and `codelists/index.ts` included.
+ */
+
+const GENERATED_FILE = /\.generated\.[^/]+$/;
+const GENERATED_DIRECTORIES: readonly RegExp[] = [
+  /^docs\/reference\/generated\/(?:codelists\/)?[^/]+\.md$/,
+  /^packages\/core\/src\/codelists\/[^/]+\.ts$/,
+];
+const GENERATOR_SOURCES: readonly RegExp[] = [/^scripts\/codegen\//, /^spec\/spec\.lock\.json$/];
+
+/** What the rule coverage data is derived from, outside `scripts/codegen/`. */
+const RULE_COVERAGE_INPUTS: readonly RegExp[] = [
+  /^packages\/validator\/src\/rules\//,
+  /^packages\/validator\/test\/intentional-differences\.ts$/,
+  /^tools\/oracle\/parity-summary\.json$/,
+];
+
+/**
+ * Generated files derived from committed inputs outside `scripts/codegen/`, with those inputs: the
+ * file may be staged with any of them. The rule coverage data changes whenever a rule moves, the
+ * coverage gate's exceptions change or the oracle's summary is refreshed, and the rule index
+ * renders it, so ordinary rule and oracle pull requests commit both without `ALLOW_GENERATED=1`.
+ */
+const GENERATED_INPUTS: readonly { inputs: readonly RegExp[]; output: RegExp }[] = [
+  {
+    inputs: RULE_COVERAGE_INPUTS,
+    output: /^docs\/reference\/generated\/rule-coverage\.generated\.json$/,
+  },
+  {
+    inputs: [
+      ...RULE_COVERAGE_INPUTS,
+      /^docs\/reference\/generated\/rule-coverage\.generated\.json$/,
+    ],
+    output: /^docs\/reference\/generated\/rules-index\.md$/,
+  },
+];
+
+/**
+ * Whether a repository path is a generated artefact: either `*.generated.<ext>` or a file inside a
+ * directory a generator owns entirely.
+ *
+ * @param path - Path relative to the repository root, `/`-separated (as git reports it).
+ * @returns `true` for generated files.
+ */
+export function isGeneratedFile(path: string): boolean {
+  return GENERATED_FILE.test(path) || GENERATED_DIRECTORIES.some((pattern) => pattern.test(path));
+}
+
+/**
+ * Whether a repository path is an input generated files are derived from: a code generator under
+ * `scripts/codegen/` or the spec lock `spec/spec.lock.json`.
+ *
+ * @param path - Path relative to the repository root, `/`-separated.
+ * @returns `true` for generator sources.
+ */
+export function isGeneratorSource(path: string): boolean {
+  return GENERATOR_SOURCES.some((pattern) => pattern.test(path));
+}
+
+/**
+ * Finds the staged generated files that are not justified by a staged generator or spec-lock
+ * change, or by a staged input of that file (`GENERATED_INPUTS`: the rule coverage data with a
+ * validator rule module, the coverage gate's exceptions or the oracle's parity summary), i.e. the
+ * ones that look hand-edited.
+ *
+ * @param stagedFiles - Paths of all staged files, relative to the repository root.
+ * @returns The generated files to reject; empty when the commit is fine.
+ */
+export function findUnjustifiedGeneratedFiles(stagedFiles: readonly string[]): string[] {
+  const generated = stagedFiles.filter(isGeneratedFile);
+  if (generated.length === 0 || stagedFiles.some(isGeneratorSource)) {
+    return [];
+  }
+  return generated.filter(
+    (path) =>
+      !GENERATED_INPUTS.some(
+        ({ inputs, output }) =>
+          output.test(path) &&
+          stagedFiles.some((staged) => inputs.some((input) => input.test(staged))),
+      ),
+  );
+}

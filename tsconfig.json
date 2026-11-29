@@ -1,0 +1,6 @@
+{
+  // Discovery shim only: editors and typescript-eslint's projectService look for the nearest
+  // tsconfig.json. Library sources are owned by packages/*/tsconfig.json; everything else by
+  // tsconfig.dev.json (which this file simply extends, inheriting its `include`).
+  "extends": "./tsconfig.dev.json"
+}

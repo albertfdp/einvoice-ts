@@ -1,0 +1,53 @@
+{
+  "name": "@albertfdp/validator",
+  "version": "0.3.0",
+  "description": "Rule engine and EN16931 / Peppol BIS Billing 3.0 rulesets for validating invoices and credit notes",
+  "keywords": [
+    "peppol",
+    "ubl",
+    "en16931",
+    "e-invoice",
+    "invoice",
+    "validation",
+    "schematron",
+    "typescript"
+  ],
+  "homepage": "https://github.com/albertfdp/einvoice-ts/tree/main/packages/validator#readme",
+  "bugs": "https://github.com/albertfdp/einvoice-ts/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/albertfdp/einvoice-ts.git",
+    "directory": "packages/validator"
+  },
+  "license": "MIT",
+  "author": "Albert Fernández",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "CHANGELOG.md",
+    "NOTICE",
+    "README.md",
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@albertfdp/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@albertfdp/parser": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "exports": {
+      ".": "./dist/index.js",
+      "./package.json": "./package.json"
+    }
+  }
+}

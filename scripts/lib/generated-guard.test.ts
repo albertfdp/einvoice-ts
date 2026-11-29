@@ -1,0 +1,144 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  findUnjustifiedGeneratedFiles,
+  isGeneratedFile,
+  isGeneratorSource,
+} from './generated-guard.ts';
+
+describe('isGeneratedFile', () => {
+  it('matches the *.generated.<ext> naming convention', () => {
+    expect(isGeneratedFile('packages/core/src/model/invoice.types.generated.ts')).toBe(true);
+    expect(isGeneratedFile('packages/core/src/codelists/iso4217.generated.json')).toBe(true);
+    expect(isGeneratedFile('docs/reference/generated/rules.generated.md')).toBe(true);
+  });
+
+  it('matches the code-list modules, which keep their natural names to be subpath exports', () => {
+    expect(isGeneratedFile('packages/core/src/codelists/tax-category.ts')).toBe(true);
+    // Both of these are emitted by scripts/codegen/generate-codelists.ts too.
+    expect(isGeneratedFile('packages/core/src/codelists/code-list.ts')).toBe(true);
+    expect(isGeneratedFile('packages/core/src/codelists/index.ts')).toBe(true);
+  });
+
+  it('matches the generated documentation pages, which keep their natural names too', () => {
+    expect(isGeneratedFile('docs/reference/generated/rules-index.md')).toBe(true);
+    expect(isGeneratedFile('docs/reference/generated/codelists/tax-category.md')).toBe(true);
+    expect(isGeneratedFile('docs/reference/generated/codelists/index.md')).toBe(true);
+  });
+
+  it('ignores hand-written files, even next to directories named "generated"', () => {
+    expect(isGeneratedFile('packages/core/src/index.ts')).toBe(false);
+    expect(isGeneratedFile('docs/reference/index.md')).toBe(false);
+    expect(isGeneratedFile('scripts/codegen/generate-model.ts')).toBe(false);
+  });
+
+  it('does not spill out of the generated directory', () => {
+    expect(isGeneratedFile('packages/core/test/codelists.test.ts')).toBe(false);
+    expect(isGeneratedFile('packages/core/src/codelists.ts')).toBe(false);
+    expect(isGeneratedFile('packages/core/src/codelists/nested/thing.ts')).toBe(false);
+    expect(isGeneratedFile('packages/validator/src/codelists/thing.ts')).toBe(false);
+    expect(isGeneratedFile('docs/reference/generated/nested/page.md')).toBe(false);
+  });
+});
+
+describe('isGeneratorSource', () => {
+  it('recognises the code generators and the spec lock', () => {
+    expect(isGeneratorSource('scripts/codegen/generate-model.ts')).toBe(true);
+    expect(isGeneratorSource('scripts/codegen/lib/schematron.ts')).toBe(true);
+    expect(isGeneratorSource('spec/spec.lock.json')).toBe(true);
+  });
+
+  it('does not treat other files as generator sources', () => {
+    expect(isGeneratorSource('scripts/check-generated-untouched.ts')).toBe(false);
+    expect(isGeneratorSource('packages/core/src/index.ts')).toBe(false);
+    expect(isGeneratorSource('spec/vendor/peppol/rules.sch')).toBe(false);
+  });
+});
+
+describe('findUnjustifiedGeneratedFiles', () => {
+  const generated = [
+    'packages/core/src/schema.generated.ts',
+    'packages/validator/src/rules/index.generated.ts',
+  ];
+
+  it('returns nothing when no generated file is staged', () => {
+    expect(findUnjustifiedGeneratedFiles(['packages/core/src/index.ts', 'README.md'])).toEqual([]);
+  });
+
+  it('flags generated files staged without a generator or spec-lock change', () => {
+    expect(findUnjustifiedGeneratedFiles([...generated, 'packages/core/src/index.ts'])).toEqual(
+      generated,
+    );
+  });
+
+  it('accepts generated files staged together with a generator change', () => {
+    expect(
+      findUnjustifiedGeneratedFiles([...generated, 'scripts/codegen/generate-schema.ts']),
+    ).toEqual([]);
+  });
+
+  it('accepts generated files staged together with a spec lock change', () => {
+    expect(findUnjustifiedGeneratedFiles([...generated, 'spec/spec.lock.json'])).toEqual([]);
+  });
+
+  it('flags a hand-edited code-list module', () => {
+    expect(
+      findUnjustifiedGeneratedFiles([
+        'packages/core/src/codelists/tax-category.ts',
+        'packages/core/test/codelists.test.ts',
+      ]),
+    ).toEqual(['packages/core/src/codelists/tax-category.ts']);
+  });
+
+  it('accepts code-list modules staged together with their generator', () => {
+    expect(
+      findUnjustifiedGeneratedFiles([
+        'packages/core/src/codelists/tax-category.ts',
+        'scripts/codegen/generate-codelists.ts',
+      ]),
+    ).toEqual([]);
+  });
+
+  it('accepts the rule coverage data staged with one of its inputs, and nothing else with them', () => {
+    const coverage = 'docs/reference/generated/rule-coverage.generated.json';
+
+    for (const input of [
+      'tools/oracle/parity-summary.json',
+      'packages/validator/test/intentional-differences.ts',
+      'packages/validator/src/rules/national/dk.ts',
+    ]) {
+      expect(findUnjustifiedGeneratedFiles([coverage, input])).toEqual([]);
+    }
+    expect(
+      findUnjustifiedGeneratedFiles([
+        coverage,
+        'tools/oracle/parity-summary.json',
+        'packages/core/src/schema.generated.ts',
+      ]),
+    ).toEqual(['packages/core/src/schema.generated.ts']);
+    expect(
+      findUnjustifiedGeneratedFiles([coverage, 'tools/oracle/known-oracle-differences.ts']),
+    ).toEqual([coverage]);
+  });
+
+  it('accepts the rule index, which renders the coverage data, with the same inputs or the data itself', () => {
+    const coverage = 'docs/reference/generated/rule-coverage.generated.json';
+    const index = 'docs/reference/generated/rules-index.md';
+
+    expect(
+      findUnjustifiedGeneratedFiles([coverage, index, 'tools/oracle/parity-summary.json']),
+    ).toEqual([]);
+    expect(
+      findUnjustifiedGeneratedFiles([index, 'packages/validator/src/rules/peppol/r-lines.ts']),
+    ).toEqual([]);
+    expect(findUnjustifiedGeneratedFiles([coverage, index])).toEqual([coverage]);
+    expect(findUnjustifiedGeneratedFiles([index])).toEqual([index]);
+    expect(
+      findUnjustifiedGeneratedFiles([
+        index,
+        'docs/reference/generated/codelists/unit.md',
+        'tools/oracle/parity-summary.json',
+      ]),
+    ).toEqual(['docs/reference/generated/codelists/unit.md']);
+  });
+});

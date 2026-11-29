@@ -1,0 +1,51 @@
+{
+  "name": "@albertfdp/parser",
+  "version": "0.3.0",
+  "description": "Namespace-aware, schema-driven UBL XML parser for Peppol BIS Billing 3.0 documents with structural diagnostics",
+  "keywords": [
+    "peppol",
+    "ubl",
+    "en16931",
+    "e-invoice",
+    "invoice",
+    "xml",
+    "parser",
+    "typescript"
+  ],
+  "homepage": "https://github.com/albertfdp/einvoice-ts/tree/main/packages/parser#readme",
+  "bugs": "https://github.com/albertfdp/einvoice-ts/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/albertfdp/einvoice-ts.git",
+    "directory": "packages/parser"
+  },
+  "license": "MIT",
+  "author": "Albert Fernández",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "CHANGELOG.md",
+    "NOTICE",
+    "README.md",
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@albertfdp/core": "workspace:*",
+    "@rgrove/parse-xml": "catalog:"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "exports": {
+      ".": "./dist/index.js",
+      "./package.json": "./package.json"
+    }
+  }
+}

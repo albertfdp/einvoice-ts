@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.generated.* linguist-generated=true
+packages/core/src/codelists/*.ts linguist-generated=true
+pnpm-lock.yaml linguist-generated=true

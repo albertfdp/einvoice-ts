@@ -1,0 +1,16 @@
+name: Feature request
+description: A rule set, a part of the model or an API that is missing.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you need
+      description: The use case, and the specification (with its section or rule ids) it comes from.
+    validations:
+      required: true
+  - type: textarea
+    id: shape
+    attributes:
+      label: How it could look
+      description: Optional. The API or the behaviour you have in mind.

@@ -1,0 +1,139 @@
+# @albertfdp/parser
+
+## 0.3.0
+
+### Patch Changes
+
+- Updated dependencies:
+  - @albertfdp/core@0.3.0
+
+## 0.2.0
+
+### Minor Changes
+
+- Thanks [@albertfdp](https://github.com/albertfdp)! - `ParseResult` has a `locate(xpath)` function that gives the line, column and offset in the source
+  XML of the element an XPath names, spelled as the diagnostics and the validator's issues spell it
+  (`/ubl:Invoice/cac:InvoiceLine[2]/cbc:ID`). A step without a position is its first occurrence, an
+  XPath ending in an attribute names its element, and elements the model dropped are found at the
+  XPath their diagnostic reports. The walk only records where elements start; the index is built on
+  the first call.
+
+### Patch Changes
+
+- Thanks [@albertfdp](https://github.com/albertfdp)! - `DocumentKindError` spells kinds as the `kind` discriminant does in both packages. `parseInvoice()`
+  given a credit note now reports `expected: 'Invoice'` and `actual: 'CreditNote'` ("expected Invoice,
+  found CreditNote"), where it said `invoice` and `creditNote`. `validate()` given a document without
+  a `kind` now says "found no `kind`", where it said "found undefined".
+- Updated dependencies:
+  - @albertfdp/core@0.2.0
+
+## 0.1.0
+
+### Minor Changes
+
+- Thanks [@albertfdp](https://github.com/albertfdp)! - Count the `UBL-SR` caps per Schematron context, and report each one once per context, as the
+  Schematron does.
+  
+  - A cap counts every element it selects inside its context element: mapped ones, ones over a
+    sibling cap, and ones anywhere below an element the parser drops. One classified tax category in
+    each of two `cac:Item`s is `UBL-SR-48`, and two `cac:PartyName/cbc:Name` in a dropped second
+    `cac:TaxRepresentativeParty` are `UBL-SR-22`. Three line notes are `UBL-SR-34` once, not twice.
+  - A cap diagnostic points at the occurrence that takes its context past the cap, and carries the
+    Schematron context as `contextPath` and `contextXPath` (`/ubl:Invoice` for a cap on the
+    document).
+  - `UBL-SR-48` is the parser's alone, and checks both bounds: a line whose items hold no classified
+    tax category is reported at the line, with `data.min` and `data.path`.
+  - `UBL-SR-12` and `UBL-SR-13` join the tables and count the supplier's company ids in every tax
+    scheme. The parser decides them for a parsed document, and the validator checks them on a
+    document built in code.
+  - `UBL-SR-19`, `20` and `21` table their count, and the validator keeps their payee name
+    comparison.
+  - `UblSrRule` gains `min`, and `UblSrSpecial` gains `tax-scheme-not-vat` and `scheme-id-not-sepa`.
+  - Every element in a dropped subtree has its true positional XPath (`cac:Item[2]`,
+    `cac:Signature[2]`) next to the model path it maps to. The forbidden-element rules and the caps
+    are also checked below an element that has no schema node: two address lines under
+    `cac:Signature/cac:SignatoryParty/cac:PostalAddress` are `UBL-SR-51`.
+
+- Thanks [@albertfdp](https://github.com/albertfdp)! - Report the structural diagnostics the Schematron raises inside the elements the parser drops, match
+  the structural rules by namespace, and report the count-based `UBL-SR` caps under their own ids.
+  
+  - Unknown, forbidden and over-cap elements are walked for diagnostics only; nothing in them enters
+    the model. The walk keeps its own stack, so deep nesting does not grow the call stack.
+    - On every element below one: `EINV-XML-EMPTY` for an empty element
+      (`<cac:Signature><cbc:ID/></cac:Signature>`), `UBL-DT-01` on the raw text of an amount, and
+      the attribute rules `UBL-DT-08..28`, `UBL-CR-648..679` and `UBL-SR-46`
+      (`<cbc:UUID schemeName="x">` is now `UBL-CR-005` and `UBL-DT-08`).
+    - Below a dropped element that has a schema node, such as an over-cap `cac:InvoicePeriod`: also
+      the forbidden-element rules, and a child over its sibling cap under its `UBL-SR` id (a
+      `cbc:StartTime` in a second invoice period is `UBL-CR-012`).
+    - Each finding is reported once, at the element's own offset. Inside an over-cap element, it
+      uses the model path and XPath the model would have given the content.
+  - Document-wide caps count every occurrence, dropped ones included, and are reported once per
+    document: two payment due dates in an invoice are `UBL-CR-412` twice and `UBL-SR-45` once.
+  - The structural tables name elements by their qualified name (`cac:InvoicePeriod`, `cbc:UUID`),
+    and `segments`, `childSegments`, `contextSegments` and `allowedOn` change accordingly. The parser
+    matches a document's elements by namespace, so an element in another namespace, or in the wrong
+    UBL namespace, never matches a rule: `<x:UUID>` is `EINV-XML-UNKNOWN-ELEMENT`, not `UBL-CR-005`.
+  - `UBL-SR-48` and `UBL-SR-51`
+    (`not(cac:AddressLine) or count(cac:AddressLine) = 1`) are reported under their own ids instead
+    of `EINV-XML-CARDINALITY`. `UBL-SR-18` counts the company ids of every buyer VAT tax scheme,
+    including one over the cap. The generated `UblSrRule` gains an optional `special`
+    (`UblSrSpecial`), and `UBL_RULE_TABLE` also words `UBL-DT-01`.
+  - Three upstream namespace typos in the CEN Schematron are handled explicitly, and codegen now
+    checks every table segment against the pinned UBL 2.1 schemas.
+    - `UBL-CR-629` and `UBL-CR-630` name `cbc:ValidityPeriod` and `cbc:PriceList`, which exist only
+      as `cac:`. The tables match the `cac:` elements, so a price's validity period or price list is
+      still the warning these rules describe, not a fatal unknown element.
+    - `UBL-CR-674` names `cbc:PrimaryAccountNumber`, which does not exist, so it never fires on a
+      schema-valid document.
+
+- Thanks [@albertfdp](https://github.com/albertfdp)! - Add `parse()`, `parseInvoice()` and `parseCreditNote()`: namespace-aware, schema-driven parsing of
+  Peppol BIS Billing 3.0 UBL documents into the `Unchecked*` model, with the structural diagnostics
+  of the EN 16931 UBL syntax rules.
+  
+  - `ParseResult<T> { document, diagnostics, ok }`. The model is always returned, mapped as far as
+    the document allowed, so one parse plus one validation report every problem at once. Only the
+    three things the caller has to fix in code are thrown: `XmlSyntaxError`,
+    `UnsupportedDocumentError` and `DocumentKindError`.
+  - Documents are matched on namespace URIs, never on prefixes; a byte order mark does not shift the
+    reported positions; no document type declaration is ever expanded, so an XXE payload is a syntax
+    error rather than a file read.
+  - The runtime schema of `@albertfdp/core` drives the mapping: known children are assigned to their
+    model property (repeated ones into arrays), declared attributes to theirs, and leaf text is kept
+    verbatim.
+  - Structural diagnostics carry the specification's own id, wording and severity - `UBL-CR-xxx` for
+    a forbidden element or attribute (longest path wins, and the conditional rules are evaluated),
+    `UBL-SR-xx` for an element that appears too often (counted between siblings, or over the whole
+    document for the rules whose Schematron context is the document element), `UBL-DT-08..28` for an
+    attribute forbidden everywhere - and fall back to `EINV-XML-UNKNOWN-ELEMENT`,
+    `EINV-XML-UNKNOWN-ATTRIBUTE`, `EINV-XML-CARDINALITY`, `EINV-XML-ORDER`,
+    `EINV-XML-MIXED-CONTENT` and `EINV-XML-EMPTY`. Each one carries `path`, `pathString`, `xpath`,
+    `location { offset, line, column }` and its `family` (`UBL-CR`, `UBL-SR`, `UBL-DT` or `xml`).
+  - Also exported: the generated structural tables, now including `UBL_RULE_TABLE` - the wording and
+    severity of every rule they name.
+
+- Thanks [@albertfdp](https://github.com/albertfdp)! - Make the document-level `cbc:Note` (BT-22) repeatable (0..n), as in UBL 2.1.
+  
+  - **Breaking type change.** `note` on `Invoice`, `CreditNote`, their `Input` variants and their
+    `Unchecked` variants is now `string[]` instead of `string`. The runtime schema's `max` for it is
+    `Infinity`. The same break reaches `@albertfdp/einvoice`, which re-exports these types: write
+    `note: ['A note']` instead of `note: 'A note'`.
+  - **Parser.** Every document-level note is kept. Before, a second note was reported as a fatal
+    `EINV-XML-CARDINALITY` and dropped. Diagnostics on a note now point at `note[i]` /
+    `cbc:Note[i+1]`. The line-level `cbc:Note` (BT-127) stays 0..1 and is still capped by UBL-SR-34.
+  - **Serializer.** Writes every note, in order.
+  - **Validator.**
+    - `PEPPOL-EN16931-R002` counts the notes in the model and reports the second one, unless both
+      the seller and the buyer are German by address. Two notes between German parties now pass
+      parsing and validation.
+    - `BR-CL-08` checks every note.
+
+### Patch Changes
+
+- Thanks [@albertfdp](https://github.com/albertfdp)! - Documentation: every package README now describes what the 0.1.0 release contains and links to the
+  guide and reference in the repository's `docs/`.
+  `@albertfdp/validator` and `@albertfdp/einvoice` also export the `WithTaxScheme` and
+  `SpecCodeListId` types, which `taxSchemeIsVatExact()`, `taxSchemeIsVatNorm()` and
+  `RuleContext.codes.has()` are typed with.
+- Updated dependencies:
+  - @albertfdp/core@0.1.0

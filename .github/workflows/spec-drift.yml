@@ -1,0 +1,82 @@
+name: Spec drift
+
+# Watches the moving upstream refs (each source's `driftRef` in spec/spec.lock.json: the next
+# release's -DEV branch for Peppol, master for CEN) and reports what a re-pin would change.
+# This never fails the build and never changes the pins: it opens or updates one issue so the
+# next spec upgrade is a decision, not a surprise.
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: spec-drift
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  drift:
+    name: drift
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+
+      - name: Compare the pinned artefacts against the moving refs
+        id: drift
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: pnpm spec:drift
+
+      - name: Open or update the drift issue
+        if: steps.drift.outputs.changed == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SUMMARY: ${{ steps.drift.outputs.summary }}
+        run: |
+          set -uo pipefail
+          gh label create spec-drift --color BFD4F2 \
+            --description 'Upstream spec moved ahead of the pin in spec/spec.lock.json' --force
+          body="$RUNNER_TEMP/drift-body.md"
+          {
+            cat <<'INTRO'
+          The nightly `spec-drift` run compared the pinned artefacts against each source's
+          `driftRef` (the moving upstream branch) and found differences.
+          INTRO
+            printf '\n%s\n\n' "$SUMMARY"
+            cat <<'OUTRO'
+          To adopt them, re-pin and regenerate:
+
+          ```sh
+          pnpm spec:fetch --update --source <source> --ref <ref>
+          pnpm codegen
+          ```
+
+          Review the generated diff and add a changeset: a spec bump is a minor release.
+          OUTRO
+            printf '\nRun: %s/%s/actions/runs/%s\n' \
+              "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
+          } >"$body"
+          existing=$(gh issue list --state open --label spec-drift --limit 1 --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file "$body"
+          else
+            gh issue create --title 'Spec drift: upstream moved ahead of spec/spec.lock.json' \
+              --label spec-drift --body-file "$body"
+          fi
+
+      - name: Report the drift check in the job summary
+        if: always()
+        env:
+          CHANGED: ${{ steps.drift.outputs.changed || 'unknown' }}
+        run: |
+          {
+            echo "### Spec drift"
+            echo
+            echo "changed: $CHANGED"
+          } >> "$GITHUB_STEP_SUMMARY"

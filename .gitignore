@@ -1,0 +1,26 @@
+# dependencies
+node_modules/
+
+# build and test output
+dist/
+coverage/
+artifacts/
+*.tgz
+*.tsbuildinfo
+
+# fetched spec artefacts (never redistributed) and oracle cache
+spec/vendor/
+tools/oracle/.cache/
+
+# generated docs
+docs/api/
+docs/.vitepress/cache/
+docs/.vitepress/dist/
+
+# local tool workspaces
+.context/
+
+# OS / editor noise
+.DS_Store
+*.log
+.eslintcache

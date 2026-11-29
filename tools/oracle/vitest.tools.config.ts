@@ -1,0 +1,11 @@
+import { defineProject } from 'vitest/config';
+
+// The oracle tooling's own unit tests (lock, SVRL, comparison, corpus, mutations): no Java, part of
+// the regular test run. The Schematron runs are the `oracle` and `oracle-mutation` projects.
+export default defineProject({
+  test: {
+    exclude: ['parity.test.ts', 'mutation.test.ts'],
+    include: ['*.test.ts'],
+    name: 'oracle-tools',
+  },
+});

@@ -1,0 +1,9 @@
+/*
+ * The home page hero spans the width of the page instead of the default theme's narrow text column
+ * (392px to 592px). Three classes outrank the theme's scoped `.text[data-v-…]` rules.
+ */
+.VPHero .main .name,
+.VPHero .main .text,
+.VPHero .main .tagline {
+  max-width: none;
+}

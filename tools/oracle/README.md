@@ -1,0 +1,110 @@
+# Schematron oracle
+
+Checks that `validateXml()` from `@albertfdp/einvoice` reports what the official Peppol BIS Billing
+3.0 validation pipeline reports. Every document of a corpus is validated against the pinned UBL
+2.1 XSDs (with `xmllint-wasm`) and the pinned CEN and Peppol Schematron files (compiled with
+SchXslt2, run through Saxon-HE); each document's failed asserts and verdict are compared with the
+library's issues and `ok`, and every difference must be listed, with its reason, in
+[`known-oracle-differences.ts`](./known-oracle-differences.ts).
+
+Private and dev-only: nothing here is published.
+
+## Running it
+
+It needs a real Java runtime, version 17 or later (CI uses Temurin 21; Java 26 works too), and
+`pnpm spec:fetch` once.
+
+```sh
+pnpm test:oracle      # parity over the official corpus, the fixtures and the probes
+pnpm test:oracle -u   # the same, rewriting parity-summary.json when it is stale
+pnpm test:mutation    # the mutation suite (nightly in CI, or a PR labelled oracle-full)
+```
+
+Java is looked up as `$JAVA_HOME/bin/java` when `JAVA_HOME` is set, then as `java` on the `PATH`,
+and counts only when `java -version` succeeds. Without a usable Java, both suites print why and
+report a test named `did not run: no usable Java runtime (...)` (the scripts use the verbose
+reporter so the reason shows). On macOS, `/usr/bin/java` is a stub launcher that exists even
+without a JDK and fails when run, so it counts as no Java. Install a JDK, for example:
+
+```sh
+brew install --cask temurin@21
+```
+
+Homebrew's `openjdk` formula is keg-only: either link it into `/Library/Java/JavaVirtualMachines`
+as the formula's caveats describe, or point `JAVA_HOME` at it for the run:
+
+```sh
+JAVA_HOME=/opt/homebrew/opt/openjdk/libexec/openjdk.jdk/Contents/Home pnpm test:oracle
+```
+
+The first run downloads the jars pinned in [`oracle.lock.json`](./oracle.lock.json) (Saxon-HE
+12.10, xmlresolver 5.3.3 and its data jar, SchXslt2 1.11.2), verifies their sha256, and compiles
+each Schematron file once. Everything goes to `.cache/` (gitignored; cached in CI by the lock
+hashes), including the SVRL report of every document, keyed by its sha256. Only reports are
+cached: a document the Schematron cannot evaluate is evaluated again on the next run, and a Saxon
+failure that is not about a document (a killed JVM, no memory) fails the run. `rm -rf
+tools/oracle/.cache/svrl` starts the report cache afresh.
+
+To see what the Schematron says about any file:
+
+```sh
+pnpm --filter @albertfdp/oracle oracle:run -- path/to/invoice.xml
+```
+
+## What is compared
+
+- **Corpus** (`corpus.ts`, `probes.ts`): the Peppol examples and national examples, the CEN
+  `test/testfiles`, every `<test>` fragment of every Peppol and CEN testSet, the repository's
+  fixtures (the serializer's complete documents, builder output, round-tripped examples), and the
+  probes: base-invoice edits that pin each divergence the official corpus does not reach.
+- **Compositions**: CEN documents run the CEN Schematron against `[en16931Ruleset]`; Peppol
+  documents run both files against `[en16931Ruleset, peppolRuleset]`, plus `dkRuleset` when the
+  supplier's address country is `DK`, since the official validator applies national rules by
+  supplier country.
+- **Policy** (`compare.ts`): per document and rule id, both sides report it or neither does, with
+  the same flag, at the same multiset of canonical locations; rules whose context is the document
+  element are compared as reported or not. The library's own `EINV-*` ids are counted apart. When
+  one Schematron file cannot evaluate a document, the other file's report is still compared, with
+  the library's issues on that file's rules.
+- **Verdicts** (`parity.ts`): per document, the official verdict (the UBL 2.1 XSD, then the
+  Schematron: any `fatal` failed assert, or a file that cannot run, rejects) against
+  `validateXml(...).ok`. None of the official side depends on the library. When the verdicts differ
+  through the XSD step, an `(xsd)` difference is recorded and must be explained; a fatal
+  `EINV-XML-*` check on a document the official pipeline accepts is recorded even beside fatal
+  rules. The library may accept what the official pipeline rejects only under
+  `ACCEPTANCE_CATEGORIES` (the postponed national rules, the xs:double arithmetic of slot 08 and
+  Saxon's ordering of a negative zero in untyped comparisons) or an entry with `allowsAcceptance`
+  (a tracked library bug), and reject what it accepts only through an entry with `allowsRejection`
+  (a tracked library bug).
+- **Mutation suite** (`mutate.ts`): deterministic mutations of the official examples, compared the
+  same way.
+
+Every difference must match an entry of `known-oracle-differences.ts`: a category, a reason, a
+link, and a narrow matcher (rule id, kind of difference, and evidence in the document). The parity
+test also fails when an entry no longer matches anything. `library-bug` entries are differences
+the library should not have, each linking its follow-up issue; delete the entry with the fix.
+
+CI (`.github/workflows/conformance.yml`) writes `.cache/reports/parity.{json,md}` and
+`mutation.{json,md}`, with the verdict counts, every verdict mismatch and its explanation, the
+official examples' verdicts and the documents left out, shows the Markdown in the job summary, and
+uploads them with the regenerated `parity-summary.json`.
+
+## Rule coverage data
+
+`parity-summary.json` records, per rule id, how often the Schematron fired it over the corpus and
+which categories of known differences touched it, plus the corpus and verdict counts. The parity
+test fails when it is stale and says how to refresh it (see CONTRIBUTING.md: `pnpm test:oracle -u`
+with Java, or the conformance job's artifact without). `scripts/codegen/generate-rule-coverage.ts`
+joins it with the rule index, the rule modules, the official testSets and the coverage gate's
+exceptions into `docs/reference/generated/rule-coverage.generated.json` (guarded by
+`pnpm codegen:check`), which the generated rule reference renders. Its format is the
+`RuleCoverage` type of that generator:
+
+- `source`: the pinned Peppol release the rules come from;
+- `oracle`: the parity corpus and how many differences each known difference explained;
+- `rules[id]`: `family`; `status` (`implemented`, `postponed` or `disabled`); `implementedBy`
+  (`parser`, `validator` or both) and `files` (the implementing files); `officialTests` (how many
+  official `<test>`s assert on the id); `note` (why an id is postponed, disabled or unreachable);
+  and `parity`: `status` (`exercised`, `not-exercised`, `postponed`, `disabled` or `unreachable`),
+  `reports` and `documents` (how often and where the Schematron reported it), and
+  `knownDifferences` (the categories seen on it).

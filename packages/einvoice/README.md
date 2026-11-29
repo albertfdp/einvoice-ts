@@ -1,0 +1,68 @@
+# @albertfdp/einvoice
+
+Umbrella package for Peppol BIS Billing 3.0 UBL invoices in TypeScript: re-exports
+`@albertfdp/core`, `@albertfdp/parser`, `@albertfdp/serializer` and `@albertfdp/validator`, and adds
+`validateXml()` (parser diagnostics + validator issues in one call).
+
+Part of [einvoice-ts](../../README.md). Guide, recipes and reference:
+[documentation](../../docs/guide/index.md).
+
+## Install
+
+```sh
+pnpm add @albertfdp/einvoice
+```
+
+## Usage
+
+```ts
+import {
+  defineRuleset,
+  dkRuleset,
+  en16931Ruleset,
+  peppolRuleset,
+  validateXml,
+} from '@albertfdp/einvoice';
+
+const result = validateXml(xml);
+if (result.ok) {
+  result.document; // Invoice | CreditNote
+} else {
+  result.fatal.map((issue) => `${issue.id} at ${issue.xpath}: ${issue.message}`);
+}
+
+validateXml(xml, { ruleset: [en16931Ruleset, peppolRuleset, dkRuleset] }); // + Danish rules
+validateXml(faceXml).ruleset.ids; // ['en16931', 'es-face']: CIUS-ES-FACE, from its customization id
+
+// Structural ids can be disabled or softened like rules.
+const lenient = defineRuleset({
+  id: 'lenient',
+  version: '1.0.0',
+  disable: ['UBL-DT-08'], // a warning you have decided to ignore
+  override: { 'UBL-CR-666': { severity: 'warning' } }, // fatal by default
+});
+validateXml(xml, { ruleset: [en16931Ruleset, peppolRuleset, lenient] });
+```
+
+Keep the `UBL-SR` ids fatal: disabling or softening one can hide elements the parser dropped (see
+[the warning in the rulesets guide](../../docs/guide/rulesets.md#structural-rules)).
+
+`validateXml()` parses the document, validates it with the parser's diagnostics and returns one
+result. The diagnostics come first in `issues`, `fatal` and `warnings` and count towards `ok`.
+The composition's `disable` and `override` of structural ids (`UBL-CR-*`, `UBL-SR-*`,
+`UBL-DT-*`) apply to them; the library's own `EINV-` diagnostics cannot be configured. An empty
+element is reported once: the parser's `EINV-XML-EMPTY` warning is dropped where
+`PEPPOL-EN16931-R008` or `EINV-XSD-LEXICAL` already reports it. `result.diagnostics` keeps every
+parser diagnostic, unfiltered.
+
+The code lists and the runtime schema are subpaths, as in `@albertfdp/core`:
+
+```ts
+import { isTaxCategoryCode } from '@albertfdp/einvoice/codelists';
+import { toXPath } from '@albertfdp/einvoice/schema';
+```
+
+## License
+
+MIT. Some generated files reproduce specification text from OpenPeppol, CEN (EUPL-1.2) and OASIS; see
+[NOTICE](./NOTICE).

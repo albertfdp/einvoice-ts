@@ -1,0 +1,101 @@
+import { NS } from '@albertfdp/core';
+import { describe, expect, it } from 'vitest';
+
+import {
+  childScope,
+  EXT_NAMESPACE,
+  isNamespaceDeclaration,
+  localNameOf,
+  qualify,
+  resolveAttribute,
+  resolveElement,
+  ROOT_SCOPE,
+  XSI_NAMESPACE,
+} from '../src/namespaces.ts';
+
+describe('isNamespaceDeclaration', () => {
+  it('recognises the default declaration and a prefixed one', () => {
+    expect(isNamespaceDeclaration('xmlns')).toBe(true);
+    expect(isNamespaceDeclaration('xmlns:cac')).toBe(true);
+    expect(isNamespaceDeclaration('xmlnsish')).toBe(false);
+    expect(isNamespaceDeclaration('schemeID')).toBe(false);
+  });
+});
+
+describe('localNameOf', () => {
+  it('drops the prefix', () => {
+    expect(localNameOf('cbc:ID')).toBe('ID');
+    expect(localNameOf('Invoice')).toBe('Invoice');
+  });
+});
+
+describe('childScope', () => {
+  it('binds a prefix and the default namespace, and inherits the rest', () => {
+    const outer = childScope(ROOT_SCOPE, { xmlns: NS.invoice, 'xmlns:cbc': NS.cbc });
+    const inner = childScope(outer, { 'xmlns:cac': NS.cac });
+
+    expect(resolveElement(inner, 'cbc:ID').namespace).toBe(NS.cbc);
+    expect(resolveElement(inner, 'cac:Party').namespace).toBe(NS.cac);
+    expect(resolveElement(inner, 'Invoice').namespace).toBe(NS.invoice);
+  });
+
+  it('lets an inner element rebind a prefix and undeclare the default namespace', () => {
+    const outer = childScope(ROOT_SCOPE, { xmlns: NS.invoice, 'xmlns:n1': NS.cbc });
+    const inner = childScope(outer, { xmlns: '', 'xmlns:n1': NS.cac });
+
+    expect(resolveElement(inner, 'n1:Party').namespace).toBe(NS.cac);
+    expect(resolveElement(inner, 'Party').namespace).toBe('');
+    expect(resolveElement(outer, 'n1:ID').namespace).toBe(NS.cbc);
+  });
+
+  it('returns the same scope when an element declares no namespace', () => {
+    const outer = childScope(ROOT_SCOPE, { xmlns: NS.invoice });
+
+    expect(childScope(outer, { schemeID: '0088' })).toBe(outer);
+  });
+
+  it('knows the reserved xml prefix without a declaration', () => {
+    expect(resolveAttribute(ROOT_SCOPE, 'xml:lang').namespace).toBe(
+      'http://www.w3.org/XML/1998/namespace',
+    );
+  });
+});
+
+describe('resolveElement', () => {
+  it('leaves an unbound prefix without a namespace', () => {
+    expect(resolveElement(ROOT_SCOPE, 'foo:Bar')).toEqual({ local: 'Bar', namespace: '' });
+  });
+});
+
+describe('resolveAttribute', () => {
+  it('puts an unprefixed attribute in no namespace, never the default one', () => {
+    const scope = childScope(ROOT_SCOPE, { xmlns: NS.invoice });
+
+    expect(resolveAttribute(scope, 'schemeID')).toEqual({ local: 'schemeID', namespace: '' });
+  });
+
+  it('resolves a prefixed attribute through the scope', () => {
+    const scope = childScope(ROOT_SCOPE, { 'xmlns:xsi': XSI_NAMESPACE });
+
+    expect(resolveAttribute(scope, 'xsi:schemaLocation').namespace).toBe(XSI_NAMESPACE);
+  });
+
+  it('leaves an unbound prefix without a namespace', () => {
+    expect(resolveAttribute(ROOT_SCOPE, 'foo:bar')).toEqual({ local: 'bar', namespace: '' });
+  });
+});
+
+describe('qualify', () => {
+  it('spells a UBL namespace with the prefix the documentation uses', () => {
+    expect(qualify(NS.cbc, 'ID', 'cbc:ID')).toBe('cbc:ID');
+    expect(qualify(NS.cac, 'Party', 'n1:Party')).toBe('cac:Party');
+    expect(qualify(NS.invoice, 'Invoice', 'Invoice')).toBe('ubl:Invoice');
+    expect(qualify(NS.creditNote, 'CreditNote', 'CreditNote')).toBe('ubl:CreditNote');
+    expect(qualify(EXT_NAMESPACE, 'UBLExtensions', 'ext:UBLExtensions')).toBe('ext:UBLExtensions');
+  });
+
+  it('falls back to the name as it was written for anything else', () => {
+    expect(qualify('urn:acme', 'Thing', 'a:Thing')).toBe('a:Thing');
+    expect(qualify('', 'Thing', 'Thing')).toBe('Thing');
+  });
+});

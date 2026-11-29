@@ -1,0 +1,51 @@
+{
+  "name": "@albertfdp/core",
+  "version": "0.3.0",
+  "description": "Model types, runtime schema, code lists, Decimal, Issue and error classes, constants and builders for Peppol BIS Billing 3.0 UBL documents",
+  "keywords": [
+    "peppol",
+    "ubl",
+    "en16931",
+    "e-invoice",
+    "invoice",
+    "typescript"
+  ],
+  "homepage": "https://github.com/albertfdp/einvoice-ts/tree/main/packages/core#readme",
+  "bugs": "https://github.com/albertfdp/einvoice-ts/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/albertfdp/einvoice-ts.git",
+    "directory": "packages/core"
+  },
+  "license": "MIT",
+  "author": "Albert Fernández",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./codelists": "./src/codelists/index.ts",
+    "./schema": "./src/schema/index.ts",
+    "./package.json": "./package.json",
+    "./codelists/*": "./src/codelists/*.ts"
+  },
+  "files": [
+    "CHANGELOG.md",
+    "NOTICE",
+    "README.md",
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "exports": {
+      ".": "./dist/index.js",
+      "./codelists": "./dist/codelists/index.js",
+      "./schema": "./dist/schema/index.js",
+      "./package.json": "./package.json",
+      "./codelists/*": "./dist/codelists/*.js"
+    }
+  }
+}

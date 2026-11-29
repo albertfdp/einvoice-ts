@@ -1,0 +1,22 @@
+{
+  // Dev-time code: tests, scripts, tools and config files. Node types are allowed here;
+  // library code (packages/*/src) is checked by each package's tsconfig.json instead.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "isolatedDeclarations": false,
+    "allowImportingTsExtensions": true
+  },
+  "include": [
+    "*.config.ts",
+    "apps/*/*.config.ts",
+    "docs/*.config.ts",
+    "docs/.vitepress/**/*.ts",
+    "docs/snippets/**/*.ts",
+    "docs/test/**/*.ts",
+    "packages/*/*.config.ts",
+    "packages/*/test/**/*.ts",
+    "scripts/**/*.ts",
+    "tools/**/*.ts"
+  ]
+}

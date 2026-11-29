@@ -1,0 +1,57 @@
+{
+  "name": "@albertfdp/einvoice",
+  "version": "0.3.0",
+  "description": "Peppol BIS Billing 3.0 UBL invoices for TypeScript: parse, build, validate and serialize (umbrella package)",
+  "keywords": [
+    "peppol",
+    "ubl",
+    "en16931",
+    "e-invoice",
+    "invoice",
+    "xml",
+    "validation",
+    "typescript"
+  ],
+  "homepage": "https://github.com/albertfdp/einvoice-ts/tree/main/packages/einvoice#readme",
+  "bugs": "https://github.com/albertfdp/einvoice-ts/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/albertfdp/einvoice-ts.git",
+    "directory": "packages/einvoice"
+  },
+  "license": "MIT",
+  "author": "Albert Fernández",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./codelists": "./src/codelists.ts",
+    "./schema": "./src/schema.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "CHANGELOG.md",
+    "NOTICE",
+    "README.md",
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@albertfdp/core": "workspace:*",
+    "@albertfdp/parser": "workspace:*",
+    "@albertfdp/serializer": "workspace:*",
+    "@albertfdp/validator": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "exports": {
+      ".": "./dist/index.js",
+      "./codelists": "./dist/codelists.js",
+      "./schema": "./dist/schema.js",
+      "./package.json": "./package.json"
+    }
+  }
+}

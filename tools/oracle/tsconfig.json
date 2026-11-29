@@ -1,0 +1,7 @@
+{
+  // Dev-time tool (Node, tests): the options of tsconfig.dev.json, which already includes
+  // tools/**; this file exists for `pnpm typecheck`, which runs `tsc -p tsconfig.json` in every
+  // workspace package.
+  "extends": "../../tsconfig.dev.json",
+  "include": ["**/*.ts"]
+}

@@ -1,0 +1,1202 @@
+{
+  "corpus": {
+    "documents": 1877,
+    "excluded": 4,
+    "parts": {
+      "cen-testfile": 29,
+      "example": 10,
+      "fixture": 14,
+      "national-example": 3,
+      "probe": 26,
+      "testset": 1795
+    }
+  },
+  "knownDifferences": {
+    "BR-CL-14 on the country of a registration address the Peppol syntax forbids": {
+      "category": "library-bug",
+      "differences": 2
+    },
+    "Danish reason codes on a price allowance": {
+      "category": "model-gap",
+      "differences": 1
+    },
+    "PEPPOL-EN16931-R120 skipped on a line whose charge indicator is not an xs:boolean": {
+      "category": "lexical-value",
+      "differences": 1
+    },
+    "SEPA identifiers inside a dropped party identification": {
+      "category": "dropped-element",
+      "differences": 1
+    },
+    "VAT breakdown taxable amount off by exactly one, in xs:double": {
+      "category": "double-arithmetic",
+      "differences": 1
+    },
+    "a negative zero compared with zero as untyped text, which Saxon orders below zero": {
+      "category": "untyped-comparison",
+      "differences": 2
+    },
+    "a repeated element the Schematron cannot evaluate": {
+      "category": "schematron-error",
+      "differences": 3
+    },
+    "a second seller legal entity, which the official pipeline accepts and the parser rejects": {
+      "category": "library-bug",
+      "differences": 1
+    },
+    "an element two UBL-CR rules forbid, reported under the more specific one": {
+      "category": "overlapping-forbidden-element",
+      "differences": 4
+    },
+    "empty elements inside a dropped element, reported at the path the model would use": {
+      "category": "library-bug",
+      "differences": 3
+    },
+    "invoice lines in a credit note": {
+      "category": "dropped-element",
+      "differences": 2
+    },
+    "lexically invalid values: the Schematron cannot run, the library reports EINV-XSD-LEXICAL": {
+      "category": "schematron-error",
+      "differences": 4
+    },
+    "national rules postponed to #1 (DE, GR, IT, NL)": {
+      "category": "postponed-national",
+      "differences": 255
+    },
+    "national rules postponed to #2 (IS, NO, SE)": {
+      "category": "postponed-national",
+      "differences": 73
+    },
+    "payee against seller, with a name the model does not hold": {
+      "category": "payee-seller-comparison",
+      "differences": 7
+    },
+    "price validity period and price list, forbidden under their real names": {
+      "category": "segment-quirk",
+      "differences": 2
+    },
+    "rules inside an element the parser dropped": {
+      "category": "dropped-element",
+      "differences": 64
+    },
+    "tax schemes with wrong-namespace children, counted by local name": {
+      "category": "library-bug",
+      "differences": 2
+    },
+    "the seller name only in a dropped legal entity": {
+      "category": "dropped-element",
+      "differences": 1
+    }
+  },
+  "rules": {
+    "BR-01": { "documents": 1667, "knownDifferences": [], "reports": 1667 },
+    "BR-02": { "documents": 1655, "knownDifferences": [], "reports": 1655 },
+    "BR-03": { "documents": 1657, "knownDifferences": [], "reports": 1657 },
+    "BR-04": { "documents": 1654, "knownDifferences": [], "reports": 1654 },
+    "BR-05": { "documents": 1630, "knownDifferences": [], "reports": 1630 },
+    "BR-06": {
+      "documents": 1643,
+      "knownDifferences": ["dropped-element"],
+      "reports": 1643
+    },
+    "BR-07": { "documents": 1628, "knownDifferences": [], "reports": 1628 },
+    "BR-08": { "documents": 1451, "knownDifferences": [], "reports": 1451 },
+    "BR-09": { "documents": 6, "knownDifferences": [], "reports": 6 },
+    "BR-10": { "documents": 1526, "knownDifferences": [], "reports": 1526 },
+    "BR-11": { "documents": 8, "knownDifferences": [], "reports": 8 },
+    "BR-12": { "documents": 77, "knownDifferences": [], "reports": 77 },
+    "BR-13": { "documents": 64, "knownDifferences": [], "reports": 64 },
+    "BR-14": { "documents": 81, "knownDifferences": [], "reports": 81 },
+    "BR-15": { "documents": 77, "knownDifferences": [], "reports": 77 },
+    "BR-16": {
+      "documents": 1209,
+      "knownDifferences": ["dropped-element"],
+      "reports": 1209
+    },
+    "BR-17": { "documents": 6, "knownDifferences": [], "reports": 6 },
+    "BR-18": { "documents": 117, "knownDifferences": [], "reports": 117 },
+    "BR-19": { "documents": 106, "knownDifferences": [], "reports": 106 },
+    "BR-20": { "documents": 6, "knownDifferences": [], "reports": 6 },
+    "BR-21": {
+      "documents": 463,
+      "knownDifferences": ["dropped-element"],
+      "reports": 543
+    },
+    "BR-22": {
+      "documents": 444,
+      "knownDifferences": ["dropped-element"],
+      "reports": 524
+    },
+    "BR-23": {
+      "documents": 458,
+      "knownDifferences": ["dropped-element"],
+      "reports": 538
+    },
+    "BR-24": {
+      "documents": 318,
+      "knownDifferences": ["dropped-element"],
+      "reports": 322
+    },
+    "BR-25": {
+      "documents": 463,
+      "knownDifferences": ["dropped-element"],
+      "reports": 543
+    },
+    "BR-26": {
+      "documents": 431,
+      "knownDifferences": ["dropped-element"],
+      "reports": 511
+    },
+    "BR-27": {
+      "documents": 434,
+      "knownDifferences": ["dropped-element", "untyped-comparison"],
+      "reports": 514
+    },
+    "BR-28": { "documents": 2, "knownDifferences": [], "reports": 2 },
+    "BR-29": { "documents": 2, "knownDifferences": [], "reports": 2 },
+    "BR-30": { "documents": 2, "knownDifferences": [], "reports": 2 },
+    "BR-31": { "documents": 155, "knownDifferences": [], "reports": 156 },
+    "BR-32": { "documents": 37, "knownDifferences": [], "reports": 39 },
+    "BR-33": { "documents": 187, "knownDifferences": [], "reports": 196 },
+    "BR-36": { "documents": 159, "knownDifferences": [], "reports": 160 },
+    "BR-37": { "documents": 32, "knownDifferences": [], "reports": 34 },
+    "BR-38": { "documents": 204, "knownDifferences": [], "reports": 225 },
+    "BR-41": { "documents": 18, "knownDifferences": [], "reports": 18 },
+    "BR-42": { "documents": 19, "knownDifferences": [], "reports": 19 },
+    "BR-43": { "documents": 15, "knownDifferences": [], "reports": 15 },
+    "BR-44": { "documents": 16, "knownDifferences": [], "reports": 23 },
+    "BR-45": { "documents": 184, "knownDifferences": [], "reports": 200 },
+    "BR-46": { "documents": 258, "knownDifferences": [], "reports": 278 },
+    "BR-47": { "documents": 65, "knownDifferences": [], "reports": 72 },
+    "BR-48": { "documents": 221, "knownDifferences": [], "reports": 235 },
+    "BR-49": { "documents": 7, "knownDifferences": [], "reports": 7 },
+    "BR-50": { "documents": 6, "knownDifferences": [], "reports": 6 },
+    "BR-51": { "documents": 2, "knownDifferences": [], "reports": 2 },
+    "BR-52": { "documents": 15, "knownDifferences": [], "reports": 16 },
+    "BR-53": { "documents": 10, "knownDifferences": [], "reports": 10 },
+    "BR-54": { "documents": 6, "knownDifferences": [], "reports": 6 },
+    "BR-55": { "documents": 5, "knownDifferences": [], "reports": 5 },
+    "BR-56": { "documents": 73, "knownDifferences": [], "reports": 73 },
+    "BR-57": { "documents": 5, "knownDifferences": [], "reports": 5 },
+    "BR-61": { "documents": 17, "knownDifferences": [], "reports": 23 },
+    "BR-62": { "documents": 3, "knownDifferences": [], "reports": 3 },
+    "BR-63": { "documents": 3, "knownDifferences": [], "reports": 3 },
+    "BR-64": { "documents": 2, "knownDifferences": [], "reports": 2 },
+    "BR-65": { "documents": 2, "knownDifferences": [], "reports": 2 },
+    "BR-AE-01": { "documents": 56, "knownDifferences": [], "reports": 56 },
+    "BR-AE-02": { "documents": 27, "knownDifferences": [], "reports": 27 },
+    "BR-AE-03": { "documents": 17, "knownDifferences": [], "reports": 17 },
+    "BR-AE-04": { "documents": 20, "knownDifferences": [], "reports": 20 },
+    "BR-AE-05": { "documents": 32, "knownDifferences": [], "reports": 36 },
+    "BR-AE-06": { "documents": 22, "knownDifferences": [], "reports": 22 },
+    "BR-AE-07": { "documents": 25, "knownDifferences": [], "reports": 27 },
+    "BR-AE-08": { "documents": 18, "knownDifferences": [], "reports": 19 },
+    "BR-AE-09": { "documents": 21, "knownDifferences": [], "reports": 22 },
+    "BR-AE-10": { "documents": 21, "knownDifferences": [], "reports": 22 },
+    "BR-AF-01": { "documents": 48, "knownDifferences": [], "reports": 48 },
+    "BR-AF-02": { "documents": 29, "knownDifferences": [], "reports": 29 },
+    "BR-AF-03": { "documents": 17, "knownDifferences": [], "reports": 17 },
+    "BR-AF-04": { "documents": 16, "knownDifferences": [], "reports": 16 },
+    "BR-AF-05": { "documents": 14, "knownDifferences": [], "reports": 14 },
+    "BR-AF-06": { "documents": 13, "knownDifferences": [], "reports": 13 },
+    "BR-AF-07": { "documents": 13, "knownDifferences": [], "reports": 13 },
+    "BR-AF-08": { "documents": 10, "knownDifferences": [], "reports": 11 },
+    "BR-AF-09": { "documents": 25, "knownDifferences": [], "reports": 28 },
+    "BR-AF-10": { "documents": 3, "knownDifferences": [], "reports": 3 },
+    "BR-AG-01": { "documents": 40, "knownDifferences": [], "reports": 40 },
+    "BR-AG-02": { "documents": 28, "knownDifferences": [], "reports": 28 },
+    "BR-AG-03": { "documents": 15, "knownDifferences": [], "reports": 15 },
+    "BR-AG-04": { "documents": 15, "knownDifferences": [], "reports": 15 },
+    "BR-AG-05": { "documents": 12, "knownDifferences": [], "reports": 12 },
+    "BR-AG-06": { "documents": 10, "knownDifferences": [], "reports": 10 },
+    "BR-AG-07": { "documents": 10, "knownDifferences": [], "reports": 10 },
+    "BR-AG-08": { "documents": 10, "knownDifferences": [], "reports": 11 },
+    "BR-AG-09": { "documents": 25, "knownDifferences": [], "reports": 28 },
+    "BR-AG-10": { "documents": 3, "knownDifferences": [], "reports": 3 },
+    "BR-CL-01": { "documents": 9, "knownDifferences": [], "reports": 9 },
+    "BR-CL-03": { "documents": 134, "knownDifferences": [], "reports": 329 },
+    "BR-CL-04": { "documents": 4, "knownDifferences": [], "reports": 4 },
+    "BR-CL-05": { "documents": 4, "knownDifferences": [], "reports": 4 },
+    "BR-CL-06": {
+      "documents": 4,
+      "knownDifferences": ["dropped-element"],
+      "reports": 6
+    },
+    "BR-CL-07": { "documents": 2, "knownDifferences": [], "reports": 2 },
+    "BR-CL-10": {
+      "documents": 17,
+      "knownDifferences": ["dropped-element"],
+      "reports": 22
+    },
+    "BR-CL-11": {
+      "documents": 9,
+      "knownDifferences": ["dropped-element"],
+      "reports": 11
+    },
+    "BR-CL-13": { "documents": 4, "knownDifferences": [], "reports": 4 },
+    "BR-CL-14": {
+      "documents": 5,
+      "knownDifferences": ["library-bug"],
+      "reports": 10
+    },
+    "BR-CL-15": { "documents": 1, "knownDifferences": [], "reports": 1 },
+    "BR-CL-16": { "documents": 2, "knownDifferences": [], "reports": 2 },
+    "BR-CL-17": { "documents": 1, "knownDifferences": [], "reports": 2 },
+    "BR-CL-18": {
+      "documents": 14,
+      "knownDifferences": ["dropped-element"],
+      "reports": 14
+    },
+    "BR-CL-19": {
+      "documents": 12,
+      "knownDifferences": ["dropped-element"],
+      "reports": 15
+    },
+    "BR-CL-20": {
+      "documents": 10,
+      "knownDifferences": ["dropped-element"],
+      "reports": 13
+    },
+    "BR-CL-21": {
+      "documents": 3,
+      "knownDifferences": ["dropped-element"],
+      "reports": 5
+    },
+    "BR-CL-22": { "documents": 16, "knownDifferences": [], "reports": 16 },
+    "BR-CL-23": { "documents": 1, "knownDifferences": [], "reports": 2 },
+    "BR-CL-24": {
+      "documents": 3,
+      "knownDifferences": ["dropped-element"],
+      "reports": 3
+    },
+    "BR-CL-25": {
+      "documents": 12,
+      "knownDifferences": ["dropped-element"],
+      "reports": 14
+    },
+    "BR-CO-03": { "documents": 3, "knownDifferences": [], "reports": 3 },
+    "BR-CO-04": {
+      "documents": 219,
+      "knownDifferences": ["dropped-element"],
+      "reports": 224
+    },
+    "BR-CO-09": {
+      "documents": 69,
+      "knownDifferences": ["dropped-element"],
+      "reports": 75
+    },
+    "BR-CO-10": { "documents": 113, "knownDifferences": [], "reports": 113 },
+    "BR-CO-11": { "documents": 28, "knownDifferences": [], "reports": 28 },
+    "BR-CO-12": { "documents": 23, "knownDifferences": [], "reports": 23 },
+    "BR-CO-13": { "documents": 98, "knownDifferences": [], "reports": 98 },
+    "BR-CO-14": { "documents": 324, "knownDifferences": [], "reports": 332 },
+    "BR-CO-15": { "documents": 32, "knownDifferences": [], "reports": 32 },
+    "BR-CO-16": { "documents": 104, "knownDifferences": [], "reports": 104 },
+    "BR-CO-17": { "documents": 296, "knownDifferences": [], "reports": 318 },
+    "BR-CO-18": { "documents": 1314, "knownDifferences": [], "reports": 1314 },
+    "BR-CO-19": { "documents": 3, "knownDifferences": [], "reports": 3 },
+    "BR-CO-20": { "documents": 1, "knownDifferences": [], "reports": 1 },
+    "BR-CO-21": { "documents": 187, "knownDifferences": [], "reports": 196 },
+    "BR-CO-22": { "documents": 204, "knownDifferences": [], "reports": 225 },
+    "BR-CO-23": { "documents": 19, "knownDifferences": [], "reports": 19 },
+    "BR-CO-24": { "documents": 16, "knownDifferences": [], "reports": 23 },
+    "BR-CO-25": { "documents": 30, "knownDifferences": [], "reports": 30 },
+    "BR-CO-26": { "documents": 273, "knownDifferences": [], "reports": 273 },
+    "BR-DEC-09": { "documents": 1, "knownDifferences": [], "reports": 1 },
+    "BR-DEC-10": { "documents": 1, "knownDifferences": [], "reports": 1 },
+    "BR-DEC-11": { "documents": 1, "knownDifferences": [], "reports": 1 },
+    "BR-DEC-12": { "documents": 1, "knownDifferences": [], "reports": 1 },
+    "BR-DEC-14": { "documents": 1, "knownDifferences": [], "reports": 1 },
+    "BR-DEC-16": { "documents": 1, "knownDifferences": [], "reports": 1 },
+    "BR-DEC-17": { "documents": 1, "knownDifferences": [], "reports": 1 },
+    "BR-DEC-18": { "documents": 1, "knownDifferences": [], "reports": 1 },
+    "BR-DEC-19": { "documents": 1, "knownDifferences": [], "reports": 1 },
+    "BR-DEC-20": { "documents": 1, "knownDifferences": [], "reports": 1 },
+    "BR-DEC-23": { "documents": 1, "knownDifferences": [], "reports": 1 },
+    "BR-E-01": { "documents": 48, "knownDifferences": [], "reports": 48 },
+    "BR-E-02": { "documents": 27, "knownDifferences": [], "reports": 27 },
+    "BR-E-03": { "documents": 19, "knownDifferences": [], "reports": 19 },
+    "BR-E-04": { "documents": 24, "knownDifferences": [], "reports": 24 },
+    "BR-E-05": { "documents": 29, "knownDifferences": [], "reports": 33 },
+    "BR-E-06": { "documents": 18, "knownDifferences": [], "reports": 18 },
+    "BR-E-07": { "documents": 23, "knownDifferences": [], "reports": 25 },
+    "BR-E-08": { "documents": 27, "knownDifferences": [], "reports": 29 },
+    "BR-E-09": { "documents": 25, "knownDifferences": [], "reports": 27 },
+    "BR-E-10": { "documents": 25, "knownDifferences": [], "reports": 27 },
+    "BR-G-01": { "documents": 34, "knownDifferences": [], "reports": 34 },
+    "BR-G-02": { "documents": 24, "knownDifferences": [], "reports": 24 },
+    "BR-G-03": { "documents": 12, "knownDifferences": [], "reports": 12 },
+    "BR-G-04": { "documents": 16, "knownDifferences": [], "reports": 16 },
+    "BR-G-05": { "documents": 25, "knownDifferences": [], "reports": 29 },
+    "BR-G-06": { "documents": 13, "knownDifferences": [], "reports": 13 },
+    "BR-G-07": { "documents": 17, "knownDifferences": [], "reports": 19 },
+    "BR-G-08": { "documents": 18, "knownDifferences": [], "reports": 19 },
+    "BR-G-09": { "documents": 23, "knownDifferences": [], "reports": 24 },
+    "BR-G-10": { "documents": 21, "knownDifferences": [], "reports": 22 },
+    "BR-IC-01": { "documents": 38, "knownDifferences": [], "reports": 38 },
+    "BR-IC-02": { "documents": 24, "knownDifferences": [], "reports": 24 },
+    "BR-IC-03": { "documents": 15, "knownDifferences": [], "reports": 15 },
+    "BR-IC-04": { "documents": 18, "knownDifferences": [], "reports": 18 },
+    "BR-IC-05": { "documents": 25, "knownDifferences": [], "reports": 29 },
+    "BR-IC-06": { "documents": 16, "knownDifferences": [], "reports": 16 },
+    "BR-IC-07": { "documents": 19, "knownDifferences": [], "reports": 21 },
+    "BR-IC-08": { "documents": 27, "knownDifferences": [], "reports": 28 },
+    "BR-IC-09": { "documents": 32, "knownDifferences": [], "reports": 33 },
+    "BR-IC-10": { "documents": 33, "knownDifferences": [], "reports": 34 },
+    "BR-IC-11": { "documents": 32, "knownDifferences": [], "reports": 32 },
+    "BR-IC-12": { "documents": 33, "knownDifferences": [], "reports": 33 },
+    "BR-O-01": { "documents": 23, "knownDifferences": [], "reports": 23 },
+    "BR-O-02": { "documents": 3, "knownDifferences": [], "reports": 3 },
+    "BR-O-03": { "documents": 3, "knownDifferences": [], "reports": 3 },
+    "BR-O-04": { "documents": 3, "knownDifferences": [], "reports": 3 },
+    "BR-O-05": { "documents": 1, "knownDifferences": [], "reports": 1 },
+    "BR-O-06": { "documents": 1, "knownDifferences": [], "reports": 1 },
+    "BR-O-07": { "documents": 1, "knownDifferences": [], "reports": 1 },
+    "BR-O-08": { "documents": 30, "knownDifferences": [], "reports": 31 },
+    "BR-O-09": { "documents": 33, "knownDifferences": [], "reports": 34 },
+    "BR-O-10": { "documents": 33, "knownDifferences": [], "reports": 34 },
+    "BR-O-11": { "documents": 1, "knownDifferences": [], "reports": 1 },
+    "BR-O-12": { "documents": 1, "knownDifferences": [], "reports": 1 },
+    "BR-O-13": { "documents": 2, "knownDifferences": [], "reports": 2 },
+    "BR-O-14": { "documents": 2, "knownDifferences": [], "reports": 2 },
+    "BR-S-01": { "documents": 119, "knownDifferences": [], "reports": 119 },
+    "BR-S-02": { "documents": 50, "knownDifferences": [], "reports": 50 },
+    "BR-S-03": { "documents": 21, "knownDifferences": [], "reports": 21 },
+    "BR-S-04": { "documents": 28, "knownDifferences": [], "reports": 28 },
+    "BR-S-05": { "documents": 28, "knownDifferences": [], "reports": 30 },
+    "BR-S-06": { "documents": 17, "knownDifferences": [], "reports": 17 },
+    "BR-S-07": { "documents": 19, "knownDifferences": [], "reports": 19 },
+    "BR-S-08": {
+      "documents": 38,
+      "knownDifferences": ["double-arithmetic"],
+      "reports": 40
+    },
+    "BR-S-09": { "documents": 40, "knownDifferences": [], "reports": 43 },
+    "BR-S-10": { "documents": 19, "knownDifferences": [], "reports": 19 },
+    "BR-Z-01": { "documents": 35, "knownDifferences": [], "reports": 35 },
+    "BR-Z-02": { "documents": 23, "knownDifferences": [], "reports": 23 },
+    "BR-Z-03": { "documents": 14, "knownDifferences": [], "reports": 14 },
+    "BR-Z-04": { "documents": 17, "knownDifferences": [], "reports": 17 },
+    "BR-Z-05": { "documents": 24, "knownDifferences": [], "reports": 28 },
+    "BR-Z-06": { "documents": 15, "knownDifferences": [], "reports": 15 },
+    "BR-Z-07": { "documents": 18, "knownDifferences": [], "reports": 20 },
+    "BR-Z-08": { "documents": 18, "knownDifferences": [], "reports": 19 },
+    "BR-Z-09": { "documents": 21, "knownDifferences": [], "reports": 22 },
+    "BR-Z-10": { "documents": 3, "knownDifferences": [], "reports": 3 },
+    "DE-R-001": {
+      "documents": 3,
+      "knownDifferences": ["postponed-national"],
+      "reports": 3
+    },
+    "DE-R-002": {
+      "documents": 3,
+      "knownDifferences": ["postponed-national"],
+      "reports": 3
+    },
+    "DE-R-003": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "DE-R-004": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "DE-R-005": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "DE-R-006": {
+      "documents": 2,
+      "knownDifferences": ["postponed-national"],
+      "reports": 2
+    },
+    "DE-R-007": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "DE-R-008": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "DE-R-009": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "DE-R-010": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "DE-R-011": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "DE-R-014": {
+      "documents": 3,
+      "knownDifferences": ["postponed-national"],
+      "reports": 3
+    },
+    "DE-R-015": {
+      "documents": 3,
+      "knownDifferences": ["postponed-national"],
+      "reports": 3
+    },
+    "DE-R-016": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "DE-R-017": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "DE-R-018": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "DE-R-019": {
+      "documents": 2,
+      "knownDifferences": ["postponed-national"],
+      "reports": 2
+    },
+    "DE-R-020": {
+      "documents": 3,
+      "knownDifferences": ["postponed-national"],
+      "reports": 3
+    },
+    "DE-R-022": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "DE-R-023-1": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "DE-R-023-2": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "DE-R-024-1": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "DE-R-024-2": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "DE-R-025-1": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "DE-R-025-2": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "DE-R-026": {
+      "documents": 2,
+      "knownDifferences": ["postponed-national"],
+      "reports": 2
+    },
+    "DE-R-027": {
+      "documents": 3,
+      "knownDifferences": ["postponed-national"],
+      "reports": 3
+    },
+    "DE-R-028": {
+      "documents": 3,
+      "knownDifferences": ["postponed-national"],
+      "reports": 3
+    },
+    "DE-R-030": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "DE-R-031": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "DE-R-T02": {
+      "documents": 2,
+      "knownDifferences": ["postponed-national"],
+      "reports": 2
+    },
+    "DK-R-002": { "documents": 109, "knownDifferences": [], "reports": 109 },
+    "DK-R-003": { "documents": 3, "knownDifferences": [], "reports": 3 },
+    "DK-R-004": {
+      "documents": 4,
+      "knownDifferences": ["model-gap"],
+      "reports": 4
+    },
+    "DK-R-005": { "documents": 3, "knownDifferences": [], "reports": 3 },
+    "DK-R-006": { "documents": 6, "knownDifferences": [], "reports": 6 },
+    "DK-R-007": { "documents": 7, "knownDifferences": [], "reports": 7 },
+    "DK-R-008": { "documents": 7, "knownDifferences": [], "reports": 7 },
+    "DK-R-009": { "documents": 6, "knownDifferences": [], "reports": 6 },
+    "DK-R-010": { "documents": 7, "knownDifferences": [], "reports": 7 },
+    "DK-R-011": { "documents": 6, "knownDifferences": [], "reports": 6 },
+    "DK-R-013": { "documents": 13, "knownDifferences": [], "reports": 13 },
+    "DK-R-014": { "documents": 10, "knownDifferences": [], "reports": 10 },
+    "DK-R-016": { "documents": 1, "knownDifferences": [], "reports": 1 },
+    "DK-R-017": { "documents": 5, "knownDifferences": [], "reports": 5 },
+    "GR-R-001-1": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "GR-R-001-2": {
+      "documents": 4,
+      "knownDifferences": ["postponed-national"],
+      "reports": 4
+    },
+    "GR-R-001-3": {
+      "documents": 7,
+      "knownDifferences": ["postponed-national"],
+      "reports": 7
+    },
+    "GR-R-001-4": {
+      "documents": 3,
+      "knownDifferences": ["postponed-national"],
+      "reports": 3
+    },
+    "GR-R-001-5": {
+      "documents": 3,
+      "knownDifferences": ["postponed-national"],
+      "reports": 3
+    },
+    "GR-R-001-6": {
+      "documents": 2,
+      "knownDifferences": ["postponed-national"],
+      "reports": 2
+    },
+    "GR-R-001-7": {
+      "documents": 2,
+      "knownDifferences": ["postponed-national"],
+      "reports": 2
+    },
+    "GR-R-002": {
+      "documents": 33,
+      "knownDifferences": ["postponed-national"],
+      "reports": 33
+    },
+    "GR-R-003": {
+      "documents": 9,
+      "knownDifferences": ["postponed-national"],
+      "reports": 9
+    },
+    "GR-R-004-1": {
+      "documents": 34,
+      "knownDifferences": ["postponed-national"],
+      "reports": 34
+    },
+    "GR-R-004-2": {
+      "documents": 2,
+      "knownDifferences": ["postponed-national"],
+      "reports": 2
+    },
+    "GR-R-005": {
+      "documents": 5,
+      "knownDifferences": ["postponed-national"],
+      "reports": 5
+    },
+    "GR-R-006": {
+      "documents": 5,
+      "knownDifferences": ["postponed-national"],
+      "reports": 5
+    },
+    "GR-R-008-2": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "GR-R-008-3": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "GR-R-009": {
+      "documents": 2,
+      "knownDifferences": ["postponed-national"],
+      "reports": 2
+    },
+    "GR-R-010": {
+      "documents": 2,
+      "knownDifferences": ["postponed-national"],
+      "reports": 2
+    },
+    "GR-S-008-1": {
+      "documents": 38,
+      "knownDifferences": ["postponed-national"],
+      "reports": 38
+    },
+    "GR-S-011": {
+      "documents": 20,
+      "knownDifferences": ["postponed-national"],
+      "reports": 20
+    },
+    "IT-R-001": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "IT-R-002": {
+      "documents": 7,
+      "knownDifferences": ["postponed-national"],
+      "reports": 7
+    },
+    "IT-R-003": {
+      "documents": 7,
+      "knownDifferences": ["postponed-national"],
+      "reports": 7
+    },
+    "IT-R-004": {
+      "documents": 7,
+      "knownDifferences": ["postponed-national"],
+      "reports": 7
+    },
+    "NL-R-001": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "NL-R-002": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "NL-R-003": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "NL-R-004": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "NL-R-005": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "NL-R-006": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "NL-R-007": {
+      "documents": 2,
+      "knownDifferences": ["postponed-national"],
+      "reports": 2
+    },
+    "NL-R-008": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "NL-R-009": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "NO-R-001": {
+      "documents": 3,
+      "knownDifferences": ["postponed-national"],
+      "reports": 3
+    },
+    "NO-R-002": {
+      "documents": 12,
+      "knownDifferences": ["postponed-national"],
+      "reports": 12
+    },
+    "PEPPOL-COMMON-R040": {
+      "documents": 15,
+      "knownDifferences": [],
+      "reports": 20
+    },
+    "PEPPOL-COMMON-R042": {
+      "documents": 3,
+      "knownDifferences": [],
+      "reports": 4
+    },
+    "PEPPOL-COMMON-R043": {
+      "documents": 4,
+      "knownDifferences": [],
+      "reports": 4
+    },
+    "PEPPOL-COMMON-R044": {
+      "documents": 2,
+      "knownDifferences": [],
+      "reports": 2
+    },
+    "PEPPOL-COMMON-R045": {
+      "documents": 2,
+      "knownDifferences": [],
+      "reports": 2
+    },
+    "PEPPOL-COMMON-R046": {
+      "documents": 2,
+      "knownDifferences": [],
+      "reports": 2
+    },
+    "PEPPOL-COMMON-R047": {
+      "documents": 2,
+      "knownDifferences": [],
+      "reports": 2
+    },
+    "PEPPOL-COMMON-R049": {
+      "documents": 38,
+      "knownDifferences": [],
+      "reports": 105
+    },
+    "PEPPOL-COMMON-R050": {
+      "documents": 2,
+      "knownDifferences": [],
+      "reports": 2
+    },
+    "PEPPOL-COMMON-R052": {
+      "documents": 1,
+      "knownDifferences": [],
+      "reports": 2
+    },
+    "PEPPOL-COMMON-R053": {
+      "documents": 37,
+      "knownDifferences": [],
+      "reports": 74
+    },
+    "PEPPOL-COMMON-R054": {
+      "documents": 20,
+      "knownDifferences": ["dropped-element"],
+      "reports": 22
+    },
+    "PEPPOL-COMMON-R055": {
+      "documents": 18,
+      "knownDifferences": ["dropped-element"],
+      "reports": 18
+    },
+    "PEPPOL-COMMON-R056-1": {
+      "documents": 19,
+      "knownDifferences": ["dropped-element"],
+      "reports": 19
+    },
+    "PEPPOL-COMMON-R056-2": {
+      "documents": 3,
+      "knownDifferences": [],
+      "reports": 3
+    },
+    "PEPPOL-COMMON-R057": {
+      "documents": 18,
+      "knownDifferences": ["dropped-element"],
+      "reports": 18
+    },
+    "PEPPOL-EN16931-CL001": {
+      "documents": 1,
+      "knownDifferences": ["dropped-element"],
+      "reports": 1
+    },
+    "PEPPOL-EN16931-CL002": {
+      "documents": 2,
+      "knownDifferences": ["dropped-element"],
+      "reports": 4
+    },
+    "PEPPOL-EN16931-CL003": {
+      "documents": 1,
+      "knownDifferences": ["dropped-element"],
+      "reports": 3
+    },
+    "PEPPOL-EN16931-CL006": {
+      "documents": 1,
+      "knownDifferences": ["dropped-element"],
+      "reports": 3
+    },
+    "PEPPOL-EN16931-CL007": {
+      "documents": 1,
+      "knownDifferences": [],
+      "reports": 4
+    },
+    "PEPPOL-EN16931-CL008": {
+      "documents": 43,
+      "knownDifferences": ["dropped-element"],
+      "reports": 80
+    },
+    "PEPPOL-EN16931-F001": {
+      "documents": 1,
+      "knownDifferences": ["dropped-element"],
+      "reports": 6
+    },
+    "PEPPOL-EN16931-P0100": {
+      "documents": 2,
+      "knownDifferences": [],
+      "reports": 2
+    },
+    "PEPPOL-EN16931-P0101": {
+      "documents": 2,
+      "knownDifferences": [],
+      "reports": 2
+    },
+    "PEPPOL-EN16931-P0104": {
+      "documents": 2,
+      "knownDifferences": [],
+      "reports": 2
+    },
+    "PEPPOL-EN16931-P0105": {
+      "documents": 2,
+      "knownDifferences": [],
+      "reports": 2
+    },
+    "PEPPOL-EN16931-P0106": {
+      "documents": 2,
+      "knownDifferences": [],
+      "reports": 2
+    },
+    "PEPPOL-EN16931-P0107": {
+      "documents": 2,
+      "knownDifferences": [],
+      "reports": 2
+    },
+    "PEPPOL-EN16931-P0108": {
+      "documents": 2,
+      "knownDifferences": [],
+      "reports": 2
+    },
+    "PEPPOL-EN16931-P0109": {
+      "documents": 2,
+      "knownDifferences": [],
+      "reports": 2
+    },
+    "PEPPOL-EN16931-P0110": {
+      "documents": 2,
+      "knownDifferences": [],
+      "reports": 2
+    },
+    "PEPPOL-EN16931-P0111": {
+      "documents": 2,
+      "knownDifferences": [],
+      "reports": 2
+    },
+    "PEPPOL-EN16931-P0112": {
+      "documents": 1,
+      "knownDifferences": [],
+      "reports": 1
+    },
+    "PEPPOL-EN16931-R001": {
+      "documents": 524,
+      "knownDifferences": [],
+      "reports": 524
+    },
+    "PEPPOL-EN16931-R002": {
+      "documents": 4,
+      "knownDifferences": [],
+      "reports": 4
+    },
+    "PEPPOL-EN16931-R003": {
+      "documents": 542,
+      "knownDifferences": [],
+      "reports": 542
+    },
+    "PEPPOL-EN16931-R004": {
+      "documents": 546,
+      "knownDifferences": [],
+      "reports": 546
+    },
+    "PEPPOL-EN16931-R005": {
+      "documents": 7,
+      "knownDifferences": [],
+      "reports": 7
+    },
+    "PEPPOL-EN16931-R007": {
+      "documents": 528,
+      "knownDifferences": [],
+      "reports": 528
+    },
+    "PEPPOL-EN16931-R008": {
+      "documents": 60,
+      "knownDifferences": ["library-bug"],
+      "reports": 79
+    },
+    "PEPPOL-EN16931-R010": {
+      "documents": 192,
+      "knownDifferences": [],
+      "reports": 192
+    },
+    "PEPPOL-EN16931-R020": {
+      "documents": 253,
+      "knownDifferences": ["dropped-element"],
+      "reports": 253
+    },
+    "PEPPOL-EN16931-R040": {
+      "documents": 11,
+      "knownDifferences": [],
+      "reports": 11
+    },
+    "PEPPOL-EN16931-R041": {
+      "documents": 4,
+      "knownDifferences": [],
+      "reports": 4
+    },
+    "PEPPOL-EN16931-R042": {
+      "documents": 4,
+      "knownDifferences": [],
+      "reports": 4
+    },
+    "PEPPOL-EN16931-R043": {
+      "documents": 22,
+      "knownDifferences": [],
+      "reports": 22
+    },
+    "PEPPOL-EN16931-R044": {
+      "documents": 8,
+      "knownDifferences": [],
+      "reports": 8
+    },
+    "PEPPOL-EN16931-R046": {
+      "documents": 3,
+      "knownDifferences": [],
+      "reports": 3
+    },
+    "PEPPOL-EN16931-R051": {
+      "documents": 84,
+      "knownDifferences": [],
+      "reports": 196
+    },
+    "PEPPOL-EN16931-R053": {
+      "documents": 508,
+      "knownDifferences": [],
+      "reports": 508
+    },
+    "PEPPOL-EN16931-R054": {
+      "documents": 8,
+      "knownDifferences": [],
+      "reports": 8
+    },
+    "PEPPOL-EN16931-R055": {
+      "documents": 8,
+      "knownDifferences": ["untyped-comparison"],
+      "reports": 8
+    },
+    "PEPPOL-EN16931-R061": {
+      "documents": 4,
+      "knownDifferences": [],
+      "reports": 4
+    },
+    "PEPPOL-EN16931-R080": {
+      "documents": 1,
+      "knownDifferences": [],
+      "reports": 1
+    },
+    "PEPPOL-EN16931-R100": {
+      "documents": 1,
+      "knownDifferences": [],
+      "reports": 1
+    },
+    "PEPPOL-EN16931-R101": {
+      "documents": 1,
+      "knownDifferences": [],
+      "reports": 1
+    },
+    "PEPPOL-EN16931-R110": {
+      "documents": 4,
+      "knownDifferences": [],
+      "reports": 4
+    },
+    "PEPPOL-EN16931-R111": {
+      "documents": 2,
+      "knownDifferences": [],
+      "reports": 2
+    },
+    "PEPPOL-EN16931-R120": {
+      "documents": 12,
+      "knownDifferences": ["lexical-value"],
+      "reports": 12
+    },
+    "PEPPOL-EN16931-R121": {
+      "documents": 2,
+      "knownDifferences": [],
+      "reports": 2
+    },
+    "PEPPOL-EN16931-R130": {
+      "documents": 2,
+      "knownDifferences": [],
+      "reports": 2
+    },
+    "SE-R-001": {
+      "documents": 2,
+      "knownDifferences": ["postponed-national"],
+      "reports": 2
+    },
+    "SE-R-002": {
+      "documents": 2,
+      "knownDifferences": ["postponed-national"],
+      "reports": 2
+    },
+    "SE-R-003": {
+      "documents": 2,
+      "knownDifferences": ["postponed-national"],
+      "reports": 2
+    },
+    "SE-R-004": {
+      "documents": 2,
+      "knownDifferences": ["postponed-national"],
+      "reports": 2
+    },
+    "SE-R-005": {
+      "documents": 2,
+      "knownDifferences": ["postponed-national"],
+      "reports": 2
+    },
+    "SE-R-006": {
+      "documents": 2,
+      "knownDifferences": ["postponed-national"],
+      "reports": 2
+    },
+    "SE-R-007": {
+      "documents": 2,
+      "knownDifferences": ["postponed-national"],
+      "reports": 2
+    },
+    "SE-R-008": {
+      "documents": 2,
+      "knownDifferences": ["postponed-national"],
+      "reports": 2
+    },
+    "SE-R-009": {
+      "documents": 3,
+      "knownDifferences": ["postponed-national"],
+      "reports": 3
+    },
+    "SE-R-010": {
+      "documents": 2,
+      "knownDifferences": ["postponed-national"],
+      "reports": 2
+    },
+    "SE-R-011": {
+      "documents": 2,
+      "knownDifferences": ["postponed-national"],
+      "reports": 2
+    },
+    "SE-R-012": {
+      "documents": 1,
+      "knownDifferences": ["postponed-national"],
+      "reports": 1
+    },
+    "SE-R-013": {
+      "documents": 34,
+      "knownDifferences": ["postponed-national"],
+      "reports": 34
+    },
+    "UBL-CR-185": { "documents": 3, "knownDifferences": [], "reports": 3 },
+    "UBL-CR-249": { "documents": 2, "knownDifferences": [], "reports": 2 },
+    "UBL-CR-302": { "documents": 2, "knownDifferences": [], "reports": 2 },
+    "UBL-CR-411": { "documents": 2, "knownDifferences": [], "reports": 2 },
+    "UBL-CR-629": {
+      "documents": 0,
+      "knownDifferences": ["segment-quirk"],
+      "reports": 0
+    },
+    "UBL-CR-630": {
+      "documents": 0,
+      "knownDifferences": ["segment-quirk"],
+      "reports": 0
+    },
+    "UBL-CR-633": { "documents": 1, "knownDifferences": [], "reports": 1 },
+    "UBL-CR-634": { "documents": 1, "knownDifferences": [], "reports": 1 },
+    "UBL-CR-635": { "documents": 2, "knownDifferences": [], "reports": 2 },
+    "UBL-CR-652": { "documents": 1, "knownDifferences": [], "reports": 1 },
+    "UBL-CR-660": { "documents": 8, "knownDifferences": [], "reports": 8 },
+    "UBL-CR-665": { "documents": 1, "knownDifferences": [], "reports": 1 },
+    "UBL-CR-666": { "documents": 2, "knownDifferences": [], "reports": 2 },
+    "UBL-CR-669": {
+      "documents": 1,
+      "knownDifferences": ["overlapping-forbidden-element"],
+      "reports": 1
+    },
+    "UBL-CR-670": {
+      "documents": 1,
+      "knownDifferences": ["overlapping-forbidden-element"],
+      "reports": 1
+    },
+    "UBL-CR-671": {
+      "documents": 2,
+      "knownDifferences": ["overlapping-forbidden-element"],
+      "reports": 2
+    },
+    "UBL-CR-673": { "documents": 2, "knownDifferences": [], "reports": 2 },
+    "UBL-CR-674": { "documents": 1, "knownDifferences": [], "reports": 1 },
+    "UBL-CR-678": { "documents": 84, "knownDifferences": [], "reports": 84 },
+    "UBL-CR-679": { "documents": 36, "knownDifferences": [], "reports": 36 },
+    "UBL-DT-01": { "documents": 1, "knownDifferences": [], "reports": 14 },
+    "UBL-DT-06": { "documents": 3, "knownDifferences": [], "reports": 3 },
+    "UBL-DT-07": {
+      "documents": 9,
+      "knownDifferences": ["dropped-element"],
+      "reports": 14
+    },
+    "UBL-SR-05": { "documents": 2, "knownDifferences": [], "reports": 2 },
+    "UBL-SR-07": { "documents": 5, "knownDifferences": [], "reports": 5 },
+    "UBL-SR-08": { "documents": 2, "knownDifferences": [], "reports": 2 },
+    "UBL-SR-11": { "documents": 1, "knownDifferences": [], "reports": 1 },
+    "UBL-SR-12": {
+      "documents": 1,
+      "knownDifferences": ["library-bug"],
+      "reports": 1
+    },
+    "UBL-SR-13": { "documents": 4, "knownDifferences": [], "reports": 4 },
+    "UBL-SR-16": { "documents": 2, "knownDifferences": [], "reports": 2 },
+    "UBL-SR-17": { "documents": 1, "knownDifferences": [], "reports": 1 },
+    "UBL-SR-18": { "documents": 1, "knownDifferences": [], "reports": 1 },
+    "UBL-SR-19": {
+      "documents": 12,
+      "knownDifferences": ["dropped-element", "payee-seller-comparison"],
+      "reports": 12
+    },
+    "UBL-SR-20": {
+      "documents": 9,
+      "knownDifferences": ["dropped-element", "payee-seller-comparison"],
+      "reports": 9
+    },
+    "UBL-SR-21": {
+      "documents": 9,
+      "knownDifferences": ["dropped-element", "payee-seller-comparison"],
+      "reports": 9
+    },
+    "UBL-SR-23": { "documents": 1, "knownDifferences": [], "reports": 1 },
+    "UBL-SR-29": {
+      "documents": 1,
+      "knownDifferences": ["dropped-element"],
+      "reports": 1
+    },
+    "UBL-SR-42": { "documents": 2, "knownDifferences": [], "reports": 2 },
+    "UBL-SR-43": { "documents": 1, "knownDifferences": [], "reports": 1 },
+    "UBL-SR-44": { "documents": 2, "knownDifferences": [], "reports": 2 },
+    "UBL-SR-47": { "documents": 6, "knownDifferences": [], "reports": 6 },
+    "UBL-SR-48": { "documents": 202, "knownDifferences": [], "reports": 207 },
+    "UBL-SR-49": { "documents": 3, "knownDifferences": [], "reports": 3 },
+    "UBL-SR-52": { "documents": 1, "knownDifferences": [], "reports": 1 },
+    "UBL-SR-53": { "documents": 69, "knownDifferences": [], "reports": 72 }
+  },
+  "verdicts": {
+    "bothAccept": 72,
+    "bothReject": 1790,
+    "libraryAcceptsOfficialRejects": 14,
+    "libraryRejectsOfficialAccepts": 1,
+    "rejectedOnlyByXsd": 2
+  }
+}

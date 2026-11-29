@@ -1,0 +1,50 @@
+{
+  "name": "@albertfdp/serializer",
+  "version": "0.3.0",
+  "description": "Deterministic, schema-ordered UBL XML serializer for Peppol BIS Billing 3.0 documents",
+  "keywords": [
+    "peppol",
+    "ubl",
+    "en16931",
+    "e-invoice",
+    "invoice",
+    "xml",
+    "serializer",
+    "typescript"
+  ],
+  "homepage": "https://github.com/albertfdp/einvoice-ts/tree/main/packages/serializer#readme",
+  "bugs": "https://github.com/albertfdp/einvoice-ts/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/albertfdp/einvoice-ts.git",
+    "directory": "packages/serializer"
+  },
+  "license": "MIT",
+  "author": "Albert Fernández",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "CHANGELOG.md",
+    "NOTICE",
+    "README.md",
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@albertfdp/core": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "exports": {
+      ".": "./dist/index.js",
+      "./package.json": "./package.json"
+    }
+  }
+}
