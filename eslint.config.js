@@ -65,6 +65,8 @@ export default defineConfig([
     'artifacts/',
     'spec/vendor/',
     'tools/oracle/.cache/',
+    // Conductor's per-workspace notes and scratch files: gitignored, never part of the code.
+    '.context/',
     'docs/api/',
     'docs/.vitepress/cache/',
     'docs/.vitepress/dist/',
