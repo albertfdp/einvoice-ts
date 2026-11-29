@@ -81,10 +81,6 @@
         "category": "dropped-element",
         "differences": 64
       },
-      "tax schemes with wrong-namespace children, counted by local name": {
-        "category": "library-bug",
-        "differences": 2
-      },
       "the seller name only in a dropped legal entity": {
         "category": "dropped-element",
         "differences": 1
@@ -14520,7 +14516,7 @@
       "officialTests": 2,
       "parity": {
         "documents": 1,
-        "knownDifferences": ["library-bug"],
+        "knownDifferences": [],
         "reports": 1,
         "status": "exercised"
       },

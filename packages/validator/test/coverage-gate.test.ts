@@ -71,11 +71,7 @@ const STRUCTURAL_ID = /^UBL-(CR|SR|DT)-/;
  * - `UBL-SR-12` and `13` (`MODEL_CHECKED_SR`) are caps the parser tables in full. The validator
  *   counts them on the model as well, since a document built in code can hold two supplier tax
  *   schemes of a kind. The parser owns a parsed document, and counts on the XML, dropped schemes
- *   included. The validator's rule is skipped when the parser reported the id. The model holds a
- *   subset of what the parser counts, except that the parser matches a tax scheme's `ID` and
- *   `TaxScheme` children by local name, so for wrong-namespace children the validator can report
- *   what the parser did not (#6; such a document is already fatal through
- *   `EINV-XML-UNKNOWN-ELEMENT`).
+ *   included. The validator's rule is skipped when the parser reported the id.
  * - `UBL-SR-19`, `20` and `21` (`SPLIT_SR`) AND a cap with a comparison. The parser counts the cap
  *   on the XML, dropped occurrences included, and reports it once per `cac:PayeeParty`, with the
  *   payee as its `contextXPath`. The validator checks that the payee is not the seller against the
