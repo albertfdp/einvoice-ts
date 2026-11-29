@@ -4,7 +4,7 @@
 
 ### Patch Changes
 
-- [#24](https://github.com/albertfdp/einvoice-ts/pull/24) [`59af24c`](https://github.com/albertfdp/einvoice-ts/commit/59af24c91acccce276eb95d383f5826696b7d690) Thanks [@albertfdp](https://github.com/albertfdp)! - The packages' `homepage` now points at the documentation site,
+- [#24](https://github.com/albertfdp/einvoice-ts/pull/24) [`59af24c`](https://github.com/albertfdp/einvoice-ts/commit/59af24c91acccce276eb95d383f5826696b7d690) [@albertfdp](https://github.com/albertfdp) - The packages' `homepage` now points at the documentation site,
   https://albertfdp.github.io/einvoice-ts/: the umbrella package at its home page, the others at
   their API reference. No code changes.
 - Updated dependencies [[`59af24c`](https://github.com/albertfdp/einvoice-ts/commit/59af24c91acccce276eb95d383f5826696b7d690)]:
@@ -14,19 +14,19 @@
 
 ### Minor Changes
 
-- [`c7df9d1`](https://github.com/albertfdp/einvoice-ts/commit/c7df9d1c9d8032a40c48c48b8554511ddd4e64ab) Thanks [@albertfdp](https://github.com/albertfdp)! - First public release. The packages are published to the public npm registry as `@einvoice-ts/core`,
+- [`c7df9d1`](https://github.com/albertfdp/einvoice-ts/commit/c7df9d1c9d8032a40c48c48b8554511ddd4e64ab) [@albertfdp](https://github.com/albertfdp) - First public release. The packages are published to the public npm registry as `@einvoice-ts/core`,
   `@einvoice-ts/parser`, `@einvoice-ts/serializer`, `@einvoice-ts/validator` and `einvoice-ts`,
   with npm provenance; the source is at `https://github.com/albertfdp/einvoice-ts`. Install
   them with `pnpm add einvoice-ts`; no `.npmrc` registry setting or access token is needed.
 
 ### Patch Changes
 
-- [`c7df9d1`](https://github.com/albertfdp/einvoice-ts/commit/c7df9d1c9d8032a40c48c48b8554511ddd4e64ab) Thanks [@albertfdp](https://github.com/albertfdp)! - Every package now ships a `NOTICE` that attributes the specification material in its generated
+- [`c7df9d1`](https://github.com/albertfdp/einvoice-ts/commit/c7df9d1c9d8032a40c48c48b8554511ddd4e64ab) [@albertfdp](https://github.com/albertfdp) - Every package now ships a `NOTICE` that attributes the specification material in its generated
   files: Peppol BIS Billing 3.0 (OpenPeppol AISBL), the EN 16931-1 business terms (CEN), the rule
   messages of the CEN EN 16931 Schematron (EUPL-1.2) and OASIS UBL 2.1. Each generated file names
   its source and licence in its header. No code changes.
 
-- [`c7df9d1`](https://github.com/albertfdp/einvoice-ts/commit/c7df9d1c9d8032a40c48c48b8554511ddd4e64ab) Thanks [@albertfdp](https://github.com/albertfdp)! - `parse()`, `parseInvoice()`, `parseCreditNote()` and `validateXml()` reject a document whose
+- [`c7df9d1`](https://github.com/albertfdp/einvoice-ts/commit/c7df9d1c9d8032a40c48c48b8554511ddd4e64ab) [@albertfdp](https://github.com/albertfdp) - `parse()`, `parseInvoice()`, `parseCreditNote()` and `validateXml()` reject a document whose
   elements nest deeper than 1,000 levels with an `XmlSyntaxError` that points at the start tag past
   the limit. Before, about 20,000 nested elements made the XML parser overflow the call stack, and a
   `RangeError` escaped instead of one of the documented errors.
@@ -44,7 +44,7 @@
 
 ### Minor Changes
 
-- Thanks [@albertfdp](https://github.com/albertfdp)! - `ParseResult` has a `locate(xpath)` function that gives the line, column and offset in the source
+- [@albertfdp](https://github.com/albertfdp) - `ParseResult` has a `locate(xpath)` function that gives the line, column and offset in the source
   XML of the element an XPath names, spelled as the diagnostics and the validator's issues spell it
   (`/ubl:Invoice/cac:InvoiceLine[2]/cbc:ID`). A step without a position is its first occurrence, an
   XPath ending in an attribute names its element, and elements the model dropped are found at the
@@ -53,7 +53,7 @@
 
 ### Patch Changes
 
-- Thanks [@albertfdp](https://github.com/albertfdp)! - `DocumentKindError` spells kinds as the `kind` discriminant does in both packages. `parseInvoice()`
+- [@albertfdp](https://github.com/albertfdp) - `DocumentKindError` spells kinds as the `kind` discriminant does in both packages. `parseInvoice()`
   given a credit note now reports `expected: 'Invoice'` and `actual: 'CreditNote'` ("expected Invoice,
   found CreditNote"), where it said `invoice` and `creditNote`. `validate()` given a document without
   a `kind` now says "found no `kind`", where it said "found undefined".
@@ -64,7 +64,7 @@
 
 ### Minor Changes
 
-- Thanks [@albertfdp](https://github.com/albertfdp)! - Count the `UBL-SR` caps per Schematron context, and report each one once per context, as the
+- [@albertfdp](https://github.com/albertfdp) - Count the `UBL-SR` caps per Schematron context, and report each one once per context, as the
   Schematron does.
   
   - A cap counts every element it selects inside its context element: mapped ones, ones over a
@@ -87,7 +87,7 @@
     are also checked below an element that has no schema node: two address lines under
     `cac:Signature/cac:SignatoryParty/cac:PostalAddress` are `UBL-SR-51`.
 
-- Thanks [@albertfdp](https://github.com/albertfdp)! - Report the structural diagnostics the Schematron raises inside the elements the parser drops, match
+- [@albertfdp](https://github.com/albertfdp) - Report the structural diagnostics the Schematron raises inside the elements the parser drops, match
   the structural rules by namespace, and report the count-based `UBL-SR` caps under their own ids.
   
   - Unknown, forbidden and over-cap elements are walked for diagnostics only; nothing in them enters
@@ -120,7 +120,7 @@
     - `UBL-CR-674` names `cbc:PrimaryAccountNumber`, which does not exist, so it never fires on a
       schema-valid document.
 
-- Thanks [@albertfdp](https://github.com/albertfdp)! - Add `parse()`, `parseInvoice()` and `parseCreditNote()`: namespace-aware, schema-driven parsing of
+- [@albertfdp](https://github.com/albertfdp) - Add `parse()`, `parseInvoice()` and `parseCreditNote()`: namespace-aware, schema-driven parsing of
   Peppol BIS Billing 3.0 UBL documents into the `Unchecked*` model, with the structural diagnostics
   of the EN 16931 UBL syntax rules.
   
@@ -145,7 +145,7 @@
   - Also exported: the generated structural tables, now including `UBL_RULE_TABLE` - the wording and
     severity of every rule they name.
 
-- Thanks [@albertfdp](https://github.com/albertfdp)! - Make the document-level `cbc:Note` (BT-22) repeatable (0..n), as in UBL 2.1.
+- [@albertfdp](https://github.com/albertfdp) - Make the document-level `cbc:Note` (BT-22) repeatable (0..n), as in UBL 2.1.
   
   - **Breaking type change.** `note` on `Invoice`, `CreditNote`, their `Input` variants and their
     `Unchecked` variants is now `string[]` instead of `string`. The runtime schema's `max` for it is
@@ -163,7 +163,7 @@
 
 ### Patch Changes
 
-- Thanks [@albertfdp](https://github.com/albertfdp)! - Documentation: every package README now describes what the 0.1.0 release contains and links to the
+- [@albertfdp](https://github.com/albertfdp) - Documentation: every package README now describes what the 0.1.0 release contains and links to the
   guide and reference in the repository's `docs/`.
   `@einvoice-ts/validator` and `einvoice-ts` also export the `WithTaxScheme` and
   `SpecCodeListId` types, which `taxSchemeIsVatExact()`, `taxSchemeIsVatNorm()` and
