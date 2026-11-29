@@ -149,6 +149,7 @@ export default defineConfig({
               text: 'Code lists',
             },
             { link: '/reference/spec-versions', text: 'Specification versions' },
+            { link: '/reference/comparison', text: 'Comparison with other libraries' },
             { link: '/reference/faq', text: 'FAQ' },
             { link: '/reference/contributing', text: 'Contributing' },
           ],
