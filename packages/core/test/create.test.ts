@@ -235,6 +235,27 @@ describe('createInvoice', () => {
     expect(invoice.invoiceLine[0]?.lineExtensionAmount).toEqual(EUR('110.00'));
   });
 
+  // cbc:ChargeIndicator is an xs:boolean, whose whitespace collapses, and the Schematron reads it
+  // that way.
+  it.each([' true ', 'true\n', '\ttrue\r\n', ' 1 '])(
+    'treats a chargeIndicator of %j as a charge',
+    (chargeIndicator) => {
+      const invoice = createInvoice(
+        invoiceInput({
+          allowanceCharge: [{ amount: 10, chargeIndicator, taxCategory: { id: 'S', percent: 25 } }],
+          invoiceLine: [
+            line('1', 1, 100, S25, { allowanceCharge: [{ amount: 5, chargeIndicator }] }),
+          ],
+        }),
+      );
+
+      expect(invoice.invoiceLine[0]?.lineExtensionAmount).toEqual(EUR('105.00'));
+      expect(invoice.legalMonetaryTotal.chargeTotalAmount).toEqual(EUR('10.00'));
+      expect(invoice.legalMonetaryTotal.allowanceTotalAmount).toBeUndefined();
+      expect(invoice.legalMonetaryTotal.taxExclusiveAmount).toEqual(EUR('115.00'));
+    },
+  );
+
   it('computes an allowance or charge amount from its multiplier and base amount', () => {
     const charge: AllowanceChargeInput = {
       baseAmount: 1000,
