@@ -1,7 +1,8 @@
 name: Spec drift
 
 # Compares the pins with upstream's newest release (the `driftRef` in spec/spec.lock.json: the
-# newest version tag for Peppol; the other sources are compared with their own pins) and reports
+# newest version tag for Peppol, the newest release archive for OIOUBL; the other sources are
+# compared with their own pins) and reports
 # what a re-pin would change. Drift never changes the pins: it opens or
 # updates one issue so the next spec upgrade is a decision, not a surprise. The run fails only
 # when the check or the issue update cannot run, so a broken check is a red nightly run.
@@ -55,6 +56,9 @@ jobs:
           pnpm spec:fetch --update --source <source> --ref <ref>
           pnpm codegen
           ```
+
+          For a source whose section names a `re-pin` command (a release archive), run that
+          command instead of the first one.
 
           Review the generated diff and add a changeset: a spec bump is a minor release.
           OUTRO
