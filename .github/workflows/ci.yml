@@ -14,8 +14,38 @@ permissions:
 
 # Node 24 only, everywhere: no version matrix, no Bun/Deno smoke.
 jobs:
+  # A push to main whose tree a pull request run already passed on (the usual squash merge of an
+  # up-to-date branch) does not run the jobs again: the same tree means the same code, workflow,
+  # lockfile and spec pins. Any doubt (another tree, an API error, a re-run) runs everything.
+  tested:
+    name: tested
+    if: github.event_name == 'push' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      run: ${{ steps.find.outputs.run }}
+    steps:
+      - name: Find a pull request run that passed on this tree
+        id: find
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$GITHUB_SHA" --jq .tree.sha)
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=ci-passed-$tree" --jq \
+            '[.artifacts[] | select(.expired == false and .workflow_run.head_repository_id == ${{ github.repository_id }})][0].workflow_run.id // empty')
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          if [ -n "$run" ]; then
+            echo "Tree $tree passed in $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   lint:
     name: lint
+    needs: tested
+    if: ${{ !cancelled() && !needs.tested.outputs.run }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -34,6 +64,8 @@ jobs:
 
   typecheck:
     name: typecheck
+    needs: tested
+    if: ${{ !cancelled() && !needs.tested.outputs.run }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -42,6 +74,8 @@ jobs:
 
   test:
     name: test
+    needs: tested
+    if: ${{ !cancelled() && !needs.tested.outputs.run }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -68,6 +102,8 @@ jobs:
 
   build:
     name: build
+    needs: tested
+    if: ${{ !cancelled() && !needs.tested.outputs.run }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -106,6 +142,8 @@ jobs:
   smoke:
     name: smoke
     needs: build
+    # Explicit, because the implicit success() is false when an ancestor (`tested`) was skipped.
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -118,3 +156,27 @@ jobs:
           path: artifacts
       - name: Install the tarballs into a temporary project and import every package
         run: node tools/smoke/smoke.ts artifacts
+
+  # Records the tree this pull request run tested (its merge commit's) for the `tested` job.
+  passed:
+    name: passed
+    needs: [lint, typecheck, test, build, smoke]
+    if: >-
+      ${{ !cancelled() && github.event_name == 'pull_request' &&
+      !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'skipped') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record the tested tree
+        id: tree
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo "$GITHUB_SHA" > tested-commit
+          tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$GITHUB_SHA" --jq .tree.sha)
+          echo "sha=$tree" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-passed-${{ steps.tree.outputs.sha }}
+          path: tested-commit
+          retention-days: 7
