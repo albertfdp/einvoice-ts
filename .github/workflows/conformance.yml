@@ -41,7 +41,7 @@ jobs:
   # ci.yml. Nightly, manual and mutation runs always run.
   tested:
     name: tested
-    if: github.event_name == 'push' && github.run_attempt == 1
+    if: github.run_attempt == 1
     runs-on: ubuntu-latest
     permissions:
       actions: read
