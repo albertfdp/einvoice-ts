@@ -460,3 +460,58 @@ describe('serialize: TypeError on shapes the model forbids', () => {
     );
   });
 });
+
+describe('serialize: RangeError on characters XML does not allow', () => {
+  it.each([
+    ['\u0000', 'U+0000'],
+    ['\u0001', 'U+0001'],
+    ['\u000B', 'U+000B'],
+    ['\uFFFE', 'U+FFFE'],
+    ['\uD800', 'U+D800'],
+  ])('rejects %j in element text, naming the XPath and %s', (character, codePoint) => {
+    const error = captureError(() => serialize(invoice({ note: ['fine', `pasted ${character}`] })));
+    expect(error).toBeInstanceOf(RangeError);
+    expect((error as RangeError).message).toBe(
+      `Cannot write ${codePoint} at \`/ubl:Invoice/cbc:Note[2]\`: XML 1.0 does not allow the character, not even as a character reference.`,
+    );
+  });
+
+  it.each([
+    ['\u0000', 'U+0000'],
+    ['\u0001', 'U+0001'],
+    ['\u000B', 'U+000B'],
+    ['\uFFFE', 'U+FFFE'],
+    ['\uD800', 'U+D800'],
+  ])('rejects %j in an attribute value, naming the XPath and %s', (character, codePoint) => {
+    const document = invoice({
+      legalMonetaryTotal: { payableAmount: { currencyId: `EUR${character}`, value: '1' } },
+    });
+    const error = captureError(() => serialize(document));
+    expect(error).toBeInstanceOf(RangeError);
+    expect((error as RangeError).message).toBe(
+      `Cannot write ${codePoint} at \`/ubl:Invoice/cac:LegalMonetaryTotal/cbc:PayableAmount/@currencyID\`: XML 1.0 does not allow the character, not even as a character reference.`,
+    );
+  });
+
+  it('rejects the value of a leaf object, at the element', () => {
+    const document = creditNote({
+      creditNoteLine: [{ creditedQuantity: { unitCode: 'C62', value: '1\u000C' } }],
+    });
+    expect(() => serialize(document)).toThrow(
+      new RangeError(
+        'Cannot write U+000C at `/ubl:CreditNote/cac:CreditNoteLine[1]/cbc:CreditedQuantity`: XML 1.0 does not allow the character, not even as a character reference.',
+      ),
+    );
+  });
+
+  it('writes tab, line feed, carriage return, U+FFFD and a surrogate pair', () => {
+    const text = 'a\u0009b\u000Ac\u000Dd\uFFFD\u{1F600}';
+    const document = invoice({
+      accountingSupplierParty: { party: { endpointId: { schemeId: text, value: text } } },
+    });
+    expect(lines(document).filter((line) => line.includes('EndpointID'))).toStrictEqual([
+      '      <cbc:EndpointID schemeID="a&#9;b&#10;c&#13;d\uFFFD\u{1F600}">a\u0009b',
+      'c&#13;d\uFFFD\u{1F600}</cbc:EndpointID>',
+    ]);
+  });
+});

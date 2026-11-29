@@ -75,7 +75,8 @@ Also exported: the `EInvoiceError` hierarchy (`XmlSyntaxError`, `UnsupportedDocu
 `DocumentKindError`, `InvalidDecimalError`, `RulesetError`, `ValidationError`), the Peppol
 identifiers (`PEPPOL_BIS_BILLING_3_CUSTOMIZATION_ID`, `PEPPOL_BIS_BILLING_3_PROFILE_ID`,
 `PROFILE_IDS`), the UBL namespaces (`NS`), `SPEC_VERSIONS` and the documentation URL builders
-(`ruleDocsUrl`, `elementDocsUrl`, `codelistDocsUrl`).
+(`ruleDocsUrl`, `elementDocsUrl`, `codelistDocsUrl`), and `nonXmlChar`, which finds the first
+character of a string that XML 1.0 does not allow.
 
 ## Code lists
 

@@ -146,6 +146,19 @@ describe('parse', () => {
     expect(only(result.diagnostics, 'EINV-XML-EMPTY').pathString).toBe('note[0]');
   });
 
+  it('counts only space, tab, carriage return and line feed as whitespace, as normalize-space() does', () => {
+    const blank = parse(doc('<cbc:Note> \t&#13;\n</cbc:Note>'));
+
+    expect((blank.document as UncheckedInvoice).note).toEqual([' \t\r\n']);
+    expect(only(blank.diagnostics, 'EINV-XML-EMPTY').pathString).toBe('note[0]');
+    for (const space of ['\u00A0', '\u2028', '\uFEFF', '\u3000']) {
+      const result = parse(doc(`<cbc:Note>${space}</cbc:Note>`));
+
+      expect((result.document as UncheckedInvoice).note).toEqual([space]);
+      expect(result.diagnostics).toEqual([]);
+    }
+  });
+
   it('ignores comments and processing instructions', () => {
     const result = parse(doc('<!-- a --><?target data?><cbc:ID>INV-1</cbc:ID>'));
 
@@ -1116,10 +1129,26 @@ describe('mixed content', () => {
     expect(
       parse(
         doc(
-          '<cac:InvoicePeriod>\n  <cbc:StartDate>2026-01-01</cbc:StartDate>\n</cac:InvoicePeriod>',
+          '<cac:InvoicePeriod>\n \t&#13;<cbc:StartDate>2026-01-01</cbc:StartDate>\n</cac:InvoicePeriod>',
         ),
       ).diagnostics,
     ).toEqual([]);
+  });
+
+  it('reports text an aggregate carries that only XPath would not call whitespace', () => {
+    for (const space of ['\u00A0', '\u2028', '\uFEFF', '\u3000']) {
+      const result = parse(
+        doc(
+          `<cac:InvoicePeriod>\n ${space}\t<cbc:StartDate>2026-01-01</cbc:StartDate></cac:InvoicePeriod>`,
+        ),
+      );
+
+      expect(only(result.diagnostics, 'EINV-XML-MIXED-CONTENT')).toMatchObject({
+        data: { text: space },
+        pathString: 'invoicePeriod',
+        severity: 'fatal',
+      });
+    }
   });
 });
 

@@ -15,7 +15,7 @@
 import type { Document, DocumentKind, ModelPath, UncheckedDocument } from '@einvoice-ts/core';
 import type { SchemaNode } from '@einvoice-ts/core/schema';
 
-import { NS } from '@einvoice-ts/core';
+import { nonXmlChar, NS } from '@einvoice-ts/core';
 import { schemaFor, toXPath } from '@einvoice-ts/core/schema';
 
 import type { XmlAttribute, XmlElement } from './writer';
@@ -152,6 +152,27 @@ function leafTypeError(path: ModelPath, kind: DocumentKind, got: string): TypeEr
 }
 
 /**
+ * A text or an attribute value, checked to hold only characters XML 1.0 allows. Escaping cannot
+ * help with the others: XML has no way at all to write them, not even a character reference, so
+ * the output would not be well-formed.
+ *
+ * @param text - The text or the attribute value.
+ * @param path - Model path of the element, or of the attribute.
+ * @param kind - Which document is being serialized.
+ * @returns The text.
+ * @throws {RangeError} When the text holds a character XML 1.0 does not allow.
+ */
+function xmlText(text: string, path: ModelPath, kind: DocumentKind): string {
+  const offending = nonXmlChar(text);
+  if (offending !== undefined) {
+    throw new RangeError(
+      `Cannot write U+${offending.toString(16).toUpperCase().padStart(4, '0')} at \`${toXPath(path, kind)}\`: XML 1.0 does not allow the character, not even as a character reference.`,
+    );
+  }
+  return text;
+}
+
+/**
  * Builds a text element: its attributes in schema order, then its content.
  *
  * A leaf is either a plain string or a plain object carrying a `value` property and one property
@@ -168,6 +189,8 @@ function leafTypeError(path: ModelPath, kind: DocumentKind, got: string): TypeEr
  * @returns The element to write.
  * @throws {TypeError} When the value is not a string or a recognizable leaf object, or when one
  *   of its attributes or its `value` is not a string.
+ * @throws {RangeError} When its text or an attribute value holds a character XML 1.0 does not
+ *   allow.
  */
 function buildLeaf(
   node: SchemaNode,
@@ -177,7 +200,7 @@ function buildLeaf(
 ): XmlElement {
   const name = qualifiedName(node);
   if (typeof value === 'string') {
-    return { attributes: [], children: [], name, text: value };
+    return { attributes: [], children: [], name, text: xmlText(value, path, kind) };
   }
   if (!isPlainObject(value)) {
     throw leafTypeError(path, kind, describeLeaf(value));
@@ -201,7 +224,7 @@ function buildLeaf(
         `Expected a string at \`${toXPath([...path, attribute.prop], kind)}\`, got ${describe(raw)}: ${normalizeHint(kind)}`,
       );
     }
-    attributes.push({ name: attribute.name, value: raw });
+    attributes.push({ name: attribute.name, value: xmlText(raw, [...path, attribute.prop], kind) });
   }
 
   const text = record['value'];
@@ -214,7 +237,7 @@ function buildLeaf(
     );
   }
 
-  return { attributes, children: [], name, text };
+  return { attributes, children: [], name, text: xmlText(text, path, kind) };
 }
 
 /**
@@ -226,6 +249,8 @@ function buildLeaf(
  * @param kind - Which document is being serialized.
  * @returns The element to write.
  * @throws {TypeError} When the value does not have the shape the schema node describes.
+ * @throws {RangeError} When a text or an attribute value holds a character XML 1.0 does not
+ *   allow.
  */
 function buildElement(
   node: SchemaNode,
@@ -320,6 +345,10 @@ function documentKind(document: Document | UncheckedDocument): DocumentKind {
  *   attribute) - a number, a `Decimal`, a `Date` and a typo such as `{ amount: '1.00' }` are all
  *   errors rather than silently empty elements; when an aggregate holds something other than an
  *   object; or when an array is used for an element that does not repeat (or the other way round).
+ * @throws {RangeError} When a text or an attribute value holds a character XML 1.0 does not allow
+ *   (a control character other than tab, line feed and carriage return, `U+FFFE`, `U+FFFF`, or
+ *   half of a surrogate pair), which no escape can write. The message names the XPath and the
+ *   code point; `validate()` reports the same value as `EINV-XSD-LEXICAL`.
  * @example
  * ```ts
  * import { serialize } from '@einvoice-ts/serializer';
