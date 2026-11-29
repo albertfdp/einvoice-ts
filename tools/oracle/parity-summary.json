@@ -1,21 +1,17 @@
 {
   "corpus": {
-    "documents": 1889,
+    "documents": 1891,
     "excluded": 4,
     "parts": {
       "cen-testfile": 29,
       "example": 10,
       "fixture": 14,
       "national-example": 3,
-      "probe": 28,
+      "probe": 30,
       "testset": 1805
     }
   },
   "knownDifferences": {
-    "BR-CL-14 on the country of a registration address the Peppol syntax forbids": {
-      "category": "library-bug",
-      "differences": 2
-    },
     "Danish reason codes on a price allowance": {
       "category": "model-gap",
       "differences": 1
@@ -227,11 +223,7 @@
       "reports": 11
     },
     "BR-CL-13": { "documents": 4, "knownDifferences": [], "reports": 4 },
-    "BR-CL-14": {
-      "documents": 5,
-      "knownDifferences": ["library-bug"],
-      "reports": 10
-    },
+    "BR-CL-14": { "documents": 6, "knownDifferences": [], "reports": 11 },
     "BR-CL-15": { "documents": 1, "knownDifferences": [], "reports": 1 },
     "BR-CL-16": { "documents": 2, "knownDifferences": [], "reports": 2 },
     "BR-CL-17": { "documents": 1, "knownDifferences": [], "reports": 2 },
@@ -1093,7 +1085,8 @@
       "knownDifferences": ["postponed-national"],
       "reports": 34
     },
-    "UBL-CR-185": { "documents": 3, "knownDifferences": [], "reports": 3 },
+    "UBL-CR-001": { "documents": 1, "knownDifferences": [], "reports": 1 },
+    "UBL-CR-185": { "documents": 4, "knownDifferences": [], "reports": 4 },
     "UBL-CR-249": { "documents": 2, "knownDifferences": [], "reports": 2 },
     "UBL-CR-302": { "documents": 2, "knownDifferences": [], "reports": 2 },
     "UBL-CR-411": { "documents": 2, "knownDifferences": [], "reports": 2 },
@@ -1181,9 +1174,9 @@
     "UBL-SR-53": { "documents": 69, "knownDifferences": [], "reports": 72 }
   },
   "verdicts": {
-    "bothAccept": 74,
-    "bothReject": 1800,
-    "libraryAcceptsOfficialRejects": 14,
+    "bothAccept": 75,
+    "bothReject": 1802,
+    "libraryAcceptsOfficialRejects": 13,
     "libraryRejectsOfficialAccepts": 1,
     "rejectedOnlyByXsd": 1
   }
