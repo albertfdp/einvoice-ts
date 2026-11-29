@@ -18,3 +18,7 @@ next to `diagnostics`, so pass both after `parse()`. A rule selects that content
 `'cac:Country/cbc:IdentificationCode'` and returns the elements the model holds, then the dropped
 ones in the model's shape. A dropped hit carries its XPath in `Hit.xpath` and, as `path`, the model
 path of the held element it is in, and a verdict's `at` renders below that XPath.
+
+`ParseResult.dropped` and `DocumentView.match()` are required members. Code that builds a
+`ParseResult` or implements `DocumentView` itself, such as a test double, must add them. Code that
+only reads these types is unaffected, and `createDocumentView()` builds a view that has `match()`.
