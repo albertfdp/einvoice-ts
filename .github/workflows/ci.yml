@@ -161,9 +161,12 @@ jobs:
   passed:
     name: passed
     needs: [lint, typecheck, test, build, smoke]
+    # Each need by name: with `!contains(needs.*.result, ...)`, GitHub skipped this job on every
+    # pull request although all five passed (#81).
     if: >-
-      ${{ !cancelled() && github.event_name == 'pull_request' &&
-      !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'skipped') }}
+      ${{ !cancelled() && github.event_name == 'pull_request' && needs.lint.result == 'success' &&
+      needs.typecheck.result == 'success' && needs.test.result == 'success' &&
+      needs.build.result == 'success' && needs.smoke.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - name: Record the tested tree
