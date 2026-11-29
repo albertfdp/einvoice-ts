@@ -21,7 +21,5 @@ ubl.paymentMeans?.[0]?.paymentDueDate; // '2026-12-01', which parse() drops unde
 
 A property is a list exactly where UBL 2.1 lets the element repeat. Amounts, quantities, measures,
 identifiers, codes and binary objects are `{ value, ...attributes }`, and every other element is
-its text. On an element the Peppol model holds, only the attributes the Peppol syntax declares are
-kept, so OIOUBL's `schemeID="DK:SE"` on the seller's VAT number is reported by `parse()` and not
-kept. The `Ubl*` types are generated from the pinned OASIS UBL 2.1 schemas. `parse()` and
+its text. The `Ubl*` types are generated from the pinned OASIS UBL 2.1 schemas. `parse()` and
 `validate()` do not change, and `ok` is still the Peppol verdict.
