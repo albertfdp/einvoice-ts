@@ -1,4 +1,4 @@
-import { dkRuleset, peppolRuleset } from '@albertfdp/validator';
+import { dkRuleset, peppolRuleset } from '@einvoice-ts/validator';
 import { describe, expect, it } from 'vitest';
 
 import {

@@ -316,12 +316,12 @@ export function renderCodeListPage(
     `\`${parsed.id}\`${version}${agency}: ${String(count)} ${count === 1 ? 'code' : 'codes'}. [Specification page](${parsed.docsUrl}).`,
     '',
     '```ts',
-    `import { ${importedNames(spec.type).join(', ')} } from '@albertfdp/core/codelists/${names.module}';`,
+    `import { ${importedNames(spec.type).join(', ')} } from '@einvoice-ts/core/codelists/${names.module}';`,
     '```',
     '',
     `\`${names.constant}\` holds the codes, \`${names.type}\` is their union type, \`${names.guard}()\``,
-    `narrows a string to it and \`${names.list}\` is the list as data. \`@albertfdp/core/codelists\` and`,
-    `\`@albertfdp/einvoice/codelists\` re-export them together with every other list.`,
+    `narrows a string to it and \`${names.list}\` is the list as data. \`@einvoice-ts/core/codelists\` and`,
+    `\`einvoice-ts/codelists\` re-export them together with every other list.`,
     '',
     ...verbatim([
       ...tableHeader(['Code', 'Name']),
@@ -351,7 +351,7 @@ export function renderCodeListIndexPage(
     .sort((a, b) => (a.module < b.module ? -1 : 1))
     .map(
       ({ module, parsed }) =>
-        `| [${cell(parsed.title)}](./${module}.md) | \`${parsed.id}\` | ${String(parsed.codes.length)} | \`@albertfdp/core/codelists/${module}\` |`,
+        `| [${cell(parsed.title)}](./${module}.md) | \`${parsed.id}\` | ${String(parsed.codes.length)} | \`@einvoice-ts/core/codelists/${module}\` |`,
     );
 
   return [
@@ -360,7 +360,7 @@ export function renderCodeListIndexPage(
     '',
     `The ${String(lists.length)} code lists of Peppol BIS Billing ${SPEC_VERSIONS['peppol-bis'].version}, generated from the specification. Each list`,
     'is its own module, so importing one keeps the others out of your bundle;',
-    '`@albertfdp/core/codelists` and `@albertfdp/einvoice/codelists` re-export all of them.',
+    '`@einvoice-ts/core/codelists` and `einvoice-ts/codelists` re-export all of them.',
     '',
     ...verbatim([...tableHeader(['List', 'Identifier', 'Codes', 'Import']), ...rows]),
     '',
@@ -483,7 +483,7 @@ export function renderBusinessTermPage(terms: readonly BusinessTerm[], provenanc
     '# Business terms',
     '',
     'Where each business term (BT) and business group (BG) of EN 16931, as Peppol BIS Billing',
-    `${SPEC_VERSIONS['peppol-bis'].version} binds it to UBL, lives in the model of \`@albertfdp/core\`: the property path in an`,
+    `${SPEC_VERSIONS['peppol-bis'].version} binds it to UBL, lives in the model of \`@einvoice-ts/core\`: the property path in an`,
     '`Invoice` (and `InvoiceInput`) and in a `CreditNote` (and `CreditNoteInput`). `[]` marks a',
     'repeated element, whose property is an array; a path that ends in an attribute (`unitCode`,',
     "`currencyId`) names that attribute of the element before it. Each path links to the element's",

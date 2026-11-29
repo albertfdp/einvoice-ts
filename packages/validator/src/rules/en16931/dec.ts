@@ -7,7 +7,7 @@
  * after the decimal point in the document text, so it is taken on the raw string: `100.500` has
  * three fraction digits and a trailing space counts as one. An absent element counts as none.
  */
-import type { UncheckedAmount } from '@albertfdp/core';
+import type { UncheckedAmount } from '@einvoice-ts/core';
 
 import type { RuleContext } from '../../engine/context';
 import type { Rule, Verdict } from '../../engine/rule';

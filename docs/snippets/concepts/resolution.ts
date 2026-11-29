@@ -2,7 +2,7 @@ import {
   PEPPOL_BIS_BILLING_3_CUSTOMIZATION_ID,
   PROFILE_IDS,
   resolveDocumentRuleset,
-} from '@albertfdp/einvoice';
+} from 'einvoice-ts';
 
 // #region resolution
 const ids = (customizationId: string) =>

@@ -14,10 +14,10 @@ import type {
   ModelPath,
   UncheckedDocument,
   UncheckedPartyTaxScheme,
-} from '@albertfdp/core';
+} from '@einvoice-ts/core';
 
-import { fractionDigits as countFractionDigits, Decimal, PROFILE_IDS } from '@albertfdp/core';
-import { toXPath } from '@albertfdp/core/schema';
+import { fractionDigits as countFractionDigits, Decimal, PROFILE_IDS } from '@einvoice-ts/core';
+import { toXPath } from '@einvoice-ts/core/schema';
 
 import type { SpecCodeListId } from '../generated/codelists.generated';
 import type { Verdict } from './rule';
@@ -34,7 +34,7 @@ import { normalizeSpace } from './selectors';
  *
  * @example
  * ```ts
- * import type { Profile } from '@albertfdp/validator';
+ * import type { Profile } from '@einvoice-ts/validator';
  *
  * const profile: Profile = '01';
  * ```
@@ -52,7 +52,7 @@ export type Profile = '01' | '02' | 'Unknown';
  *
  * @example
  * ```ts
- * import type { CountryContext } from '@albertfdp/validator';
+ * import type { CountryContext } from '@einvoice-ts/validator';
  *
  * const isDanish = (country: CountryContext) => country.supplierAddressRaw === 'DK';
  * ```
@@ -82,7 +82,7 @@ export interface CountryContext {
  *
  * @example
  * ```ts
- * import type { IdentifierChecks } from '@albertfdp/validator';
+ * import type { IdentifierChecks } from '@einvoice-ts/validator';
  *
  * const check = (ids: IdentifierChecks) => ids.gln('5901234123457');
  * ```
@@ -94,7 +94,7 @@ export type IdentifierChecks = typeof identifiers;
  *
  * @example
  * ```ts
- * import type { FailureRefinement } from '@albertfdp/validator';
+ * import type { FailureRefinement } from '@einvoice-ts/validator';
  *
  * const refinement: FailureRefinement = { at: ['payableAmount'], data: { expected: '1.00' } };
  * ```
@@ -111,7 +111,7 @@ export interface FailureRefinement {
  *
  * @example
  * ```ts
- * import type { RuleContext } from '@albertfdp/validator';
+ * import type { RuleContext } from '@einvoice-ts/validator';
  *
  * const isPeppolBilling = (ctx: RuleContext) => ctx.profile === '01';
  * ```
@@ -144,7 +144,7 @@ export interface RuleContext {
    */
   dec(leaf: unknown): Decimal | null;
   /**
-   * The diagnostics `@albertfdp/parser` reported for the document, as passed to `validate()`,
+   * The diagnostics `@einvoice-ts/parser` reported for the document, as passed to `validate()`,
    * for rules about what the model cannot hold: `PEPPOL-EN16931-R008` reports the
    * `EINV-XML-EMPTY` ones next to the empty elements it finds in the model. Empty for a built
    * document, or when the caller did not pass them.
@@ -373,7 +373,7 @@ function parseDecimal(raw: string): Decimal {
  * @returns The context.
  * @example
  * ```ts
- * import { createDocumentView, createRuleContext } from '@albertfdp/validator';
+ * import { createDocumentView, createRuleContext } from '@einvoice-ts/validator';
  *
  * const ctx = createRuleContext(createDocumentView(invoice));
  * ctx.country.supplier; // 'GB'

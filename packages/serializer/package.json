@@ -1,5 +1,5 @@
 {
-  "name": "@albertfdp/serializer",
+  "name": "@einvoice-ts/serializer",
   "version": "0.4.0",
   "description": "Deterministic, schema-ordered UBL XML serializer for Peppol BIS Billing 3.0 documents",
   "keywords": [
@@ -37,7 +37,7 @@
     "node": ">=22.12.0"
   },
   "dependencies": {
-    "@albertfdp/core": "workspace:*"
+    "@einvoice-ts/core": "workspace:*"
   },
   "publishConfig": {
     "access": "public",

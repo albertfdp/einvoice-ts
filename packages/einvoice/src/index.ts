@@ -1,8 +1,8 @@
 /**
- * `@albertfdp/einvoice`: everything `@albertfdp/core`, `@albertfdp/parser`,
- * `@albertfdp/serializer` and `@albertfdp/validator` export, plus `validateXml()`, which parses
+ * `einvoice-ts`: everything `@einvoice-ts/core`, `@einvoice-ts/parser`,
+ * `@einvoice-ts/serializer` and `@einvoice-ts/validator` export, plus `validateXml()`, which parses
  * and validates a UBL document in one call. The code lists and the runtime schema are the
- * `./codelists` and `./schema` subpaths, as in `@albertfdp/core`.
+ * `./codelists` and `./schema` subpaths, as in `@einvoice-ts/core`.
  *
  * The packages share one public name: each exports a `PACKAGE_NAME`, and so does the umbrella.
  * Core and serializer are re-exported whole, and the umbrella's own `PACKAGE_NAME` declaration
@@ -15,7 +15,7 @@
 export type { ValidateXmlOptions, XmlValidationResult } from './validate-xml';
 export { validateXml } from './validate-xml';
 // eslint-disable-next-line import-x/export -- core's PACKAGE_NAME is shadowed by the umbrella's own
-export * from '@albertfdp/core';
+export * from '@einvoice-ts/core';
 export type {
   ParseResult,
   UblCrAttributeRule,
@@ -25,7 +25,7 @@ export type {
   UblRuleInfo,
   UblSrRule,
   UblSrSpecial,
-} from '@albertfdp/parser';
+} from '@einvoice-ts/parser';
 export {
   parse,
   parseCreditNote,
@@ -37,9 +37,9 @@ export {
   UBL_RULE_TABLE,
   UBL_SR_BESPOKE_IDS,
   UBL_SR_TABLE,
-} from '@albertfdp/parser';
+} from '@einvoice-ts/parser';
 // eslint-disable-next-line import-x/export -- serializer's PACKAGE_NAME is shadowed by the umbrella's own
-export * from '@albertfdp/serializer';
+export * from '@einvoice-ts/serializer';
 export type {
   AllowanceChargeSelection,
   AllowanceOrCharge,
@@ -85,7 +85,7 @@ export type {
   VatSchemeMatch,
   Verdict,
   WithTaxScheme,
-} from '@albertfdp/validator';
+} from '@einvoice-ts/validator';
 export {
   assertValid,
   chargeIndicatorKind,
@@ -115,17 +115,17 @@ export {
   taxSchemeIsVatNorm,
   validate,
   XSD_LEXICAL_ID,
-} from '@albertfdp/validator';
+} from '@einvoice-ts/validator';
 
 /**
  * The npm name of this package.
  *
  * @example
  * ```ts
- * import { PACKAGE_NAME } from '@albertfdp/einvoice';
+ * import { PACKAGE_NAME } from 'einvoice-ts';
  *
- * console.log(PACKAGE_NAME); // '@albertfdp/einvoice'
+ * console.log(PACKAGE_NAME); // 'einvoice-ts'
  * ```
  */
 // eslint-disable-next-line import-x/export -- a local export shadows the star re-exports' PACKAGE_NAME
-export const PACKAGE_NAME = '@albertfdp/einvoice' as const;
+export const PACKAGE_NAME = 'einvoice-ts' as const;

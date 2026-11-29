@@ -1,9 +1,9 @@
 # Handling validation issues
 
 What `validate()`, `validateXml()` and `parse()` report, and how to act on it: the fields of an
-[`Issue`](/api/@albertfdp/einvoice/interfaces/Issue), fixing a document by rule id, where the
+[`Issue`](/api/einvoice-ts/interfaces/Issue), fixing a document by rule id, where the
 parser's diagnostics point, and the
-[`ValidationError`](/api/@albertfdp/einvoice/classes/ValidationError) of `assertValid()`. The rule ids and messages are those of the
+[`ValidationError`](/api/einvoice-ts/classes/ValidationError) of `assertValid()`. The rule ids and messages are those of the
 [rule index](/reference/generated/rules-index).
 
 ## What an issue says

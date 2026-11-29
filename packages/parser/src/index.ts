@@ -1,6 +1,6 @@
 /**
- * `@albertfdp/parser`: namespace-aware, schema-driven parsing of Peppol BIS Billing 3.0 UBL
- * documents into the `Unchecked*` model of `@albertfdp/core`, with the structural diagnostics the
+ * `@einvoice-ts/parser`: namespace-aware, schema-driven parsing of Peppol BIS Billing 3.0 UBL
+ * documents into the `Unchecked*` model of `@einvoice-ts/core`, with the structural diagnostics the
  * EN 16931 UBL syntax rules describe.
  *
  * The three entry points and the generated structural tables are the whole public surface; the
@@ -35,9 +35,9 @@ export { parse, parseCreditNote, parseInvoice } from './parse';
  *
  * @example
  * ```ts
- * import { PACKAGE_NAME } from '@albertfdp/parser';
+ * import { PACKAGE_NAME } from '@einvoice-ts/parser';
  *
- * console.log(PACKAGE_NAME); // '@albertfdp/parser'
+ * console.log(PACKAGE_NAME); // '@einvoice-ts/parser'
  * ```
  */
-export const PACKAGE_NAME = '@albertfdp/parser' as const;
+export const PACKAGE_NAME = '@einvoice-ts/parser' as const;

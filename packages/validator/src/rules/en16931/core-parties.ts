@@ -10,7 +10,7 @@ import type {
   UncheckedCustomerParty,
   UncheckedIdentifier,
   UncheckedSupplierParty,
-} from '@albertfdp/core';
+} from '@einvoice-ts/core';
 
 import type { Hit, Rule } from '../../engine/rule';
 

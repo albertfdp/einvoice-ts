@@ -1,5 +1,5 @@
 // #region validate-xml
-import { validateXml } from '@albertfdp/einvoice';
+import { validateXml } from 'einvoice-ts';
 
 import { xml } from '../first-invoice/create.ts';
 

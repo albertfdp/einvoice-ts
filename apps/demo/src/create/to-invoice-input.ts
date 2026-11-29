@@ -7,10 +7,10 @@ import type {
   InvoicePaymentMeansInput,
   SupplierPartyInput,
   TaxSubtotalInput,
-} from '@albertfdp/core';
-import type { TaxCategoryCode } from '@albertfdp/core/codelists/tax-category';
+} from '@einvoice-ts/core';
+import type { TaxCategoryCode } from '@einvoice-ts/core/codelists/tax-category';
 
-import { Decimal } from '@albertfdp/core';
+import { Decimal } from '@einvoice-ts/core';
 
 import type { InvoiceFormValues, LineFormValues, PartyFormValues } from './form-schema';
 

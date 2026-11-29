@@ -5,9 +5,9 @@
  *
  * Both asserts compare `cbc:ID` as written (no `normalize-space()`, no `cac:TaxScheme` filter).
  */
-import type { ModelPath } from '@albertfdp/core';
+import type { ModelPath } from '@einvoice-ts/core';
 
-import { walk } from '@albertfdp/core/schema';
+import { walk } from '@einvoice-ts/core/schema';
 
 import type { Rule } from '../../../engine/rule';
 import type { DocumentView } from '../../../engine/view';

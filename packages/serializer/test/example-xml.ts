@@ -2,16 +2,16 @@
  * Test-only helpers for comparing the serializer's output with the official Peppol examples.
  *
  * `toDocument` is a deliberately small, strict XML-to-model mapper - it is not the parser
- * (`@albertfdp/parser`): it has no diagnostics and throws on anything the runtime
+ * (`@einvoice-ts/parser`): it has no diagnostics and throws on anything the runtime
  * schema does not know, which is exactly what makes it a useful oracle here. `canonicalize`
  * removes everything a serializer is free to choose - indentation, attribute order, namespace
  * prefixes, empty-element spelling - so the comparison is about content only.
  */
-import type { DocumentKind, UncheckedDocument } from '@albertfdp/core';
-import type { SchemaNode } from '@albertfdp/core/schema';
+import type { DocumentKind, UncheckedDocument } from '@einvoice-ts/core';
+import type { SchemaNode } from '@einvoice-ts/core/schema';
 
-import { NS } from '@albertfdp/core';
-import { childByQName, schemaFor } from '@albertfdp/core/schema';
+import { NS } from '@einvoice-ts/core';
+import { childByQName, schemaFor } from '@einvoice-ts/core/schema';
 import { parseXml, XmlElement } from '@rgrove/parse-xml';
 
 /** In-scope namespace prefixes; the default namespace is the empty prefix. */

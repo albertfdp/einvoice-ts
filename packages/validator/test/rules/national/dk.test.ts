@@ -1,4 +1,4 @@
-import type { UncheckedCreditNote, UncheckedDocument, UncheckedInvoice } from '@albertfdp/core';
+import type { UncheckedCreditNote, UncheckedDocument, UncheckedInvoice } from '@einvoice-ts/core';
 
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

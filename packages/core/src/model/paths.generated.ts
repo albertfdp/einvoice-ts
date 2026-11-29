@@ -78,7 +78,7 @@ import type {
  *
  * @example
  * ```ts
- * import type { DocumentPaths } from '@albertfdp/core';
+ * import type { DocumentPaths } from '@einvoice-ts/core';
  *
  * type Line = DocumentPaths['invoiceLine[]']; // UncheckedInvoiceLine
  * ```
@@ -191,7 +191,7 @@ export interface DocumentPaths {
  *
  * @example
  * ```ts
- * import type { DocumentPath } from '@albertfdp/core';
+ * import type { DocumentPath } from '@einvoice-ts/core';
  *
  * const at: DocumentPath = 'taxTotal[].taxSubtotal[]';
  * ```

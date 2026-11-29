@@ -3,7 +3,7 @@
  * `CL`, `P`, `F`, `R008` and `PEPPOL-COMMON`. With `en16931Ruleset` it is what `validate()` runs
  * by default. The national rules of the same Schematron are separate constants (`dkRuleset`).
  */
-import { SPEC_VERSIONS } from '@albertfdp/core';
+import { SPEC_VERSIONS } from '@einvoice-ts/core';
 
 import type { Ruleset } from './define';
 
@@ -27,7 +27,7 @@ import { en16931Ruleset, SPEC } from './en16931';
  *
  * @example
  * ```ts
- * import { en16931Ruleset, peppolRuleset, validate } from '@albertfdp/validator';
+ * import { en16931Ruleset, peppolRuleset, validate } from '@einvoice-ts/validator';
  *
  * validate(invoice, { ruleset: [en16931Ruleset, peppolRuleset] }).ruleset.ids; // ['en16931', 'peppol']
  * ```

@@ -4,10 +4,10 @@
  * Schematron context path and XPath, the rule's business terms, documentation URL and family,
  * and which ruleset the rule came from.
  */
-import type { DocumentKind, Issue, ModelPath, RulesetInfo } from '@albertfdp/core';
+import type { DocumentKind, Issue, ModelPath, RulesetInfo } from '@einvoice-ts/core';
 
-import { createIssue } from '@albertfdp/core';
-import { nodeAt, toXPath } from '@albertfdp/core/schema';
+import { createIssue } from '@einvoice-ts/core';
+import { nodeAt, toXPath } from '@einvoice-ts/core/schema';
 
 import type { Hit, Rule, Verdict } from './rule';
 
@@ -16,7 +16,7 @@ import type { Hit, Rule, Verdict } from './rule';
  *
  * @example
  * ```ts
- * import { RULE_ERROR_ID } from '@albertfdp/validator';
+ * import { RULE_ERROR_ID } from '@einvoice-ts/validator';
  *
  * const crashed = result.issues.filter((issue) => issue.id === RULE_ERROR_ID);
  * ```
@@ -46,7 +46,7 @@ export const RULE_ERROR_ID = 'EINV-RULE-ERROR';
  *
  * @example
  * ```ts
- * import { XSD_LEXICAL_ID } from '@albertfdp/validator';
+ * import { XSD_LEXICAL_ID } from '@einvoice-ts/validator';
  *
  * const rejectedByXsd = result.issues.filter((issue) => issue.id === XSD_LEXICAL_ID);
  * ```
@@ -61,7 +61,7 @@ const XSD_FAMILY = 'xsd';
  *
  * @example
  * ```ts
- * import type { LexicalSpace } from '@albertfdp/validator';
+ * import type { LexicalSpace } from '@einvoice-ts/validator';
  *
  * const space: LexicalSpace = 'xs:decimal';
  * ```
@@ -85,7 +85,7 @@ export type LexicalSpace = 'xs:boolean' | 'xs:date' | 'xs:decimal';
  *
  * @example
  * ```ts
- * import { LexicalError } from '@albertfdp/validator';
+ * import { LexicalError } from '@einvoice-ts/validator';
  *
  * throw new LexicalError('-1E2', 'xs:decimal');
  * ```
@@ -115,7 +115,7 @@ export class LexicalError extends Error {
  *
  * @example
  * ```ts
- * import type { LexicalIssueInput } from '@albertfdp/validator';
+ * import type { LexicalIssueInput } from '@einvoice-ts/validator';
  *
  * const input: LexicalIssueInput = {
  *   expected: 'xs:decimal',
@@ -147,7 +147,7 @@ export interface LexicalIssueInput {
  * @throws {RangeError} When the path does not exist in the schema.
  * @example
  * ```ts
- * import { lexicalIssue } from '@albertfdp/validator';
+ * import { lexicalIssue } from '@einvoice-ts/validator';
  *
  * lexicalIssue({ expected: 'xs:date', kind: 'Invoice', path: ['dueDate'], value: '2017-02-30' })
  *   .message;
@@ -177,7 +177,7 @@ export function lexicalIssue(input: LexicalIssueInput): Issue {
  *
  * @example
  * ```ts
- * import type { IssueEnvironment } from '@albertfdp/validator';
+ * import type { IssueEnvironment } from '@einvoice-ts/validator';
  *
  * const env: IssueEnvironment = { definedBy: 'peppol', kind: 'Invoice', ruleset };
  * ```
@@ -202,7 +202,7 @@ export interface IssueEnvironment {
  * @throws {RangeError} When the refinement's `at` does not exist in the schema.
  * @example
  * ```ts
- * import { failureIssue } from '@albertfdp/validator';
+ * import { failureIssue } from '@einvoice-ts/validator';
  *
  * failureIssue(br01, { node: invoice, path: [] }, { at: ['customizationId'] }, env).xpath;
  * // '/ubl:Invoice/cbc:CustomizationID'
@@ -244,7 +244,7 @@ export function failureIssue(
  * @returns The issue.
  * @example
  * ```ts
- * import { ruleErrorIssue } from '@albertfdp/validator';
+ * import { ruleErrorIssue } from '@einvoice-ts/validator';
  *
  * ruleErrorIssue(rule, new TypeError('boom'), env).message;
  * // 'Rule BR-01 could not be evaluated: boom'

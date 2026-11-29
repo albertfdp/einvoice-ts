@@ -4,11 +4,11 @@
   "commit": false,
   "fixed": [
     [
-      "@albertfdp/core",
-      "@albertfdp/parser",
-      "@albertfdp/serializer",
-      "@albertfdp/validator",
-      "@albertfdp/einvoice"
+      "@einvoice-ts/core",
+      "@einvoice-ts/parser",
+      "@einvoice-ts/serializer",
+      "@einvoice-ts/validator",
+      "einvoice-ts"
     ]
   ],
   "linked": [],

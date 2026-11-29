@@ -8,23 +8,23 @@ The packages are ES modules only, with no CommonJS build. They need a runtime wi
 ::: code-group
 
 ```sh [pnpm]
-pnpm add @albertfdp/einvoice
+pnpm add einvoice-ts
 ```
 
 ```sh [npm]
-npm install @albertfdp/einvoice
+npm install einvoice-ts
 ```
 
 ```sh [yarn]
-yarn add @albertfdp/einvoice
+yarn add einvoice-ts
 ```
 
 ```sh [bun]
-bun add @albertfdp/einvoice
+bun add einvoice-ts
 ```
 
 ```sh [deno]
-deno add npm:@albertfdp/einvoice
+deno add npm:einvoice-ts
 ```
 
 :::

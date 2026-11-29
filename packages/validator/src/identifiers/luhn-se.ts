@@ -11,7 +11,7 @@
  * @returns `true` when the check digit is right.
  * @example
  * ```ts
- * import { luhnSe } from '@albertfdp/validator';
+ * import { luhnSe } from '@einvoice-ts/validator';
  *
  * luhnSe('5560125790'); // true
  * luhnSe('5560125791'); // false

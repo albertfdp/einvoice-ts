@@ -1,10 +1,10 @@
 /**
- * `@albertfdp/validator`: the rule engine, the `rule()` / `defineRuleset()` extension API and
+ * `@einvoice-ts/validator`: the rule engine, the `rule()` / `defineRuleset()` extension API and
  * the `en16931Ruleset`, `peppolRuleset`, `dkRuleset`, `esFaceRuleset` and `esFaceLenientRuleset`
  * constants, composed as a list, for validating invoices and credit notes.
  *
  * Validating an in-memory model never pulls in an XML parser: the package depends on
- * `@albertfdp/core` only.
+ * `@einvoice-ts/core` only.
  */
 export type { CompiledRule, CompiledRuleset } from './engine/compile';
 export { compileRulesets } from './engine/compile';
@@ -86,9 +86,9 @@ export { registeredRulesets, registerRuleset, resolveRuleset } from './rulesets/
  *
  * @example
  * ```ts
- * import { PACKAGE_NAME } from '@albertfdp/validator';
+ * import { PACKAGE_NAME } from '@einvoice-ts/validator';
  *
- * console.log(PACKAGE_NAME); // '@albertfdp/validator'
+ * console.log(PACKAGE_NAME); // '@einvoice-ts/validator'
  * ```
  */
-export const PACKAGE_NAME = '@albertfdp/validator' as const;
+export const PACKAGE_NAME = '@einvoice-ts/validator' as const;

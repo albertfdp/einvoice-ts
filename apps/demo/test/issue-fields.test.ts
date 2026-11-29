@@ -1,4 +1,4 @@
-import type { Issue, ModelPath } from '@albertfdp/core';
+import type { Issue, ModelPath } from '@einvoice-ts/core';
 
 import { describe, expect, it } from 'vitest';
 

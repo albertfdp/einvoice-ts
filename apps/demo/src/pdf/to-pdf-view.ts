@@ -8,9 +8,9 @@ import type {
   UncheckedLinePeriod,
   UncheckedPartyName,
   UncheckedPartyTaxScheme,
-} from '@albertfdp/core';
+} from '@einvoice-ts/core';
 
-import { Decimal } from '@albertfdp/core';
+import { Decimal } from '@einvoice-ts/core';
 
 import {
   countryName,

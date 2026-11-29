@@ -7,12 +7,12 @@
 `UNECERec20`, version Revision 11e, published by UN/ECE: 2162 codes. [Specification page](https://docs.peppol.eu/poacc/billing/3.0/codelist/UNECERec20/).
 
 ```ts
-import { isUnitCode, UNIT_CODES, unitCodeList } from '@albertfdp/core/codelists/unit';
+import { isUnitCode, UNIT_CODES, unitCodeList } from '@einvoice-ts/core/codelists/unit';
 ```
 
 `UNIT_CODES` holds the codes, `UnitCode` is their union type, `isUnitCode()`
-narrows a string to it and `unitCodeList` is the list as data. `@albertfdp/core/codelists` and
-`@albertfdp/einvoice/codelists` re-export them together with every other list.
+narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/core/codelists` and
+`einvoice-ts/codelists` re-export them together with every other list.
 
 ::: v-pre
 

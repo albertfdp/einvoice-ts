@@ -25,7 +25,7 @@ import type {
   UncheckedPartyIdentification,
   UncheckedPartyTaxScheme,
   UncheckedPayeeParty,
-} from '@albertfdp/core';
+} from '@einvoice-ts/core';
 
 import type { RuleContext } from '../../engine/context';
 import type { Hit, Rule } from '../../engine/rule';

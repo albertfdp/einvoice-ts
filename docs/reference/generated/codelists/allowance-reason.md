@@ -7,12 +7,12 @@
 `UNCL5189`, version D.16B, published by UN/CEFACT: 19 codes. [Specification page](https://docs.peppol.eu/poacc/billing/3.0/codelist/UNCL5189/).
 
 ```ts
-import { ALLOWANCE_REASON_CODES, allowanceReasonCodeList, isAllowanceReasonCode } from '@albertfdp/core/codelists/allowance-reason';
+import { ALLOWANCE_REASON_CODES, allowanceReasonCodeList, isAllowanceReasonCode } from '@einvoice-ts/core/codelists/allowance-reason';
 ```
 
 `ALLOWANCE_REASON_CODES` holds the codes, `AllowanceReasonCode` is their union type, `isAllowanceReasonCode()`
-narrows a string to it and `allowanceReasonCodeList` is the list as data. `@albertfdp/core/codelists` and
-`@albertfdp/einvoice/codelists` re-export them together with every other list.
+narrows a string to it and `allowanceReasonCodeList` is the list as data. `@einvoice-ts/core/codelists` and
+`einvoice-ts/codelists` re-export them together with every other list.
 
 ::: v-pre
 

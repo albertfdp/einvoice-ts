@@ -10,9 +10,9 @@ export type * from './model';
  *
  * @example
  * ```ts
- * import { PACKAGE_NAME } from '@albertfdp/core';
+ * import { PACKAGE_NAME } from '@einvoice-ts/core';
  *
- * console.log(PACKAGE_NAME); // '@albertfdp/core'
+ * console.log(PACKAGE_NAME); // '@einvoice-ts/core'
  * ```
  */
-export const PACKAGE_NAME = '@albertfdp/core' as const;
+export const PACKAGE_NAME = '@einvoice-ts/core' as const;

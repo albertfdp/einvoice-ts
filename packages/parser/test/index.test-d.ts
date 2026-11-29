@@ -4,15 +4,15 @@ import type {
   UncheckedCreditNote,
   UncheckedDocument,
   UncheckedInvoice,
-} from '@albertfdp/core';
-import type { ParseResult } from '@albertfdp/parser';
+} from '@einvoice-ts/core';
+import type { ParseResult } from '@einvoice-ts/parser';
 
-import { PACKAGE_NAME, parse, parseCreditNote, parseInvoice } from '@albertfdp/parser';
+import { PACKAGE_NAME, parse, parseCreditNote, parseInvoice } from '@einvoice-ts/parser';
 import { describe, expectTypeOf, it } from 'vitest';
 
-describe('@albertfdp/parser types', () => {
+describe('@einvoice-ts/parser types', () => {
   it('types PACKAGE_NAME as its string literal', () => {
-    expectTypeOf(PACKAGE_NAME).toEqualTypeOf<'@albertfdp/parser'>();
+    expectTypeOf(PACKAGE_NAME).toEqualTypeOf<'@einvoice-ts/parser'>();
   });
 
   it('narrows the document to the kind the entry point asked for', () => {

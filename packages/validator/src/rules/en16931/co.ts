@@ -19,9 +19,9 @@ import type {
   DocumentPaths,
   UncheckedAllowanceCharge,
   UncheckedPartyTaxScheme,
-} from '@albertfdp/core';
+} from '@einvoice-ts/core';
 
-import { Decimal } from '@albertfdp/core';
+import { Decimal } from '@einvoice-ts/core';
 
 import type { RuleContext } from '../../engine/context';
 import type { Hit, Rule, Verdict } from '../../engine/rule';

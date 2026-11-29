@@ -5,19 +5,19 @@ notes: parse, build, validate and serialize. ESM-only, isomorphic (Node, Bun, De
 
 ## Package map (strict DAG, released together as one fixed group)
 
-| Package                 | Path                  | Owns                                                                         | Depends on                |
-| ----------------------- | --------------------- | ---------------------------------------------------------------------------- | ------------------------- |
-| `@albertfdp/core`       | `packages/core`       | model types, runtime schema, code lists, `Decimal`, `Issue`/errors, builders | nothing                   |
-| `@albertfdp/parser`     | `packages/parser`     | UBL XML to `Unchecked*` model, structural diagnostics                        | core, `@rgrove/parse-xml` |
-| `@albertfdp/serializer` | `packages/serializer` | model to deterministic UBL XML                                               | core                      |
-| `@albertfdp/validator`  | `packages/validator`  | rule engine, `defineRuleset()`, EN 16931 / Peppol / national rulesets        | core (never parser)       |
-| `@albertfdp/einvoice`   | `packages/einvoice`   | umbrella re-exports plus `validateXml()`                                     | all four                  |
+| Package                   | Path                  | Owns                                                                         | Depends on                |
+| ------------------------- | --------------------- | ---------------------------------------------------------------------------- | ------------------------- |
+| `@einvoice-ts/core`       | `packages/core`       | model types, runtime schema, code lists, `Decimal`, `Issue`/errors, builders | nothing                   |
+| `@einvoice-ts/parser`     | `packages/parser`     | UBL XML to `Unchecked*` model, structural diagnostics                        | core, `@rgrove/parse-xml` |
+| `@einvoice-ts/serializer` | `packages/serializer` | model to deterministic UBL XML                                               | core                      |
+| `@einvoice-ts/validator`  | `packages/validator`  | rule engine, `defineRuleset()`, EN 16931 / Peppol / national rulesets        | core (never parser)       |
+| `einvoice-ts`             | `packages/einvoice`   | umbrella re-exports plus `validateXml()`                                     | all four                  |
 
 Dev-time code lives outside the packages: `scripts/` (spec fetch, codegen, hook guards),
-`tools/` (Schematron oracle, smoke test), `docs/` (`@albertfdp/docs`, private workspace package:
+`tools/` (Schematron oracle, smoke test), `docs/` (`@einvoice-ts/docs`, private workspace package:
 VitePress site, its snippets and their tests).
 
-`apps/demo` (`@albertfdp/demo`, private, never released) is a React/Vite SPA that uses the
+`apps/demo` (`@einvoice-ts/demo`, private, never released) is a React/Vite SPA that uses the
 packages from source: invoice form, live validation, UBL XML and a PDF rendered with Forme/pdfcn.
 It is outside the library rules: DOM allowed, no JSDoc requirement, not under the coverage gate,
 and its vendored shadcn/pdfcn files (`src/components/{ui,pdf}`, `src/lib/pdf-*`) are not linted.

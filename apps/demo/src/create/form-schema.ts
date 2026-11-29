@@ -1,11 +1,11 @@
-import { Decimal } from '@albertfdp/core';
-import { isCountryCode } from '@albertfdp/core/codelists/country';
-import { isCurrencyCode } from '@albertfdp/core/codelists/currency';
-import { isEasCode } from '@albertfdp/core/codelists/eas';
-import { INVOICE_TYPE_CODES } from '@albertfdp/core/codelists/invoice-type';
-import { isPaymentMeansCode } from '@albertfdp/core/codelists/payment-means';
-import { TAX_CATEGORY_CODES } from '@albertfdp/core/codelists/tax-category';
-import { isUnitCode } from '@albertfdp/core/codelists/unit';
+import { Decimal } from '@einvoice-ts/core';
+import { isCountryCode } from '@einvoice-ts/core/codelists/country';
+import { isCurrencyCode } from '@einvoice-ts/core/codelists/currency';
+import { isEasCode } from '@einvoice-ts/core/codelists/eas';
+import { INVOICE_TYPE_CODES } from '@einvoice-ts/core/codelists/invoice-type';
+import { isPaymentMeansCode } from '@einvoice-ts/core/codelists/payment-means';
+import { TAX_CATEGORY_CODES } from '@einvoice-ts/core/codelists/tax-category';
+import { isUnitCode } from '@einvoice-ts/core/codelists/unit';
 import { z } from 'zod';
 
 // The form only checks what a user can fix field by field: required values, lexical formats and

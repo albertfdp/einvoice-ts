@@ -14,7 +14,7 @@ body:
     id: version
     attributes:
       label: Package and version
-      placeholder: '@albertfdp/einvoice 0.4.0'
+      placeholder: 'einvoice-ts 0.4.0'
     validations:
       required: true
   - type: textarea

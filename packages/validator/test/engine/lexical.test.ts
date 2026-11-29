@@ -1,6 +1,6 @@
-import type { UncheckedInvoice } from '@albertfdp/core';
+import type { UncheckedInvoice } from '@einvoice-ts/core';
 
-import { invoiceSchema } from '@albertfdp/core/schema';
+import { invoiceSchema } from '@einvoice-ts/core/schema';
 import { describe, expect, it } from 'vitest';
 
 import { LexicalError, lexicalIssue, XSD_LEXICAL_ID } from '../../src/engine/issue.ts';

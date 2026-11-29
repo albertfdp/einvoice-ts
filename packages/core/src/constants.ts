@@ -39,7 +39,7 @@ const TC434_RULE_PREFIXES = ['BR-', 'UBL-'];
  *
  * @example
  * ```ts
- * import { PEPPOL_BIS_BILLING_3_CUSTOMIZATION_ID } from '@albertfdp/core';
+ * import { PEPPOL_BIS_BILLING_3_CUSTOMIZATION_ID } from '@einvoice-ts/core';
  *
  * invoice.customizationId = PEPPOL_BIS_BILLING_3_CUSTOMIZATION_ID;
  * ```
@@ -56,7 +56,7 @@ export const PEPPOL_BIS_BILLING_3_CUSTOMIZATION_ID =
  *
  * @example
  * ```ts
- * import { CIUS_ES_FACE_CUSTOMIZATION_ID } from '@albertfdp/core';
+ * import { CIUS_ES_FACE_CUSTOMIZATION_ID } from '@einvoice-ts/core';
  *
  * invoice.customizationId = CIUS_ES_FACE_CUSTOMIZATION_ID;
  * ```
@@ -71,7 +71,7 @@ export const CIUS_ES_FACE_CUSTOMIZATION_ID =
  *
  * @example
  * ```ts
- * import { PEPPOL_BIS_BILLING_3_PROFILE_ID } from '@albertfdp/core';
+ * import { PEPPOL_BIS_BILLING_3_PROFILE_ID } from '@einvoice-ts/core';
  *
  * invoice.profileId = PEPPOL_BIS_BILLING_3_PROFILE_ID;
  * ```
@@ -89,7 +89,7 @@ export const PEPPOL_BIS_BILLING_3_PROFILE_ID = 'urn:fdc:peppol.eu:2017:poacc:bil
  *
  * @example
  * ```ts
- * import { PROFILE_IDS } from '@albertfdp/core';
+ * import { PROFILE_IDS } from '@einvoice-ts/core';
  *
  * const profile = PROFILE_IDS['urn:peppol:bis:billing_with_response'] ?? 'Unknown'; // '02'
  * ```
@@ -106,7 +106,7 @@ export const PROFILE_IDS = {
  *
  * @example
  * ```ts
- * import { NS } from '@albertfdp/core';
+ * import { NS } from '@einvoice-ts/core';
  *
  * const isInvoice = root.namespace === NS.invoice;
  * ```
@@ -127,7 +127,7 @@ export const NS = {
  *
  * @example
  * ```ts
- * import { SPEC_VERSIONS } from '@albertfdp/core';
+ * import { SPEC_VERSIONS } from '@einvoice-ts/core';
  *
  * console.log(SPEC_VERSIONS.peppol); // '3.0.21'
  * ```
@@ -146,7 +146,7 @@ export const SPEC_VERSIONS = { cen: '1.3.15', peppol: '3.0.21' } as const;
  * @returns The documentation URL, or `undefined` when the id is not documented upstream.
  * @example
  * ```ts
- * import { ruleDocsUrl } from '@albertfdp/core';
+ * import { ruleDocsUrl } from '@einvoice-ts/core';
  *
  * ruleDocsUrl('BR-01'); // 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-tc434/BR-01/'
  * ruleDocsUrl('ACME-R-001'); // undefined
@@ -173,7 +173,7 @@ export function ruleDocsUrl(id: string): string | undefined {
  * @returns The documentation URL, with a trailing slash.
  * @example
  * ```ts
- * import { elementDocsUrl } from '@albertfdp/core';
+ * import { elementDocsUrl } from '@einvoice-ts/core';
  *
  * elementDocsUrl(['cac:LegalMonetaryTotal', 'cbc:PayableAmount']);
  * // 'https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cac-LegalMonetaryTotal/cbc-PayableAmount/'
@@ -197,7 +197,7 @@ export function elementDocsUrl(
  * @returns The documentation URL, with a trailing slash.
  * @example
  * ```ts
- * import { codelistDocsUrl } from '@albertfdp/core';
+ * import { codelistDocsUrl } from '@einvoice-ts/core';
  *
  * codelistDocsUrl('ISO4217'); // 'https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO4217/'
  * ```

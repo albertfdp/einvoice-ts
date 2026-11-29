@@ -4,7 +4,7 @@
  * Most tests read `(not(contains(normalize-space(x), ' ')) and contains(' A B C ',
  * concat(' ', normalize-space(x), ' ')))`. The lists in `SPEC_CODE_LISTS` are those literals
  * split on their single spaces, so that test is exactly membership of `normalize-space(x)` in
- * the Set. The lists are the Schematron's own, which differ from `@albertfdp/core/codelists`
+ * the Set. The lists are the Schematron's own, which differ from `@einvoice-ts/core/codelists`
  * and from the Peppol lists (BR-CL-01 has 52 invoice type codes, BR-CL-25 101 EAS codes).
  *
  * A context is the element the Schematron names; where the test is about an attribute
@@ -15,7 +15,7 @@ import type {
   ModelPath,
   UncheckedAllowanceChargeTaxCategory,
   UncheckedTaxSubtotalTaxCategory,
-} from '@albertfdp/core';
+} from '@einvoice-ts/core';
 
 import type { RuleContext } from '../../engine/context';
 import type { Hit, Rule, Verdict } from '../../engine/rule';

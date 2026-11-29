@@ -7,12 +7,12 @@
 `UNCL4461`, version D.16B, published by UN/CEFACT: 84 codes. [Specification page](https://docs.peppol.eu/poacc/billing/3.0/codelist/UNCL4461/).
 
 ```ts
-import { isPaymentMeansCode, PAYMENT_MEANS_CODES, paymentMeansCodeList } from '@albertfdp/core/codelists/payment-means';
+import { isPaymentMeansCode, PAYMENT_MEANS_CODES, paymentMeansCodeList } from '@einvoice-ts/core/codelists/payment-means';
 ```
 
 `PAYMENT_MEANS_CODES` holds the codes, `PaymentMeansCode` is their union type, `isPaymentMeansCode()`
-narrows a string to it and `paymentMeansCodeList` is the list as data. `@albertfdp/core/codelists` and
-`@albertfdp/einvoice/codelists` re-export them together with every other list.
+narrows a string to it and `paymentMeansCodeList` is the list as data. `@einvoice-ts/core/codelists` and
+`einvoice-ts/codelists` re-export them together with every other list.
 
 ::: v-pre
 

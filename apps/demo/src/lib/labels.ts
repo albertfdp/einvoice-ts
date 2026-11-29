@@ -1,6 +1,6 @@
-import type { CreditNoteTypeCode } from '@albertfdp/core/codelists/credit-note-type';
-import type { InvoiceTypeCode } from '@albertfdp/core/codelists/invoice-type';
-import type { TaxCategoryCode } from '@albertfdp/core/codelists/tax-category';
+import type { CreditNoteTypeCode } from '@einvoice-ts/core/codelists/credit-note-type';
+import type { InvoiceTypeCode } from '@einvoice-ts/core/codelists/invoice-type';
+import type { TaxCategoryCode } from '@einvoice-ts/core/codelists/tax-category';
 
 // The generated code lists carry codes only. These are the human names the demo shows for the
 // codes it offers in its selects; anything else is shown as the bare code.

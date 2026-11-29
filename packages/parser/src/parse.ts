@@ -14,7 +14,7 @@ import type {
   UncheckedCreditNote,
   UncheckedDocument,
   UncheckedInvoice,
-} from '@albertfdp/core';
+} from '@einvoice-ts/core';
 
 import {
   DocumentKindError,
@@ -22,7 +22,7 @@ import {
   NS,
   UnsupportedDocumentError,
   XmlSyntaxError,
-} from '@albertfdp/core';
+} from '@einvoice-ts/core';
 import { parseXml, XmlError } from '@rgrove/parse-xml';
 
 import { checkDepth } from './depth';
@@ -40,7 +40,7 @@ import { childScope, resolveElement, ROOT_SCOPE } from './namespaces';
  *
  * @example
  * ```ts
- * import { parseInvoice } from '@albertfdp/parser';
+ * import { parseInvoice } from '@einvoice-ts/parser';
  *
  * const result: ParseResult<UncheckedInvoice> = parseInvoice(xml);
  * if (!result.ok) console.error(result.diagnostics.map((issue) => issue.id));
@@ -72,7 +72,7 @@ export interface ParseResult<T> {
    * @returns The position, or `undefined` when no element of the document has that XPath.
    * @example
    * ```ts
-   * import { parse, validate } from '@albertfdp/einvoice';
+   * import { parse, validate } from 'einvoice-ts';
    *
    * const { document, locate } = parse(xml);
    * for (const issue of validate(document).fatal) {
@@ -177,7 +177,7 @@ function parseUnchecked(xml: string, expected?: DocumentKind): ParseResult<Unche
  *   CreditNote.
  * @example
  * ```ts
- * import { parse } from '@albertfdp/parser';
+ * import { parse } from '@einvoice-ts/parser';
  *
  * const { document, ok } = parse(xml);
  * if (document.kind === 'Invoice') console.log(document.invoiceLine?.length);
@@ -199,7 +199,7 @@ export function parse(xml: string): ParseResult<UncheckedDocument> {
  * @throws {DocumentKindError} When the document is a credit note.
  * @example
  * ```ts
- * import { parseInvoice } from '@albertfdp/parser';
+ * import { parseInvoice } from '@einvoice-ts/parser';
  *
  * const { diagnostics, document } = parseInvoice(xml);
  * document.id; // string | undefined
@@ -221,7 +221,7 @@ export function parseInvoice(xml: string): ParseResult<UncheckedInvoice> {
  * @throws {DocumentKindError} When the document is an invoice.
  * @example
  * ```ts
- * import { parseCreditNote } from '@albertfdp/parser';
+ * import { parseCreditNote } from '@einvoice-ts/parser';
  *
  * const { diagnostics, document } = parseCreditNote(xml);
  * document.creditNoteLine?.length; // number | undefined

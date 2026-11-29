@@ -1,4 +1,4 @@
-import { CIUS_ES_FACE_CUSTOMIZATION_ID } from '@albertfdp/einvoice';
+import { CIUS_ES_FACE_CUSTOMIZATION_ID } from 'einvoice-ts';
 
 import { sampleValues } from '@/create/form-schema';
 import { runPipeline } from '@/create/pipeline';

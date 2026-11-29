@@ -1,4 +1,4 @@
-import type { UncheckedInvoice } from '@albertfdp/core';
+import type { UncheckedInvoice } from '@einvoice-ts/core';
 
 import { describe, expect, it } from 'vitest';
 

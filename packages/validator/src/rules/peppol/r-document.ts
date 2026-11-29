@@ -11,7 +11,7 @@
  * `exists`-style tests (`cbc:ProfileID`, `cbc:BuyerReference`) are presence in the model: an
  * empty element exists.
  */
-import type { ModelPath } from '@albertfdp/core';
+import type { ModelPath } from '@einvoice-ts/core';
 
 import type { RuleContext } from '../../engine/context';
 import type { Rule } from '../../engine/rule';

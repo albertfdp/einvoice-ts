@@ -424,19 +424,16 @@ importers:
 
   apps/demo:
     dependencies:
-      '@albertfdp/core':
+      '@einvoice-ts/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@albertfdp/einvoice':
-        specifier: workspace:*
-        version: link:../../packages/einvoice
-      '@albertfdp/parser':
+      '@einvoice-ts/parser':
         specifier: workspace:*
         version: link:../../packages/parser
-      '@albertfdp/serializer':
+      '@einvoice-ts/serializer':
         specifier: workspace:*
         version: link:../../packages/serializer
-      '@albertfdp/validator':
+      '@einvoice-ts/validator':
         specifier: workspace:*
         version: link:../../packages/validator
       '@fontsource-variable/geist':
@@ -457,6 +454,9 @@ importers:
       cn:
         specifier: 'catalog:'
         version: 0.2.6
+      einvoice-ts:
+        specifier: workspace:*
+        version: link:../../packages/einvoice
       lucide-react:
         specifier: 'catalog:'
         version: 1.44.0(react@19.3.0)
@@ -512,42 +512,42 @@ importers:
 
   docs:
     dependencies:
-      '@albertfdp/core':
+      '@einvoice-ts/core':
         specifier: workspace:*
         version: link:../packages/core
-      '@albertfdp/einvoice':
-        specifier: workspace:*
-        version: link:../packages/einvoice
-      '@albertfdp/parser':
+      '@einvoice-ts/parser':
         specifier: workspace:*
         version: link:../packages/parser
-      '@albertfdp/serializer':
+      '@einvoice-ts/serializer':
         specifier: workspace:*
         version: link:../packages/serializer
-      '@albertfdp/validator':
+      '@einvoice-ts/validator':
         specifier: workspace:*
         version: link:../packages/validator
+      einvoice-ts:
+        specifier: workspace:*
+        version: link:../packages/einvoice
 
   packages/core: {}
 
   packages/einvoice:
     dependencies:
-      '@albertfdp/core':
+      '@einvoice-ts/core':
         specifier: workspace:*
         version: link:../core
-      '@albertfdp/parser':
+      '@einvoice-ts/parser':
         specifier: workspace:*
         version: link:../parser
-      '@albertfdp/serializer':
+      '@einvoice-ts/serializer':
         specifier: workspace:*
         version: link:../serializer
-      '@albertfdp/validator':
+      '@einvoice-ts/validator':
         specifier: workspace:*
         version: link:../validator
 
   packages/parser:
     dependencies:
-      '@albertfdp/core':
+      '@einvoice-ts/core':
         specifier: workspace:*
         version: link:../core
       '@rgrove/parse-xml':
@@ -556,40 +556,40 @@ importers:
 
   packages/serializer:
     dependencies:
-      '@albertfdp/core':
+      '@einvoice-ts/core':
         specifier: workspace:*
         version: link:../core
 
   packages/validator:
     dependencies:
-      '@albertfdp/core':
+      '@einvoice-ts/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
-      '@albertfdp/parser':
+      '@einvoice-ts/parser':
         specifier: workspace:*
         version: link:../parser
 
   tools/oracle:
     dependencies:
-      '@albertfdp/core':
+      '@einvoice-ts/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@albertfdp/einvoice':
-        specifier: workspace:*
-        version: link:../../packages/einvoice
-      '@albertfdp/parser':
+      '@einvoice-ts/parser':
         specifier: workspace:*
         version: link:../../packages/parser
-      '@albertfdp/serializer':
+      '@einvoice-ts/serializer':
         specifier: workspace:*
         version: link:../../packages/serializer
-      '@albertfdp/validator':
+      '@einvoice-ts/validator':
         specifier: workspace:*
         version: link:../../packages/validator
       '@rgrove/parse-xml':
         specifier: 'catalog:'
         version: 5.0.0
+      einvoice-ts:
+        specifier: workspace:*
+        version: link:../../packages/einvoice
       xmllint-wasm:
         specifier: 'catalog:'
         version: 5.3.0(@types/node@22.20.2)

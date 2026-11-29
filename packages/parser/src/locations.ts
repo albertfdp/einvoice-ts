@@ -7,14 +7,14 @@
  * the walk only records each element's parent, step and start, and the index is built on the
  * first lookup.
  */
-import type { IssueLocation } from '@albertfdp/core';
+import type { IssueLocation } from '@einvoice-ts/core';
 
 /**
  * Resolves a character offset in the source XML into a position.
  *
  * @example
  * ```ts
- * import { createLocator } from '@albertfdp/parser';
+ * import { createLocator } from '@einvoice-ts/parser';
  *
  * const locate: Locator = createLocator('<a>\n  <b/>\n</a>');
  * locate(6); // { column: 3, line: 2, offset: 6 }
@@ -91,7 +91,7 @@ function lineOf(starts: readonly number[], offset: number): { line: number; star
  * @returns A locator for that text.
  * @example
  * ```ts
- * import { createLocator } from '@albertfdp/parser';
+ * import { createLocator } from '@einvoice-ts/parser';
  *
  * const locate = createLocator('<Invoice>\n  <cbc:ID>1</cbc:ID>\n</Invoice>');
  * locate(12); // { column: 3, line: 2, offset: 12 }

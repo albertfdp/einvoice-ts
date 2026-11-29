@@ -1,6 +1,6 @@
-import { createInvoice, type Invoice } from '@albertfdp/core';
-import { serialize } from '@albertfdp/serializer';
-import { type RulesetComposition, validate, type ValidationResult } from '@albertfdp/validator';
+import { createInvoice, type Invoice } from '@einvoice-ts/core';
+import { serialize } from '@einvoice-ts/serializer';
+import { type RulesetComposition, validate, type ValidationResult } from '@einvoice-ts/validator';
 
 import type { InvoiceFormValues } from './form-schema';
 

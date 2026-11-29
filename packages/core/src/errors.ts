@@ -26,7 +26,7 @@ import type { Issue, RulesetInfo } from './issue';
  *
  * @example
  * ```ts
- * import { EInvoiceError } from '@albertfdp/core';
+ * import { EInvoiceError } from '@einvoice-ts/core';
  *
  * try {
  *   parseInvoice(xml);
@@ -64,7 +64,7 @@ export class EInvoiceError extends Error {
  *
  * @example
  * ```ts
- * import { XmlSyntaxError } from '@albertfdp/core';
+ * import { XmlSyntaxError } from '@einvoice-ts/core';
  *
  * throw new XmlSyntaxError('Missing end tag.', { column: 12, excerpt: '<cbc:ID>INV-1', line: 3 });
  * ```
@@ -109,7 +109,7 @@ export class XmlSyntaxError extends EInvoiceError {
  *
  * @example
  * ```ts
- * import { NS, UnsupportedDocumentError } from '@albertfdp/core';
+ * import { NS, UnsupportedDocumentError } from '@einvoice-ts/core';
  *
  * throw new UnsupportedDocumentError({ namespace: NS.cac, rootName: 'Order' });
  * ```
@@ -152,7 +152,7 @@ export class UnsupportedDocumentError extends EInvoiceError {
  *
  * @example
  * ```ts
- * import { DocumentKindError } from '@albertfdp/core';
+ * import { DocumentKindError } from '@einvoice-ts/core';
  *
  * throw new DocumentKindError({ actual: 'CreditNote', expected: 'Invoice' });
  * ```
@@ -197,7 +197,7 @@ export class DocumentKindError extends EInvoiceError {
  *
  * @example
  * ```ts
- * import { Decimal, InvalidDecimalError } from '@albertfdp/core';
+ * import { Decimal, InvalidDecimalError } from '@einvoice-ts/core';
  *
  * try {
  *   Decimal.from('1e3');
@@ -237,7 +237,7 @@ export class InvalidDecimalError extends EInvoiceError {
  *
  * @example
  * ```ts
- * import { RulesetError } from '@albertfdp/core';
+ * import { RulesetError } from '@einvoice-ts/core';
  *
  * throw new RulesetError('Unknown rule id BR-99 in disable.', 'acme-cius');
  * ```
@@ -269,7 +269,7 @@ export class RulesetError extends EInvoiceError {
  *
  * @example
  * ```ts
- * import { ValidationError } from '@albertfdp/core';
+ * import { ValidationError } from '@einvoice-ts/core';
  *
  * try {
  *   assertValid(invoice);

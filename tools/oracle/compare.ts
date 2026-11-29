@@ -23,7 +23,7 @@
  * returns, so ids both packages report (`UBL-SR-12`, `13`, `19`, `20`, `21`, `UBL-DT-01`) are
  * compared as that union.
  */
-import type { Issue } from '@albertfdp/core';
+import type { Issue } from '@einvoice-ts/core';
 
 import type { FailedAssert } from './svrl.ts';
 

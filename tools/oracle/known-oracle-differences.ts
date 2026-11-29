@@ -13,11 +13,11 @@
  * What is compared, and the policies under which some reports count as equal rather than
  * different, is described in `compare.ts` and in {@link COMPARISON_POLICIES}.
  */
-import type { Issue } from '@albertfdp/core';
-import type { UblCrRule } from '@albertfdp/parser';
+import type { Issue } from '@einvoice-ts/core';
+import type { UblCrRule } from '@einvoice-ts/parser';
 
-import { Decimal } from '@albertfdp/core';
-import { UBL_CR_TABLE } from '@albertfdp/parser';
+import { Decimal } from '@einvoice-ts/core';
+import { UBL_CR_TABLE } from '@einvoice-ts/parser';
 
 import type { Difference } from './compare.ts';
 

@@ -1,4 +1,4 @@
-import type { Issue } from '@albertfdp/core';
+import type { Issue } from '@einvoice-ts/core';
 
 import { definesRules, rulesetLabel } from '@/lib/rules-choice';
 

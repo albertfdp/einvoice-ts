@@ -1,4 +1,4 @@
-import type { CodeList } from '@albertfdp/core/codelists';
+import type { CodeList } from '@einvoice-ts/core/codelists';
 
 import {
   ALLOWANCE_REASON_CODES,
@@ -52,11 +52,11 @@ import {
   VAT_EXEMPTION_REASON_CODES,
   vatDateCodeList,
   vatExemptionReasonCodeList,
-} from '@albertfdp/core/codelists';
+} from '@einvoice-ts/core/codelists';
 import {
   isTaxCategoryCode as isTaxCategoryCodeFromSubpath,
   taxCategoryCodeList as taxCategoryFromSubpath,
-} from '@albertfdp/core/codelists/tax-category';
+} from '@einvoice-ts/core/codelists/tax-category';
 import { describe, expect, it } from 'vitest';
 
 /** One row per generated code-list module: what it exports and what the pinned spec contains. */
@@ -206,7 +206,7 @@ const lists: {
   },
 ];
 
-describe('@albertfdp/core/codelists', () => {
+describe('@einvoice-ts/core/codelists', () => {
   it('exports the 17 code lists of Peppol BIS Billing 3.0', () => {
     expect(lists).toHaveLength(17);
     expect(new Set(lists.map((entry) => entry.id)).size).toBe(17);
@@ -243,7 +243,7 @@ describe('@albertfdp/core/codelists', () => {
   });
 });
 
-describe('@albertfdp/core/codelists/<list>', () => {
+describe('@einvoice-ts/core/codelists/<list>', () => {
   it('exports each list on its own subpath, tree-shakably', () => {
     expect(taxCategoryFromSubpath).toBe(taxCategoryCodeList);
     expect(isTaxCategoryCodeFromSubpath('S')).toBe(true);

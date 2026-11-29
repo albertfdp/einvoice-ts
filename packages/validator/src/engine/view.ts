@@ -25,10 +25,10 @@ import type {
   UncheckedTaxRepresentativeParty,
   UncheckedTaxSubtotal,
   UncheckedTaxTotal,
-} from '@albertfdp/core';
-import type { SchemaNode } from '@albertfdp/core/schema';
+} from '@einvoice-ts/core';
+import type { SchemaNode } from '@einvoice-ts/core/schema';
 
-import { walk } from '@albertfdp/core/schema';
+import { walk } from '@einvoice-ts/core/schema';
 
 import type { Hit } from './rule';
 import type { AllowanceOrCharge, ChargeIndicatorSemantics } from './selectors';
@@ -48,7 +48,7 @@ import {
  *
  * @example
  * ```ts
- * import type { UncheckedLine } from '@albertfdp/validator';
+ * import type { UncheckedLine } from '@einvoice-ts/validator';
  *
  * const ids = (lines: readonly UncheckedLine[]) => lines.map((line) => line.id);
  * ```
@@ -61,7 +61,7 @@ export type UncheckedLine = UncheckedCreditNoteLine | UncheckedInvoiceLine;
  *
  * @example
  * ```ts
- * import type { VatSchemeMatch } from '@albertfdp/validator';
+ * import type { VatSchemeMatch } from '@einvoice-ts/validator';
  *
  * const match: VatSchemeMatch = 'vatNorm';
  * ```
@@ -83,7 +83,7 @@ export type VatSchemeMatch = 'any' | 'vatExact' | 'vatNorm';
  *
  * @example
  * ```ts
- * import type { AllowanceChargeSelection } from '@albertfdp/validator';
+ * import type { AllowanceChargeSelection } from '@einvoice-ts/validator';
  *
  * const forSums: AllowanceChargeSelection = { unreadable: 'throw' };
  * ```
@@ -100,7 +100,7 @@ export interface AllowanceChargeSelection {
  *
  * @example
  * ```ts
- * import type { VatCategoryIndex } from '@albertfdp/validator';
+ * import type { VatCategoryIndex } from '@einvoice-ts/validator';
  *
  * const standardRated = (index: VatCategoryIndex) => index.subtotals.length > 0;
  * ```
@@ -130,7 +130,7 @@ export interface VatCategoryIndex {
  *
  * @example
  * ```ts
- * import type { AmountLeaf } from '@albertfdp/validator';
+ * import type { AmountLeaf } from '@einvoice-ts/validator';
  *
  * const currencies = (amounts: readonly AmountLeaf[]) => amounts.map((a) => a.value.currencyId);
  * ```
@@ -151,7 +151,7 @@ export interface AmountLeaf {
  *
  * @example
  * ```ts
- * import type { AttributeLeaf } from '@albertfdp/validator';
+ * import type { AttributeLeaf } from '@einvoice-ts/validator';
  *
  * const schemeIds = (attributes: readonly AttributeLeaf[]) =>
  *   attributes.filter((attribute) => attribute.name === 'schemeID');
@@ -174,7 +174,7 @@ export interface AttributeLeaf {
  *
  * @example
  * ```ts
- * import type { EmptyElement } from '@albertfdp/validator';
+ * import type { EmptyElement } from '@einvoice-ts/validator';
  *
  * const names = (empty: readonly EmptyElement[]) => empty.map((element) => element.name);
  * ```
@@ -191,7 +191,7 @@ export interface EmptyElement {
  *
  * @example
  * ```ts
- * import type { Parties } from '@albertfdp/validator';
+ * import type { Parties } from '@einvoice-ts/validator';
  *
  * const sellerName = (parties: Parties) =>
  *   parties.supplier?.node.partyLegalEntity?.registrationName;
@@ -216,7 +216,7 @@ export interface Parties {
  *
  * @example
  * ```ts
- * import type { DocumentView } from '@albertfdp/validator';
+ * import type { DocumentView } from '@einvoice-ts/validator';
  *
  * const lineCount = (view: DocumentView) => view.lines().length;
  * ```
@@ -844,7 +844,7 @@ class View implements DocumentView {
  * @returns The view.
  * @example
  * ```ts
- * import { createDocumentView } from '@albertfdp/validator';
+ * import { createDocumentView } from '@einvoice-ts/validator';
  *
  * const view = createDocumentView(invoice);
  * view.lines().length; // 2

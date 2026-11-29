@@ -7,7 +7,7 @@
  * `xs:date` cast (`engine/dates.ts`) with the length check: the cast alone accepts timezones,
  * longer years and surrounding whitespace, which the ten characters rule out.
  */
-import { walk } from '@albertfdp/core/schema';
+import { walk } from '@einvoice-ts/core/schema';
 
 import type { Hit, Rule } from '../../engine/rule';
 import type { DocumentView } from '../../engine/view';

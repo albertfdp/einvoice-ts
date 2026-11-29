@@ -1,12 +1,12 @@
 # Your first invoice
 
 This page builds a complete Peppol invoice with
-[`createInvoice()`](/api/@albertfdp/einvoice/functions/createInvoice) and writes it as UBL XML. Every
+[`createInvoice()`](/api/einvoice-ts/functions/createInvoice) and writes it as UBL XML. Every
 recipe extends the same input.
 
 ## Describe the invoice
 
-An [`InvoiceInput`](/api/@albertfdp/einvoice/interfaces/InvoiceInput) holds the facts of the business case: the invoice number (`BT-1`), issue date
+An [`InvoiceInput`](/api/einvoice-ts/interfaces/InvoiceInput) holds the facts of the business case: the invoice number (`BT-1`), issue date
 (`BT-2`), type code (`BT-3`), currency (`BT-5`), a buyer reference (`BT-10`, or an order reference,
 `BT-13`, which Peppol accepts instead), the seller (`BG-4`) and the buyer (`BG-7`) with their
 electronic addresses, and at least one line (`BG-25`):

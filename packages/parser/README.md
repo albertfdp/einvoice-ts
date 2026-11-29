@@ -1,23 +1,23 @@
-# @albertfdp/parser
+# @einvoice-ts/parser
 
 Namespace-aware, schema-driven UBL XML parser for Peppol BIS Billing 3.0 documents: XML in,
-`Unchecked*` model plus structural diagnostics out. Depends on `@albertfdp/core` and
+`Unchecked*` model plus structural diagnostics out. Depends on `@einvoice-ts/core` and
 `@rgrove/parse-xml` (the only third-party runtime dependency in the monorepo).
 
 Part of [einvoice-ts](../../README.md). To parse and validate in one call, use `validateXml()` from
-[`@albertfdp/einvoice`](../einvoice). Guide: [parsing, validating and
+[`einvoice-ts`](../einvoice). Guide: [parsing, validating and
 serializing](../../docs/guide/read-validate-write.md).
 
 ## Install
 
 ```sh
-pnpm add @albertfdp/parser
+pnpm add @einvoice-ts/parser
 ```
 
 ## Parsing
 
 ```ts
-import { parse, parseCreditNote, parseInvoice } from '@albertfdp/parser';
+import { parse, parseCreditNote, parseInvoice } from '@einvoice-ts/parser';
 
 const { diagnostics, document, ok } = parse(xml);
 
@@ -53,7 +53,7 @@ call stack on it. Hostile input therefore never escapes `parse()` as a `RangeErr
 
 ## Structural diagnostics
 
-Every diagnostic is an `Issue` of `@albertfdp/core` with `source: 'structure'` and carries the
+Every diagnostic is an `Issue` of `@einvoice-ts/core` with `source: 'structure'` and carries the
 model `path`, the `pathString`, the `xpath` and the `location` (`offset`, 1-based `line` and
 `column`) of what it is about.
 
@@ -78,7 +78,7 @@ What no rule covers is reported under this library's own codes:
 | `EINV-XML-EMPTY`             | warning  | an element with no children and no text (`R008`)      |
 
 ```ts
-import { parseInvoice } from '@albertfdp/parser';
+import { parseInvoice } from '@einvoice-ts/parser';
 
 const { diagnostics } = parseInvoice(xml);
 

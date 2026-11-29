@@ -14,7 +14,7 @@ import { ruleDocsUrl } from './constants';
  *
  * @example
  * ```ts
- * import type { Severity } from '@albertfdp/core';
+ * import type { Severity } from '@einvoice-ts/core';
  *
  * const severity: Severity = 'fatal';
  * ```
@@ -26,7 +26,7 @@ export type Severity = 'fatal' | 'warning';
  *
  * @example
  * ```ts
- * import type { ModelPath } from '@albertfdp/core';
+ * import type { ModelPath } from '@einvoice-ts/core';
  *
  * const path: ModelPath = ['invoiceLine', 2, 'price', 'priceAmount'];
  * ```
@@ -43,7 +43,7 @@ export type ModelPath = readonly (number | string)[];
  *
  * @example
  * ```ts
- * import type { IssueSource } from '@albertfdp/core';
+ * import type { IssueSource } from '@einvoice-ts/core';
  *
  * const source: IssueSource = 'structure';
  * ```
@@ -58,7 +58,7 @@ export type IssueSource = 'rule' | 'structure';
  *
  * @example
  * ```ts
- * import type { IssueLocation } from '@albertfdp/core';
+ * import type { IssueLocation } from '@einvoice-ts/core';
  *
  * const location: IssueLocation = { column: 5, line: 42, offset: 1234 };
  * ```
@@ -84,7 +84,7 @@ export interface IssueLocation {
  *
  * @example
  * ```ts
- * import type { RulesetInfo } from '@albertfdp/core';
+ * import type { RulesetInfo } from '@einvoice-ts/core';
  *
  * const ruleset: RulesetInfo = {
  *   id: 'en16931+peppol',
@@ -110,7 +110,7 @@ export interface RulesetInfo {
  *
  * @example
  * ```ts
- * import type { Issue } from '@albertfdp/core';
+ * import type { Issue } from '@einvoice-ts/core';
  *
  * const report = (issue: Issue) => `${issue.severity}: [${issue.id}] ${issue.pathString}`;
  * ```
@@ -155,7 +155,7 @@ export interface Issue {
  *
  * @example
  * ```ts
- * import type { IssueInput } from '@albertfdp/core';
+ * import type { IssueInput } from '@einvoice-ts/core';
  *
  * const input: IssueInput = {
  *   id: 'BR-01',
@@ -176,7 +176,7 @@ export type IssueInput = Omit<Issue, 'pathString'> & { readonly pathString?: str
  * @returns The rendered path; the empty string for the document root.
  * @example
  * ```ts
- * import { pathToString } from '@albertfdp/core';
+ * import { pathToString } from '@einvoice-ts/core';
  *
  * pathToString(['invoiceLine', 2, 'price', 'priceAmount']); // 'invoiceLine[2].price.priceAmount'
  * ```
@@ -204,7 +204,7 @@ export function pathToString(path: ModelPath): string {
  * @returns The complete issue. The input is not mutated.
  * @example
  * ```ts
- * import { createIssue } from '@albertfdp/core';
+ * import { createIssue } from '@einvoice-ts/core';
  *
  * const issue = createIssue({
  *   id: 'BR-CO-10',
@@ -233,7 +233,7 @@ export function createIssue(input: IssueInput): Issue {
  * @returns `true` for fatal issues.
  * @example
  * ```ts
- * import { isFatal } from '@albertfdp/core';
+ * import { isFatal } from '@einvoice-ts/core';
  *
  * const blocking = issues.filter(isFatal);
  * ```
@@ -249,7 +249,7 @@ export function isFatal(issue: Issue): boolean {
  * @returns `true` for warnings.
  * @example
  * ```ts
- * import { isWarning } from '@albertfdp/core';
+ * import { isWarning } from '@einvoice-ts/core';
  *
  * const advisory = issues.filter(isWarning);
  * ```

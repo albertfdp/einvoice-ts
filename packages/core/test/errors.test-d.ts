@@ -6,7 +6,7 @@ import {
   UnsupportedDocumentError,
   ValidationError,
   XmlSyntaxError,
-} from '@albertfdp/core';
+} from '@einvoice-ts/core';
 import { describe, expectTypeOf, it } from 'vitest';
 
 describe('error codes', () => {

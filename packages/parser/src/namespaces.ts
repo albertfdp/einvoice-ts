@@ -6,7 +6,7 @@
  * parser resolves them itself. Everything downstream matches on URIs: a document that spells the
  * aggregate namespace `n1:` parses into the same model as one that makes it the default.
  */
-import { NS } from '@albertfdp/core';
+import { NS } from '@einvoice-ts/core';
 
 /**
  * The namespace declarations in force at one point of the document: prefix to URI, with the
@@ -14,7 +14,7 @@ import { NS } from '@albertfdp/core';
  *
  * @example
  * ```ts
- * import { childScope, ROOT_SCOPE } from '@albertfdp/parser';
+ * import { childScope, ROOT_SCOPE } from '@einvoice-ts/parser';
  *
  * const scope: NamespaceScope = childScope(ROOT_SCOPE, { 'xmlns:cbc': NS.cbc });
  * ```
@@ -45,7 +45,7 @@ export const XML_NAMESPACE = 'http://www.w3.org/XML/1998/namespace';
  *
  * @example
  * ```ts
- * import { resolveAttribute, ROOT_SCOPE } from '@albertfdp/parser';
+ * import { resolveAttribute, ROOT_SCOPE } from '@einvoice-ts/parser';
  *
  * resolveAttribute(ROOT_SCOPE, 'xml:lang').namespace; // 'http://www.w3.org/XML/1998/namespace'
  * ```
@@ -68,7 +68,7 @@ const CANONICAL_PREFIX: ReadonlyMap<string, string> = new Map([
  * @returns `true` for `xmlns` and `xmlns:*`.
  * @example
  * ```ts
- * import { isNamespaceDeclaration } from '@albertfdp/parser';
+ * import { isNamespaceDeclaration } from '@einvoice-ts/parser';
  *
  * isNamespaceDeclaration('xmlns:cbc'); // true
  * ```
@@ -84,7 +84,7 @@ export function isNamespaceDeclaration(name: string): boolean {
  * @returns Everything after the first colon, or the whole name when it has none.
  * @example
  * ```ts
- * import { localNameOf } from '@albertfdp/parser';
+ * import { localNameOf } from '@einvoice-ts/parser';
  *
  * localNameOf('cbc:ID'); // 'ID'
  * ```
@@ -105,8 +105,8 @@ export function localNameOf(name: string): string {
  * @returns The scope inside the element.
  * @example
  * ```ts
- * import { childScope, ROOT_SCOPE } from '@albertfdp/parser';
- * import { NS } from '@albertfdp/core';
+ * import { childScope, ROOT_SCOPE } from '@einvoice-ts/parser';
+ * import { NS } from '@einvoice-ts/core';
  *
  * const scope = childScope(ROOT_SCOPE, { 'xmlns:cbc': NS.cbc });
  * ```
@@ -137,8 +137,8 @@ export function childScope(
  * @returns Its namespace URI and local name.
  * @example
  * ```ts
- * import { childScope, resolveElement, ROOT_SCOPE } from '@albertfdp/parser';
- * import { NS } from '@albertfdp/core';
+ * import { childScope, resolveElement, ROOT_SCOPE } from '@einvoice-ts/parser';
+ * import { NS } from '@einvoice-ts/core';
  *
  * resolveElement(childScope(ROOT_SCOPE, { xmlns: NS.invoice }), 'Invoice').namespace;
  * // 'urn:oasis:names:specification:ubl:schema:xsd:Invoice-2'
@@ -160,7 +160,7 @@ export function resolveElement(scope: NamespaceScope, name: string): ResolvedNam
  * @returns Its namespace URI and local name.
  * @example
  * ```ts
- * import { resolveAttribute, ROOT_SCOPE } from '@albertfdp/parser';
+ * import { resolveAttribute, ROOT_SCOPE } from '@einvoice-ts/parser';
  *
  * resolveAttribute(ROOT_SCOPE, 'schemeID'); // { local: 'schemeID', namespace: '' }
  * ```
@@ -185,8 +185,8 @@ export function resolveAttribute(scope: NamespaceScope, name: string): ResolvedN
  * @returns The qualified name for an XPath.
  * @example
  * ```ts
- * import { qualify } from '@albertfdp/parser';
- * import { NS } from '@albertfdp/core';
+ * import { qualify } from '@einvoice-ts/parser';
+ * import { NS } from '@einvoice-ts/core';
  *
  * qualify(NS.cac, 'Party', 'n1:Party'); // 'cac:Party'
  * ```
@@ -217,7 +217,7 @@ export function qualify(namespace: string, local: string, written: string): stri
  * @returns The name to match the tables with.
  * @example
  * ```ts
- * import { NS } from '@albertfdp/core';
+ * import { NS } from '@einvoice-ts/core';
  * import { segmentOf } from './namespaces';
  *
  * segmentOf(NS.cbc, 'UUID', 'cbc:UUID'); // 'cbc:UUID'

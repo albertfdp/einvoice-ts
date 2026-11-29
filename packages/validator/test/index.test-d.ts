@@ -9,7 +9,7 @@ import type {
   UncheckedInvoice,
   UncheckedInvoiceLine,
   UncheckedLegalMonetaryTotal,
-} from '@albertfdp/core';
+} from '@einvoice-ts/core';
 import type {
   CompiledRuleset,
   Hit,
@@ -23,7 +23,7 @@ import type {
   ValidationResult,
   Verdict,
   WithTaxScheme,
-} from '@albertfdp/validator';
+} from '@einvoice-ts/validator';
 
 import {
   assertValid,
@@ -41,12 +41,12 @@ import {
   taxSchemeIsVatExact,
   taxSchemeIsVatNorm,
   validate,
-} from '@albertfdp/validator';
+} from '@einvoice-ts/validator';
 import { describe, expectTypeOf, it } from 'vitest';
 
-describe('@albertfdp/validator types', () => {
+describe('@einvoice-ts/validator types', () => {
   it('types PACKAGE_NAME as its string literal', () => {
-    expectTypeOf(PACKAGE_NAME).toEqualTypeOf<'@albertfdp/validator'>();
+    expectTypeOf(PACKAGE_NAME).toEqualTypeOf<'@einvoice-ts/validator'>();
   });
 
   it('narrows the validated document by document kind and on `ok`', () => {
@@ -93,7 +93,7 @@ describe('@albertfdp/validator types', () => {
     });
 
     expectTypeOf(custom).toEqualTypeOf<
-      Rule<import('@albertfdp/core').UncheckedCreditNoteLine | UncheckedInvoiceLine>
+      Rule<import('@einvoice-ts/core').UncheckedCreditNoteLine | UncheckedInvoiceLine>
     >();
     expectTypeOf<Hit<string>>().toExtend<{ readonly node: string }>();
   });

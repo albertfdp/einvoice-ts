@@ -44,7 +44,7 @@ import { computeTotals } from './totals';
  * ```
  *
  * The result is not validated: it is a document of the right shape, and
- * `@albertfdp/validator` is what says whether it is a legal one.
+ * `@einvoice-ts/validator` is what says whether it is a legal one.
  *
  * Input the builder cannot compute from is reported as a `TypeError` or `RangeError`, not as an
  * `EInvoiceError`: an `InvoiceInput` is code the caller wrote, so a gap in it is a mistake in the
@@ -61,7 +61,7 @@ import { computeTotals } from './totals';
  * currency, BT-110).
  * @example
  * ```ts
- * import { createInvoice } from '@albertfdp/core';
+ * import { createInvoice } from '@einvoice-ts/core';
  *
  * const invoice = createInvoice({
  *   id: 'INV-1',
@@ -110,7 +110,7 @@ export function createInvoice(input: InvoiceInput): Invoice {
  * currency, BT-110).
  * @example
  * ```ts
- * import { createCreditNote } from '@albertfdp/core';
+ * import { createCreditNote } from '@einvoice-ts/core';
  *
  * const creditNote = createCreditNote({
  *   id: 'CN-1',

@@ -41,7 +41,7 @@ function checkCF16(chars: readonly string[]): boolean {
  * @returns `true` when the value has one of the two shapes.
  * @example
  * ```ts
- * import { checkCF } from '@albertfdp/validator';
+ * import { checkCF } from '@einvoice-ts/validator';
  *
  * checkCF('RSSMRA85M01H501Z'); // true
  * checkCF('01234567890'); // true
@@ -88,7 +88,7 @@ function pivaRemainder(digits: string): number {
  * @returns `true` when the value is not Italian or is a valid partita IVA.
  * @example
  * ```ts
- * import { checkPIVAseIT } from '@albertfdp/validator';
+ * import { checkPIVAseIT } from '@einvoice-ts/validator';
  *
  * checkPIVAseIT('IT01234567897'); // true
  * checkPIVAseIT('IT01234567890'); // false
@@ -111,7 +111,7 @@ export function checkPIVAseIT(value: string): boolean {
  * @returns `true` when the value is six alphanumeric characters.
  * @example
  * ```ts
- * import { checkCodiceIPA } from '@albertfdp/validator';
+ * import { checkCodiceIPA } from '@einvoice-ts/validator';
  *
  * checkCodiceIPA('UFY8Y2'); // true
  * checkCodiceIPA('UF-8Y2'); // false

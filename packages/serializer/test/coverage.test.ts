@@ -1,7 +1,7 @@
-import type { Document, DocumentKind } from '@albertfdp/core';
-import type { SchemaNode } from '@albertfdp/core/schema';
+import type { Document, DocumentKind } from '@einvoice-ts/core';
+import type { SchemaNode } from '@einvoice-ts/core/schema';
 
-import { schemaFor, walk } from '@albertfdp/core/schema';
+import { schemaFor, walk } from '@einvoice-ts/core/schema';
 import { describe, expect, it } from 'vitest';
 
 import { serialize } from '../src/index.ts';

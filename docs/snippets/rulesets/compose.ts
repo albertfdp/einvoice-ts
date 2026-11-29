@@ -1,11 +1,5 @@
 // #region compose
-import {
-  createInvoice,
-  dkRuleset,
-  en16931Ruleset,
-  peppolRuleset,
-  validate,
-} from '@albertfdp/einvoice';
+import { createInvoice, dkRuleset, en16931Ruleset, peppolRuleset, validate } from 'einvoice-ts';
 
 import { baseInvoice } from '../base.ts';
 

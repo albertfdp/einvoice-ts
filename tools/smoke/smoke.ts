@@ -3,7 +3,7 @@
  *
  * Installs every `*.tgz` from the given directory into a fresh temporary npm project, imports
  * each package through its real `exports` map, exactly as a consumer would, then runs the
- * library's flows through `@albertfdp/einvoice`: create, serialize, parse and `validateXml`.
+ * library's flows through `einvoice-ts`: create, serialize, parse and `validateXml`.
  * Runs on plain Node (no dev dependencies): `node tools/smoke/smoke.ts <tarball-dir>`.
  *
  * The invoice is built in the script rather than read from `spec/vendor`: the CI `smoke` job has
@@ -15,11 +15,11 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 const PACKAGES = [
-  '@albertfdp/core',
-  '@albertfdp/parser',
-  '@albertfdp/serializer',
-  '@albertfdp/validator',
-  '@albertfdp/einvoice',
+  '@einvoice-ts/core',
+  '@einvoice-ts/parser',
+  '@einvoice-ts/serializer',
+  '@einvoice-ts/validator',
+  'einvoice-ts',
 ];
 
 /**
@@ -91,14 +91,14 @@ for (const name of PACKAGES) {
 runModule(
   project,
   'core-primitives.mjs',
-  `import { Decimal, PEPPOL_BIS_BILLING_3_PROFILE_ID, pathToString } from '@albertfdp/core';
+  `import { Decimal, PEPPOL_BIS_BILLING_3_PROFILE_ID, pathToString } from '@einvoice-ts/core';
 
 const rounded = Decimal.from('2.5').round().toString();
 if (rounded !== '3') throw new Error('Decimal.round() returned ' + rounded);
 const path = pathToString(['invoiceLine', 2, 'price', 'priceAmount']);
 if (path !== 'invoiceLine[2].price.priceAmount') throw new Error('pathToString returned ' + path);
 if (!PEPPOL_BIS_BILLING_3_PROFILE_ID.endsWith('billing:01:1.0')) throw new Error('profile id');
-console.log('ok @albertfdp/core runtime primitives');
+console.log('ok @einvoice-ts/core runtime primitives');
 `,
 );
 
@@ -106,9 +106,9 @@ console.log('ok @albertfdp/core runtime primitives');
 runModule(
   project,
   'einvoice-flows.mjs',
-  `import { createInvoice, parse, serialize, validateXml } from '@albertfdp/einvoice';
-import { isTaxCategoryCode } from '@albertfdp/einvoice/codelists';
-import { toXPath } from '@albertfdp/einvoice/schema';
+  `import { createInvoice, parse, serialize, validateXml } from 'einvoice-ts';
+import { isTaxCategoryCode } from 'einvoice-ts/codelists';
+import { toXPath } from 'einvoice-ts/schema';
 
 function check(condition, message) {
   if (!condition) throw new Error(message);
@@ -167,7 +167,7 @@ check(!mutated.ok && brCo16 !== undefined, 'validateXml missed BR-CO-16: ' + mut
 check(brCo16.xpath === toXPath(['legalMonetaryTotal', 'payableAmount'], 'Invoice'), 'BR-CO-16 at ' + brCo16.xpath);
 
 check(isTaxCategoryCode('S') && !isTaxCategoryCode('X'), 'isTaxCategoryCode from ./codelists');
-console.log('ok @albertfdp/einvoice create, serialize, parse and validateXml');
+console.log('ok einvoice-ts create, serialize, parse and validateXml');
 `,
 );
 

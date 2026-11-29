@@ -2,7 +2,7 @@
  * `dkRuleset`: the Danish national rules of Peppol BIS Billing 3.0 (`DK-R-*`), opt-in. Add it
  * to a composition to validate the way the official Peppol validator does for Danish suppliers.
  */
-import { SPEC_VERSIONS } from '@albertfdp/core';
+import { SPEC_VERSIONS } from '@einvoice-ts/core';
 
 import type { Ruleset } from './define';
 
@@ -20,7 +20,7 @@ import { peppolRuleset } from './peppol';
  *
  * @example
  * ```ts
- * import { dkRuleset, en16931Ruleset, peppolRuleset, validate } from '@albertfdp/validator';
+ * import { dkRuleset, en16931Ruleset, peppolRuleset, validate } from '@einvoice-ts/validator';
  *
  * validate(invoice, { ruleset: [en16931Ruleset, peppolRuleset, dkRuleset] });
  * ```

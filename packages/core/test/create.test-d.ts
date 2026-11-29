@@ -1,6 +1,6 @@
-import type { Amount, CreditNote, Invoice, Quantity } from '@albertfdp/core';
+import type { Amount, CreditNote, Invoice, Quantity } from '@einvoice-ts/core';
 
-import { createCreditNote, createInvoice } from '@albertfdp/core';
+import { createCreditNote, createInvoice } from '@einvoice-ts/core';
 import { describe, expectTypeOf, it } from 'vitest';
 
 import { creditNoteInput, invoiceInput } from './fixtures';

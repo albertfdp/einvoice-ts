@@ -6,13 +6,13 @@
  * Every part of the extension API appears once: `requires`, a `rule.custom` rule, a `disable`, a
  * severity `override`, a `normalize` default and `registerRuleset`.
  */
-import type { UncheckedInvoice } from '@albertfdp/core';
+import type { UncheckedInvoice } from '@einvoice-ts/core';
 
 import {
   PEPPOL_BIS_BILLING_3_CUSTOMIZATION_ID,
   PEPPOL_BIS_BILLING_3_PROFILE_ID,
   RulesetError,
-} from '@albertfdp/core';
+} from '@einvoice-ts/core';
 import { describe, expect, it } from 'vitest';
 
 import {

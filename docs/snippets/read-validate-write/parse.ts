@@ -1,5 +1,5 @@
 // #region parse
-import { parse } from '@albertfdp/einvoice';
+import { parse } from 'einvoice-ts';
 
 import { xml } from '../first-invoice/create.ts';
 

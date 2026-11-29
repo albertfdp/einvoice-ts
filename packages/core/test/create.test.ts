@@ -4,9 +4,9 @@ import type {
   InvoiceInput,
   InvoiceLineInput,
   LineAllowanceChargeInput,
-} from '@albertfdp/core';
+} from '@einvoice-ts/core';
 
-import { createCreditNote, createInvoice, Decimal } from '@albertfdp/core';
+import { createCreditNote, createInvoice, Decimal } from '@einvoice-ts/core';
 import { describe, expect, it } from 'vitest';
 
 import { creditNoteInput, invoiceInput } from './fixtures';

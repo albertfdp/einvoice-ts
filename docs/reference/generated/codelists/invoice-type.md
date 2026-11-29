@@ -7,12 +7,12 @@
 `UNCL1001-inv`, version D.16B, published by UN/CEFACT: 27 codes. [Specification page](https://docs.peppol.eu/poacc/billing/3.0/codelist/UNCL1001-inv/).
 
 ```ts
-import { INVOICE_TYPE_CODES, invoiceTypeCodeList, isInvoiceTypeCode } from '@albertfdp/core/codelists/invoice-type';
+import { INVOICE_TYPE_CODES, invoiceTypeCodeList, isInvoiceTypeCode } from '@einvoice-ts/core/codelists/invoice-type';
 ```
 
 `INVOICE_TYPE_CODES` holds the codes, `InvoiceTypeCode` is their union type, `isInvoiceTypeCode()`
-narrows a string to it and `invoiceTypeCodeList` is the list as data. `@albertfdp/core/codelists` and
-`@albertfdp/einvoice/codelists` re-export them together with every other list.
+narrows a string to it and `invoiceTypeCodeList` is the list as data. `@einvoice-ts/core/codelists` and
+`einvoice-ts/codelists` re-export them together with every other list.
 
 ::: v-pre
 

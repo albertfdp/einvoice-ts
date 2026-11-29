@@ -1,19 +1,19 @@
-import { NS } from '@albertfdp/core';
+import { NS } from '@einvoice-ts/core';
 import {
   PACKAGE_NAME,
   parse,
   parseCreditNote,
   parseInvoice,
   UBL_RULE_TABLE,
-} from '@albertfdp/parser';
+} from '@einvoice-ts/parser';
 import { describe, expect, it } from 'vitest';
 
 const invoice = `<Invoice xmlns="${NS.invoice}" xmlns:cbc="${NS.cbc}"><cbc:ID>INV-1</cbc:ID></Invoice>`;
 const creditNote = `<CreditNote xmlns="${NS.creditNote}" xmlns:cbc="${NS.cbc}"><cbc:ID>CN-1</cbc:ID></CreditNote>`;
 
-describe('@albertfdp/parser', () => {
+describe('@einvoice-ts/parser', () => {
   it('exports its package name', () => {
-    expect(PACKAGE_NAME).toBe('@albertfdp/parser');
+    expect(PACKAGE_NAME).toBe('@einvoice-ts/parser');
   });
 
   it('exports the three entry points through the package root', () => {

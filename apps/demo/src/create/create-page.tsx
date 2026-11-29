@@ -1,5 +1,5 @@
-import type { Invoice } from '@albertfdp/core';
-import type { ValidationResult } from '@albertfdp/validator';
+import type { Invoice } from '@einvoice-ts/core';
+import type { ValidationResult } from '@einvoice-ts/validator';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMemo } from 'react';

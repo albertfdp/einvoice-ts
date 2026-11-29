@@ -1,5 +1,5 @@
-einvoice-ts (@albertfdp/core, @albertfdp/parser, @albertfdp/serializer, @albertfdp/validator,
-@albertfdp/einvoice)
+einvoice-ts (@einvoice-ts/core, @einvoice-ts/parser, @einvoice-ts/serializer, @einvoice-ts/validator,
+einvoice-ts)
 Copyright (c) 2026 Albert Fernández. Licensed under the MIT License (see LICENSE).
 
 This software contains material generated from third-party specification artefacts. The
@@ -20,8 +20,8 @@ against the hashes pinned in spec/spec.lock.json.
   material, licensed under the European Union Public Licence v1.2 (EUPL-1.2),
   https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12
   Rule identifiers, rule messages and code-list values reproduced from CEN-EN16931-UBL.sch
-  appear in the generated files of @albertfdp/validator (generated/*.generated.*) and
-  @albertfdp/parser (generated/structural.generated.*); each says so in its header.
+  appear in the generated files of @einvoice-ts/validator (generated/*.generated.*) and
+  @einvoice-ts/parser (generated/structural.generated.*); each says so in its header.
 
 - OASIS Universal Business Language 2.1 (os-UBL-2.1), © OASIS Open. Element and namespace
   names follow the UBL 2.1 schemas, used under the OASIS IPR Policy.

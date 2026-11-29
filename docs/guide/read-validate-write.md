@@ -8,7 +8,7 @@ writes XML. Only `validate()` checks rules.
 
 <<< @/snippets/read-validate-write/parse.ts#parse
 
-[`parse()`](/api/@albertfdp/einvoice/functions/parse) detects whether the document is an invoice or
+[`parse()`](/api/einvoice-ts/functions/parse) detects whether the document is an invoice or
 a credit note; `parseInvoice()` and
 `parseCreditNote()` narrow the result. The document is always returned, however broken, so one
 parse and one validation report every problem at once. Values stay text, exactly as written: the
@@ -37,7 +37,7 @@ untrusted uploads can treat them as a rejected file.
 
 <<< @/snippets/read-validate-write/validate.ts#validate
 
-[`validate()`](/api/@albertfdp/einvoice/functions/validate) takes a parsed or a built document and
+[`validate()`](/api/einvoice-ts/functions/validate) takes a parsed or a built document and
 returns every issue: `issues` in evaluation
 order, split into `fatal` and `warnings`. `ok` is `true` when nothing is fatal, and only then does
 `result.document` hold the document, typed as the canonical `Invoice` or `CreditNote`.
@@ -50,8 +50,8 @@ A decimal, boolean or date the UBL schema would reject (`12,50`, `TRUE`, `2017-1
 once, as a fatal `EINV-XSD-LEXICAL` issue, and the rules that would read the value are skipped for
 it. That mirrors the official pipeline, which validates against the XSD before it runs the rules.
 
-To fail fast instead, [`assertValid()`](/api/@albertfdp/einvoice/functions/assertValid) returns the
-canonical document or throws a [`ValidationError`](/api/@albertfdp/einvoice/classes/ValidationError)
+To fail fast instead, [`assertValid()`](/api/einvoice-ts/functions/assertValid) returns the
+canonical document or throws a [`ValidationError`](/api/einvoice-ts/classes/ValidationError)
 whose `issues` list what was found:
 
 <<< @/snippets/read-validate-write/validate.ts#assert
@@ -60,7 +60,7 @@ whose `issues` list what was found:
 
 <<< @/snippets/read-validate-write/validate-xml.ts#validate-xml
 
-[`validateXml()`](/api/@albertfdp/einvoice/functions/validateXml) from `@albertfdp/einvoice` parses
+[`validateXml()`](/api/einvoice-ts/functions/validateXml) from `einvoice-ts` parses
 the XML and validates the document against the
 same composition `validate()` would pick. The parser's diagnostics come first in `issues` and
 count towards `ok`, so a document with a fatal structural problem is not valid even when every rule
@@ -74,7 +74,7 @@ element it is missing from.
 
 <<< @/snippets/read-validate-write/serialize.ts#serialize
 
-[`serialize()`](/api/@albertfdp/einvoice/functions/serialize) accepts a canonical or a parsed
+[`serialize()`](/api/einvoice-ts/functions/serialize) accepts a canonical or a parsed
 document and writes the elements in schema order.
 It applies no defaults and computes nothing: pass the document through `createInvoice()` or
 `createCreditNote()` for that. A value that is not a string where the schema expects text, such as

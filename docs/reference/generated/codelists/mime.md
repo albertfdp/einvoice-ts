@@ -7,12 +7,12 @@
 `MimeCode`, version 1.0, published by IANA: 6 codes. [Specification page](https://docs.peppol.eu/poacc/billing/3.0/codelist/MimeCode/).
 
 ```ts
-import { isMimeCode, MIME_CODES, mimeCodeList } from '@albertfdp/core/codelists/mime';
+import { isMimeCode, MIME_CODES, mimeCodeList } from '@einvoice-ts/core/codelists/mime';
 ```
 
 `MIME_CODES` holds the codes, `MimeCode` is their union type, `isMimeCode()`
-narrows a string to it and `mimeCodeList` is the list as data. `@albertfdp/core/codelists` and
-`@albertfdp/einvoice/codelists` re-export them together with every other list.
+narrows a string to it and `mimeCodeList` is the list as data. `@einvoice-ts/core/codelists` and
+`einvoice-ts/codelists` re-export them together with every other list.
 
 ::: v-pre
 

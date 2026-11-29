@@ -6,7 +6,7 @@ import type {
   AccountingSupplierPartyInput,
   CreditNoteInput,
   InvoiceInput,
-} from '@albertfdp/core';
+} from '@einvoice-ts/core';
 
 export const supplier: AccountingSupplierPartyInput = {
   party: {

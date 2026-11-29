@@ -3,7 +3,7 @@
  * `OpenPEPPOL/peppol-bis-invoice-3` publishes under `structure/codelist/`.
  *
  * One module per list, so a consumer that needs the tax categories does not pay for the 2162 unit
- * codes: `import { isTaxCategoryCode } from '@albertfdp/core/codelists/tax-category'`. Only the
+ * codes: `import { isTaxCategoryCode } from '@einvoice-ts/core/codelists/tax-category'`. Only the
  * codes reach the runtime - the names and descriptions stay in the specification, where they are
  * translated and maintained. The module names are semantic (`tax-category`, not `uncl5305`)
  * because that is what callers of an invoicing library are thinking about.
@@ -322,7 +322,7 @@ export function renderCodeListModule(
     ' *',
     ' * @example',
     ' * ```ts',
-    ` * import { ${constant} } from '@albertfdp/core/codelists/${module}';`,
+    ` * import { ${constant} } from '@einvoice-ts/core/codelists/${module}';`,
     ' *',
     ` * ${constant}.includes(${first}); // true`,
     ' * ```',
@@ -401,7 +401,7 @@ export function renderCodeListType(provenance: string): string {
     ' *',
     ' * @example',
     ' * ```ts',
-    " * import { taxCategoryCodeList } from '@albertfdp/core/codelists/tax-category';",
+    " * import { taxCategoryCodeList } from '@einvoice-ts/core/codelists/tax-category';",
     ' *',
     " * taxCategoryCodeList.id; // 'UNCL5305'",
     ' * ```',
@@ -425,7 +425,7 @@ export function renderCodeListType(provenance: string): string {
 }
 
 /**
- * Renders `codelists/index.ts`, the barrel behind the `@albertfdp/core/codelists` export.
+ * Renders `codelists/index.ts`, the barrel behind the `@einvoice-ts/core/codelists` export.
  *
  * @param specs - The code lists to re-export.
  * @param provenance - `<origin>@<revision> (<version>)` of the source.
@@ -449,7 +449,7 @@ export function renderCodeListIndex(specs: readonly CodeListSpec[], provenance: 
     '',
     '/**',
     ' * Every Peppol BIS Billing 3.0 code list. Importing one list on its own',
-    ' * (`@albertfdp/core/codelists/tax-category`) keeps the other 16 out of the bundle.',
+    ' * (`@einvoice-ts/core/codelists/tax-category`) keeps the other 16 out of the bundle.',
     ' */',
     ...exports.map((entry) => entry.statement),
     '',

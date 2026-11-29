@@ -11,7 +11,7 @@
  * @returns `true` when the check digit is right.
  * @example
  * ```ts
- * import { tinGr } from '@albertfdp/validator';
+ * import { tinGr } from '@einvoice-ts/validator';
  *
  * tinGr('090000045'); // true
  * tinGr('090000044'); // false

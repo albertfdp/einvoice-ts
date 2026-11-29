@@ -1,6 +1,6 @@
-import type { Issue } from '@albertfdp/einvoice';
+import type { Issue } from 'einvoice-ts';
 
-import { createIssue } from '@albertfdp/einvoice';
+import { createIssue } from 'einvoice-ts';
 import { describe, expect, it } from 'vitest';
 
 import { withoutReportedEmptyElements } from '../src/diagnostics.ts';

@@ -13,11 +13,11 @@
  * else is checked: identifiers, codes and text have no lexical constraints, and `Binary`
  * (base64) and `Time` do not occur in Peppol BIS Billing 3.0 documents.
  */
-import type { DocumentKind, Issue } from '@albertfdp/core';
-import type { SchemaNode, SchemaNodeType } from '@albertfdp/core/schema';
+import type { DocumentKind, Issue } from '@einvoice-ts/core';
+import type { SchemaNode, SchemaNodeType } from '@einvoice-ts/core/schema';
 
-import { Decimal } from '@albertfdp/core';
-import { walk } from '@albertfdp/core/schema';
+import { Decimal } from '@einvoice-ts/core';
+import { walk } from '@einvoice-ts/core/schema';
 
 import type { LexicalSpace } from './issue';
 
@@ -29,7 +29,7 @@ import { LexicalError, lexicalIssue } from './issue';
  *
  * @example
  * ```ts
- * import type { LexicalFindings } from '@albertfdp/validator';
+ * import type { LexicalFindings } from '@einvoice-ts/validator';
  *
  * const rejected = (findings: LexicalFindings) => findings.issues.length > 0;
  * ```
@@ -73,8 +73,8 @@ const XS_BOOLEAN = /^(?:true|false|1|0)$/;
  * without a lexical constraint.
  * @example
  * ```ts
- * import { nodeAt } from '@albertfdp/core/schema';
- * import { lexicalSpaceOf } from '@albertfdp/validator';
+ * import { nodeAt } from '@einvoice-ts/core/schema';
+ * import { lexicalSpaceOf } from '@einvoice-ts/validator';
  *
  * lexicalSpaceOf(nodeAt(['dueDate'], 'Invoice')!); // 'xs:date'
  * lexicalSpaceOf(nodeAt(['id'], 'Invoice')!); // undefined
@@ -95,7 +95,7 @@ export function lexicalSpaceOf(node: SchemaNode): LexicalSpace | undefined {
  * @returns `true` when the text is in the lexical space.
  * @example
  * ```ts
- * import { isLexical } from '@albertfdp/validator';
+ * import { isLexical } from '@einvoice-ts/validator';
  *
  * isLexical('xs:decimal', ' 1.0 '); // true
  * isLexical('xs:decimal', '-1E2'); // false
@@ -144,7 +144,7 @@ function textOf(value: unknown): string | undefined {
  * @returns The issues, and a test for the lexical errors they cover.
  * @example
  * ```ts
- * import { lexicalPrePass } from '@albertfdp/validator';
+ * import { lexicalPrePass } from '@einvoice-ts/validator';
  *
  * const findings = lexicalPrePass(invoice, 'Invoice');
  * findings.issues.map((issue) => issue.xpath); // e.g. ['/ubl:Invoice/cbc:DueDate']

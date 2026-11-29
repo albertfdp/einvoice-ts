@@ -9,7 +9,7 @@
  * category and the VAT breakdown category (`cac:ClassifiedTaxCategory` is another element); the
  * exemption reason code of the context is upper-cased but not whitespace-normalized.
  */
-import type { DocumentKind } from '@albertfdp/core';
+import type { DocumentKind } from '@einvoice-ts/core';
 
 import type { Hit, Rule } from '../../engine/rule';
 import type { DocumentView } from '../../engine/view';

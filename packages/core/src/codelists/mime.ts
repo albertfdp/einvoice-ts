@@ -9,7 +9,7 @@ import type { CodeList } from './code-list';
  *
  * @example
  * ```ts
- * import { MIME_CODES } from '@albertfdp/core/codelists/mime';
+ * import { MIME_CODES } from '@einvoice-ts/core/codelists/mime';
  *
  * MIME_CODES.includes('text/csv'); // true
  * ```

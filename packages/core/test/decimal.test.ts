@@ -1,4 +1,4 @@
-import { Decimal, fractionDigits, InvalidDecimalError } from '@albertfdp/core';
+import { Decimal, fractionDigits, InvalidDecimalError } from '@einvoice-ts/core';
 import { describe, expect, it } from 'vitest';
 
 // Parses a lexical decimal that is known to be valid.

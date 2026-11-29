@@ -21,12 +21,12 @@ import type {
   PaymentTerms,
   TaxRepresentativeParty,
   TaxTotal,
-} from '@albertfdp/core';
+} from '@einvoice-ts/core';
 
 import {
   PEPPOL_BIS_BILLING_3_CUSTOMIZATION_ID,
   PEPPOL_BIS_BILLING_3_PROFILE_ID,
-} from '@albertfdp/core';
+} from '@einvoice-ts/core';
 
 const eur = (value: string): Amount => ({ currencyId: 'EUR', value });
 

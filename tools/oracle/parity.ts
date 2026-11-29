@@ -5,9 +5,9 @@
  * known difference (`known-oracle-differences.ts`) or the unexplained ones, which fail the parity
  * test.
  */
-import type { Issue } from '@albertfdp/core';
+import type { Issue } from '@einvoice-ts/core';
 
-import { validateXml } from '@albertfdp/einvoice';
+import { validateXml } from 'einvoice-ts';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 

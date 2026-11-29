@@ -1,4 +1,4 @@
-import { SPEC_VERSIONS } from '@albertfdp/core';
+import { SPEC_VERSIONS } from '@einvoice-ts/core';
 import { useMemo, useState } from 'react';
 
 import type { SharedRules } from '@/components/rules-picker';

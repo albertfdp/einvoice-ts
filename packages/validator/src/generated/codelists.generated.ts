@@ -57,7 +57,7 @@ export type SpecCodeListId =
  * The 44 code lists (7183 codes) the pinned Schematron files check
  * against, exactly as they are written there.
  *
- * They are not the same lists as `@albertfdp/core/codelists`, which come from the published
+ * They are not the same lists as `@einvoice-ts/core/codelists`, which come from the published
  * code-list files: where the two disagree, a document is judged by these.
  *
  * @example

@@ -1,10 +1,10 @@
-import { SPEC_VERSIONS } from '@albertfdp/core';
-import * as validator from '@albertfdp/validator';
+import { SPEC_VERSIONS } from '@einvoice-ts/core';
+import * as validator from '@einvoice-ts/validator';
 import { describe, expect, it } from 'vitest';
 
-describe('@albertfdp/validator', () => {
+describe('@einvoice-ts/validator', () => {
   it('exports its package name', () => {
-    expect(validator.PACKAGE_NAME).toBe('@albertfdp/validator');
+    expect(validator.PACKAGE_NAME).toBe('@einvoice-ts/validator');
   });
 
   it('exports the engine, the extension API, the rulesets and the identifier checks', () => {

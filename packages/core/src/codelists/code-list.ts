@@ -7,7 +7,7 @@
  *
  * @example
  * ```ts
- * import { taxCategoryCodeList } from '@albertfdp/core/codelists/tax-category';
+ * import { taxCategoryCodeList } from '@einvoice-ts/core/codelists/tax-category';
  *
  * taxCategoryCodeList.id; // 'UNCL5305'
  * ```

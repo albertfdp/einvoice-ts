@@ -220,7 +220,7 @@ export function renderSchema(document: StructureDocument, provenance: string): s
     ' *',
     ' * @example',
     ' * ```ts',
-    ` * import { ${SCHEMA_EXPORTS[kind]} } from '@albertfdp/core/schema';`,
+    ` * import { ${SCHEMA_EXPORTS[kind]} } from '@einvoice-ts/core/schema';`,
     ' *',
     ` * ${SCHEMA_EXPORTS[kind]}.children?.[0]?.name; // 'CustomizationID'`,
     ' * ```',

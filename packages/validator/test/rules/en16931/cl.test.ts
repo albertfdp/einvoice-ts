@@ -1,4 +1,4 @@
-import type { UncheckedDocument } from '@albertfdp/core';
+import type { UncheckedDocument } from '@einvoice-ts/core';
 
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

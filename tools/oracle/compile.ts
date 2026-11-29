@@ -4,7 +4,7 @@
  * stylesheet under `.cache/xsl/`. A stylesheet is named by a digest of its Schematron file and of
  * every pinned jar, so it is rebuilt exactly when one of them changes.
  *
- * As a command (`pnpm --filter @albertfdp/oracle run compile`), prints the stylesheet paths.
+ * As a command (`pnpm --filter @einvoice-ts/oracle run compile`), prints the stylesheet paths.
  */
 import { existsSync, mkdirSync, renameSync } from 'node:fs';
 import { join } from 'node:path';

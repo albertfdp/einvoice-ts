@@ -9,7 +9,7 @@ import type { CodeList } from './code-list';
  *
  * @example
  * ```ts
- * import { TAX_CATEGORY_CODES } from '@albertfdp/core/codelists/tax-category';
+ * import { TAX_CATEGORY_CODES } from '@einvoice-ts/core/codelists/tax-category';
  *
  * TAX_CATEGORY_CODES.includes('AE'); // true
  * ```

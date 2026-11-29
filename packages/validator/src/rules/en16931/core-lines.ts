@@ -12,9 +12,9 @@ import type {
   UncheckedClassificationCode,
   UncheckedIdentifier,
   UncheckedLinePeriod,
-} from '@albertfdp/core';
+} from '@einvoice-ts/core';
 
-import { Decimal } from '@albertfdp/core';
+import { Decimal } from '@einvoice-ts/core';
 
 import type { Hit, Rule } from '../../engine/rule';
 import type { DocumentView } from '../../engine/view';

@@ -1,4 +1,4 @@
-import type { Issue } from '@albertfdp/core';
+import type { Issue } from '@einvoice-ts/core';
 import type { ComponentProps, ReactNode } from 'react';
 import type { FieldPathByValue } from 'react-hook-form';
 

@@ -11,7 +11,7 @@
  * @returns `true` when the check digit is right.
  * @example
  * ```ts
- * import { mod11 } from '@albertfdp/validator';
+ * import { mod11 } from '@einvoice-ts/validator';
  *
  * mod11('987654325'); // true
  * mod11('987654321'); // false

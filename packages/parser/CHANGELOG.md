@@ -1,13 +1,13 @@
-# @albertfdp/parser
+# @einvoice-ts/parser
 
 ## 0.4.0
 
 ### Minor Changes
 
-- [`c7df9d1`](https://github.com/albertfdp/einvoice-ts/commit/c7df9d1c9d8032a40c48c48b8554511ddd4e64ab) Thanks [@albertfdp](https://github.com/albertfdp)! - First public release. The packages are published to the public npm registry as `@albertfdp/core`,
-  `@albertfdp/parser`, `@albertfdp/serializer`, `@albertfdp/validator` and `@albertfdp/einvoice`,
+- [`c7df9d1`](https://github.com/albertfdp/einvoice-ts/commit/c7df9d1c9d8032a40c48c48b8554511ddd4e64ab) Thanks [@albertfdp](https://github.com/albertfdp)! - First public release. The packages are published to the public npm registry as `@einvoice-ts/core`,
+  `@einvoice-ts/parser`, `@einvoice-ts/serializer`, `@einvoice-ts/validator` and `einvoice-ts`,
   with npm provenance; the source is at `https://github.com/albertfdp/einvoice-ts`. Install
-  them with `pnpm add @albertfdp/einvoice`; no `.npmrc` registry setting or access token is needed.
+  them with `pnpm add einvoice-ts`; no `.npmrc` registry setting or access token is needed.
 
 ### Patch Changes
 
@@ -21,14 +21,14 @@
   the limit. Before, about 20,000 nested elements made the XML parser overflow the call stack, and a
   `RangeError` escaped instead of one of the documented errors.
 - Updated dependencies [[`c7df9d1`](https://github.com/albertfdp/einvoice-ts/commit/c7df9d1c9d8032a40c48c48b8554511ddd4e64ab), [`c7df9d1`](https://github.com/albertfdp/einvoice-ts/commit/c7df9d1c9d8032a40c48c48b8554511ddd4e64ab)]:
-  - @albertfdp/core@0.4.0
+  - @einvoice-ts/core@0.4.0
 
 ## 0.3.0
 
 ### Patch Changes
 
 - Updated dependencies:
-  - @albertfdp/core@0.3.0
+  - @einvoice-ts/core@0.3.0
 
 ## 0.2.0
 
@@ -48,7 +48,7 @@
   found CreditNote"), where it said `invoice` and `creditNote`. `validate()` given a document without
   a `kind` now says "found no `kind`", where it said "found undefined".
 - Updated dependencies:
-  - @albertfdp/core@0.2.0
+  - @einvoice-ts/core@0.2.0
 
 ## 0.1.0
 
@@ -121,7 +121,7 @@
   - Documents are matched on namespace URIs, never on prefixes; a byte order mark does not shift the
     reported positions; no document type declaration is ever expanded, so an XXE payload is a syntax
     error rather than a file read.
-  - The runtime schema of `@albertfdp/core` drives the mapping: known children are assigned to their
+  - The runtime schema of `@einvoice-ts/core` drives the mapping: known children are assigned to their
     model property (repeated ones into arrays), declared attributes to theirs, and leaf text is kept
     verbatim.
   - Structural diagnostics carry the specification's own id, wording and severity - `UBL-CR-xxx` for
@@ -139,7 +139,7 @@
   
   - **Breaking type change.** `note` on `Invoice`, `CreditNote`, their `Input` variants and their
     `Unchecked` variants is now `string[]` instead of `string`. The runtime schema's `max` for it is
-    `Infinity`. The same break reaches `@albertfdp/einvoice`, which re-exports these types: write
+    `Infinity`. The same break reaches `einvoice-ts`, which re-exports these types: write
     `note: ['A note']` instead of `note: 'A note'`.
   - **Parser.** Every document-level note is kept. Before, a second note was reported as a fatal
     `EINV-XML-CARDINALITY` and dropped. Diagnostics on a note now point at `note[i]` /
@@ -155,8 +155,8 @@
 
 - Thanks [@albertfdp](https://github.com/albertfdp)! - Documentation: every package README now describes what the 0.1.0 release contains and links to the
   guide and reference in the repository's `docs/`.
-  `@albertfdp/validator` and `@albertfdp/einvoice` also export the `WithTaxScheme` and
+  `@einvoice-ts/validator` and `einvoice-ts` also export the `WithTaxScheme` and
   `SpecCodeListId` types, which `taxSchemeIsVatExact()`, `taxSchemeIsVatNorm()` and
   `RuleContext.codes.has()` are typed with.
 - Updated dependencies:
-  - @albertfdp/core@0.1.0
+  - @einvoice-ts/core@0.1.0

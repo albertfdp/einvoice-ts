@@ -11,9 +11,9 @@
  * does not cast) is the lexical pre-pass's (`EINV-XSD-LEXICAL`): the cast throws and the engine
  * skips the assert for that node, as the XSD would have stopped the Schematron from running.
  */
-import type { UncheckedLineAllowanceCharge, UncheckedQuantity } from '@albertfdp/core';
+import type { UncheckedLineAllowanceCharge, UncheckedQuantity } from '@einvoice-ts/core';
 
-import { Decimal } from '@albertfdp/core';
+import { Decimal } from '@einvoice-ts/core';
 
 import type { RuleContext } from '../../engine/context';
 import type { Hit, Rule } from '../../engine/rule';

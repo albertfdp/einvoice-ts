@@ -1,5 +1,5 @@
-import { COUNTRY_CODES } from '@albertfdp/core/codelists/country';
-import { EAS_CODES } from '@albertfdp/core/codelists/eas';
+import { COUNTRY_CODES } from '@einvoice-ts/core/codelists/country';
+import { EAS_CODES } from '@einvoice-ts/core/codelists/eas';
 
 import {
   COMMON_CURRENCIES,

@@ -1,4 +1,4 @@
-import type { RulesetComposition, ValidationRulesetInfo } from '@albertfdp/einvoice';
+import type { RulesetComposition, ValidationRulesetInfo } from 'einvoice-ts';
 
 import { useId } from 'react';
 

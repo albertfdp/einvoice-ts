@@ -1,6 +1,6 @@
-import type { Issue, IssueInput, IssueLocation } from '@albertfdp/core';
+import type { Issue, IssueInput, IssueLocation } from '@einvoice-ts/core';
 
-import { createIssue } from '@albertfdp/core';
+import { createIssue } from '@einvoice-ts/core';
 import { describe, expect, it } from 'vitest';
 
 import { withSourceLocations } from '../src/locations.ts';

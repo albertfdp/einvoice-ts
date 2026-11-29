@@ -24,7 +24,7 @@ const CIUS_ES_FACE_VERSION = '1.0.0';
  *
  * @example
  * ```ts
- * import { en16931Ruleset, esFaceRuleset, validate } from '@albertfdp/validator';
+ * import { en16931Ruleset, esFaceRuleset, validate } from '@einvoice-ts/validator';
  *
  * validate(invoice, { ruleset: [en16931Ruleset, esFaceRuleset] }).ruleset.ids; // ['en16931', 'es-face']
  * ```
@@ -49,7 +49,7 @@ export const esFaceRuleset: Ruleset = defineRuleset({
  *   esFaceLenientRuleset,
  *   esFaceRuleset,
  *   validate,
- * } from '@albertfdp/validator';
+ * } from '@einvoice-ts/validator';
  *
  * validate(invoice, { ruleset: [en16931Ruleset, esFaceRuleset, esFaceLenientRuleset] });
  * ```

@@ -32,8 +32,8 @@ import type {
   UncheckedInvoice,
   UncheckedInvoiceLine,
   UncheckedLineAllowanceCharge,
-} from '@albertfdp/core';
-import type { InvoiceTypeCode, TaxCategoryCode } from '@albertfdp/core/codelists';
+} from '@einvoice-ts/core';
+import type { InvoiceTypeCode, TaxCategoryCode } from '@einvoice-ts/core/codelists';
 
 import { describe, expectTypeOf, it } from 'vitest';
 

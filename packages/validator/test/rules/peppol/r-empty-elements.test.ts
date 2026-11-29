@@ -3,10 +3,10 @@
  * model walk finds, reconciled with the `EINV-XML-EMPTY` diagnostics the parser reports for the
  * same document, passed in through `validate(document, { diagnostics })`.
  */
-import type { UncheckedDocument } from '@albertfdp/core';
+import type { UncheckedDocument } from '@einvoice-ts/core';
 
-import { createIssue } from '@albertfdp/core';
-import { parse } from '@albertfdp/parser';
+import { createIssue } from '@einvoice-ts/core';
+import { parse } from '@einvoice-ts/parser';
 import { describe, expect, it } from 'vitest';
 
 import type { ValidateOptions } from '../../../src/index.ts';

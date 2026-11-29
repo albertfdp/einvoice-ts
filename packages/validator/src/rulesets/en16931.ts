@@ -3,7 +3,7 @@
  * `UBL-SR`/`UBL-DT`/`UBL-CR` syntax rules the validator implements (the table-driven ones are
  * reported by the parser). Every composition starts with it.
  */
-import { SPEC_VERSIONS } from '@albertfdp/core';
+import { SPEC_VERSIONS } from '@einvoice-ts/core';
 
 import type { Ruleset } from './define';
 
@@ -48,7 +48,7 @@ const PEPPOL_RELEASE = '2026-05';
  *
  * @example
  * ```ts
- * import { SPEC } from '@albertfdp/validator';
+ * import { SPEC } from '@einvoice-ts/validator';
  *
  * SPEC; // { cen: '1.3.15', cenTests: '1.3.16', peppol: '3.0.21', release: '2026-05' }
  * ```
@@ -67,7 +67,7 @@ export const SPEC: Readonly<Record<'cen' | 'cenTests' | 'peppol' | 'release', st
  *
  * @example
  * ```ts
- * import { en16931Ruleset, validate } from '@albertfdp/validator';
+ * import { en16931Ruleset, validate } from '@einvoice-ts/validator';
  *
  * validate(invoice, { ruleset: [en16931Ruleset] });
  * ```

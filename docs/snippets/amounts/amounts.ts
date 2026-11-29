@@ -1,4 +1,4 @@
-import { createInvoice, Decimal, validate } from '@albertfdp/einvoice';
+import { createInvoice, Decimal, validate } from 'einvoice-ts';
 
 import { baseInvoice } from '../base.ts';
 

@@ -30,7 +30,7 @@ const TAX_SCHEME: SchemaNode = {
  *
  * @example
  * ```ts
- * import { invoiceSchema } from '@albertfdp/core/schema';
+ * import { invoiceSchema } from '@einvoice-ts/core/schema';
  *
  * invoiceSchema.children?.[0]?.name; // 'CustomizationID'
  * ```

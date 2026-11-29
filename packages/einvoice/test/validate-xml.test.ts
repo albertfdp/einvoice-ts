@@ -1,4 +1,4 @@
-import type { Issue } from '@albertfdp/einvoice';
+import type { Issue } from 'einvoice-ts';
 
 import {
   CIUS_ES_FACE_CUSTOMIZATION_ID,
@@ -16,7 +16,7 @@ import {
   validate,
   validateXml,
   XmlSyntaxError,
-} from '@albertfdp/einvoice';
+} from 'einvoice-ts';
 import { describe, expect, it } from 'vitest';
 
 import { listSpecFiles, readSpecFile } from '../../../scripts/lib/spec-files.ts';

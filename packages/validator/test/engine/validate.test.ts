@@ -1,4 +1,4 @@
-import type { UncheckedInvoice } from '@albertfdp/core';
+import type { UncheckedInvoice } from '@einvoice-ts/core';
 
 import {
   CIUS_ES_FACE_CUSTOMIZATION_ID,
@@ -7,7 +7,7 @@ import {
   DocumentKindError,
   RulesetError,
   ValidationError,
-} from '@albertfdp/core';
+} from '@einvoice-ts/core';
 import { describe, expect, it } from 'vitest';
 
 import type { Ruleset } from '../../src/index.ts';

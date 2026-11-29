@@ -1,4 +1,4 @@
-import { ruleDocsUrl } from '@albertfdp/core';
+import { ruleDocsUrl } from '@einvoice-ts/core';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -108,7 +108,7 @@ describe('SPEC_RULES', () => {
     expect(SPEC_RULES['UBL-SR-53'].message.startsWith('CompanyID')).toBe(true);
   });
 
-  it('agrees with the index and with `ruleDocsUrl` of @albertfdp/core', () => {
+  it('agrees with the index and with `ruleDocsUrl` of @einvoice-ts/core', () => {
     const disagreeing = [...Object.entries(SPEC_RULES), ...Object.entries(STRUCTURAL_RULES)].filter(
       ([id, rule]) => {
         const entry = specIndex[id];

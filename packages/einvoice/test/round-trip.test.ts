@@ -3,7 +3,7 @@
  *
  * These need `pnpm spec:fetch`; CI runs it before the test job.
  */
-import { parse, serialize } from '@albertfdp/einvoice';
+import { parse, serialize } from 'einvoice-ts';
 import { describe, expect, it } from 'vitest';
 
 import { listSpecFiles, readSpecFile } from '../../../scripts/lib/spec-files.ts';

@@ -1,6 +1,6 @@
-import type { InvoiceInput } from '@albertfdp/core';
+import type { InvoiceInput } from '@einvoice-ts/core';
 
-import { InvalidDecimalError } from '@albertfdp/core';
+import { InvalidDecimalError } from '@einvoice-ts/core';
 import { describe, expect, it } from 'vitest';
 
 import { applyDefaults } from '../src/create/defaults';

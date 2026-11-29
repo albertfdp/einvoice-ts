@@ -9,7 +9,7 @@ import type { CodeList } from './code-list';
  *
  * @example
  * ```ts
- * import { ITEM_CLASSIFICATION_SCHEME_CODES } from '@albertfdp/core/codelists/item-classification-scheme';
+ * import { ITEM_CLASSIFICATION_SCHEME_CODES } from '@einvoice-ts/core/codelists/item-classification-scheme';
  *
  * ITEM_CLASSIFICATION_SCHEME_CODES.includes('AA'); // true
  * ```

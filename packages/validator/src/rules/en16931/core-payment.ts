@@ -6,7 +6,7 @@ import type {
   UncheckedCreditNotePaymentMeans,
   UncheckedInvoicePaymentMeans,
   UncheckedPayeeFinancialAccount,
-} from '@albertfdp/core';
+} from '@einvoice-ts/core';
 
 import type { Hit, Rule } from '../../engine/rule';
 import type { DocumentView } from '../../engine/view';

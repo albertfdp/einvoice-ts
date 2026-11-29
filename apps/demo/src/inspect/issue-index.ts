@@ -1,6 +1,6 @@
-import type { Issue, ModelPath } from '@albertfdp/core';
+import type { Issue, ModelPath } from '@einvoice-ts/core';
 
-import { pathToString } from '@albertfdp/core';
+import { pathToString } from '@einvoice-ts/core';
 
 /** Whether `path` names a node present in `document`; rule issues can point at missing elements. */
 export function pathExists(document: unknown, path: ModelPath): boolean {

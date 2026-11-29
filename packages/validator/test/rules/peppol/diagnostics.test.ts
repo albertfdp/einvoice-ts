@@ -5,9 +5,9 @@
  * `cac:DocumentReference` over its cap of one and reports it, and `R100` counts those reports
  * (matched by id and path) next to the occurrences the model holds.
  */
-import type { Issue, UncheckedInvoice } from '@albertfdp/core';
+import type { Issue, UncheckedInvoice } from '@einvoice-ts/core';
 
-import { parseInvoice } from '@albertfdp/parser';
+import { parseInvoice } from '@einvoice-ts/parser';
 import { describe, expect, it } from 'vitest';
 
 import type { ValidationResult } from '../../../src/index.ts';

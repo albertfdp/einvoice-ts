@@ -32,7 +32,7 @@
  * share a path but never an XPath, and the content of the second item never makes the first one
  * look as if it had content.
  */
-import type { Issue } from '@albertfdp/core';
+import type { Issue } from '@einvoice-ts/core';
 
 import type { RuleContext } from '../../engine/context';
 import type { Hit, Rule } from '../../engine/rule';

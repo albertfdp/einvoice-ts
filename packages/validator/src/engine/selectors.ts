@@ -22,7 +22,7 @@ import { isLexical } from './lexical';
  *
  * @example
  * ```ts
- * import type { ChargeIndicatorSemantics } from '@albertfdp/validator';
+ * import type { ChargeIndicatorSemantics } from '@einvoice-ts/validator';
  *
  * const semantics: ChargeIndicatorSemantics = 'cen';
  * ```
@@ -34,7 +34,7 @@ export type ChargeIndicatorSemantics = 'cen' | 'peppol';
  *
  * @example
  * ```ts
- * import type { AllowanceOrCharge } from '@albertfdp/validator';
+ * import type { AllowanceOrCharge } from '@einvoice-ts/validator';
  *
  * const kind: AllowanceOrCharge = 'allowance';
  * ```
@@ -52,7 +52,7 @@ const XML_WHITESPACE = /[\t\n\r ]+/g;
  * @returns The normalized text.
  * @example
  * ```ts
- * import { normalizeSpace } from '@albertfdp/validator';
+ * import { normalizeSpace } from '@einvoice-ts/validator';
  *
  * normalizeSpace('  EUR \n'); // 'EUR'
  * normalizeSpace(undefined); // ''
@@ -81,7 +81,7 @@ export function normalizeSpace(value: string | undefined): string {
  * @returns `allowance`, `charge`, or `undefined` when the text is neither.
  * @example
  * ```ts
- * import { chargeIndicatorKind } from '@albertfdp/validator';
+ * import { chargeIndicatorKind } from '@einvoice-ts/validator';
  *
  * chargeIndicatorKind('1', 'cen'); // 'charge'
  * chargeIndicatorKind('1', 'peppol'); // undefined
@@ -138,7 +138,7 @@ export function chargeIndicatorCast(
  *
  * @example
  * ```ts
- * import type { WithTaxScheme } from '@albertfdp/validator';
+ * import type { WithTaxScheme } from '@einvoice-ts/validator';
  *
  * const category: WithTaxScheme = { taxScheme: { id: 'VAT' } };
  * ```
@@ -154,7 +154,7 @@ export interface WithTaxScheme {
  * @returns `true` when the scheme id is exactly `VAT`.
  * @example
  * ```ts
- * import { taxSchemeIsVatExact } from '@albertfdp/validator';
+ * import { taxSchemeIsVatExact } from '@einvoice-ts/validator';
  *
  * taxSchemeIsVatExact({ taxScheme: { id: 'vat' } }); // false
  * ```
@@ -171,7 +171,7 @@ export function taxSchemeIsVatExact(category: undefined | WithTaxScheme): boolea
  * @returns `true` when the scheme id is `VAT` after whitespace normalization and upper-casing.
  * @example
  * ```ts
- * import { taxSchemeIsVatNorm } from '@albertfdp/validator';
+ * import { taxSchemeIsVatNorm } from '@einvoice-ts/validator';
  *
  * taxSchemeIsVatNorm({ taxScheme: { id: ' vat ' } }); // true
  * ```
@@ -203,7 +203,7 @@ function isObject(value: unknown): value is object {
  * @returns The hits, in document order.
  * @example
  * ```ts
- * import { selectPath } from '@albertfdp/validator';
+ * import { selectPath } from '@einvoice-ts/validator';
  *
  * selectPath(invoice, 'invoiceLine[].item').map((hit) => hit.path);
  * // [['invoiceLine', 0, 'item'], ['invoiceLine', 1, 'item']]

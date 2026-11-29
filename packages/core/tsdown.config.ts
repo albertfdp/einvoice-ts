@@ -1,7 +1,7 @@
 import { defineConfig } from 'tsdown';
 
 // Merged with the workspace-mode root config. One entry per code list keeps the subpath imports
-// (`@albertfdp/core/codelists/tax-category`) tree-shakable down to a single list, and the
+// (`@einvoice-ts/core/codelists/tax-category`) tree-shakable down to a single list, and the
 // generated `exports` map is collapsed back into one `./codelists/*` wildcard so that adding a
 // list is a codegen change, not a packaging change.
 export default defineConfig({

@@ -1,4 +1,4 @@
-import type { Issue, RulesetInfo } from '@albertfdp/core';
+import type { Issue, RulesetInfo } from '@einvoice-ts/core';
 
 import {
   createIssue,
@@ -9,7 +9,7 @@ import {
   UnsupportedDocumentError,
   ValidationError,
   XmlSyntaxError,
-} from '@albertfdp/core';
+} from '@einvoice-ts/core';
 import { describe, expect, it } from 'vitest';
 
 const ruleset: RulesetInfo = {

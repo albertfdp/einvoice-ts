@@ -19,7 +19,7 @@
  * `00000 AB`. The table's errata are ignored: BT-132 is an identifier although the table says
  * "Double", BT-90 is listed twice, and BT-111's two decimals are `BR-DEC-15` already.
  */
-import type { ModelPath } from '@albertfdp/core';
+import type { ModelPath } from '@einvoice-ts/core';
 
 import type { RuleContext } from '../../engine/context';
 import type { Hit, Rule, Verdict } from '../../engine/rule';

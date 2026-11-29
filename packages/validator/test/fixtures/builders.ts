@@ -3,14 +3,14 @@
  *
  * `baseInvoice()` and `baseCreditNote()` are the official Peppol base examples
  * (`rules/examples/base-example.xml` and `base-creditnote-correction.xml`), read from the pinned
- * artefacts and parsed with `@albertfdp/parser`, so a fixture is never hand-typed and can never
+ * artefacts and parsed with `@einvoice-ts/parser`, so a fixture is never hand-typed and can never
  * drift from the specification. `patch()` mutates a copy along a dotted path; `fail()` / `pass()`
  * describe what a rule should do with the result.
  */
-import type { ModelPath, UncheckedCreditNote, UncheckedInvoice } from '@albertfdp/core';
+import type { ModelPath, UncheckedCreditNote, UncheckedInvoice } from '@einvoice-ts/core';
 
-import { pathToString } from '@albertfdp/core';
-import { parseCreditNote, parseInvoice } from '@albertfdp/parser';
+import { pathToString } from '@einvoice-ts/core';
+import { parseCreditNote, parseInvoice } from '@einvoice-ts/parser';
 
 import type { ValidationResult } from '../../src/index.ts';
 

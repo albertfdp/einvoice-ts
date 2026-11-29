@@ -140,7 +140,7 @@ The flow, as `release.yml` runs it on every push to `main`:
    documentation site for the new version. If that deploy fails, re-run the failed `docs` jobs of
    the Release run, or run the Docs workflow by hand on `main` (it deploys the latest release tag).
 
-Packages publish to the public npm registry under the `@albertfdp` scope through
+Packages publish to the public npm registry as `einvoice-ts` and `@einvoice-ts/*` through
 [npm trusted publishing](https://docs.npmjs.com/trusted-publishers): `release.yml` has
 `id-token: write` and no npm token, and every package names `albertfdp/einvoice-ts` and
 `release.yml` as its trusted publisher on npmjs.com. Provenance comes with it
@@ -148,12 +148,13 @@ Packages publish to the public npm registry under the `@albertfdp` scope through
 `"access": "public"`.
 
 A new package has to exist on npm before it can have a trusted publisher, so its first version is
-published by hand by a maintainer (`npm login`, then `pnpm build` and `pnpm changeset publish`
-from an up-to-date `main`, and `git push --follow-tags`). Then, for each new package:
-
-```sh
-npm trust github @albertfdp/<package> --repo albertfdp/einvoice-ts --file release.yml
-```
+published by hand by a maintainer: `npm login --auth-type=web` (a 2FA session; a token that bypasses
+2FA can neither create a package nor configure trust), then `pnpm build` and
+`pnpm changeset publish` from an up-to-date `main`, and `git push --follow-tags`. Then, on
+npmjs.com, the package's _Settings → Trusted Publisher → GitHub Actions_: user `albertfdp`,
+repository `einvoice-ts`, workflow `release.yml`, no environment, and _Allow npm publish_ ticked,
+since `release.yml` publishes directly. npm expires a new configuration that no publish validates
+within two days.
 
 From then on the workflow publishes it.
 

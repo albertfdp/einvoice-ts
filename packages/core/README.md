@@ -1,17 +1,17 @@
-# @albertfdp/core
+# @einvoice-ts/core
 
 Model types, runtime schema, code lists, `Decimal`, `Issue` and error classes, constants and the
 `createInvoice` / `createCreditNote` builders for Peppol BIS Billing 3.0 UBL documents. Zero runtime
 dependencies; isomorphic (Node, Bun, Deno, browsers).
 
 Part of [einvoice-ts](../../README.md); most applications install
-[`@albertfdp/einvoice`](../einvoice), which re-exports this package. Guide and recipes:
+[`einvoice-ts`](../einvoice), which re-exports this package. Guide and recipes:
 [documentation](../../docs/guide/index.md).
 
 ## Install
 
 ```sh
-pnpm add @albertfdp/core
+pnpm add @einvoice-ts/core
 ```
 
 ## Builders
@@ -22,7 +22,7 @@ ids) and compute every amount you left out (line net amounts, the VAT breakdown,
 totals). An amount you state is never changed, and nothing is validated.
 
 ```ts
-import { createInvoice } from '@albertfdp/core';
+import { createInvoice } from '@einvoice-ts/core';
 
 const invoice = createInvoice({
   id: 'INV-1',
@@ -51,7 +51,7 @@ invoice.
 ## Primitives
 
 ```ts
-import { Decimal, createIssue, ruleDocsUrl } from '@albertfdp/core';
+import { Decimal, createIssue, ruleDocsUrl } from '@einvoice-ts/core';
 
 // Exact decimal arithmetic with XPath rounding (halves towards +infinity).
 Decimal.from('0.1').add(Decimal.from('0.2')).toString(); // '0.3'
@@ -84,7 +84,7 @@ module per list, so importing one does not pull in the others (the tax categorie
 brotli, the 2162 unit codes are not in your bundle unless you ask for them):
 
 ```ts
-import { isTaxCategoryCode, TAX_CATEGORY_CODES } from '@albertfdp/core/codelists/tax-category';
+import { isTaxCategoryCode, TAX_CATEGORY_CODES } from '@einvoice-ts/core/codelists/tax-category';
 
 TAX_CATEGORY_CODES; // readonly ['AE', 'E', 'S', 'Z', 'G', 'O', 'K', 'L', 'M', 'B']
 isTaxCategoryCode('S'); // true, and narrows the string to TaxCategoryCode
@@ -92,7 +92,7 @@ isTaxCategoryCode('S'); // true, and narrows the string to TaxCategoryCode
 
 Each module exports the codes, the union type (`TaxCategoryCode`), the guard and the list as data
 (`taxCategoryCodeList: CodeList`, with `id`, `version`, `agency`, `title`, `codes` and `docsUrl`).
-`@albertfdp/core/codelists` re-exports all of them:
+`@einvoice-ts/core/codelists` re-exports all of them:
 `allowance-reason`, `charge-reason`, `country`, `credit-note-type`, `currency`, `eas`, `icd`,
 `invoice-type`, `invoiced-object-scheme`, `item-classification-scheme`, `mime`, `payment-means`,
 `sepa`, `tax-category`, `unit`, `vat-date` and `vat-exemption-reason`.
@@ -108,10 +108,10 @@ code list, rules and documentation link in its JSDoc, and structurally identical
 one interface (`Address`, `Country`, `TaxScheme`, ...).
 
 The runtime counterpart is the schema, one `SchemaNode` tree per document under
-`@albertfdp/core/schema`:
+`@einvoice-ts/core/schema`:
 
 ```ts
-import { nodeAt, toXPath } from '@albertfdp/core/schema';
+import { nodeAt, toXPath } from '@einvoice-ts/core/schema';
 
 toXPath(['invoiceLine', 2, 'item', 'name'], 'Invoice');
 // '/ubl:Invoice/cac:InvoiceLine[3]/cac:Item/cbc:Name'

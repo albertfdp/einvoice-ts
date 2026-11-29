@@ -1,6 +1,6 @@
 /**
  * The umbrella's public names, types included, checked with the TypeScript compiler: every name
- * of the four packages reaches the same declaration through `@albertfdp/einvoice`, nothing is
+ * of the four packages reaches the same declaration through `einvoice-ts`, nothing is
  * ambiguous, and the umbrella adds only `validateXml`, its types and its own `PACKAGE_NAME`.
  *
  * Runtime values are compared in `index.test.ts`; this test is what covers the type-only exports
@@ -22,13 +22,13 @@ const UMBRELLA: Readonly<Record<string, string>> = {
 
 /** The packages the umbrella's main entry re-exports, by name. */
 const PACKAGES: Readonly<Record<string, string>> = {
-  '@albertfdp/core': join(packages, 'core/src/index.ts'),
-  '@albertfdp/parser': join(packages, 'parser/src/index.ts'),
-  '@albertfdp/serializer': join(packages, 'serializer/src/index.ts'),
-  '@albertfdp/validator': join(packages, 'validator/src/index.ts'),
+  '@einvoice-ts/core': join(packages, 'core/src/index.ts'),
+  '@einvoice-ts/parser': join(packages, 'parser/src/index.ts'),
+  '@einvoice-ts/serializer': join(packages, 'serializer/src/index.ts'),
+  '@einvoice-ts/validator': join(packages, 'validator/src/index.ts'),
 };
 
-/** The `@albertfdp/core` modules the umbrella's subpaths re-expose, by subpath. */
+/** The `@einvoice-ts/core` modules the umbrella's subpaths re-expose, by subpath. */
 const SUBPATHS: Readonly<Record<string, string>> = {
   './codelists': join(packages, 'core/src/codelists/index.ts'),
   './schema': join(packages, 'core/src/schema/index.ts'),
@@ -84,7 +84,7 @@ function differences(
     .map(([name]) => name);
 }
 
-describe('the public names of @albertfdp/einvoice', () => {
+describe('the public names of einvoice-ts', () => {
   const umbrella = publicNames(UMBRELLA['.']!);
 
   it('type-check without an ambiguous re-export', () => {
@@ -121,7 +121,7 @@ describe('the public names of @albertfdp/einvoice', () => {
   });
 
   it.each(Object.entries(SUBPATHS))(
-    'of the %s subpath are those of @albertfdp/core',
+    'of the %s subpath are those of @einvoice-ts/core',
     (subpath, path) => {
       const own = publicNames(UMBRELLA[subpath]!);
       const original = publicNames(path);
