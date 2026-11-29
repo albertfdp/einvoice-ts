@@ -80,10 +80,6 @@
       "category": "dropped-element",
       "differences": 64
     },
-    "tax schemes with wrong-namespace children, counted by local name": {
-      "category": "library-bug",
-      "differences": 2
-    },
     "the seller name only in a dropped legal entity": {
       "category": "dropped-element",
       "differences": 1
@@ -1152,11 +1148,7 @@
     "UBL-SR-07": { "documents": 5, "knownDifferences": [], "reports": 5 },
     "UBL-SR-08": { "documents": 2, "knownDifferences": [], "reports": 2 },
     "UBL-SR-11": { "documents": 1, "knownDifferences": [], "reports": 1 },
-    "UBL-SR-12": {
-      "documents": 1,
-      "knownDifferences": ["library-bug"],
-      "reports": 1
-    },
+    "UBL-SR-12": { "documents": 1, "knownDifferences": [], "reports": 1 },
     "UBL-SR-13": { "documents": 4, "knownDifferences": [], "reports": 4 },
     "UBL-SR-16": { "documents": 2, "knownDifferences": [], "reports": 2 },
     "UBL-SR-17": { "documents": 1, "knownDifferences": [], "reports": 1 },

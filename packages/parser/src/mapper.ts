@@ -319,13 +319,21 @@ function booleanOf(raw: string | undefined): boolean | undefined {
  * compares them: against every id, where `upper-case()` of no id at all is the empty string.
  *
  * @param scheme - The tax scheme.
+ * @param scope - The namespace declarations in force inside it.
  * @returns Whether one of its ids is `VAT`, in any case, and whether one is not.
  */
-function vatComparisons(scheme: XmlElement): { readonly other: boolean; readonly vat: boolean } {
+function vatComparisons(
+  scheme: XmlElement,
+  scope: NamespaceScope,
+): { readonly other: boolean; readonly vat: boolean } {
   let ids = 0;
   let vatIds = 0;
   for (const child of scheme.children) {
-    if (child instanceof XmlElement && hasLocalName(child.name, 'ID')) {
+    if (
+      child instanceof XmlElement &&
+      hasLocalName(child.name, 'ID') &&
+      resolveElement(childScope(scope, child.attributes), child.name).namespace === NS.cbc
+    ) {
       ids += 1;
       if (directText(child).toUpperCase() === 'VAT') {
         vatIds += 1;
@@ -339,15 +347,12 @@ function vatComparisons(scheme: XmlElement): { readonly other: boolean; readonly
  * What the rules ask about an element when it is the parent of the element they are matched
  * against, gathered in one pass over its children.
  *
- * Local names are enough here: within one parent, no two UBL children share a local name across
- * the `cac` and `cbc` vocabularies. The first `cbc:DocumentTypeCode` and `cbc:ChargeIndicator`
- * count, as they always have, and any `cac:TaxScheme`.
- *
  * @param element - The parent.
+ * @param scope - The namespace declarations in force inside it.
  * @returns Its `cbc:DocumentTypeCode`, its `cbc:ChargeIndicator`, and whether
  *   `cac:TaxScheme/upper-case(cbc:ID) = 'VAT'` and `!= 'VAT'` hold on it.
  */
-function factsOf(element: XmlElement): ParentFacts {
+function factsOf(element: XmlElement, scope: NamespaceScope): ParentFacts {
   let chargeIndicator: string | undefined;
   let documentTypeCode: string | undefined;
   let taxSchemeNotVat = false;
@@ -361,9 +366,12 @@ function factsOf(element: XmlElement): ParentFacts {
     } else if (hasLocalName(child.name, 'ChargeIndicator')) {
       chargeIndicator ??= directText(child);
     } else if (hasLocalName(child.name, 'TaxScheme')) {
-      const { other, vat } = vatComparisons(child);
-      taxSchemeNotVat ||= other;
-      taxSchemeVat ||= vat;
+      const inner = childScope(scope, child.attributes);
+      if (resolveElement(inner, child.name).namespace === NS.cac) {
+        const { other, vat } = vatComparisons(child, inner);
+        taxSchemeNotVat ||= other;
+        taxSchemeVat ||= vat;
+      }
     }
   }
   return {
@@ -487,7 +495,7 @@ function frameOf(
   return {
     counts: undefined,
     element: context.element,
-    facts: factsOf(context.element),
+    facts: factsOf(context.element, context.scope),
     parent: context.parentFrame,
     path: context.path,
     record,

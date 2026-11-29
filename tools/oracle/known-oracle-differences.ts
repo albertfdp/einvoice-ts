@@ -495,26 +495,6 @@ export const KNOWN_ORACLE_DIFFERENCES: readonly KnownOracleDifference[] = [
     title: 'payee against seller, with a name the model does not hold',
   },
   {
-    category: 'library-bug',
-    link: `${ISSUES}/6`,
-    matches: (difference, document) =>
-      ['UBL-SR-12', 'UBL-SR-13'].includes(difference.id) &&
-      difference.kind === 'unexpected' &&
-      droppedElements(document.xml).some((location) => {
-        const names = namesOf(location);
-        const last = names[names.length - 1] ?? '';
-        return (
-          names.includes('cac:PartyTaxScheme') &&
-          names[0] === 'cac:AccountingSupplierParty' &&
-          /(?::|^|\})(?:TaxScheme|ID)(?:\[\d+\])?$/.test(last)
-        );
-      }) &&
-      fatalAmong(document, ['EINV-XML-UNKNOWN-ELEMENT']),
-    reason:
-      'Library bug, tracked in #6: the parser recognizes a supplier tax scheme and its ID by local name only (`factsOf` in packages/parser/src/mapper.ts), so a cbc:TaxScheme wrapper or a tax scheme ID in another namespace still counts as a VAT scheme, and the parser reports UBL-SR-12 where the Schematron, which matches qualified names, does not. The verdict is unaffected: the document is already fatal through EINV-XML-UNKNOWN-ELEMENT on the misplaced element.',
-    title: 'tax schemes with wrong-namespace children, counted by local name',
-  },
-  {
     allowsRejection: true,
     category: 'library-bug',
     link: `${ISSUES}/8`,

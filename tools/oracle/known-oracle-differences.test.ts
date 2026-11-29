@@ -95,7 +95,6 @@ describe('the known differences', () => {
 
     expect(bugs.map((entry) => entry.link).sort()).toEqual([
       'https://github.com/albertfdp/einvoice-ts/issues/5',
-      'https://github.com/albertfdp/einvoice-ts/issues/6',
       'https://github.com/albertfdp/einvoice-ts/issues/7',
       'https://github.com/albertfdp/einvoice-ts/issues/8',
     ]);
@@ -302,20 +301,6 @@ describe('the known differences', () => {
     ).toEqual([]);
     expect(
       explaining(difference('UBL-SR-20', 'missing', [payee]), evidence(twoNames, fatal)),
-    ).toEqual([]);
-  });
-
-  it('explain UBL-SR-12 counted by local name on a tax scheme with a misplaced child', () => {
-    const wrapped = invoice(
-      '<cac:AccountingSupplierParty><cac:Party><cac:PartyTaxScheme><cbc:CompanyID>1</cbc:CompanyID><cbc:TaxScheme><cbc:ID>VAT</cbc:ID></cbc:TaxScheme></cac:PartyTaxScheme></cac:Party></cac:AccountingSupplierParty>',
-    );
-    const unknown = [{ id: 'EINV-XML-UNKNOWN-ELEMENT', severity: 'fatal' as const, xpath: ROOT }];
-
-    expect(
-      explaining(difference('UBL-SR-12', 'unexpected', [], [ROOT]), evidence(wrapped, unknown)),
-    ).toEqual(['library-bug']);
-    expect(
-      explaining(difference('UBL-SR-12', 'unexpected', [], [ROOT]), evidence(invoice(''), unknown)),
     ).toEqual([]);
   });
 
