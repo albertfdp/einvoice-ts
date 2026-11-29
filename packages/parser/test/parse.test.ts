@@ -985,6 +985,39 @@ describe('caps counted per Schematron context', () => {
     ).toEqual(['EINV-XML-CARDINALITY', 'UBL-SR-12']);
   });
 
+  it('counts a supplier tax scheme and its id for UBL-SR-12 and 13 by qualified name, not local name', () => {
+    const supplier = (taxScheme: string): string =>
+      doc(
+        `<cac:AccountingSupplierParty><cac:Party>${`<cac:PartyTaxScheme><cbc:CompanyID>A</cbc:CompanyID>${taxScheme}</cac:PartyTaxScheme>`.repeat(2)}</cac:Party></cac:AccountingSupplierParty>`,
+      );
+    const caps = (xml: string): string[] =>
+      ids(parse(xml).diagnostics).filter(
+        (id) => id === 'EINV-XML-UNKNOWN-ELEMENT' || id === 'UBL-SR-12' || id === 'UBL-SR-13',
+      );
+
+    const noTaxScheme = ['EINV-XML-UNKNOWN-ELEMENT', 'EINV-XML-UNKNOWN-ELEMENT'];
+    expect(caps(supplier('<cbc:TaxScheme><cbc:ID>VAT</cbc:ID></cbc:TaxScheme>'))).toEqual(
+      noTaxScheme,
+    );
+    expect(
+      caps(supplier('<x:TaxScheme xmlns:x="urn:x"><cbc:ID>VAT</cbc:ID></x:TaxScheme>')),
+    ).toEqual(noTaxScheme);
+    const notVat = ['EINV-XML-UNKNOWN-ELEMENT', 'UBL-SR-13', 'EINV-XML-UNKNOWN-ELEMENT'];
+    expect(
+      caps(supplier('<cac:TaxScheme><x:ID xmlns:x="urn:x">VAT</x:ID></cac:TaxScheme>')),
+    ).toEqual(notVat);
+    expect(
+      caps(supplier('<cac:TaxScheme xmlns:cbc="urn:x"><cbc:ID>VAT</cbc:ID></cac:TaxScheme>')),
+    ).toEqual(notVat);
+    expect(
+      caps(
+        supplier(
+          `<a:TaxScheme xmlns:a="${NS.cac}"><b:ID xmlns:b="${NS.cbc}">VAT</b:ID></a:TaxScheme>`,
+        ),
+      ),
+    ).toEqual(['UBL-SR-12']);
+  });
+
   it('gives the content of an element over a cap of one its own XPath, next to the model path it maps to', () => {
     const classification =
       '<cac:CommodityClassification><cbc:ItemClassificationCode listID="STI"/></cac:CommodityClassification>';
