@@ -106,7 +106,9 @@ describe('readUbl() over parse()', () => {
       value: 'DK:FIK',
     });
     expect(means?.instructionId).toEqual({ value: '000000000095678' });
-    expect(means?.paymentId).toEqual([{ value: '71' }]);
+    expect(means?.paymentId).toEqual([
+      { schemeAgencyId: '320', schemeId: 'urn:oioubl:id:paymentid-1.1', value: '71' },
+    ]);
     expect(means?.creditAccount?.accountId).toEqual({ value: '87654321' });
   });
 
@@ -137,6 +139,12 @@ describe('readUbl() over parse()', () => {
 });
 
 const xsd = readUblXsd((path) => readSpecFile('ubl-2.1', path));
+
+/**
+ * The terms UBL 2.1 reads as text, without the attributes it gives them (`languageID`, `format`),
+ * as the view does; every other term is `{ value, ...attributes }`.
+ */
+const TEXT_TERMS: ReadonlySet<string> = new Set(['Date', 'Indicator', 'Numeric', 'Text', 'Time']);
 
 /** The namespace of the elements each kind of UBL child is in. */
 const NAMESPACE_OF: Readonly<Record<UblXsdChild['kind'], string>> = {
@@ -172,9 +180,24 @@ function scopeOf(element: XmlElement, outer: ReadonlyMap<string, string>): Map<s
 }
 
 /**
- * Every leaf a document states where UBL 2.1 defines it, as `property=text`, sorted: what a
- * reader of UBL 2.1 finds in the XML. Where UBL has an element once, only its first occurrence
- * counts; an element outside the UBL namespaces, or not defined where it stands, is not counted.
+ * A leaf as a census entry: `property=text`, then ` attribute=value` for each attribute, sorted.
+ *
+ * @param prop - Its property.
+ * @param value - Its text.
+ * @param attributes - Its attributes, as `[property, value]`.
+ * @returns The entry.
+ */
+function entryOf(prop: string, value: string, attributes: readonly [string, string][]): string {
+  return [`${prop}=${value}`, ...attributes.map(([name, text]) => `${name}=${text}`).sort()].join(
+    ' ',
+  );
+}
+
+/**
+ * Every leaf a document states where UBL 2.1 defines it, as `property=text` with each attribute
+ * UBL 2.1 gives a valued leaf's term, sorted: what a reader of UBL 2.1 finds in the XML. Where UBL
+ * has an element once, only its first occurrence counts; an element outside the UBL namespaces,
+ * or not defined where it stands, is not counted.
  *
  * @param root - The document element.
  * @returns The entries.
@@ -205,7 +228,17 @@ function censusOfXml(root: XmlElement): string[] {
       if (child.kind === 'aggregate') {
         visit(node, inner, childrenOf(child.type));
       } else if (!node.children.some((grandchild) => grandchild instanceof XmlElement)) {
-        entries.push(`${propertyName(local)}=${node.text}`);
+        const attributes = TEXT_TERMS.has(child.term) ? [] : (xsd.attributes.get(child.term) ?? []);
+        entries.push(
+          entryOf(
+            propertyName(local),
+            node.text,
+            attributes.flatMap((name): [string, string][] => {
+              const value = node.attributes[name];
+              return value === undefined ? [] : [[propertyName(name), value]];
+            }),
+          ),
+        );
       }
     }
   };
@@ -214,8 +247,8 @@ function censusOfXml(root: XmlElement): string[] {
 }
 
 /**
- * Every leaf of a view, as `property=value`, sorted, and every property of it that its type does
- * not declare.
+ * Every leaf of a view, as `property=value` with its attributes, sorted, and every property of it
+ * that its type does not declare.
  *
  * @param view - The view.
  * @returns The entries and the undeclared properties.
@@ -235,9 +268,8 @@ function censusOfView(view: UblDocument): { entries: string[]; undeclared: strin
         if (child.kind === 'aggregate') {
           visit(item as object, childrenOf(child.type));
         } else {
-          entries.push(
-            `${prop}=${typeof item === 'string' ? item : (item as { value: string }).value}`,
-          );
+          const { value: text, ...attributes } = valued(item) as Readonly<Record<string, string>>;
+          entries.push(entryOf(prop, text ?? '', Object.entries(attributes)));
         }
       }
     }
@@ -263,6 +295,21 @@ function viewAt(view: unknown, path: ModelPath): unknown {
     at = (at as Readonly<Record<number | string, unknown>>)[segment];
   }
   return Array.isArray(at) ? at[0] : at;
+}
+
+/**
+ * Whether the view's leaf has the value and every attribute of the model's: the view may carry
+ * attributes the model has no place for.
+ *
+ * @param viewed - The view's leaf.
+ * @param held - The model's leaf.
+ * @returns Whether it does.
+ */
+function holds(viewed: unknown, held: unknown): boolean {
+  const actual = valued(viewed) as Readonly<Record<string, unknown>> | undefined;
+  return Object.entries(valued(held) as Readonly<Record<string, unknown>>).every(
+    ([key, value]) => actual?.[key] === value,
+  );
 }
 
 /**
@@ -323,13 +370,13 @@ describe('readUbl() over the pinned corpora', () => {
     expect(documents).toHaveLength(13 + 1805);
   });
 
-  it('reads every value the model holds at the same path, with the same value', () => {
+  it('reads every value the model holds at the same path, with the same value and attributes', () => {
     const misplaced = documents.flatMap(([name, , source]) => {
       const parsed = parse(source);
       const view = readUbl(parsed);
       const differences: string[] = [];
       walk(parsed.document, parsed.document.kind, (node, value, path) => {
-        if (node.kind === 'text' && !isDeepStrictEqual(valued(viewAt(view, path)), valued(value))) {
+        if (node.kind === 'text' && !holds(viewAt(view, path), value)) {
           differences.push(`${name} ${path.join('.')}`);
         }
       });
@@ -339,7 +386,7 @@ describe('readUbl() over the pinned corpora', () => {
     expect(misplaced).toEqual([]);
   });
 
-  it('reads every leaf the document states where UBL 2.1 defines it, and nothing else', () => {
+  it('reads every leaf the document states where UBL 2.1 defines it, with its attributes, and nothing else', () => {
     const lost = documents.flatMap(([name, element, source]) => {
       const { entries, undeclared } = censusOfView(readUbl(parse(source)));
       const expected = censusOfXml(element);

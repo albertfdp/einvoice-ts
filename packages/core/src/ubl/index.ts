@@ -6,7 +6,7 @@
  * UBL customization, such as Danish OIOUBL, can be read whole. The `Ubl*` types are generated from
  * the UBL 2.1 schemas, one per complex type, named as the schemas name it.
  */
-import type { DroppedRoot } from '../dropped';
+import type { DroppedAttribute, DroppedRoot } from '../dropped';
 import type { UncheckedDocument } from '../model';
 import type { UblCreditNote, UblInvoice } from './ubl.types.generated';
 
@@ -14,9 +14,9 @@ export { readUbl } from './read';
 export type * from './ubl.types.generated';
 
 /**
- * What `readUbl()` reads: a parsed document with the elements the parser dropped from it. A
- * `ParseResult` is one. The two travel as one value, so a document is not read with the dropped
- * elements of another.
+ * What `readUbl()` reads: a parsed document with the elements and attributes the parser dropped
+ * from it. A `ParseResult` is one. They travel as one value, so a document is not read with what
+ * was dropped from another.
  *
  * @example
  * ```ts
@@ -30,6 +30,11 @@ export interface UblSource<T extends UncheckedDocument = UncheckedDocument> {
   readonly document: T;
   /** The elements `parse()` dropped from that model; `[]` for a document that was built. */
   readonly dropped: readonly DroppedRoot[];
+  /**
+   * The attributes `parse()` did not put in that model, on the elements it holds. A document that
+   * was built has none, so it can leave this out.
+   */
+  readonly droppedAttributes?: readonly DroppedAttribute[];
 }
 
 /**
