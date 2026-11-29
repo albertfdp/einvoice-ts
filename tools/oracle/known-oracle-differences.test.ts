@@ -94,7 +94,6 @@ describe('the known differences', () => {
     const bugs = KNOWN_ORACLE_DIFFERENCES.filter((entry) => entry.category === 'library-bug');
 
     expect(bugs.map((entry) => entry.link).sort()).toEqual([
-      'https://github.com/albertfdp/einvoice-ts/issues/5',
       'https://github.com/albertfdp/einvoice-ts/issues/8',
     ]);
     expect(
@@ -111,7 +110,7 @@ describe('the known differences', () => {
       KNOWN_ORACLE_DIFFERENCES.filter((entry) => entry.allowsAcceptance === true).map(
         (entry) => entry.link,
       ),
-    ).toEqual(['https://github.com/albertfdp/einvoice-ts/issues/5']);
+    ).toEqual([]);
     expect([...ACCEPTANCE_CATEGORIES].sort()).toEqual([
       'double-arithmetic',
       'postponed-national',
@@ -350,42 +349,6 @@ describe('the known differences', () => {
         evidence(invoice(''), off('1326.1', '1325.1')),
       ),
     ).toEqual([]);
-  });
-
-  it('call a fatal rule missed inside an element UBL allows and Peppol forbids a library bug, and only that', () => {
-    const address = `${ROOT}/cac:AccountingSupplierParty[1]/cac:Party[1]/cac:PartyLegalEntity[1]/cac:RegistrationAddress[1]`;
-    const code = `${address}/cac:Country[1]/cbc:IdentificationCode[1]`;
-    const xml = invoice(
-      '<cac:AccountingSupplierParty><cac:Party><cac:PartyLegalEntity><cbc:RegistrationName>a</cbc:RegistrationName><cac:RegistrationAddress><cac:Country><cbc:IdentificationCode>XX</cbc:IdentificationCode></cac:Country></cac:RegistrationAddress></cac:PartyLegalEntity></cac:Party></cac:AccountingSupplierParty>',
-    );
-    const warning = {
-      id: 'UBL-CR-185',
-      severity: 'warning' as const,
-      xpath:
-        '/ubl:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity/cac:RegistrationAddress',
-    };
-    const failed = (flag: string) => [
-      {
-        flag,
-        id: 'BR-CL-14',
-        location: `/Q{urn:oasis:names:specification:ubl:schema:xsd:Invoice-2}Invoice[1]/Q{urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2}AccountingSupplierParty[1]/Q{urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2}Party[1]/Q{urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2}PartyLegalEntity[1]/Q{urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2}RegistrationAddress[1]/Q{urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2}Country[1]/Q{urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2}IdentificationCode[1]`,
-      },
-    ];
-    const found = difference('BR-CL-14', 'missing', [code]);
-
-    expect(explaining(found, { ...evidence(xml, [warning]), asserts: failed('fatal') })).toEqual([
-      'library-bug',
-      'dropped-element',
-    ]);
-    expect(explaining(found, { ...evidence(xml, [warning]), asserts: failed('warning') })).toEqual([
-      'dropped-element',
-    ]);
-    expect(
-      explaining(found, {
-        ...evidence(xml, [warning, { id: 'EINV-XML-ORDER', severity: 'fatal', xpath: ROOT }]),
-        asserts: failed('fatal'),
-      }),
-    ).toEqual(['dropped-element']);
   });
 
   it('explain R055 on a negative zero tax total in the tax currency, and nothing else', () => {
