@@ -452,6 +452,31 @@ describe('validateXml reports an empty element once', () => {
     expect(result.issues[1]?.data).toMatchObject({ xpath: '/ubl:Invoice/cbc:Foo' });
   });
 
+  it('as PEPPOL-EN16931-R008 at its own XPath inside an occurrence the parser dropped', () => {
+    const buyerReference = '<cbc:BuyerReference>0150abc</cbc:BuyerReference>';
+    const xpath = '/ubl:Invoice/cac:InvoicePeriod[3]/cbc:DescriptionCode';
+    const result = validateXml(
+      edit(
+        BASE,
+        buyerReference,
+        [
+          buyerReference,
+          '<cac:InvoicePeriod><cbc:DescriptionCode>35</cbc:DescriptionCode></cac:InvoicePeriod>',
+          '<cac:InvoicePeriod><cbc:DescriptionCode>3</cbc:DescriptionCode></cac:InvoicePeriod>',
+          '<cac:InvoicePeriod><cbc:DescriptionCode></cbc:DescriptionCode></cac:InvoicePeriod>',
+        ].join(''),
+      ),
+      { ruleset: PEPPOL },
+    );
+    const empty = (issues: readonly Issue[]): Issue[] =>
+      issues.filter((issue) => ['EINV-XML-EMPTY', 'PEPPOL-EN16931-R008'].includes(issue.id));
+
+    expect(empty(result.issues).map((issue) => [summary([issue])[0], issue.contextXPath])).toEqual([
+      [`fatal PEPPOL-EN16931-R008 ${xpath}`, xpath],
+    ]);
+    expect(summary(empty(result.diagnostics))).toEqual([`warning EINV-XML-EMPTY ${xpath}`]);
+  });
+
   it('as EINV-XSD-LEXICAL and PEPPOL-EN16931-R008 for an empty amount, each once', () => {
     const result = validateXml(edit(BASE, PAYABLE, '<cbc:PayableAmount currencyID="EUR"/>'));
 

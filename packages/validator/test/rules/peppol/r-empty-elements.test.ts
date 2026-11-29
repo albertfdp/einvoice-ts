@@ -166,6 +166,29 @@ describe('PEPPOL-EN16931-R008 (no empty elements)', () => {
     ]);
   });
 
+  it('reports an empty element inside a dropped occurrence at its own XPath, with the model path it would have had', () => {
+    // The second `<test>` of the Peppol unit fragment PEPPOL-EN16931-CL006.xml: the model holds
+    // the first invoice period, and the parser drops the other two.
+    const { diagnostics, document } = parse(
+      invoiceXml(
+        [
+          '<cac:InvoicePeriod><cbc:DescriptionCode>ZZZ</cbc:DescriptionCode></cac:InvoicePeriod>',
+          '<cac:InvoicePeriod><cbc:DescriptionCode>50</cbc:DescriptionCode></cac:InvoicePeriod>',
+          '<cac:InvoicePeriod><cbc:DescriptionCode></cbc:DescriptionCode></cac:InvoicePeriod>',
+        ].join(''),
+      ),
+    );
+    const xpath = '/ubl:Invoice/cac:InvoicePeriod[3]/cbc:DescriptionCode';
+
+    expect(
+      validate(document, { diagnostics, ruleset: PEPPOL })
+        .issues.filter((issue) => issue.id === R008)
+        .map((issue) => [issue.pathString, issue.xpath, issue.contextXPath, issue.data]),
+    ).toEqual([
+      ['invoicePeriod.descriptionCode', xpath, xpath, { element: 'cbc:DescriptionCode', xpath }],
+    ]);
+  });
+
   it('reconciles a large document one issue per empty element, in order', () => {
     const lines = 1000;
     const dropped = 10;
