@@ -72,7 +72,6 @@ describe('BR-CO rules', () => {
       pass('BR-CO-22'),
       pass('BR-CO-23'),
       pass('BR-CO-24'),
-      pass('BR-CO-25'),
       pass('BR-CO-26'),
     ];
 
@@ -600,33 +599,6 @@ describe('BR-CO rules', () => {
     ).toEqual([]);
   });
 
-  it('BR-CO-25: a positive amount due needs a due date or payment terms (invoices only)', () => {
-    const pa = 'legalMonetaryTotal.payableAmount';
-    const noTerms = patched(baseInvoice(), [
-      ['dueDate', undefined],
-      ['paymentTerms', undefined],
-    ]);
-
-    expect(judge(noTerms, [fail('BR-CO-25', { at: pa })])).toEqual([]);
-    expect(judge(patch(baseInvoice(), 'dueDate', undefined), [pass('BR-CO-25')])).toEqual([]);
-    expect(judge(patch(baseInvoice(), 'paymentTerms', undefined), [pass('BR-CO-25')])).toEqual([]);
-    expect(judge(patch(noTerms, 'paymentTerms', {}), [fail('BR-CO-25')])).toEqual([]);
-    expect(judge(patch(noTerms, `${pa}.value`, '0'), [pass('BR-CO-25')])).toEqual([]);
-    expect(judge(patch(noTerms, `${pa}.value`, '-1'), [pass('BR-CO-25')])).toEqual([]);
-    expect(
-      judge(patch(noTerms, `${pa}.value`, ''), [
-        pass('BR-CO-25'),
-        fail(XSD_LEXICAL_ID, { at: pa }),
-      ]),
-    ).toEqual([]);
-    // an amount without a value is an empty sequence: neither `> 0` nor `<= 0` holds
-    expect(judge(patch(noTerms, pa, { currencyId: 'EUR' }), [fail('BR-CO-25')])).toEqual([]);
-    expect(judge(patch(noTerms, pa, undefined), [pass('BR-CO-25')])).toEqual([]);
-    expect(judge(patch(baseCreditNote(), 'paymentTerms', undefined), [pass('BR-CO-25')])).toEqual(
-      [],
-    );
-  });
-
   it('BR-CO-26: the seller has a VAT identifier, an identifier or a legal registration identifier', () => {
     const party = 'accountingSupplierParty.party';
     const bare = patched(baseInvoice(), [
@@ -661,6 +633,19 @@ describe('BR-CO rules', () => {
     expect(judge(patch(bare, `${party}.partyIdentification[0]`, {}), [fail('BR-CO-26')])).toEqual(
       [],
     );
+    // a SEPA creditor identifier does not identify the seller; the comparison is exact
+    expect(
+      judge(
+        patch(bare, `${party}.partyIdentification[0]`, { id: { schemeId: 'SEPA', value: '1' } }),
+        [fail('BR-CO-26')],
+      ),
+    ).toEqual([]);
+    expect(
+      judge(
+        patch(bare, `${party}.partyIdentification[0]`, { id: { schemeId: 'sepa', value: '1' } }),
+        [pass('BR-CO-26')],
+      ),
+    ).toEqual([]);
     expect(
       judge(patch(bare, `${party}.partyLegalEntity.companyId`, { value: '1' }), [pass('BR-CO-26')]),
     ).toEqual([]);

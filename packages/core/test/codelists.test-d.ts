@@ -10,7 +10,7 @@ import { describe, expectTypeOf, it } from 'vitest';
 describe('@einvoice-ts/core/codelists types', () => {
   it('types the codes as a readonly tuple of literals', () => {
     expectTypeOf(TAX_CATEGORY_CODES).toEqualTypeOf<
-      readonly ['AE', 'E', 'S', 'Z', 'G', 'O', 'K', 'L', 'M', 'B']
+      readonly ['AE', 'B', 'E', 'G', 'K', 'L', 'M', 'O', 'S', 'Z']
     >();
   });
 

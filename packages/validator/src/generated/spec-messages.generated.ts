@@ -1,5 +1,5 @@
-// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@f90a3914dde62b7ccb680e6442261fb5db79a8e5 (3.0.21) by scripts/codegen/generate-rule-index.ts — do not edit.
-// Source: rules/sch/CEN-EN16931-UBL.sch (Schematron version 1.3.15), rules/sch/PEPPOL-EN16931-UBL.sch.
+// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@38d693d71d28d813781323a6ca97324edcc4d239 (3.0.22) by scripts/codegen/generate-rule-index.ts — do not edit.
+// Source: rules/sch/CEN-EN16931-UBL.sch (Schematron version 1.3.16), rules/sch/PEPPOL-EN16931-UBL.sch.
 // Licence: rule text from CEN-EN16931-UBL.sch (CEN/TC 434, EUPL-1.2) and PEPPOL-EN16931-UBL.sch (OpenPeppol AISBL); see NOTICE.
 
 import type { Severity } from '@einvoice-ts/core';
@@ -182,7 +182,6 @@ export type SpecRuleId =
   | 'BR-CO-22'
   | 'BR-CO-23'
   | 'BR-CO-24'
-  | 'BR-CO-25'
   | 'BR-CO-26'
   | 'BR-DEC-01'
   | 'BR-DEC-02'
@@ -467,8 +466,8 @@ export interface SpecRule {
 }
 
 /**
- * The 404 rules of EN 16931 and Peppol BIS Billing 3.0 the validator implements,
- * keyed by id (740 more are structural rules the parser reports; see
+ * The 403 rules of EN 16931 and Peppol BIS Billing 3.0 the validator implements,
+ * keyed by id (741 more are structural rules the parser reports; see
  * `STRUCTURAL_RULES`).
  *
  * A rule implementation carries logic only: its severity and wording are read from here, so a
@@ -1186,11 +1185,11 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     severity: 'fatal',
   },
   'BR-B-02': {
-    bt: ['BT-151', 'BT-95', 'BT-102'],
+    bt: ['BT-151', 'BT-95', 'BT-118', 'BT-102'],
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-tc434/BR-B-02/',
     family: 'BR-B',
     message:
-      'An Invoice that contains an Invoice line (BG-25), a Document level allowance (BG-20) or a Document level charge (BG-21) where the VAT category code (BT-151, BT-95 or BT-102) is “Split payment" shall not contain an invoice line (BG-25), a Document level allowance (BG-20) or a Document level charge (BG-21) where the VAT category code (BT-151, BT-95 or BT-102) is “Standard rated”.',
+      'An Invoice that contains an Invoice line (BG-25), a Document level allowance (BG-20) or a Document level charge (BG-21) where the VAT category code (BT-151, BT-95, BT-118 or BT-102) is “Split payment" shall not contain an invoice line (BG-25), a Document level allowance (BG-20) or a Document level charge (BG-21) where the VAT category code (BT-151, BT-95, BT-118 or BT-102) is “Standard rated”.',
     severity: 'fatal',
   },
   'BR-CL-01': {
@@ -1532,14 +1531,6 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     family: 'BR-CO',
     message:
       'Each Invoice line charge (BG-28) shall contain an Invoice line charge reason (BT-144) or an Invoice line charge reason code (BT-145), or both.',
-    severity: 'fatal',
-  },
-  'BR-CO-25': {
-    bt: ['BT-115', 'BT-9', 'BT-20'],
-    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-tc434/BR-CO-25/',
-    family: 'BR-CO',
-    message:
-      'In case the Amount due for payment (BT-115) is positive, either the Payment due date (BT-9) or the Payment terms (BT-20) shall be present.',
     severity: 'fatal',
   },
   'BR-CO-26': {
@@ -2517,7 +2508,7 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     family: 'national:DK',
     message:
       'If ItemClassification is provided from Danish suppliers, UNSPSC version 19.05.01 or 26.08.01 should be used.',
-    severity: 'warning',
+    severity: 'fatal',
   },
   'DK-R-004': {
     bt: [],
@@ -2612,7 +2603,7 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     family: 'national:DK',
     message:
       'For Danish Customers it is mandatory to specify schemeID as "0184" (DK CVR-number) when PartyLegalEntity/CompanyID is used for AccountingCustomerParty',
-    severity: 'warning',
+    severity: 'fatal',
   },
   'GR-R-001-1': {
     bt: [],
@@ -2864,7 +2855,7 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/IT-R-004/',
     family: 'national:IT',
     message:
-      '">[IT-R-004] BT-38 (Seller post code) - Italian suppliers MUST provide the postal address post code - I fornitori italiani devono indicare il CAP di residenza.',
+      'BT-38 (Seller post code) - Italian suppliers MUST provide the postal address post code - I fornitori italiani devono indicare il CAP di residenza.',
     severity: 'fatal',
   },
   'NL-R-001': {
@@ -3074,7 +3065,7 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-COMMON-R057/',
     family: 'PEPPOL-COMMON',
     message:
-      'Dutch Chamber of Commerce Establishment numbers (0217) MUST be stated in the correct format (12345678901234567890).',
+      'Dutch Chamber of Commerce Establishment numbers (0217) MUST be stated in the correct format (123456789012).',
     severity: 'warning',
   },
   'PEPPOL-EN16931-CL001': {
@@ -3202,7 +3193,7 @@ export const SPEC_RULES: Readonly<Record<SpecRuleId, SpecRule>> = {
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-P0112/',
     family: 'PEPPOL-EN16931-P',
     message:
-      'Invoice type code 326 or 384 are only allowed when both buyer and seller are German organizations',
+      'Invoice type codes 326 and 389 are only allowed when both buyer and seller are German organizations. Invoice type code 384 is only allowed when both buyer and seller are German organizations or both are Slovak organizations.',
     severity: 'fatal',
   },
   'PEPPOL-EN16931-R001': {

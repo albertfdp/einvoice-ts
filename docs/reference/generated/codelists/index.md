@@ -1,10 +1,10 @@
-<!-- AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@f90a3914dde62b7ccb680e6442261fb5db79a8e5 (3.0.21) by scripts/codegen/generate-docs.ts — do not edit. -->
+<!-- AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@38d693d71d28d813781323a6ca97324edcc4d239 (3.0.22) by scripts/codegen/generate-docs.ts — do not edit. -->
 <!-- Source: structure/codelist/*.xml. -->
 <!-- Licence: code lists of Peppol BIS Billing 3.0 (OpenPeppol AISBL); see NOTICE. -->
 
 # Code lists
 
-The 17 code lists of Peppol BIS Billing 3.0.21, generated from the specification. Each list
+The 17 code lists of Peppol BIS Billing 3.0.22, generated from the specification. Each list
 is its own module, so importing one keeps the others out of your bundle;
 `@einvoice-ts/core/codelists` and `einvoice-ts/codelists` re-export all of them.
 
@@ -16,9 +16,9 @@ is its own module, so importing one keeps the others out of your bundle;
 | [Charge reason code (UNCL7161)](./charge-reason.md) | `UNCL7161` | 178 | `@einvoice-ts/core/codelists/charge-reason` |
 | [ISO 3166-1:Alpha2 Country codes](./country.md) | `ISO3166` | 251 | `@einvoice-ts/core/codelists/country` |
 | [Credit note type code (UNCL1001 subset)](./credit-note-type.md) | `UNCL1001-cn` | 5 | `@einvoice-ts/core/codelists/credit-note-type` |
-| [ISO 4217 Currency codes](./currency.md) | `ISO4217` | 179 | `@einvoice-ts/core/codelists/currency` |
-| [Electronic Address Scheme (EAS)](./eas.md) | `eas` | 94 | `@einvoice-ts/core/codelists/eas` |
-| [ISO 6523 ICD list](./icd.md) | `ICD` | 240 | `@einvoice-ts/core/codelists/icd` |
+| [ISO 4217 Currency codes](./currency.md) | `ISO4217` | 178 | `@einvoice-ts/core/codelists/currency` |
+| [Electronic Address Scheme (EAS)](./eas.md) | `eas` | 83 | `@einvoice-ts/core/codelists/eas` |
+| [ISO 6523 ICD list](./icd.md) | `ICD` | 243 | `@einvoice-ts/core/codelists/icd` |
 | [Invoice type code (UNCL1001 subset)](./invoice-type.md) | `UNCL1001-inv` | 27 | `@einvoice-ts/core/codelists/invoice-type` |
 | [Invoiced object identifier scheme (UNCL 1153)](./invoiced-object-scheme.md) | `UNCL1153` | 818 | `@einvoice-ts/core/codelists/invoiced-object-scheme` |
 | [Item type identification code (UNCL7143)](./item-classification-scheme.md) | `UNCL7143` | 185 | `@einvoice-ts/core/codelists/item-classification-scheme` |

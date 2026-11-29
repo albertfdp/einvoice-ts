@@ -1,4 +1,4 @@
-<!-- AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@f90a3914dde62b7ccb680e6442261fb5db79a8e5 (3.0.21) by scripts/codegen/generate-docs.ts — do not edit. -->
+<!-- AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@38d693d71d28d813781323a6ca97324edcc4d239 (3.0.22) by scripts/codegen/generate-docs.ts — do not edit. -->
 <!-- Source: structure/codelist/VATEX.xml. -->
 <!-- Licence: code lists of Peppol BIS Billing 3.0 (OpenPeppol AISBL); see NOTICE. -->
 
@@ -37,6 +37,7 @@ narrows a string to it and `vatExemptionReasonCodeList` is the list as data. `@e
 | `VATEX-EU-132-1O` | Exempt based on article 132, section 1 (o) of Council Directive 2006/112/EC |
 | `VATEX-EU-132-1P` | Exempt based on article 132, section 1 (p) of Council Directive 2006/112/EC |
 | `VATEX-EU-132-1Q` | Exempt based on article 132, section 1 (q) of Council Directive 2006/112/EC |
+| `VATEX-EU-135-1` | Exempt based on article 135, section 1 of Council Directive 2006/112/EC |
 | `VATEX-EU-143` | Exempt based on article 143 of Council Directive 2006/112/EC |
 | `VATEX-EU-143-1A` | Exempt based on article 143, section 1 (a) of Council Directive 2006/112/EC |
 | `VATEX-EU-143-1B` | Exempt based on article 143, section 1 (b) of Council Directive 2006/112/EC |
@@ -68,6 +69,7 @@ narrows a string to it and `vatExemptionReasonCodeList` is the list as data. `@e
 | `VATEX-EU-151-1C` | Exempt based on article 151, section 1 (c) of Council Directive 2006/112/EC |
 | `VATEX-EU-151-1D` | Exempt based on article 151, section 1 (d) of Council Directive 2006/112/EC |
 | `VATEX-EU-151-1E` | Exempt based on article 151, section 1 (e) of Council Directive 2006/112/EC |
+| `VATEX-EU-153` | Exempt based on article 153 of Council Directive 2006/112/EC |
 | `VATEX-EU-159` | Exempt based on article 159 of Council Directive 2006/112/EC |
 | `VATEX-EU-309` | Exempt based on article 309 of Council Directive 2006/112/EC |
 | `VATEX-EU-AE` | Reverse charge |
@@ -76,11 +78,10 @@ narrows a string to it and `vatExemptionReasonCodeList` is the list as data. `@e
 | `VATEX-EU-G` | Export outside the EU |
 | `VATEX-EU-I` | Intra-Community acquisition of works of art |
 | `VATEX-EU-IC` | Intra-Community supply |
-| `VATEX-EU-O` | Not subject to VAT |
 | `VATEX-EU-J` | Intra-Community acquisition of collectors items and antiques |
-| `VATEX-FR-FRANCHISE` | France domestic VAT franchise in base |
-| `VATEX-FR-CNWVAT` | France domestic Credit Notes without VAT, due to supplier forfeit of VAT for discount |
-| `VATEX-EU-153` | Exempt based on article 153 of Council Directive 2006/112/EC |
+| `VATEX-EU-O` | Not subject to VAT |
+| `VATEX-FR-298SEXDECIESA` | Exempt based on article 298 sexdecies A of the Code Général des Impôts (CGI ; General tax code) |
+| `VATEX-FR-AE` | Exempt based on 2 of article 283 of the Code Général des Impôts (CGI ; General tax code) |
 | `VATEX-FR-CGI261-1` | Exempt based on 1 of article 261 of the Code Général des Impôts (CGI ; General tax code) |
 | `VATEX-FR-CGI261-2` | Exempt based on 2 of article 261 of the Code Général des Impôts (CGI ; General tax code) |
 | `VATEX-FR-CGI261-3` | Exempt based on 3 of article 261 of the Code Général des Impôts (CGI ; General tax code) |
@@ -100,11 +101,10 @@ narrows a string to it and `vatExemptionReasonCodeList` is the list as data. `@e
 | `VATEX-FR-CGI261D-4` | Exempt based on 4° of article 261 D of the Code Général des Impôts (CGI ; General tax code) |
 | `VATEX-FR-CGI261E-1` | Exempt based on 1° of article 261 E of the Code Général des Impôts (CGI ; General tax code) |
 | `VATEX-FR-CGI261E-2` | Exempt based on 2° of article 261 E of the Code Général des Impôts (CGI ; General tax code) |
-| `VATEX-FR-CGI277A` | Exempt based on article 277 A of the Code Général des Impôts (CGI ; General tax code) |
 | `VATEX-FR-CGI275` | Exempt based on article 275 of the Code Général des Impôts (CGI ; General tax code) |
-| `VATEX-FR-298SEXDECIESA` | Exempt based on article 298 sexdecies A of the Code Général des Impôts (CGI ; General tax code) |
+| `VATEX-FR-CGI277A` | Exempt based on article 277 A of the Code Général des Impôts (CGI ; General tax code) |
 | `VATEX-FR-CGI295` | Exempt based on article 295 of the Code Général des Impôts (CGI ; General tax code) |
-| `VATEX-FR-AE` | Exempt based on 2 of article 283 of the Code Général des Impôts (CGI ; General tax code) |
-| `VATEX-EU-135-1` | Exempt based on article 135, section 1 of Council Directive 2006/112/EC |
+| `VATEX-FR-CNWVAT` | France domestic Credit Notes without VAT, due to supplier forfeit of VAT for discount |
+| `VATEX-FR-FRANCHISE` | France domestic VAT franchise in base |
 
 :::

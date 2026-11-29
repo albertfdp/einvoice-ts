@@ -158,8 +158,8 @@ describe('createSpecFiles', () => {
 });
 
 describe('the accessors bound to the committed lock', () => {
-  it('pins Peppol BIS Billing 3.0.21 and CEN 1.3.16', () => {
-    expect(SPEC_VERSIONS['peppol-bis'].version).toBe('3.0.21');
+  it('pins Peppol BIS Billing 3.0.22 and CEN 1.3.16', () => {
+    expect(SPEC_VERSIONS['peppol-bis'].version).toBe('3.0.22');
     expect(SPEC_VERSIONS['peppol-bis'].origin).toBe('OpenPEPPOL/peppol-bis-invoice-3');
     expect(SPEC_VERSIONS.en16931.version).toBe('1.3.16');
     expect(SPEC_VERSIONS['ubl-2.1'].version).toBe('2.1');
@@ -167,8 +167,17 @@ describe('the accessors bound to the committed lock', () => {
 
   it('renders provenance for the generated-file headers', () => {
     expect(specProvenance('peppol-bis')).toBe(
-      `OpenPEPPOL/peppol-bis-invoice-3@${SPEC_VERSIONS['peppol-bis'].revision} (3.0.21)`,
+      `OpenPEPPOL/peppol-bis-invoice-3@${SPEC_VERSIONS['peppol-bis'].revision} (3.0.22)`,
     );
+  });
+
+  it('pins the CEN test corpus at the CEN version the pinned Peppol Schematron embeds', () => {
+    const embedded = /Schematron version ([\d.]+)/.exec(
+      readSpecFile('peppol-bis', 'rules/sch/CEN-EN16931-UBL.sch'),
+    )?.[1];
+
+    expect(embedded).toBeDefined();
+    expect(SPEC_VERSIONS.en16931.version).toBe(embedded);
   });
 
   it('lists the 17 VEFA code lists', () => {

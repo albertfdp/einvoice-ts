@@ -24,12 +24,7 @@ export const INTENTIONAL_DIFFERENCES: Readonly<Record<string, string>> = {
  * recorded, and checked by the gate, so that a specification bump that makes one reachable is
  * reviewed.
  */
-export const UNREACHABLE_UPSTREAM: Readonly<Record<string, string>> = {
-  'UBL-CR-674':
-    'forbids //cbc:PrimaryAccountNumber/@schemeID, but UBL 2.1 has no PrimaryAccountNumber element (the card number is cbc:PrimaryAccountNumberID), so the assert never fires on a schema-valid document; the row is kept as written (SEGMENT_QUIRKS)',
-  'UBL-SR-23':
-    'counts cac:TaxRepresentativeParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID, but UBL has no cac:Party under cac:TaxRepresentativeParty (it is a party itself), so the assert never fires on a schema-valid document',
-};
+export const UNREACHABLE_UPSTREAM: Readonly<Record<string, string>> = {};
 
 /** A national rule pack still to be implemented. */
 export interface PostponedPack {

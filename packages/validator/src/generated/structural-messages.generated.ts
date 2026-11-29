@@ -1,5 +1,5 @@
-// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@f90a3914dde62b7ccb680e6442261fb5db79a8e5 (3.0.21) by scripts/codegen/generate-rule-index.ts — do not edit.
-// Source: rules/sch/CEN-EN16931-UBL.sch (Schematron version 1.3.15), rules/sch/PEPPOL-EN16931-UBL.sch.
+// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@38d693d71d28d813781323a6ca97324edcc4d239 (3.0.22) by scripts/codegen/generate-rule-index.ts — do not edit.
+// Source: rules/sch/CEN-EN16931-UBL.sch (Schematron version 1.3.16), rules/sch/PEPPOL-EN16931-UBL.sch.
 // Licence: rule text from CEN-EN16931-UBL.sch (CEN/TC 434, EUPL-1.2) and PEPPOL-EN16931-UBL.sch (OpenPeppol AISBL); see NOTICE.
 
 import type { SpecRule } from './spec-messages.generated';
@@ -748,10 +748,11 @@ export type StructuralRuleId =
   | 'UBL-SR-51'
   | 'UBL-SR-52'
   | 'UBL-SR-54'
-  | 'UBL-SR-55';
+  | 'UBL-SR-55'
+  | 'UBL-SR-56';
 
 /**
- * The 740 structural rules of EN 16931, keyed by id: the elements, attributes and
+ * The 741 structural rules of EN 16931, keyed by id: the elements, attributes and
  * cardinalities the UBL subset does not allow, which only the XML can show. The validator never
  * emits these, so they are kept out of its runtime table (`SPEC_RULES`) and bundle; the parser
  * and the coverage gate read them from here.
@@ -6169,6 +6170,14 @@ export const STRUCTURAL_RULES: Readonly<Record<StructuralRuleId, SpecRule>> = {
     docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-tc434/UBL-SR-55/',
     family: 'UBL-SR',
     message: 'An Invoice shall contain maximum one Payment Mandate (BG-19).',
+    severity: 'fatal',
+  },
+  'UBL-SR-56': {
+    bt: ['BT-17'],
+    docsUrl: 'https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-tc434/UBL-SR-56/',
+    family: 'UBL-SR',
+    message:
+      'An Invoice shall contain maximum one Originator document reference identifier (BT-17).',
     severity: 'fatal',
   },
 };

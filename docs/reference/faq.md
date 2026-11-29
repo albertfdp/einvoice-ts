@@ -22,12 +22,13 @@ with EN 16931 and `esFaceRuleset`; see
 has no Spanish national rules, so any other Spanish invoice is validated with EN 16931, and with
 the Peppol rules when it declares the Peppol customization id.
 
-## Why is my French profile id rejected?
+## Which profile ids does Peppol accept?
 
-Peppol BIS Billing 3.0.21 knows two profile ids: billing
-(`urn:fdc:peppol.eu:2017:poacc:billing:01:1.0`) and billing with response
-(`urn:peppol:bis:billing_with_response`). `PROFILE_IDS` lists exactly those. Any other id, including
-the French profile ids, is unknown to the Peppol rules, and `PEPPOL-EN16931-R007` fails.
+Peppol BIS Billing 3.0.22 knows four profile ids. Three are billing (`01`):
+`urn:fdc:peppol.eu:2017:poacc:billing:01:1.0` and the French `urn:peppol:france:billing:regulated`
+and `urn:peppol:france:billing:non-regulated`. One is billing with response (`02`):
+`urn:peppol:bis:billing_with_response`. `PROFILE_IDS` lists exactly those. Any other id is unknown
+to the Peppol rules, and `PEPPOL-EN16931-R007` fails.
 
 ## Is it as strict as the official Schematron?
 
@@ -62,7 +63,5 @@ other TypeScript, PHP and Java libraries. CI enforces bundle size budgets for th
   two disagree for a payee with a second party name, a seller with a second registration name, or a
   second payee. Each of those documents is already invalid for another reason (`UBL-SR-19`,
   `UBL-SR-09` or `EINV-XML-CARDINALITY`).
-- **Unreachable syntax rules.** `UBL-CR-674` names an element UBL 2.1 does not have
-  (`cbc:PrimaryAccountNumber`), and `UBL-SR-23` a path UBL cannot hold, so neither can fire on a
-  schema-valid document. `UBL-CR-629` and `UBL-CR-630` name `cbc:ValidityPeriod` and `cbc:PriceList`,
-  which exist only as `cac:` aggregates; the parser matches the aggregates.
+- **Misnamed syntax rules.** `UBL-CR-629` and `UBL-CR-630` name `cbc:ValidityPeriod` and
+  `cbc:PriceList`, which exist only as `cac:` aggregates; the parser matches the aggregates.

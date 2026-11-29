@@ -244,9 +244,10 @@ describe('PEPPOL-COMMON identifier rules', () => {
     // R056-1, Dutch VAT (9944): NL + nine digits + B + two digits
     ['9944', 'NL123456789B01', pass('PEPPOL-COMMON-R056-1')],
     ['9944', 'NL123456789A01', fail('PEPPOL-COMMON-R056-1', { at: SUPPLIER_ENDPOINT })],
-    // R057, KVK establishment number (0217): twenty digits
-    ['0217', '00000001234567890000', pass('PEPPOL-COMMON-R057')],
-    ['0217', '0000000123456789000A', fail('PEPPOL-COMMON-R057', { at: SUPPLIER_ENDPOINT })],
+    // R057, KVK establishment number (0217): twelve digits
+    ['0217', ' 123456789012 ', pass('PEPPOL-COMMON-R057')],
+    ['0217', '00000001234567890000', fail('PEPPOL-COMMON-R057', { at: SUPPLIER_ENDPOINT })],
+    ['0217', '12345678901A', fail('PEPPOL-COMMON-R057', { at: SUPPLIER_ENDPOINT })],
   ])('scheme %s, %j', (schemeId, value, expectation) => {
     it(`${expectation.kind}s ${expectation.id}`, () => {
       expect(run(withIdentifier(SUPPLIER_ENDPOINT, schemeId, value), [expectation])).toEqual([]);

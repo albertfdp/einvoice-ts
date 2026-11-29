@@ -72,9 +72,9 @@ describe('UBL_CR_TABLE', () => {
 });
 
 describe('UBL_SR_TABLE', () => {
-  it('holds the 46 cardinality caps, one row per context', () => {
-    expect(new Set(UBL_SR_TABLE.map((rule) => rule.id)).size).toBe(46);
-    expect(UBL_SR_TABLE).toHaveLength(54);
+  it('holds the 47 cardinality caps, one row per context', () => {
+    expect(new Set(UBL_SR_TABLE.map((rule) => rule.id)).size).toBe(47);
+    expect(UBL_SR_TABLE).toHaveLength(55);
     expect(UBL_SR_BESPOKE_IDS).toHaveLength(12);
   });
 

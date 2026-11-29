@@ -1,4 +1,4 @@
-<!-- AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@f90a3914dde62b7ccb680e6442261fb5db79a8e5 (3.0.21) by scripts/codegen/generate-docs.ts — do not edit. -->
+<!-- AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@38d693d71d28d813781323a6ca97324edcc4d239 (3.0.22) by scripts/codegen/generate-docs.ts — do not edit. -->
 <!-- Source: structure/codelist/UNECERec20-11e.xml. -->
 <!-- Licence: code lists of Peppol BIS Billing 3.0 (OpenPeppol AISBL); see NOTICE. -->
 
@@ -18,40 +18,6 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 
 | Code | Name |
 | --- | --- |
-| `10` | group |
-| `11` | outfit |
-| `13` | ration |
-| `14` | shot |
-| `15` | stick, military |
-| `20` | twenty foot container |
-| `21` | forty foot container |
-| `22` | decilitre per gram |
-| `23` | gram per cubic centimetre |
-| `24` | theoretical pound |
-| `25` | gram per square centimetre |
-| `27` | theoretical ton |
-| `28` | kilogram per square metre |
-| `33` | kilopascal square metre per gram |
-| `34` | kilopascal per millimetre |
-| `35` | millilitre per square centimetre second |
-| `37` | ounce per square foot |
-| `38` | ounce per square foot per 0,01inch |
-| `40` | millilitre per second |
-| `41` | millilitre per minute |
-| `56` | sitas |
-| `57` | mesh |
-| `58` | net kilogram |
-| `59` | part per million |
-| `60` | percent weight |
-| `61` | part per billion (US) |
-| `74` | millipascal |
-| `77` | milli-inch |
-| `80` | pound per square inch absolute |
-| `81` | henry |
-| `85` | foot pound-force |
-| `87` | pound per cubic foot |
-| `89` | poise |
-| `91` | stokes |
 | `1I` | fixed rate |
 | `2A` | radian per second |
 | `2B` | radian per second squared |
@@ -92,6 +58,48 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `5B` | batch |
 | `5E` | MMSCF/day |
 | `5J` | hydraulic horse power |
+| `10` | group |
+| `11` | outfit |
+| `13` | ration |
+| `14` | shot |
+| `15` | stick, military |
+| `20` | twenty foot container |
+| `21` | forty foot container |
+| `22` | decilitre per gram |
+| `23` | gram per cubic centimetre |
+| `24` | theoretical pound |
+| `25` | gram per square centimetre |
+| `27` | theoretical ton |
+| `28` | kilogram per square metre |
+| `33` | kilopascal square metre per gram |
+| `34` | kilopascal per millimetre |
+| `35` | millilitre per square centimetre second |
+| `37` | ounce per square foot |
+| `38` | ounce per square foot per 0,01inch |
+| `40` | millilitre per second |
+| `41` | millilitre per minute |
+| `56` | sitas |
+| `57` | mesh |
+| `58` | net kilogram |
+| `59` | part per million |
+| `60` | percent weight |
+| `61` | part per billion (US) |
+| `74` | millipascal |
+| `77` | milli-inch |
+| `80` | pound per square inch absolute |
+| `81` | henry |
+| `85` | foot pound-force |
+| `87` | pound per cubic foot |
+| `89` | poise |
+| `91` | stokes |
+| `A2` | ampere per centimetre |
+| `A3` | ampere per millimetre |
+| `A4` | ampere per square centimetre |
+| `A5` | ampere square metre |
+| `A6` | ampere per square metre kelvin squared |
+| `A7` | ampere per square millimetre |
+| `A8` | ampere second |
+| `A9` | rate |
 | `A10` | ampere square metre per joule second |
 | `A11` | angstrom |
 | `A12` | astronomical unit |
@@ -102,7 +110,6 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `A17` | barn per steradian |
 | `A18` | becquerel per kilogram |
 | `A19` | becquerel per cubic metre |
-| `A2` | ampere per centimetre |
 | `A20` | British thermal unit (international table) per second square foot degree Rankine |
 | `A21` | British thermal unit (international table) per pound degree Rankine |
 | `A22` | British thermal unit (international table) per second foot degree Rankine |
@@ -112,7 +119,6 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `A27` | coulomb metre squared per volt |
 | `A28` | coulomb per cubic centimetre |
 | `A29` | coulomb per cubic metre |
-| `A3` | ampere per millimetre |
 | `A30` | coulomb per cubic millimetre |
 | `A31` | coulomb per kilogram second |
 | `A32` | coulomb per mole |
@@ -123,7 +129,6 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `A37` | cubic decimetre per mole |
 | `A38` | cubic metre per coulomb |
 | `A39` | cubic metre per kilogram |
-| `A4` | ampere per square centimetre |
 | `A40` | cubic metre per mole |
 | `A41` | ampere per square metre |
 | `A42` | curie per kilogram |
@@ -133,30 +138,25 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `A47` | decitex |
 | `A48` | degree Rankine |
 | `A49` | denier |
-| `A5` | ampere square metre |
 | `A53` | electronvolt |
 | `A54` | electronvolt per metre |
 | `A55` | electronvolt square metre |
 | `A56` | electronvolt square metre per kilogram |
 | `A59` | 8-part cloud cover |
-| `A6` | ampere per square metre kelvin squared |
 | `A68` | exajoule |
 | `A69` | farad per metre |
-| `A7` | ampere per square millimetre |
 | `A70` | femtojoule |
 | `A71` | femtometre |
 | `A73` | foot per second squared |
 | `A74` | foot pound-force per second |
 | `A75` | freight ton |
 | `A76` | gal |
-| `A8` | ampere second |
 | `A84` | gigacoulomb per cubic metre |
 | `A85` | gigaelectronvolt |
 | `A86` | gigahertz |
 | `A87` | gigaohm |
 | `A88` | gigaohm metre |
 | `A89` | gigapascal |
-| `A9` | rate |
 | `A90` | gigawatt |
 | `A91` | gon |
 | `A93` | gram per cubic metre |
@@ -189,6 +189,10 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `AY` | assembly |
 | `AZ` | British thermal unit (international table) per pound |
 | `B1` | barrel (US) per day |
+| `B3` | batting pound |
+| `B4` | barrel, imperial |
+| `B7` | cycle |
+| `B8` | joule per cubic metre |
 | `B10` | bit per second |
 | `B11` | joule per kilogram kelvin |
 | `B12` | joule per metre |
@@ -209,14 +213,12 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `B27` | kilocoulomb per cubic metre |
 | `B28` | kilocoulomb per square metre |
 | `B29` | kiloelectronvolt |
-| `B3` | batting pound |
 | `B30` | gibibit |
 | `B31` | kilogram metre per second |
 | `B32` | kilogram metre squared |
 | `B33` | kilogram metre squared per second |
 | `B34` | kilogram per cubic decimetre |
 | `B35` | kilogram per litre |
-| `B4` | barrel, imperial |
 | `B41` | kilojoule per kelvin |
 | `B42` | kilojoule per kilogram |
 | `B43` | kilojoule per kilogram kelvin |
@@ -244,7 +246,6 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `B67` | megabecquerel per kilogram |
 | `B68` | gigabit |
 | `B69` | megacoulomb per cubic metre |
-| `B7` | cycle |
 | `B70` | megacoulomb per square metre |
 | `B71` | megaelectronvolt |
 | `B72` | megagram per cubic metre |
@@ -255,7 +256,6 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `B77` | megasiemens per metre |
 | `B78` | megavolt |
 | `B79` | megavolt per metre |
-| `B8` | joule per cubic metre |
 | `B80` | gigabit per second |
 | `B81` | reciprocal metre squared reciprocal second |
 | `B82` | inch per linear foot |
@@ -290,6 +290,10 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `BUA` | bushel (US) |
 | `BUI` | bushel (UK) |
 | `C0` | call |
+| `C3` | microvolt per metre |
+| `C7` | centipoise |
+| `C8` | millicoulomb per kilogram |
+| `C9` | coil group |
 | `C10` | millifarad |
 | `C11` | milligal |
 | `C12` | milligram per metre |
@@ -310,7 +314,6 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `C27` | millisiemens |
 | `C28` | millisievert |
 | `C29` | millitesla |
-| `C3` | microvolt per metre |
 | `C30` | millivolt per metre |
 | `C31` | milliwatt |
 | `C32` | milliwatt per square metre |
@@ -351,7 +354,6 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `C67` | pascal second per metre |
 | `C68` | petajoule |
 | `C69` | phon |
-| `C7` | centipoise |
 | `C70` | picoampere |
 | `C71` | picocoulomb |
 | `C72` | picofarad per metre |
@@ -361,7 +363,6 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `C76` | picowatt per square metre |
 | `C78` | pound-force |
 | `C79` | kilovolt ampere hour |
-| `C8` | millicoulomb per kilogram |
 | `C80` | rad |
 | `C81` | radian |
 | `C82` | radian square metre per mole |
@@ -372,7 +373,6 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `C87` | reciprocal cubic metre per second |
 | `C88` | reciprocal electron volt per cubic metre |
 | `C89` | reciprocal henry |
-| `C9` | coil group |
 | `C90` | reciprocal joule per cubic metre |
 | `C91` | reciprocal kelvin or kelvin to the power minus one |
 | `C92` | reciprocal metre |
@@ -403,9 +403,12 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `CUR` | curie |
 | `CWA` | hundred pound (cwt) / hundred weight (US) |
 | `CWI` | hundred weight (UK) |
+| `D1` | reciprocal second per steradian |
+| `D2` | reciprocal second per steradian metre squared |
 | `D03` | kilowatt hour per hour |
 | `D04` | lot [unit of weight] |
-| `D1` | reciprocal second per steradian |
+| `D5` | kilogram per square centimetre |
+| `D6` | roentgen per second |
 | `D10` | siemens per metre |
 | `D11` | mebibit |
 | `D12` | siemens square metre per mole |
@@ -415,7 +418,6 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `D17` | square centimetre per steradian erg |
 | `D18` | metre kelvin |
 | `D19` | square metre kelvin per watt |
-| `D2` | reciprocal second per steradian metre squared |
 | `D20` | square metre per joule |
 | `D21` | square metre per kilogram |
 | `D22` | square metre per mole |
@@ -440,7 +442,6 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `D47` | volt per centimetre |
 | `D48` | volt per kelvin |
 | `D49` | millivolt per kelvin |
-| `D5` | kilogram per square centimetre |
 | `D50` | volt per metre |
 | `D51` | volt per millimetre |
 | `D52` | watt per kelvin |
@@ -451,7 +452,6 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `D57` | watt per steradian |
 | `D58` | watt per steradian square metre |
 | `D59` | weber per metre |
-| `D6` | roentgen per second |
 | `D60` | weber per millimetre |
 | `D61` | minute [unit of angle] |
 | `D62` | second [unit of angle] |
@@ -505,6 +505,7 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `DZN` | dozen |
 | `DZP` | dozen pack |
 | `E01` | newton per square centimetre |
+| `E4` | gross kilogram |
 | `E07` | megawatt hour per hour |
 | `E08` | megawatt per hertz |
 | `E09` | milliampere hour |
@@ -533,7 +534,6 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `E37` | pixel |
 | `E38` | megapixel |
 | `E39` | dots per inch |
-| `E4` | gross kilogram |
 | `E40` | part per hundred thousand |
 | `E41` | kilogram-force per square millimetre |
 | `E42` | kilogram-force per square centimetre |
@@ -711,6 +711,8 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `FTK` | square foot |
 | `FTQ` | cubic foot |
 | `G01` | pascal cubic metre per second |
+| `G2` | US gallon per minute |
+| `G3` | Imperial gallon per minute |
 | `G04` | centimetre per bar |
 | `G05` | metre per bar |
 | `G06` | millimetre per bar |
@@ -726,7 +728,6 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `G17` | kilogram per litre bar |
 | `G18` | kilogram per cubic metre bar |
 | `G19` | newton metre per kilogram |
-| `G2` | US gallon per minute |
 | `G20` | pound-force foot per pound |
 | `G21` | cup [unit of volume] |
 | `G23` | peck |
@@ -736,7 +737,6 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `G27` | cubic centimetre per kelvin |
 | `G28` | litre per kelvin |
 | `G29` | cubic metre per kelvin |
-| `G3` | Imperial gallon per minute |
 | `G30` | millilitre per kelvin |
 | `G31` | kilogram per cubic centimetre |
 | `G32` | ounce (avoirdupois) per cubic yard |
@@ -954,6 +954,7 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `IU` | inch per second |
 | `IUG` | international unit per gram |
 | `IV` | inch per second squared |
+| `J2` | joule per kilogram |
 | `J10` | percent per millimetre |
 | `J12` | per mille per psi |
 | `J13` | degree API |
@@ -963,7 +964,6 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `J17` | degree Balling |
 | `J18` | degree Brix |
 | `J19` | degree Fahrenheit hour square foot per British thermal unit (thermochemical) |
-| `J2` | joule per kilogram |
 | `J20` | degree Fahrenheit per kelvin |
 | `J21` | degree Fahrenheit per bar |
 | `J22` | degree Fahrenheit hour square foot per British thermal unit (international table) |
@@ -1045,6 +1045,9 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `JPS` | hundred metre |
 | `JWL` | number of jewels |
 | `K1` | kilowatt demand |
+| `K2` | kilovolt ampere reactive demand |
+| `K3` | kilovolt ampere reactive hour |
+| `K6` | kilolitre |
 | `K10` | ounce (US fluid) per hour |
 | `K11` | ounce (US fluid) per minute |
 | `K12` | ounce (US fluid) per second |
@@ -1055,7 +1058,6 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `K17` | foot per psi |
 | `K18` | foot per second degree Fahrenheit |
 | `K19` | foot per second psi |
-| `K2` | kilovolt ampere reactive demand |
 | `K20` | reciprocal cubic foot |
 | `K21` | cubic foot per degree Fahrenheit |
 | `K22` | cubic foot per day |
@@ -1063,7 +1065,6 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `K26` | gallon (UK) per day |
 | `K27` | gallon (UK) per hour |
 | `K28` | gallon (UK) per second |
-| `K3` | kilovolt ampere reactive hour |
 | `K30` | gallon (US liquid) per second |
 | `K31` | gram-force per square centimetre |
 | `K32` | gill (UK) per day |
@@ -1091,7 +1092,6 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `K55` | kilocalorie (thermochemical) per second |
 | `K58` | kilomole per hour |
 | `K59` | kilomole per cubic metre kelvin |
-| `K6` | kilolitre |
 | `K60` | kilomole per cubic metre bar |
 | `K61` | kilomole per minute |
 | `K62` | litre per litre |
@@ -1181,6 +1181,7 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `KWT` | kilowatt |
 | `KWY` | kilowatt year |
 | `KX` | millilitre per kilogram |
+| `L2` | litre per minute |
 | `L10` | quart (US liquid) per minute |
 | `L11` | quart (US liquid) per second |
 | `L12` | metre per second kelvin |
@@ -1191,7 +1192,6 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `L17` | milligram per cubic metre kelvin |
 | `L18` | milligram per cubic metre bar |
 | `L19` | millilitre per litre |
-| `L2` | litre per minute |
 | `L20` | reciprocal cubic millimetre |
 | `L21` | cubic millimetre per cubic metre |
 | `L23` | mole per hour |
@@ -1291,6 +1291,10 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `LUX` | lux |
 | `LY` | linear yard |
 | `M1` | milligram per litre |
+| `M4` | monetary value |
+| `M5` | microcurie |
+| `M7` | micro-inch |
+| `M9` | million Btu per 1000 cubic foot |
 | `M10` | reciprocal cubic yard |
 | `M11` | cubic yard per degree Fahrenheit |
 | `M12` | cubic yard per day |
@@ -1320,7 +1324,6 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `M37` | actual/360 |
 | `M38` | kilometre per second squared |
 | `M39` | centimetre per second squared |
-| `M4` | monetary value |
 | `M40` | yard per second squared |
 | `M41` | millimetre per second squared |
 | `M42` | mile (statute mile) per second squared |
@@ -1331,7 +1334,6 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `M47` | circular mil |
 | `M48` | square mile (based on U.S. survey foot) |
 | `M49` | chain (based on U.S. survey foot) |
-| `M5` | microcurie |
 | `M50` | furlong |
 | `M51` | foot (U.S. survey) |
 | `M52` | mile (based on U.S. survey foot) |
@@ -1351,7 +1353,6 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `M67` | acre-foot (based on U.S. survey foot) |
 | `M68` | cord (128 ft3) |
 | `M69` | cubic mile (UK statute) |
-| `M7` | micro-inch |
 | `M70` | ton, register |
 | `M71` | cubic metre per pascal |
 | `M72` | bel |
@@ -1372,7 +1373,6 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `M87` | kilogram per second pascal |
 | `M88` | tonne per month |
 | `M89` | tonne per year |
-| `M9` | million Btu per 1000 cubic foot |
 | `M90` | kilopound per hour |
 | `M91` | pound per pound |
 | `M92` | pound-force foot |
@@ -1430,6 +1430,7 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `MVA` | megavolt - ampere |
 | `MWH` | megawatt hour (1000 kW.h) |
 | `N1` | pen calorie |
+| `N3` | print point |
 | `N10` | pound foot per second |
 | `N11` | pound inch per second |
 | `N12` | Pferdestaerke |
@@ -1450,7 +1451,6 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `N27` | foot to the fourth power |
 | `N28` | cubic decimetre per kilogram |
 | `N29` | cubic foot per pound |
-| `N3` | print point |
 | `N30` | cubic inch per pound |
 | `N31` | kilonewton per metre |
 | `N32` | poundal per inch |
@@ -1550,6 +1550,8 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `OZA` | fluid ounce (US) |
 | `OZI` | fluid ounce (UK) |
 | `P1` | percent |
+| `P2` | pound per foot |
+| `P5` | five pack |
 | `P10` | coulomb per metre |
 | `P11` | kiloweber |
 | `P12` | gamma |
@@ -1560,7 +1562,6 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `P17` | joule per day |
 | `P18` | kilojoule per second |
 | `P19` | kilojoule per minute |
-| `P2` | pound per foot |
 | `P20` | kilojoule per hour |
 | `P21` | kilojoule per day |
 | `P22` | nanoohm |
@@ -1591,7 +1592,6 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `P47` | kilomole per kilogram |
 | `P48` | pound mole per pound |
 | `P49` | newton square metre per ampere |
-| `P5` | five pack |
 | `P50` | weber metre |
 | `P51` | mol per kilogram pascal |
 | `P52` | mol per cubic metre pascal |
@@ -1656,6 +1656,7 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `PTI` | pint (UK) |
 | `PTL` | liquid pint (US) |
 | `PTN` | portion |
+| `Q3` | meal |
 | `Q10` | joule per tesla |
 | `Q11` | erlang |
 | `Q12` | octet |
@@ -1689,7 +1690,6 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `Q40` | Normalized cubic metre per hour |
 | `Q41` | Joule per normalised cubic metre |
 | `Q42` | Joule per standard cubic metre |
-| `Q3` | meal |
 | `QA` | page - facsimile |
 | `QAN` | quarter (of a year) |
 | `QB` | page - hardcopy |
@@ -1767,13 +1767,6 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `WSD` | standard |
 | `WTT` | watt |
 | `X1` | Gunter's chain |
-| `YDK` | square yard |
-| `YDQ` | cubic yard |
-| `YRD` | yard |
-| `Z11` | hanging container |
-| `Z9` | nanomole |
-| `ZP` | page |
-| `ZZ` | mutually defined |
 | `X1A` | Drum, steel |
 | `X1B` | Drum, aluminium |
 | `X1D` | Drum, plywood |
@@ -1783,8 +1776,6 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `X2C` | Barrel, wooden |
 | `X3A` | Jerrican, steel |
 | `X3H` | Jerrican, plastic |
-| `X43` | Bag, super bulk |
-| `X44` | Bag, polybag |
 | `X4A` | Box, steel |
 | `X4B` | Box, aluminium |
 | `X4C` | Box, natural wood |
@@ -1802,6 +1793,8 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `X8A` | Pallet, wooden |
 | `X8B` | Crate, wooden |
 | `X8C` | Bundle, wooden |
+| `X43` | Bag, super bulk |
+| `X44` | Bag, polybag |
 | `XAA` | Intermediate bulk container, rigid plastic |
 | `XAB` | Receptacle, fibre |
 | `XAC` | Receptacle, paper |
@@ -1984,8 +1977,8 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `XOG` | Pallet ISO 0 - 1/2 EURO Pallet |
 | `XOH` | Pallet ISO 1 - 1/1 EURO Pallet |
 | `XOI` | Pallet ISO 2 – 2/1 EURO Pallet |
-| `XOK` | Block |
 | `XOJ` | 1/4 EURO Pallet |
+| `XOK` | Block |
 | `XOL` | 1/8 EURO Pallet |
 | `XOM` | Synthetic pallet ISO 1 |
 | `XON` | Synthetic pallet ISO 2 |
@@ -1993,10 +1986,10 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `XOQ` | Pallet 80 X 100 cm |
 | `XOR` | Pallet 60 X 100 cm |
 | `XOS` | Oneway pallet |
-| `XOV` | Returnable pallet |
-| `XOW` | Large bag, pallet sized |
 | `XOT` | Octabin |
 | `XOU` | Container, outer |
+| `XOV` | Returnable pallet |
+| `XOW` | Large bag, pallet sized |
 | `XOX` | A wheeled pallet with raised rim (81 x 67 x 135) |
 | `XOY` | A Wheeled pallet with raised rim (81 x 72 x 135) |
 | `XOZ` | Wheeled pallet with raised rim ( 81 x 60 x 16) |
@@ -2096,10 +2089,10 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `XVI` | Vial |
 | `XVK` | Vanpack |
 | `XVL` | Bulk, liquid |
+| `XVN` | Vehicle |
 | `XVO` | Bulk, solid, large particles (“nodules”) |
 | `XVP` | Vacuum-packed |
 | `XVQ` | Bulk, liquefied gas (at abnormal temperature/pressure) |
-| `XVN` | Vehicle |
 | `XVR` | Bulk, solid, granular particles (“grains”) |
 | `XVS` | Bulk, scrap metal |
 | `XVY` | Bulk, solid, fine particles (“powders”) |
@@ -2180,5 +2173,12 @@ narrows a string to it and `unitCodeList` is the list as data. `@einvoice-ts/cor
 | `XZX` | Intermediate bulk container, plywood |
 | `XZY` | Intermediate bulk container, reconstituted wood |
 | `XZZ` | Mutually defined |
+| `YDK` | square yard |
+| `YDQ` | cubic yard |
+| `YRD` | yard |
+| `Z9` | nanomole |
+| `Z11` | hanging container |
+| `ZP` | page |
+| `ZZ` | mutually defined |
 
 :::

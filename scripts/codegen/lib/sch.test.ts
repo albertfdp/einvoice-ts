@@ -277,10 +277,10 @@ describe('schSources', () => {
   it('reports what the pinned files declare', () => {
     const documents = SCH_SOURCES.map((source) => readSchematron(source));
 
-    expect(documents[0]?.declaredVersion).toBe('1.3.15');
+    expect(documents[0]?.declaredVersion).toBe('1.3.16');
     expect(documents[1]?.declaredVersion).toBeUndefined();
     expect(schSources(SCH_SOURCES, documents)).toBe(
-      'rules/sch/CEN-EN16931-UBL.sch (Schematron version 1.3.15), rules/sch/PEPPOL-EN16931-UBL.sch',
+      'rules/sch/CEN-EN16931-UBL.sch (Schematron version 1.3.16), rules/sch/PEPPOL-EN16931-UBL.sch',
     );
   });
 });

@@ -6,7 +6,7 @@ This software contains material generated from third-party specification artefac
 artefacts themselves are not included; they are fetched at development time and verified
 against the hashes pinned in spec/spec.lock.json.
 
-- Peppol BIS Billing 3.0 (release 3.0.21), https://github.com/OpenPEPPOL/peppol-bis-invoice-3,
+- Peppol BIS Billing 3.0 (release 3.0.22), https://github.com/OpenPEPPOL/peppol-bis-invoice-3,
   © OpenPeppol AISBL. The business-term names and descriptions, the code lists and the rule
   identifiers and messages of PEPPOL-EN16931-UBL.sch are reproduced as a derivative work, which
   the Peppol BIS copyright statement permits.
@@ -15,8 +15,8 @@ against the hashes pinned in spec/spec.lock.json.
   Peppol BIS Billing 3.0 with permission from CEN. CEN bears no liability for their use and
   gives no warranties, express or implied.
 
-- CEN/TC 434 EN 16931 validation artefacts: CEN-EN16931-UBL.sch (Schematron version 1.3.15,
-  as embedded in Peppol BIS Billing 3.0.21) and the ConnectingEurope/eInvoicing-EN16931 test
+- CEN/TC 434 EN 16931 validation artefacts: CEN-EN16931-UBL.sch (Schematron version 1.3.16,
+  as embedded in Peppol BIS Billing 3.0.22) and the ConnectingEurope/eInvoicing-EN16931 test
   material, licensed under the European Union Public Licence v1.2 (EUPL-1.2),
   https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12
   Rule identifiers, rule messages and code-list values reproduced from CEN-EN16931-UBL.sch

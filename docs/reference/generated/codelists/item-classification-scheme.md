@@ -1,4 +1,4 @@
-<!-- AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@f90a3914dde62b7ccb680e6442261fb5db79a8e5 (3.0.21) by scripts/codegen/generate-docs.ts — do not edit. -->
+<!-- AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@38d693d71d28d813781323a6ca97324edcc4d239 (3.0.22) by scripts/codegen/generate-docs.ts — do not edit. -->
 <!-- Source: structure/codelist/UNCL7143.xml. -->
 <!-- Licence: code lists of Peppol BIS Billing 3.0 (OpenPeppol AISBL); see NOTICE. -->
 
@@ -101,6 +101,7 @@ narrows a string to it and `itemClassificationSchemeCodeList` is the list as dat
 | `PD` | Part number description |
 | `PL` | Purchaser's order line number |
 | `PO` | Purchase order number |
+| `PPI` | Phytosanitary Passport identifier |
 | `PV` | Promotional variant number |
 | `QS` | Buyer's qualifier for size |
 | `RC` | Returnable container number |
@@ -202,6 +203,5 @@ narrows a string to it and `itemClassificationSchemeCodeList` is the list as dat
 | `VS` | Vendor's supplemental item number |
 | `VX` | Vendor specification number |
 | `ZZZ` | Mutually defined |
-| `PPI` | Phytosanitary Passport identifier |
 
 :::

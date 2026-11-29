@@ -27,6 +27,8 @@ const creditNote = baseCreditNote();
 const UNKNOWN_PROFILE = 'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0#fr';
 const SUPPLIER_COUNTRY = 'accountingSupplierParty.party.postalAddress.country.identificationCode';
 const CUSTOMER_COUNTRY = 'accountingCustomerParty.party.postalAddress.country.identificationCode';
+const SUPPLIER_VAT = 'accountingSupplierParty.party.partyTaxScheme[0].companyId';
+const CUSTOMER_VAT = 'accountingCustomerParty.party.partyTaxScheme.companyId';
 
 /**
  * A document whose parties have the given address country codes.
@@ -114,6 +116,43 @@ const typeCodes: readonly Case[] = [
     document: located(patch(invoice, 'invoiceTypeCode', '384'), 'DE', 'AT'),
     expectations: [fail('PEPPOL-EN16931-P0112', { at: 'invoiceTypeCode' })],
     name: 'P0112: a corrected invoice to a buyer outside Germany',
+  },
+  {
+    document: patch(invoice, 'invoiceTypeCode', '389'),
+    expectations: [fail('PEPPOL-EN16931-P0112', { at: 'invoiceTypeCode' })],
+    name: 'P0112: a self-billed invoice outside Germany',
+  },
+  {
+    document: located(patch(invoice, 'invoiceTypeCode', '389'), 'DE', 'DE'),
+    expectations: [pass('PEPPOL-EN16931-P0112')],
+    name: 'P0112: a self-billed invoice between German parties',
+  },
+  {
+    document: patch(
+      patch(located(patch(invoice, 'invoiceTypeCode', '384'), 'AT', 'AT'), SUPPLIER_VAT, 'SK2020'),
+      CUSTOMER_VAT,
+      'sk2021',
+    ),
+    expectations: [pass('PEPPOL-EN16931-P0112')],
+    name: 'P0112: a corrected invoice between Slovak parties, by VAT prefix first',
+  },
+  {
+    document: patch(
+      patch(located(patch(invoice, 'invoiceTypeCode', '384'), 'SK', 'SK'), SUPPLIER_VAT, 'SK2020'),
+      CUSTOMER_VAT,
+      'AT2021',
+    ),
+    expectations: [fail('PEPPOL-EN16931-P0112', { at: 'invoiceTypeCode' })],
+    name: 'P0112: a corrected invoice from a Slovak seller to a buyer with another VAT prefix',
+  },
+  {
+    document: patch(
+      patch(located(patch(invoice, 'invoiceTypeCode', '326'), 'SK', 'SK'), SUPPLIER_VAT, 'SK2020'),
+      CUSTOMER_VAT,
+      'SK2021',
+    ),
+    expectations: [fail('PEPPOL-EN16931-P0112', { at: 'invoiceTypeCode' })],
+    name: 'P0112: a partial invoice between Slovak parties',
   },
 ];
 

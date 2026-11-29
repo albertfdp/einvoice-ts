@@ -207,24 +207,23 @@ export const PROBES: readonly Probe[] = [
       ),
   },
   {
-    about: 'UBL-CR-674 (UNREACHABLE_UPSTREAM): a cbc:PrimaryAccountNumber with a schemeID, not UBL',
+    about: 'UBL-CR-674: a card account number with a schemeID',
     name: 'primary-account-number-scheme-id',
     xml: (base) =>
       replaceOnce(
         base,
         '<cbc:PaymentID>Snippet1</cbc:PaymentID>',
-        '<cbc:PaymentID>Snippet1</cbc:PaymentID><cac:CardAccount><cbc:PrimaryAccountNumberID>1234</cbc:PrimaryAccountNumberID><cbc:NetworkID>VISA</cbc:NetworkID><cbc:PrimaryAccountNumber schemeID="x">1234</cbc:PrimaryAccountNumber></cac:CardAccount>',
+        '<cbc:PaymentID>Snippet1</cbc:PaymentID><cac:CardAccount><cbc:PrimaryAccountNumberID schemeID="x">1234</cbc:PrimaryAccountNumberID><cbc:NetworkID>VISA</cbc:NetworkID></cac:CardAccount>',
       ),
   },
   {
-    about:
-      'UBL-SR-23 (UNREACHABLE_UPSTREAM): a tax representative with a cac:Party holding two tax schemes, not UBL',
-    name: 'tax-representative-party-party',
+    about: 'UBL-SR-23: a tax representative with two tax schemes',
+    name: 'tax-representative-two-tax-schemes',
     xml: (base) =>
       replaceOnce(
         base,
         '<cac:Delivery>',
-        '<cac:TaxRepresentativeParty><cac:PartyName><cbc:Name>Representative</cbc:Name></cac:PartyName><cac:PostalAddress><cac:Country><cbc:IdentificationCode>GB</cbc:IdentificationCode></cac:Country></cac:PostalAddress><cac:PartyTaxScheme><cbc:CompanyID>GB999</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme><cac:Party><cac:PartyTaxScheme><cbc:CompanyID>GB1</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme><cac:PartyTaxScheme><cbc:CompanyID>GB2</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme></cac:Party></cac:TaxRepresentativeParty><cac:Delivery>',
+        '<cac:TaxRepresentativeParty><cac:PartyName><cbc:Name>Representative</cbc:Name></cac:PartyName><cac:PostalAddress><cac:Country><cbc:IdentificationCode>GB</cbc:IdentificationCode></cac:Country></cac:PostalAddress><cac:PartyTaxScheme><cbc:CompanyID>GB1</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme><cac:PartyTaxScheme><cbc:CompanyID>GB2</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme></cac:TaxRepresentativeParty><cac:Delivery>',
       ),
   },
   {

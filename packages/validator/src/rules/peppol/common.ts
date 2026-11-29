@@ -268,6 +268,6 @@ export const rules: readonly Rule[] = [
     context: dutchVatIdentifiers,
     test: (companyId, ctx) => ctx.ids.nlVat(ctx.normSpace(companyId)),
   }),
-  // matches(normalize-space(), '^[0-9]{20}$'): the same twenty-digit format as the OIN
-  schemeRule('PEPPOL-COMMON-R057', '0217', (id, ctx) => ctx.ids.nlOin(normalized(id, ctx))),
+  // matches(normalize-space(), '^[0-9]{12}$')
+  schemeRule('PEPPOL-COMMON-R057', '0217', (id, ctx) => /^[0-9]{12}$/.test(normalized(id, ctx))),
 ];

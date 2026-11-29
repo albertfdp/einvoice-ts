@@ -1,10 +1,10 @@
-// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@f90a3914dde62b7ccb680e6442261fb5db79a8e5 (3.0.21) by scripts/codegen/generate-codelists.ts — do not edit.
+// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@38d693d71d28d813781323a6ca97324edcc4d239 (3.0.22) by scripts/codegen/generate-codelists.ts — do not edit.
 // Licence: code lists of Peppol BIS Billing 3.0 (OpenPeppol AISBL); see NOTICE.
 
 import type { CodeList } from './code-list';
 
 /**
- * Electronic Address Scheme (EAS): the 94 codes of the Peppol BIS Billing 3.0 code list `eas`.
+ * Electronic Address Scheme (EAS): the 83 codes of the Peppol BIS Billing 3.0 code list `eas`.
  *
  * @example
  * ```ts
@@ -18,7 +18,6 @@ export const EAS_CODES = [
   '0002',
   '0007',
   '0009',
-  '0037',
   '0060',
   '0088',
   '0096',
@@ -28,34 +27,36 @@ export const EAS_CODES = [
   '0135',
   '0142',
   '0151',
-  '0177',
+  '0158',
   '0183',
   '0184',
   '0188',
   '0190',
   '0191',
   '0192',
-  '0193',
   '0195',
   '0196',
   '0198',
   '0199',
   '0200',
   '0201',
-  '0202',
   '0204',
   '0208',
   '0209',
   '0210',
   '0211',
-  '0212',
-  '0213',
-  '0215',
   '0216',
   '0218',
   '0221',
+  '0225',
   '0230',
   '0235',
+  '0240',
+  '0242',
+  '0244',
+  '0245',
+  '0246',
+  '0248',
   '9910',
   '9913',
   '9914',
@@ -97,22 +98,10 @@ export const EAS_CODES = [
   '9953',
   '9957',
   '9959',
-  '0147',
-  '0154',
-  '0158',
-  '0170',
-  '0194',
-  '0203',
-  '0205',
-  '0217',
-  '0225',
-  '0240',
-  '0244',
-  '0245',
 ] as const;
 
 /**
- * One of the 94 codes of the `eas` code list.
+ * One of the 83 codes of the `eas` code list.
  *
  * @example
  * ```ts
@@ -125,7 +114,7 @@ export type EasCode = (typeof EAS_CODES)[number];
 const EAS_CODE_SET: ReadonlySet<string> = new Set(EAS_CODES);
 
 /**
- * Whether a string is one of the 94 `eas` codes.
+ * Whether a string is one of the 83 `eas` codes.
  *
  * @param value - The string to check.
  * @returns `true` when `value` is a code of the list, narrowing it to {@link EasCode}.
@@ -145,7 +134,7 @@ export function isEasCode(value: string): value is EasCode {
  *
  * @example
  * ```ts
- * easCodeList.codes.length; // 94
+ * easCodeList.codes.length; // 83
  * ```
  * @see https://docs.peppol.eu/poacc/billing/3.0/codelist/eas/
  */
