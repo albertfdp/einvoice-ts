@@ -13,8 +13,9 @@
  * pinned jar, so a spec or tool bump starts a fresh cache.
  *
  * As a command, prints what the Schematron reports for XML files:
- * `pnpm --filter @einvoice-ts/oracle run run -- <file.xml>... [--cen]` (the CEN and Peppol files by
- * default, the CEN file alone with `--cen`).
+ * `pnpm --filter @einvoice-ts/oracle oracle:run -- <file.xml>... [--cen | --oioubl]` (the CEN and
+ * Peppol files by default, the CEN file alone with `--cen`, the official OIOUBL 2.1 stylesheet of
+ * each document's type with `--oioubl`).
  */
 import {
   existsSync,
@@ -29,7 +30,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import type { Stylesheet } from './compile.ts';
 import type { RunProcess, SaxonRuntime } from './saxon.ts';
 import type { FailedAssert } from './svrl.ts';
 
@@ -39,6 +39,14 @@ import { parseSvrl } from './svrl.ts';
 
 /** Bumped when the cached shape changes, so old entries are never read back. */
 export const SVRL_CACHE_VERSION = 2;
+
+/** A stylesheet the oracle runs: what {@link runSchematron} needs of it. */
+export interface OracleStylesheet {
+  /** Digest of the stylesheet and the pinned jars; keys the report cache. */
+  readonly digest: string;
+  /** Absolute path of the XSLT. */
+  readonly path: string;
+}
 
 /** A document to run. */
 export interface OracleDocument {
@@ -86,19 +94,25 @@ export function failureReason(stderr: string, file: string): string {
  * @param documents - The documents; names must be unique.
  * @param stylesheet - The compiled Schematron.
  * @param runtime - Java and the classpath.
- * @param options - Cache location and process runner.
+ * @param options - Cache location, process runner and report reader.
  * @param options.cacheDir - The cache directory.
+ * @param options.parseReport - Reads the failed asserts out of a report; SVRL by default (the
+ *   compiled OIOUBL stylesheets write a format of their own).
  * @param options.run - Runs the Java process (injected by tests).
  * @returns What the Schematron said about every document, by name.
  * @throws {Error} When Saxon fails without leaving a failed document to account for it.
  */
 export function runSchematron(
   documents: readonly OracleDocument[],
-  stylesheet: Stylesheet,
+  stylesheet: OracleStylesheet,
   runtime: SaxonRuntime,
-  options: { cacheDir?: string; run?: RunProcess } = {},
+  options: {
+    cacheDir?: string;
+    parseReport?: (xml: string) => FailedAssert[];
+    run?: RunProcess;
+  } = {},
 ): Map<string, OracleOutcome> {
-  const { cacheDir = CACHE_DIR, run = runProcess } = options;
+  const { cacheDir = CACHE_DIR, parseReport = parseSvrl, run = runProcess } = options;
   const directory = join(
     cacheDir,
     'svrl',
@@ -141,7 +155,7 @@ export function runSchematron(
         if (existsSync(report) && statSync(report).size > 0) {
           // Only a report is cached: an error is recomputed on the next run, so a transient
           // failure can never stick to a document.
-          const outcome: OracleOutcome = { asserts: parseSvrl(readFileSync(report, 'utf8')) };
+          const outcome: OracleOutcome = { asserts: parseReport(readFileSync(report, 'utf8')) };
           writeFileSync(join(directory, `${key}.json`), JSON.stringify(outcome));
           continue;
         }
@@ -171,27 +185,59 @@ export function runSchematron(
   );
 }
 
+/**
+ * What a stylesheet said about each document, as the command prints it: one tab-separated line per
+ * failed assert (document, Schematron, flag, rule id, location) or per document it could not
+ * evaluate (document, Schematron, `error`, reason).
+ *
+ * @param label - Which Schematron the outcomes come from.
+ * @param outcomes - The outcomes, by document name.
+ * @returns The lines.
+ */
+export function formatOutcomes(
+  label: string,
+  outcomes: ReadonlyMap<string, OracleOutcome>,
+): string[] {
+  return [...outcomes].flatMap(([name, outcome]) =>
+    'error' in outcome
+      ? [`${name}\t${label}\terror\t${outcome.error}`]
+      : outcome.asserts.map(
+          (failed) => `${name}\t${label}\t${failed.flag}\t${failed.id}\t${failed.location}`,
+        ),
+  );
+}
+
+/**
+ * Prints what a stylesheet said about each document.
+ *
+ * @param label - Which Schematron the outcomes come from.
+ * @param outcomes - The outcomes, by document name.
+ */
+function printOutcomes(label: string, outcomes: ReadonlyMap<string, OracleOutcome>): void {
+  for (const line of formatOutcomes(label, outcomes)) {
+    console.log(line);
+  }
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const { requireJava } = await import('./java.ts');
-  const { prepareOracle } = await import('./compile.ts');
   const java = requireJava();
   const files = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
-  const { runtime, stylesheets } = await prepareOracle(java);
   const documents = files.map((file) => ({ name: file, xml: readFileSync(file, 'utf8') }));
-  const selected = process.argv.includes('--cen')
-    ? [stylesheets.cen]
-    : [stylesheets.cen, stylesheets.peppol];
-  for (const stylesheet of selected) {
-    for (const [name, outcome] of runSchematron(documents, stylesheet, runtime)) {
-      if ('error' in outcome) {
-        console.log(`${name}\t${stylesheet.source}\terror\t${outcome.error}`);
-        continue;
-      }
-      for (const failed of outcome.asserts) {
-        console.log(
-          `${name}\t${stylesheet.source}\t${failed.flag}\t${failed.id}\t${failed.location}`,
-        );
-      }
+  if (process.argv.includes('--oioubl')) {
+    const { ensureArtifacts, readOracleLock } = await import('./lock.ts');
+    const { oioublStylesheets, runOioubl } = await import('./oioubl.ts');
+    const artifacts = await ensureArtifacts(readOracleLock());
+    const runtime = { classpath: artifacts.classpath, java };
+    printOutcomes('oioubl', runOioubl(documents, runtime, oioublStylesheets(artifacts.digest)));
+  } else {
+    const { prepareOracle } = await import('./compile.ts');
+    const { runtime, stylesheets } = await prepareOracle(java);
+    const selected = process.argv.includes('--cen')
+      ? [stylesheets.cen]
+      : [stylesheets.cen, stylesheets.peppol];
+    for (const stylesheet of selected) {
+      printOutcomes(stylesheet.source, runSchematron(documents, stylesheet, runtime));
     }
   }
 }

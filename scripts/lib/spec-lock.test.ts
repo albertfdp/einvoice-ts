@@ -30,6 +30,28 @@ const lock: SpecLock = {
       title: 'CEN EN 16931 validation artefacts',
       version: '1.3.16',
     },
+    oioubl: {
+      archive: {
+        path: 'released/oioubl/OIOUBL_Schematron_2026-05-01_v1.17.2.ec0bcd89.zip',
+        sha256: 'dd',
+      },
+      commit: '2222222222222222222222222222222222222222',
+      driftRef: {
+        branch: 'master',
+        directory: 'released/oioubl',
+        pattern: String.raw`^OIOUBL_Schematron_\d{4}-\d{2}-\d{2}_v(\d+\.\d+\.\d+)\.[0-9a-f]+\.zip$`,
+      },
+      files: [{ path: 'Stylesheets/OIOUBL_Invoice_Schematron.xsl', sha256: 'ee' }],
+      host: 'https://git.erst.dk',
+      include: ['Stylesheets/OIOUBL_Invoice_Schematron.xsl'],
+      kind: 'gitlab-archive',
+      license: 'Common Creative License',
+      project: 'openebusiness/common',
+      ref: '2222222222222222222222222222222222222222',
+      refType: 'commit',
+      title: 'OIOUBL 2.1 Schematron',
+      version: '1.17.2',
+    },
     'peppol-bis': {
       commit: '1'.repeat(40),
       driftRef: { pattern: '^v?\\d+\\.\\d+\\.\\d+$', refType: 'tag' },
@@ -57,8 +79,8 @@ const lock: SpecLock = {
 };
 
 describe('SPEC_SOURCES', () => {
-  it('names the three vendor directories', () => {
-    expect(SPEC_SOURCES).toEqual(['en16931', 'peppol-bis', 'ubl-2.1']);
+  it('names the four vendor directories', () => {
+    expect(SPEC_SOURCES).toEqual(['en16931', 'oioubl', 'peppol-bis', 'ubl-2.1']);
   });
 });
 

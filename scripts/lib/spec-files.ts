@@ -16,18 +16,21 @@
  */
 import { readFileSync } from 'node:fs';
 
-import type { SpecLock, SpecSource } from './spec-lock.ts';
+import type { SpecLock, SpecLockSource, SpecSource } from './spec-lock.ts';
 
 import { matchesGlob } from './glob-match.ts';
 import { readSpecLock, SPEC_VENDOR_DIR } from './spec-lock.ts';
 
 /** What a spec source is pinned to, for generated-file headers and documentation. */
 export interface SpecSourceInfo {
-  /** `owner/repo` for GitHub sources, the base URL for HTTP sources. */
+  /**
+   * `owner/repo` for GitHub sources, `host/project` for GitLab archive sources, the base URL for
+   * HTTP sources.
+   */
   readonly origin: string;
   /** Branch, tag or release directory the pin was resolved from - information only. */
   readonly ref: string;
-  /** Commit SHA for GitHub sources, the release directory name for HTTP sources. */
+  /** Commit SHA for GitHub and GitLab sources, the release directory name for HTTP sources. */
   readonly revision: string;
   /** Upstream release (e.g. `3.0.21`). */
   readonly version: string;
@@ -109,17 +112,35 @@ export function createSpecFiles(options: { lock: SpecLock; vendorDir: string }):
     },
 
     versions: Object.fromEntries(
-      Object.entries(lock.sources).map(([name, source]) => [
-        name,
-        {
-          origin: source.kind === 'github' ? source.repo : source.baseUrl,
-          ref: source.ref,
-          revision: source.kind === 'github' ? source.commit : source.ref,
-          version: source.version,
-        },
-      ]),
+      Object.entries(lock.sources).map(([name, source]) => [name, sourceInfo(source)]),
     ) as Record<SpecSource, SpecSourceInfo>,
   };
+}
+
+/**
+ * What one source is pinned to.
+ *
+ * @param source - Its lock entry.
+ * @returns Its origin, ref, revision and version.
+ */
+function sourceInfo(source: SpecLockSource): SpecSourceInfo {
+  const { ref, version } = source;
+  switch (source.kind) {
+    case 'github': {
+      return { origin: source.repo, ref, revision: source.commit, version };
+    }
+    case 'gitlab-archive': {
+      return {
+        origin: `${new URL(source.host).host}/${source.project}`,
+        ref,
+        revision: source.commit,
+        version,
+      };
+    }
+    default: {
+      return { origin: source.baseUrl, ref, revision: ref, version };
+    }
+  }
 }
 
 const bound = createSpecFiles({ lock: readSpecLock(), vendorDir: SPEC_VENDOR_DIR });

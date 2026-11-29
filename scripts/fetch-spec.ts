@@ -9,6 +9,7 @@ import { randomUUID } from 'node:crypto';
  * pnpm spec:fetch --source peppol-bis                        ... one source only
  * pnpm spec:fetch --update                                   re-resolve the pinned refs, rewrite the lock
  * pnpm spec:fetch --update --source peppol-bis --ref <ref>   re-pin one source to another ref
+ * pnpm spec:fetch --update --source oioubl --archive <path>  re-pin an archive source to a release
  * pnpm spec:fetch --update --drift                           report what the moving refs would change
  * ```
  *

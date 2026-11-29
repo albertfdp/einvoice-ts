@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  archiveVersion,
   collectSchemaLocations,
   deriveCenVersion,
   derivePeppolVersion,
@@ -8,6 +9,8 @@ import {
   parseFetchArgs,
   requestHeaders,
   resolveRelativePath,
+  selectArchiveEntries,
+  selectLatestArchive,
   selectLatestRelease,
   selectTreePaths,
   sha256Hex,
@@ -16,11 +19,12 @@ import {
 describe('parseFetchArgs', () => {
   it('fetches every source per the lock by default', () => {
     expect(parseFetchArgs([])).toEqual({
+      archive: undefined,
       drift: false,
       dryRun: false,
       ref: undefined,
       refType: undefined,
-      sources: ['en16931', 'peppol-bis', 'ubl-2.1'],
+      sources: ['en16931', 'oioubl', 'peppol-bis', 'ubl-2.1'],
       update: false,
     });
   });
@@ -34,6 +38,7 @@ describe('parseFetchArgs', () => {
 
   it('parses an update that re-pins one source to a ref', () => {
     expect(parseFetchArgs(['--update', '--source', 'peppol-bis', '--ref', '2026-Q4-DEV'])).toEqual({
+      archive: undefined,
       drift: false,
       dryRun: false,
       ref: '2026-Q4-DEV',
@@ -45,13 +50,28 @@ describe('parseFetchArgs', () => {
 
   it('parses the nightly drift check', () => {
     expect(parseFetchArgs(['--update', '--dry-run', '--drift'])).toEqual({
+      archive: undefined,
       drift: true,
       dryRun: true,
       ref: undefined,
       refType: undefined,
-      sources: ['en16931', 'peppol-bis', 'ubl-2.1'],
+      sources: ['en16931', 'oioubl', 'peppol-bis', 'ubl-2.1'],
       update: true,
     });
+  });
+
+  it('parses an update that re-pins an archive source to another release archive', () => {
+    const archive = 'released/oioubl/OIOUBL_Schematron_2026-11-01_v1.18.0.0123abcd.zip';
+
+    expect(parseFetchArgs(['--update', '--source', 'oioubl', '--archive', archive])).toMatchObject({
+      archive,
+      ref: undefined,
+      sources: ['oioubl'],
+      update: true,
+    });
+    expect(parseFetchArgs(['--update', '--source=oioubl', `--archive=${archive}`]).archive).toBe(
+      archive,
+    );
   });
 
   it('makes `--drift` imply `--dry-run`, so a nightly run can never re-pin the lock', () => {
@@ -96,7 +116,7 @@ describe('parseFetchArgs', () => {
 
   it('rejects an unknown source', () => {
     expect(() => parseFetchArgs(['--source', 'cii'])).toThrow(
-      'Unknown source `cii`; expected one of en16931, peppol-bis, ubl-2.1.',
+      'Unknown source `cii`; expected one of en16931, oioubl, peppol-bis, ubl-2.1.',
     );
   });
 
@@ -118,11 +138,17 @@ describe('parseFetchArgs', () => {
     expect(() => parseFetchArgs(['--ref-type', 'tag'])).toThrow(
       '`--ref-type` is only valid together with `--update`.',
     );
+    expect(() => parseFetchArgs(['--archive', 'a.zip'])).toThrow(
+      '`--archive` is only valid together with `--update`.',
+    );
   });
 
   it('rejects a ref that is not aimed at exactly one source', () => {
     expect(() => parseFetchArgs(['--update', '--ref', 'master'])).toThrow(
       '`--ref` needs exactly one `--source`.',
+    );
+    expect(() => parseFetchArgs(['--update', '--archive', 'a.zip'])).toThrow(
+      '`--archive` needs exactly one `--source`.',
     );
   });
 
@@ -130,6 +156,9 @@ describe('parseFetchArgs', () => {
     expect(() =>
       parseFetchArgs(['--update', '--drift', '--source', 'peppol-bis', '--ref', 'master']),
     ).toThrow('`--drift` and `--ref` are mutually exclusive.');
+    expect(() =>
+      parseFetchArgs(['--update', '--drift', '--source', 'oioubl', '--archive', 'a.zip']),
+    ).toThrow('`--drift` and `--archive` are mutually exclusive.');
   });
 });
 
@@ -225,6 +254,64 @@ describe('selectTreePaths', () => {
   it('fails loudly when a glob matches nothing, because that means the upstream tree moved', () => {
     expect(() => selectTreePaths(tree, ['structure/codelist/*.xml', 'rules/gone/*.xml'])).toThrow(
       'Path glob `rules/gone/*.xml` matched no file in the repository tree.',
+    );
+  });
+});
+
+describe('selectArchiveEntries', () => {
+  const names = [
+    'Stylesheets/OIOUBL_Invoice_Schematron.xsl',
+    'Stylesheets/OIOUBL_Order_Schematron.xsl',
+    'Eksempelfiler/OIOUBL_Invoice_v2p2.xml',
+    'Eksempelfiler/OIOUBL_CreditNote_v2p2.xml',
+  ];
+
+  it('keeps the entries matching a glob, sorted', () => {
+    expect(
+      selectArchiveEntries(
+        names,
+        ['Stylesheets/OIOUBL_Invoice_Schematron.xsl', 'Eksempelfiler/*.xml'],
+        'r.zip',
+      ),
+    ).toEqual([
+      'Eksempelfiler/OIOUBL_CreditNote_v2p2.xml',
+      'Eksempelfiler/OIOUBL_Invoice_v2p2.xml',
+      'Stylesheets/OIOUBL_Invoice_Schematron.xsl',
+    ]);
+  });
+
+  it('fails loudly when a glob matches nothing, because that means the archive changed layout', () => {
+    expect(() => selectArchiveEntries(names, ['Stylesheets/SCH/*.xml'], 'r.zip')).toThrow(
+      'Path glob `Stylesheets/SCH/*.xml` matched no file in the archive `r.zip`.',
+    );
+  });
+});
+
+describe('selectLatestArchive / archiveVersion', () => {
+  const pattern = String.raw`^OIOUBL_Schematron_\d{4}-\d{2}-\d{2}_v(\d+\.\d+\.\d+)\.[0-9a-f]+\.zip$`;
+  const listing = [
+    'OIOUBL_Schematron_2024-06-21_v1.14.2.1f1a049f.zip',
+    'OIOUBL_Schematron_2026-01-15_v1.17.RC.6ff27c6a.zip',
+    'OIOUBL_Schematron_2026-02-19_v1.17.1.2f90db3a.zip',
+    'OIOUBL_Schematron_2026-05-01_v1.17.2.ec0bcd89.zip',
+    'OIOUBL_Schematron_2026-06-01_v1.4.9.00000000.zip',
+    'OIOUBLchangelist1.17.adoc',
+    'readme.adoc',
+  ];
+
+  it('picks the highest version, not the latest date, and skips release candidates', () => {
+    expect(selectLatestArchive(listing, pattern)).toBe(
+      'OIOUBL_Schematron_2026-05-01_v1.17.2.ec0bcd89.zip',
+    );
+    expect(selectLatestArchive(['readme.adoc'], pattern)).toBeUndefined();
+  });
+
+  it('reads the version out of an archive name or path', () => {
+    expect(
+      archiveVersion('released/oioubl/OIOUBL_Schematron_2026-05-01_v1.17.2.ec0bcd89.zip', pattern),
+    ).toBe('1.17.2');
+    expect(archiveVersion('OIOUBL_Schematron_2026-01-15_v1.17.RC.6ff27c6a.zip', pattern)).toBe(
+      undefined,
     );
   });
 });

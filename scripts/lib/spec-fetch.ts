@@ -28,6 +28,11 @@ const USER_AGENT = 'einvoice-ts-spec-fetch';
 
 /** What a `fetch-spec` invocation should do. */
 export interface FetchSpecOptions {
+  /**
+   * Release archive to re-pin the single selected archive source to (its path in the repository);
+   * `undefined` keeps the lock's archive.
+   */
+  readonly archive: string | undefined;
   /** Resolve each source's `driftRef` instead of its pinned `ref`; always implies `dryRun`. */
   readonly drift: boolean;
   /** Report what an update would change without writing anything. */
@@ -55,7 +60,7 @@ const PEPPOL_RELEASE = /(?:release|hotfix)\s+(\d+\.\d+\.\d+)/u;
 const CEN_VALIDATION_TAG = /^validation-(\d+\.\d+\.\d+)$/;
 
 /**
- * Whether a source name is one of the three {@link SPEC_SOURCES}.
+ * Whether a source name is one of the {@link SPEC_SOURCES}.
  *
  * @param value - Candidate source name.
  * @returns `true` when the value names a spec source.
@@ -81,6 +86,7 @@ function isRefType(value: string): value is GitHubRefType {
  * fetch-spec [--source <name>]...                        verify/download what the lock pins
  * fetch-spec --update [--source <name> --ref <ref>
  *                      [--ref-type branch|tag|commit]]   re-resolve, refetch and rewrite the lock
+ * fetch-spec --update --source <name> --archive <path>   re-pin an archive source to another release
  * fetch-spec --update --drift [--dry-run]                 same, against each source's driftRef
  * ```
  *
@@ -90,11 +96,13 @@ function isRefType(value: string): value is GitHubRefType {
  * @example
  * ```ts
  * parseFetchArgs(['--update', '--source', 'peppol-bis', '--ref', '2026-Q4-DEV']);
- * // { drift: false, dryRun: false, ref: '2026-Q4-DEV', ... sources: ['peppol-bis'], update: true }
+ * // { archive: undefined, drift: false, dryRun: false, ref: '2026-Q4-DEV', ...
+ * //   sources: ['peppol-bis'], update: true }
  * ```
  */
 export function parseFetchArgs(argv: readonly string[]): FetchSpecOptions {
   const selected = new Set<SpecSource>();
+  let archive: string | undefined;
   let drift = false;
   let dryRun = false;
   let ref: string | undefined;
@@ -124,6 +132,10 @@ export function parseFetchArgs(argv: readonly string[]): FetchSpecOptions {
     const inline = separator === -1 ? undefined : argument.slice(separator + 1);
 
     switch (name) {
+      case '--archive': {
+        [archive, index] = takeValue('archive', inline, index);
+        break;
+      }
       case '--drift': {
         drift = true;
         break;
@@ -170,6 +182,7 @@ export function parseFetchArgs(argv: readonly string[]): FetchSpecOptions {
 
   if (!update) {
     for (const [flag, used] of [
+      ['--archive', archive !== undefined],
       ['--drift', drift],
       ['--dry-run', dryRun],
       ['--ref', ref !== undefined],
@@ -183,17 +196,25 @@ export function parseFetchArgs(argv: readonly string[]): FetchSpecOptions {
   if (drift && ref !== undefined) {
     throw new Error('`--drift` and `--ref` are mutually exclusive.');
   }
+  if (drift && archive !== undefined) {
+    throw new Error('`--drift` and `--archive` are mutually exclusive.');
+  }
   if (refType !== undefined && ref === undefined) {
     throw new Error('`--ref-type` is only valid together with `--ref`.');
   }
-  if (ref !== undefined && selected.size !== 1) {
-    throw new Error('`--ref` needs exactly one `--source`.');
+  for (const [flag, used] of [
+    ['--archive', archive !== undefined],
+    ['--ref', ref !== undefined],
+  ] as const) {
+    if (used && selected.size !== 1) {
+      throw new Error(`\`${flag}\` needs exactly one \`--source\`.`);
+    }
   }
 
   const sources = selected.size === 0 ? SPEC_SOURCES : SPEC_SOURCES.filter((s) => selected.has(s));
   // `--drift` always reports, never re-pins: the nightly run must not be able to move the lock or
   // spec/vendor onto a moving branch behind anyone's back.
-  return { drift, dryRun: dryRun || drift, ref, refType, sources, update };
+  return { archive, drift, dryRun: dryRun || drift, ref, refType, sources, update };
 }
 
 /**
@@ -276,14 +297,52 @@ export function sha256Hex(bytes: Uint8Array): string {
  */
 export function selectTreePaths(tree: readonly TreeEntry[], include: readonly string[]): string[] {
   const blobs = tree.filter((entry) => entry.type === 'blob').map((entry) => entry.path);
+  return selectPaths(blobs, include, 'the repository tree');
+}
 
+/**
+ * Turns the entry names of a release archive into the sorted, de-duplicated file list of a source.
+ *
+ * @param names - The archive's file entries.
+ * @param include - Path globs from the lock.
+ * @param archive - Path of the archive, for the message.
+ * @returns The matching entry names, sorted.
+ * @throws {Error} When a glob matches nothing: the archive's layout changed and the lock must be
+ *   reviewed.
+ * @example
+ * ```ts
+ * selectArchiveEntries(names, ['Stylesheets/*.xsl'], 'released/oioubl/OIOUBL_Schematron.zip');
+ * ```
+ */
+export function selectArchiveEntries(
+  names: readonly string[],
+  include: readonly string[],
+  archive: string,
+): string[] {
+  return selectPaths(names, include, `the archive \`${archive}\``);
+}
+
+/**
+ * The paths matching any of the globs, sorted and de-duplicated, provided every glob matches.
+ *
+ * @param paths - Candidate file paths.
+ * @param include - Path globs.
+ * @param where - Where the paths come from, for the message.
+ * @returns The matching paths, sorted.
+ * @throws {Error} When a glob matches nothing.
+ */
+function selectPaths(
+  paths: readonly string[],
+  include: readonly string[],
+  where: string,
+): string[] {
   for (const pattern of include) {
-    if (!blobs.some((path) => matchesGlob(path, pattern))) {
-      throw new Error(`Path glob \`${pattern}\` matched no file in the repository tree.`);
+    if (!paths.some((path) => matchesGlob(path, pattern))) {
+      throw new Error(`Path glob \`${pattern}\` matched no file in ${where}.`);
     }
   }
 
-  return blobs.filter((path) => matchesAnyGlob(path, include)).sort();
+  return paths.filter((path) => matchesAnyGlob(path, include)).sort();
 }
 
 /**
@@ -346,18 +405,66 @@ export function deriveCenVersion(ref: string): string | undefined {
  */
 export function selectLatestRelease(names: readonly string[], pattern: string): string | undefined {
   const release = new RegExp(pattern, 'u');
-  const numbers = (name: string): number[] => (name.match(/\d+/gu) ?? []).map(Number);
-  // A number past the end of the shorter name counts as -1, so `1.3.14.2` ranks above `1.3.14`.
-  const compare = (a: string, b: string): number => {
-    const [left, right] = [numbers(a), numbers(b)];
-    const difference = left.map((value, index) => value - (right[index] ?? -1)).find(Boolean);
-    return difference ?? left.length - right.length;
-  };
-
   return names
     .filter((name) => release.test(name))
-    .toSorted(compare)
+    .toSorted(compareByNumbers)
     .at(-1);
+}
+
+/**
+ * Picks the newest release archive out of a directory listing: the file names that match
+ * `pattern`, ordered by the version its first capture group reads out of each.
+ *
+ * @param names - File names in the release directory.
+ * @param pattern - Regular expression a release archive's name matches, the version in group 1.
+ * @returns The newest archive's file name, or `undefined` when no name matches.
+ * @example
+ * ```ts
+ * selectLatestArchive(
+ *   ['OIOUBL_Schematron_2026-01-15_v1.17.RC.6ff27c6a.zip', 'OIOUBL_Schematron_2026-02-19_v1.17.1.2f90db3a.zip'],
+ *   String.raw`^OIOUBL_Schematron_\d{4}-\d{2}-\d{2}_v(\d+\.\d+\.\d+)\.[0-9a-f]+\.zip$`,
+ * ); // 'OIOUBL_Schematron_2026-02-19_v1.17.1.2f90db3a.zip'
+ * ```
+ */
+export function selectLatestArchive(names: readonly string[], pattern: string): string | undefined {
+  return names
+    .flatMap((name) => {
+      const version = archiveVersion(name, pattern);
+      return version === undefined ? [] : [{ name, version }];
+    })
+    .toSorted((a, b) => compareByNumbers(a.version, b.version))
+    .at(-1)?.name;
+}
+
+/**
+ * Reads the release version out of an archive's file name.
+ *
+ * @param name - The archive's file name (or its path: only the last segment is read).
+ * @param pattern - Regular expression a release archive's name matches, the version in group 1.
+ * @returns The version, or `undefined` when the name is not a release archive's.
+ * @example
+ * ```ts
+ * archiveVersion('released/oioubl/OIOUBL_Schematron_2026-05-01_v1.17.2.ec0bcd89.zip', pattern);
+ * // '1.17.2'
+ * ```
+ */
+export function archiveVersion(name: string, pattern: string): string | undefined {
+  return new RegExp(pattern, 'u').exec(name.slice(name.lastIndexOf('/') + 1))?.[1];
+}
+
+/**
+ * Orders two names by the numbers in them, left to right. A number past the end of the shorter
+ * name counts as -1, so `1.3.14.2` ranks above `1.3.14`.
+ *
+ * @param a - First name.
+ * @param b - Second name.
+ * @returns A comparator result.
+ */
+function compareByNumbers(a: string, b: string): number {
+  const numbers = (name: string): number[] => (name.match(/\d+/gu) ?? []).map(Number);
+  const [left, right] = [numbers(a), numbers(b)];
+  const difference = left.map((value, index) => value - (right[index] ?? -1)).find(Boolean);
+  return difference ?? left.length - right.length;
 }
 
 /**
