@@ -27,20 +27,13 @@ jobs:
     outputs:
       run: ${{ steps.find.outputs.run }}
     steps:
-      - name: Find a pull request run that passed on this tree
-        id: find
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$GITHUB_SHA" --jq .tree.sha)
-          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=ci-passed-$tree" --jq \
-            '[.artifacts[] | select(.expired == false and .workflow_run.head_repository_id == ${{ github.repository_id }})][0].workflow_run.id // empty')
-          echo "run=$run" >> "$GITHUB_OUTPUT"
-          if [ -n "$run" ]; then
-            echo "Tree $tree passed in $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run" >> "$GITHUB_STEP_SUMMARY"
-          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/actions
+      - id: find
+        uses: ./.github/actions/passed-run
+        with:
+          prefix: ci-passed
 
   lint:
     name: lint

@@ -37,8 +37,30 @@ env:
   ORACLE_REQUIRE_JAVA: '1'
 
 jobs:
+  # A push to main whose tree a pull request run already passed on skips the parity run, as in
+  # ci.yml. Nightly, manual and mutation runs always run.
+  tested:
+    name: tested
+    if: github.event_name == 'push' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      run: ${{ steps.find.outputs.run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/actions
+      - id: find
+        uses: ./.github/actions/passed-run
+        with:
+          prefix: conformance-passed
+
   conformance:
     name: conformance
+    needs: tested
+    if: ${{ !cancelled() && !needs.tested.outputs.run }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -72,6 +94,19 @@ jobs:
             tools/oracle/.cache/reports/parity-summary.json
           if-no-files-found: ignore
           retention-days: 14
+      - name: Record the tested tree
+        id: tree
+        if: github.event_name == 'pull_request'
+        run: |
+          git rev-parse HEAD > tested-commit
+          tree=$(git rev-parse 'HEAD^{tree}')
+          echo "sha=$tree" >> "$GITHUB_OUTPUT"
+      - if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: conformance-passed-${{ steps.tree.outputs.sha }}
+          path: tested-commit
+          retention-days: 7
 
   mutation:
     name: mutation
