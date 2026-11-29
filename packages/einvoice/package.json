@@ -1,6 +1,6 @@
 {
   "name": "einvoice-ts",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Peppol BIS Billing 3.0 UBL invoices for TypeScript: parse, build, validate and serialize (umbrella package)",
   "keywords": [
     "peppol",
