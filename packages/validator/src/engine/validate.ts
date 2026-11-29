@@ -186,7 +186,8 @@ export interface ValidationFailure extends ValidationReport {
  * ```
  */
 export type ValidationResult<D extends Document = Document> =
-  ValidationFailure | ValidationSuccess<D>;
+  | ValidationFailure
+  | ValidationSuccess<D>;
 
 /**
  * Whether a value is one of the two document kinds.

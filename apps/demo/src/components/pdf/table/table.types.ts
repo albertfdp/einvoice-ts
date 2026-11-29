@@ -2,7 +2,13 @@ import type { PDFComponentProps, ThemedProps } from '@/types/pdf-components';
 
 /** Table visual style variant. */
 export type TableVariant =
-  'line' | 'grid' | 'minimal' | 'striped' | 'compact' | 'bordered' | 'primary-header';
+  | 'line'
+  | 'grid'
+  | 'minimal'
+  | 'striped'
+  | 'compact'
+  | 'bordered'
+  | 'primary-header';
 
 /**
  * Table container with visual style variants and optional zebra striping.

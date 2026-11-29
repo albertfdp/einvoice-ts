@@ -103,7 +103,7 @@ describe('describeFileDiff', () => {
 });
 
 describe('formatSpecLock', () => {
-  it('produces prettier-formatted JSON that parses back to the same lock', async () => {
+  it('produces formatted JSON that parses back to the same lock', async () => {
     const json = await formatSpecLock(lock);
 
     expect(json.endsWith('\n')).toBe(true);

@@ -33,7 +33,14 @@ export type LayoutNode =
   | { readonly section: SectionId; readonly width?: number };
 
 export type LineColumnId =
-  'index' | 'item' | 'net' | 'period' | 'quantity' | 'sellerItemId' | 'unitPrice' | 'vat';
+  | 'index'
+  | 'item'
+  | 'net'
+  | 'period'
+  | 'quantity'
+  | 'sellerItemId'
+  | 'unitPrice'
+  | 'vat';
 
 export interface LineColumn {
   readonly align?: 'center' | 'left' | 'right';

@@ -32,7 +32,8 @@ import { SPEC_RULES } from '../generated/spec-messages.generated';
  * ```
  */
 export type Verdict =
-  boolean | { readonly at?: ModelPath; readonly data?: Readonly<Record<string, string>> };
+  | boolean
+  | { readonly at?: ModelPath; readonly data?: Readonly<Record<string, string>> };
 
 /**
  * One node a rule's `context` selected: the node, where it is, and (when it is not the root)

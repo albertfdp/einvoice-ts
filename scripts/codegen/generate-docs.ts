@@ -13,9 +13,9 @@
  * code-list documents, the structure files), never from the committed modules, so a single
  * `pnpm codegen` run after a spec bump leaves nothing stale.
  *
- * The tables are written with minimal padding and are not run through prettier (the directory is
- * in `.prettierignore`): aligning 1145 rows on a 988-character message would pad the rule index to
- * several megabytes.
+ * The tables are written with minimal padding and are not run through oxfmt (the directory is in
+ * the `ignorePatterns` of `.oxfmtrc.json`): aligning 1145 rows on a 988-character message would
+ * pad the rule index to several megabytes.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

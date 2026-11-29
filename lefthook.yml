@@ -1,6 +1,6 @@
 # Git hooks, installed by `pnpm install` through the root `prepare` script (`lefthook install`).
-# Jobs in pre-commit run sequentially on purpose: eslint --fix and prettier --write rewrite the
-# same staged files, and `stage_fixed` re-stages what they changed.
+# Jobs in pre-commit run sequentially on purpose: eslint --fix and oxfmt rewrite the same staged
+# files, and `stage_fixed` re-stages what they changed.
 
 pre-commit:
   jobs:
@@ -8,12 +8,10 @@ pre-commit:
       glob: '*.{js,cjs,mjs,ts,cts,mts,tsx}'
       run: pnpm exec eslint --fix --max-warnings 0 --no-warn-ignored {staged_files}
       stage_fixed: true
-    - name: prettier
+    - name: oxfmt
       glob: '*.{js,cjs,mjs,ts,cts,mts,tsx,css,html,json,md,yml,yaml}'
-      # AGENTS.md is a symlink to CLAUDE.md; Prettier refuses explicitly listed symlinks.
-      exclude:
-        - AGENTS.md
-      run: pnpm exec prettier --write --ignore-unknown {staged_files}
+      # A commit that stages only ignored files, such as pnpm-lock.yaml, leaves oxfmt nothing to do.
+      run: pnpm exec oxfmt --no-error-on-unmatched-pattern {staged_files}
       stage_fixed: true
     - name: generated-guard
       run: pnpm exec tsx scripts/check-generated-untouched.ts {staged_files}

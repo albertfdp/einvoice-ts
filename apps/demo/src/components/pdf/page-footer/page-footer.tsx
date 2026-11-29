@@ -25,7 +25,12 @@ const wrapFixed = (fixed: boolean | undefined, node: React.ReactElement, footerO
   );
 };
 export type PageFooterVariant =
-  'simple' | 'centered' | 'branded' | 'minimal' | 'three-column' | 'detailed';
+  | 'simple'
+  | 'centered'
+  | 'branded'
+  | 'minimal'
+  | 'three-column'
+  | 'detailed';
 
 /**
  * Footer row with layout variants, optional sticky or fixed positioning, and contact info support.

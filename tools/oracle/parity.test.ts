@@ -11,12 +11,12 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { format } from 'prettier';
 import { beforeAll, describe, expect, inject, it } from 'vitest';
 
 import type { Corpus } from './corpus.ts';
 import type { Classification, ParityDocument } from './parity.ts';
 
+import { formatFile } from '../../scripts/lib/format.ts';
 import { prepareOracle } from './compile.ts';
 import { fixtureCorpus, officialCorpus } from './corpus.ts';
 import { detectJava } from './java.ts';
@@ -132,15 +132,17 @@ describe('Schematron oracle parity', () => {
     });
 
     it('keeps parity-summary.json current', async () => {
-      const summary = await format(
+      const committed = join(ORACLE_DIR, 'parity-summary.json');
+      // The summary has always been written 80 columns wide, Prettier's default width.
+      const summary = await formatFile(
+        committed,
         JSON.stringify(paritySummary(documents, classification, corpus.excluded.length)),
-        { parser: 'json' },
+        { printWidth: 80 },
       );
       // The would-be file, which CI uploads with the parity report for contributors without Java.
       mkdirSync(join(CACHE_DIR, 'reports'), { recursive: true });
       writeFileSync(join(CACHE_DIR, 'reports', 'parity-summary.json'), summary);
 
-      const committed = join(ORACLE_DIR, 'parity-summary.json');
       const current = existsSync(committed) && readFileSync(committed, 'utf8') === summary;
       const update = !current && inject('oracleUpdate');
       if (update) {

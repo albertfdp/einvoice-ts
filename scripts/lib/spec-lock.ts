@@ -10,7 +10,8 @@ import { readFileSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { format, resolveConfig } from 'prettier';
+
+import { formatFile } from './format.ts';
 
 /** Absolute path of the repository root, with a trailing separator. */
 export const REPO_ROOT: string = fileURLToPath(new URL('../../', import.meta.url));
@@ -182,7 +183,7 @@ export function describeFileDiff(diff: SpecFileDiff): string[] {
 
 /**
  * Serializes a lock exactly the way it is committed: JSON, formatted with the repository's
- * prettier configuration so `pnpm lint` never has anything to say about it.
+ * oxfmt configuration so `pnpm lint` never has anything to say about it.
  *
  * @param lock - The lock to serialize.
  * @returns The file contents, newline-terminated.
@@ -192,8 +193,7 @@ export function describeFileDiff(diff: SpecFileDiff): string[] {
  * ```
  */
 export async function formatSpecLock(lock: SpecLock): Promise<string> {
-  const options = await resolveConfig(SPEC_LOCK_PATH);
-  return format(JSON.stringify(lock), { ...options, filepath: SPEC_LOCK_PATH });
+  return formatFile(SPEC_LOCK_PATH, JSON.stringify(lock));
 }
 
 /**

@@ -56,7 +56,7 @@ matching field.
 
 Vendored components are added with the shadcn CLI (`components.json` registers the `@pdfcn`
 registry), for example `pnpm dlx shadcn@latest add @pdfcn/forme/table -c apps/demo`. eslint skips
-them; prettier still formats them. The pdfcn CLI writes the theme types to `src/types` and
+them; oxfmt still formats them. The pdfcn CLI writes the theme types to `src/types` and
 `src/lib/pdf-themes` but imports them from `@/components/...`, so fix those imports after adding
 a pdfcn item. Our copies also take the theme as an explicit `theme` prop instead of
 `usePdfcnTheme()`: Forme's serializer calls components as plain functions, without React context,

@@ -71,7 +71,7 @@ export default defineConfig([
     'docs/.vitepress/cache/',
     'docs/.vitepress/dist/',
     // Vendored into the demo by the shadcn CLI (shadcn/ui and pdfcn registries): copied, not
-    // authored here, so they keep their upstream style. Prettier still formats them.
+    // authored here, so they keep their upstream style. oxfmt still formats them.
     'apps/demo/src/components/pdf/',
     'apps/demo/src/components/ui/',
     'apps/demo/src/lib/{maybe-fixed,pdf-primitives,pdf-svg}.tsx',

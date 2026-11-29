@@ -150,7 +150,7 @@ describe('parseCodeListXml', () => {
 
 describe('renderCodeListModule', () => {
   const spec = { file: 'UNCL5305.xml', type: 'TaxCategoryCode' } as const;
-  // Assertions run against the prettier-formatted output, which is what gets committed.
+  // Assertions run against the formatted output, which is what gets committed.
   let source = '';
 
   beforeAll(async () => {

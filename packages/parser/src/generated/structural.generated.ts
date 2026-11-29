@@ -14,7 +14,10 @@ import type { Severity } from '@einvoice-ts/core';
  * - `document-type-code-not-130`: forbidden unless it is.
  */
 export type UblCrSpecial =
-  'document-type-code-130' | 'document-type-code-not-130' | 'payment-due-date' | 'ubl-version';
+  | 'document-type-code-130'
+  | 'document-type-code-not-130'
+  | 'payment-due-date'
+  | 'ubl-version';
 
 /** An element the EN 16931 UBL subset does not allow. */
 export interface UblCrRule {

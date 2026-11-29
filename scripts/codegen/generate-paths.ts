@@ -40,7 +40,7 @@ function propertyKey(key: string): string {
  * @param documents - The parsed structures.
  * @param provenance - `<origin>@<revision> (<version>)` of the source.
  * @param naming - The naming decisions; defaults to `NAMING_MAPS`.
- * @returns The module source, before prettier.
+ * @returns The module source, before oxfmt.
  * @throws {Error} When the structure cannot be named unambiguously.
  * @example
  * ```ts

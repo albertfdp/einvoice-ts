@@ -247,15 +247,15 @@ function header(provenance: string): string {
  * Quotes a string as a TypeScript literal.
  *
  * @param value - The string.
- * @returns A double-quoted literal; prettier normalizes the quotes afterwards.
+ * @returns A double-quoted literal; oxfmt normalizes the quotes afterwards.
  */
 function literal(value: string): string {
   return JSON.stringify(value);
 }
 
 /**
- * Quotes a string the way prettier would, for the code samples inside JSDoc - which prettier does
- * not reformat.
+ * Quotes a string the way oxfmt would, for the code samples inside JSDoc - which oxfmt does not
+ * reformat.
  *
  * @param value - The string.
  * @returns A single-quoted literal.
@@ -295,7 +295,7 @@ function doc(text: string): string[] {
  * @param spec - Which list to render.
  * @param parsed - The parsed upstream document.
  * @param provenance - `<origin>@<revision> (<version>)` of the source.
- * @returns The module source, before prettier.
+ * @returns The module source, before oxfmt.
  * @example
  * ```ts
  * renderCodeListModule({ file: 'eas.xml', type: 'EasCode' }, parsed, specProvenance('peppol-bis'));
@@ -385,7 +385,7 @@ export function renderCodeListModule(
  * Renders `codelists/code-list.ts`, the shape every generated list value has.
  *
  * @param provenance - `<origin>@<revision> (<version>)` of the source.
- * @returns The module source, before prettier.
+ * @returns The module source, before oxfmt.
  * @example
  * ```ts
  * renderCodeListType(specProvenance('peppol-bis'));
@@ -429,7 +429,7 @@ export function renderCodeListType(provenance: string): string {
  *
  * @param specs - The code lists to re-export.
  * @param provenance - `<origin>@<revision> (<version>)` of the source.
- * @returns The module source, before prettier.
+ * @returns The module source, before oxfmt.
  * @example
  * ```ts
  * renderCodeListIndex(CODE_LIST_SPECS, specProvenance('peppol-bis'));

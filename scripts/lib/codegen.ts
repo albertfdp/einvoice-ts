@@ -9,8 +9,8 @@
 import { execFileSync } from 'node:child_process';
 import { mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import { format, resolveConfig } from 'prettier';
 
+import { formatFile } from './format.ts';
 import { REPO_ROOT } from './spec-lock.ts';
 
 /** A code generator, as `scripts/codegen.ts` runs it. */
@@ -74,10 +74,10 @@ export function assertGeneratorOrder(generators: readonly Generator[]): void {
 }
 
 /**
- * Formats generated source with the repository's prettier configuration, so that generated and
+ * Formats generated source with the repository's oxfmt configuration, so that generated and
  * hand-written code are indistinguishable to `pnpm lint`.
  *
- * @param path - Repository-relative path the source will be written to (selects the parser).
+ * @param path - Repository-relative path the source will be written to (selects the language).
  * @param source - The generated source.
  * @returns The formatted source.
  * @example
@@ -86,9 +86,7 @@ export function assertGeneratorOrder(generators: readonly Generator[]): void {
  * ```
  */
 export async function formatGenerated(path: string, source: string): Promise<string> {
-  const absolute = `${REPO_ROOT}${path}`;
-  const options = await resolveConfig(absolute);
-  return format(source, { ...options, filepath: absolute });
+  return formatFile(`${REPO_ROOT}${path}`, source);
 }
 
 /**
