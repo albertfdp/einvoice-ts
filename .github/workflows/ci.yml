@@ -162,8 +162,9 @@ jobs:
     name: passed
     needs: [lint, typecheck, test, build, smoke]
     if: >-
-      ${{ !cancelled() && github.event_name == 'pull_request' &&
-      !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'skipped') }}
+      ${{ !cancelled() && github.event_name == 'pull_request' && needs.lint.result == 'success' &&
+      needs.typecheck.result == 'success' && needs.test.result == 'success' &&
+      needs.build.result == 'success' && needs.smoke.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - name: Record the tested tree
@@ -180,3 +181,14 @@ jobs:
           name: ci-passed-${{ steps.tree.outputs.sha }}
           path: tested-commit
           retention-days: 7
+
+  probe-needs:
+    needs: [lint, typecheck, test, build, smoke]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          NEEDS: ${{ toJSON(needs) }}
+          OLD: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'skipped') }}
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: printf '%s\nold-expression=%s\nresults=%s\n' "$NEEDS" "$OLD" "$RESULTS"
