@@ -232,10 +232,59 @@ describe('unknown elements', () => {
     });
   });
 
-  it('quotes an element of a foreign namespace as the document writes it', () => {
+  it('spells an element of a foreign namespace as the EQName the Schematron reports', () => {
     const result = parse(doc('<x:Thing xmlns:x="urn:acme">1</x:Thing>'));
 
-    expect(only(result.diagnostics, 'EINV-XML-UNKNOWN-ELEMENT').xpath).toBe('/ubl:Invoice/x:Thing');
+    expect(only(result.diagnostics, 'EINV-XML-UNKNOWN-ELEMENT')).toMatchObject({
+      data: { element: 'Q{urn:acme}Thing' },
+      message: 'Element Q{urn:acme}Thing is not part of the Peppol BIS Billing 3.0 syntax.',
+      xpath: '/ubl:Invoice/Q{urn:acme}Thing',
+    });
+  });
+
+  it('never spells a foreign element written with a UBL prefix like the UBL element', () => {
+    expect(
+      report(doc('<cbc:Note>real</cbc:Note>\n<cbc:Note xmlns:cbc="urn:x">1</cbc:Note>')),
+    ).toEqual(['EINV-XML-UNKNOWN-ELEMENT /ubl:Invoice/Q{urn:x}Note']);
+  });
+
+  it('counts the position of a foreign element among the elements of its namespace', () => {
+    expect(
+      report(
+        doc(
+          '<a:Foo xmlns:a="urn:a"/><b:Foo xmlns:b="urn:b"/><c:Foo xmlns:c="urn:a"/><Foo xmlns="http://example.test/a/b"/>',
+        ),
+      ),
+    ).toEqual([
+      'EINV-XML-UNKNOWN-ELEMENT /ubl:Invoice/Q{urn:a}Foo',
+      'EINV-XML-EMPTY /ubl:Invoice/Q{urn:a}Foo',
+      'EINV-XML-UNKNOWN-ELEMENT /ubl:Invoice/Q{urn:b}Foo',
+      'EINV-XML-EMPTY /ubl:Invoice/Q{urn:b}Foo',
+      'EINV-XML-UNKNOWN-ELEMENT /ubl:Invoice/Q{urn:a}Foo[2]',
+      'EINV-XML-EMPTY /ubl:Invoice/Q{urn:a}Foo[2]',
+      'EINV-XML-UNKNOWN-ELEMENT /ubl:Invoice/Q{http://example.test/a/b}Foo',
+      'EINV-XML-EMPTY /ubl:Invoice/Q{http://example.test/a/b}Foo',
+    ]);
+  });
+
+  it('spells an element in no namespace as an EQName with an empty URI', () => {
+    expect(report(doc('<Thing xmlns="">1</Thing><x:Thing>2</x:Thing>'))).toEqual([
+      'EINV-XML-UNKNOWN-ELEMENT /ubl:Invoice/Q{}Thing',
+      'EINV-XML-UNKNOWN-ELEMENT /ubl:Invoice/Q{}Thing[2]',
+    ]);
+  });
+
+  it('never takes an unbound prefix before a UBL name for the UBL element', () => {
+    expect(report(doc('<q:cac:Signature><cbc:ID>1</cbc:ID></q:cac:Signature>'))).toEqual([
+      'EINV-XML-UNKNOWN-ELEMENT /ubl:Invoice/Q{}cac:Signature',
+    ]);
+  });
+
+  it('spells an element below the document element in a document namespace as an EQName', () => {
+    expect(report(doc(`<Note>1</Note><cn:Note xmlns:cn="${NS.creditNote}">2</cn:Note>`))).toEqual([
+      `EINV-XML-UNKNOWN-ELEMENT /ubl:Invoice/Q{${NS.invoice}}Note`,
+      `EINV-XML-UNKNOWN-ELEMENT /ubl:Invoice/Q{${NS.creditNote}}Note`,
+    ]);
   });
 
   it('reports an element nested in a dropped one only for what the Schematron sees in it', () => {
@@ -1283,6 +1332,7 @@ describe('attributes', () => {
     expect(ids(result.diagnostics)).toEqual(['EINV-XML-UNKNOWN-ATTRIBUTE']);
     expect(only(result.diagnostics, 'EINV-XML-UNKNOWN-ATTRIBUTE')).toMatchObject({
       data: { attribute: 'made-up', value: '42' },
+      message: 'Attribute made-up of cbc:ID is not part of the Peppol BIS Billing 3.0 syntax.',
       severity: 'warning',
       xpath: '/ubl:Invoice/cbc:ID/@made-up',
     });
