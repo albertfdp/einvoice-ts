@@ -7,6 +7,15 @@ name: Docs
 # `release.yml` calls this one instead of a `release` or tag trigger here.
 on:
   pull_request:
+    # The site is built from docs/, each package's src (the API reference) and the dependencies;
+    # only paths it never reads are ignored. The package READMEs and changelogs are not on the site.
+    paths-ignore:
+      - '*.md'
+      - '.changeset/**'
+      - 'apps/demo/**'
+      - 'packages/*/*.md'
+      - 'packages/*/test/**'
+      - 'tools/**'
   workflow_call:
   workflow_dispatch:
 
