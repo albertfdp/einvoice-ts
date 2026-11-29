@@ -64,6 +64,7 @@
     "eslint-plugin-react-hooks": "catalog:",
     "fast-check": "catalog:",
     "lefthook": "catalog:",
+    "oxfmt": "catalog:",
     "prettier": "catalog:",
     "publint": "catalog:",
     "size-limit": "catalog:",
