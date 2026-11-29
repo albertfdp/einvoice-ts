@@ -87,8 +87,9 @@ export interface UblXsd {
   readonly attributes: ReadonlyMap<string, readonly string[]>;
   /**
    * `Invoice`, `CreditNote` and every complex type either reaches, without `Type`, sorted by
-   * name, each with its children in sequence order. `ext:UBLExtensions` is left out: the parser
-   * keeps none of its content.
+   * name, each with its children in sequence order. `ext:UBLExtensions` is left out: what an
+   * extension states is in `ext:ExtensionContent`, under the extension's own schema, which the
+   * view cannot type. The parser still records it in `dropped`.
    */
   readonly types: ReadonlyMap<string, readonly UblXsdChild[]>;
 }
