@@ -77,7 +77,7 @@ export function InspectPage({
               onPdfThemeChange={onPdfThemeChange}
               pdfTheme={pdfTheme}
               result={result}
-              xml={source.xml}
+              xml={result.xml}
             />
           </ErrorBoundary>
         )}
