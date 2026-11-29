@@ -3,9 +3,9 @@ import type {
   RulesetComposition,
   UncheckedDocument,
   XmlValidationResult,
-} from '@albertfdp/einvoice';
+} from 'einvoice-ts';
 
-import { parse, UnsupportedDocumentError, validateXml, XmlSyntaxError } from '@albertfdp/einvoice';
+import { parse, UnsupportedDocumentError, validateXml, XmlSyntaxError } from 'einvoice-ts';
 
 /** A document to inspect and where it came from (file name, sample, pasted text). */
 export interface InspectSource {

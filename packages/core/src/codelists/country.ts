@@ -8,7 +8,7 @@ import type { CodeList } from './code-list';
  *
  * @example
  * ```ts
- * import { COUNTRY_CODES } from '@albertfdp/core/codelists/country';
+ * import { COUNTRY_CODES } from '@einvoice-ts/core/codelists/country';
  *
  * COUNTRY_CODES.includes('AD'); // true
  * ```

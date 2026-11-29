@@ -1,4 +1,4 @@
-import type { UncheckedCreditNote, UncheckedInvoice } from '@albertfdp/core';
+import type { UncheckedCreditNote, UncheckedInvoice } from '@einvoice-ts/core';
 
 const eur = (value: string) => ({ currencyId: 'EUR', value });
 

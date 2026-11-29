@@ -5,7 +5,7 @@
  * `UBL-Invoice-2.1.xsd` imports the common modules by relative location; `xmllint` then resolves
  * them inside its in-memory file system without touching the network.
  */
-import type { DocumentKind } from '@albertfdp/core';
+import type { DocumentKind } from '@einvoice-ts/core';
 
 import { readFileSync } from 'node:fs';
 import { validateXML } from 'xmllint-wasm';

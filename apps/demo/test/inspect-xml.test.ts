@@ -1,4 +1,4 @@
-import { dkRuleset, en16931Ruleset, peppolRuleset } from '@albertfdp/einvoice';
+import { dkRuleset, en16931Ruleset, peppolRuleset } from 'einvoice-ts';
 import { describe, expect, it } from 'vitest';
 
 import { type InspectOptions, inspectXml } from '@/inspect/inspect-xml';

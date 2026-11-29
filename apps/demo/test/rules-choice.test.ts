@@ -1,4 +1,4 @@
-import { compileRulesets, validateXml } from '@albertfdp/einvoice';
+import { compileRulesets, validateXml } from 'einvoice-ts';
 import { describe, expect, it } from 'vitest';
 
 import { faceSampleXml, validSampleXml } from '@/inspect/samples';

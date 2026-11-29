@@ -12,15 +12,15 @@
  *
  * Whether what is implemented agrees with the Schematron is the oracle's job (`tools/oracle`).
  */
-import type { SchemaNode } from '@albertfdp/core/schema';
+import type { SchemaNode } from '@einvoice-ts/core/schema';
 
-import { schemaFor } from '@albertfdp/core/schema';
+import { schemaFor } from '@einvoice-ts/core/schema';
 import {
   UBL_CR_ATTRIBUTE_TABLE,
   UBL_CR_TABLE,
   UBL_RULE_TABLE,
   UBL_SR_TABLE,
-} from '@albertfdp/parser';
+} from '@einvoice-ts/parser';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';

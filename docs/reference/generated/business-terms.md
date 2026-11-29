@@ -5,7 +5,7 @@
 # Business terms
 
 Where each business term (BT) and business group (BG) of EN 16931, as Peppol BIS Billing
-3.0.21 binds it to UBL, lives in the model of `@albertfdp/core`: the property path in an
+3.0.21 binds it to UBL, lives in the model of `@einvoice-ts/core`: the property path in an
 `Invoice` (and `InvoiceInput`) and in a `CreditNote` (and `CreditNoteInput`). `[]` marks a
 repeated element, whose property is an array; a path that ends in an attribute (`unitCode`,
 `currencyId`) names that attribute of the element before it. Each path links to the element's

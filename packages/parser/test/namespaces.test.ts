@@ -1,4 +1,4 @@
-import { NS } from '@albertfdp/core';
+import { NS } from '@einvoice-ts/core';
 import { describe, expect, it } from 'vitest';
 
 import {

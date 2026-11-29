@@ -9,7 +9,7 @@ import type { CodeList } from './code-list';
  *
  * @example
  * ```ts
- * import { CREDIT_NOTE_TYPE_CODES } from '@albertfdp/core/codelists/credit-note-type';
+ * import { CREDIT_NOTE_TYPE_CODES } from '@einvoice-ts/core/codelists/credit-note-type';
  *
  * CREDIT_NOTE_TYPE_CODES.includes('81'); // true
  * ```

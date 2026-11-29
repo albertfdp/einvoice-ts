@@ -9,7 +9,7 @@ import type { CodeList } from './code-list';
  *
  * @example
  * ```ts
- * import { INVOICE_TYPE_CODES } from '@albertfdp/core/codelists/invoice-type';
+ * import { INVOICE_TYPE_CODES } from '@einvoice-ts/core/codelists/invoice-type';
  *
  * INVOICE_TYPE_CODES.includes('71'); // true
  * ```

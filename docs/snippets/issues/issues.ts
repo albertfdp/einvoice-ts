@@ -1,4 +1,4 @@
-import type { InvoiceInput } from '@albertfdp/einvoice';
+import type { InvoiceInput } from 'einvoice-ts';
 
 import {
   assertValid,
@@ -8,7 +8,7 @@ import {
   validate,
   validateXml,
   ValidationError,
-} from '@albertfdp/einvoice';
+} from 'einvoice-ts';
 
 import { baseInvoice } from '../base.ts';
 

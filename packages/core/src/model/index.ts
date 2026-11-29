@@ -8,7 +8,7 @@
  *
  * Every property carries the specification's business term, name, description, cardinality,
  * code list, rules and documentation link. There is no runtime code here: the model is types
- * only, and the runtime counterpart is the schema under `@albertfdp/core/schema`.
+ * only, and the runtime counterpart is the schema under `@einvoice-ts/core/schema`.
  */
 import type {
   CreditNote,
@@ -27,7 +27,7 @@ export type * from './paths.generated';
  *
  * @example
  * ```ts
- * import type { Document } from '@albertfdp/core';
+ * import type { Document } from '@einvoice-ts/core';
  *
  * const lines = (document: Document) =>
  *   document.kind === 'Invoice' ? document.invoiceLine : document.creditNoteLine;
@@ -40,7 +40,7 @@ export type Document = CreditNote | Invoice;
  *
  * @example
  * ```ts
- * import type { DocumentInput } from '@albertfdp/core';
+ * import type { DocumentInput } from '@einvoice-ts/core';
  *
  * const currency = (input: DocumentInput) => input.documentCurrencyCode;
  * ```
@@ -52,7 +52,7 @@ export type DocumentInput = CreditNoteInput | InvoiceInput;
  *
  * @example
  * ```ts
- * import type { UncheckedDocument } from '@albertfdp/core';
+ * import type { UncheckedDocument } from '@einvoice-ts/core';
  *
  * const id = (document: UncheckedDocument) => document.id;
  * ```
@@ -64,7 +64,7 @@ export type UncheckedDocument = UncheckedCreditNote | UncheckedInvoice;
  *
  * @example
  * ```ts
- * import type { DocumentKind } from '@albertfdp/core';
+ * import type { DocumentKind } from '@einvoice-ts/core';
  *
  * const kind: DocumentKind = 'CreditNote';
  * ```

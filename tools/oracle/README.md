@@ -1,6 +1,6 @@
 # Schematron oracle
 
-Checks that `validateXml()` from `@albertfdp/einvoice` reports what the official Peppol BIS Billing
+Checks that `validateXml()` from `einvoice-ts` reports what the official Peppol BIS Billing
 3.0 validation pipeline reports. Every document of a corpus is validated against the pinned UBL
 2.1 XSDs (with `xmllint-wasm`) and the pinned CEN and Peppol Schematron files (compiled with
 SchXslt2, run through Saxon-HE); each document's failed asserts and verdict are compared with the
@@ -48,7 +48,7 @@ tools/oracle/.cache/svrl` starts the report cache afresh.
 To see what the Schematron says about any file:
 
 ```sh
-pnpm --filter @albertfdp/oracle oracle:run -- path/to/invoice.xml
+pnpm --filter @einvoice-ts/oracle oracle:run -- path/to/invoice.xml
 ```
 
 ## What is compared

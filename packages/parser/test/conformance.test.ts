@@ -4,9 +4,9 @@
  *
  * These need `pnpm spec:fetch`; CI runs it before the test job.
  */
-import type { DocumentKind, UncheckedDocument } from '@albertfdp/core';
+import type { DocumentKind, UncheckedDocument } from '@einvoice-ts/core';
 
-import { toXPath, walk } from '@albertfdp/core/schema';
+import { toXPath, walk } from '@einvoice-ts/core/schema';
 import { parseXml, XmlElement } from '@rgrove/parse-xml';
 import { describe, expect, it } from 'vitest';
 
@@ -19,7 +19,7 @@ import { parse } from '../src/parse.ts';
  *
  * Comparing the census of the XML with the census of the model says that the parser kept every
  * value the document carries, put none of them twice and invented none: the property the round
- * trip through the serializer will assert once `@albertfdp/serializer` lands.
+ * trip through the serializer will assert once `@einvoice-ts/serializer` lands.
  *
  * @param xml - The document, as text.
  * @returns The entries, sorted.

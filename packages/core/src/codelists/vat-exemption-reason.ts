@@ -8,7 +8,7 @@ import type { CodeList } from './code-list';
  *
  * @example
  * ```ts
- * import { VAT_EXEMPTION_REASON_CODES } from '@albertfdp/core/codelists/vat-exemption-reason';
+ * import { VAT_EXEMPTION_REASON_CODES } from '@einvoice-ts/core/codelists/vat-exemption-reason';
  *
  * VAT_EXEMPTION_REASON_CODES.includes('VATEX-EU-79-C'); // true
  * ```

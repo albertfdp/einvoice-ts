@@ -2,7 +2,7 @@
 // Source: rules/sch/CEN-EN16931-UBL.sch (Schematron version 1.3.15).
 // Licence: rule text from CEN-EN16931-UBL.sch (CEN/TC 434, EUPL-1.2) and PEPPOL-EN16931-UBL.sch (OpenPeppol AISBL); see NOTICE.
 
-import type { Severity } from '@albertfdp/core';
+import type { Severity } from '@einvoice-ts/core';
 
 /**
  * A condition a structural table cannot express on its own.

@@ -9,7 +9,7 @@ import type { CodeList } from './code-list';
  *
  * @example
  * ```ts
- * import { ALLOWANCE_REASON_CODES } from '@albertfdp/core/codelists/allowance-reason';
+ * import { ALLOWANCE_REASON_CODES } from '@einvoice-ts/core/codelists/allowance-reason';
  *
  * ALLOWANCE_REASON_CODES.includes('41'); // true
  * ```

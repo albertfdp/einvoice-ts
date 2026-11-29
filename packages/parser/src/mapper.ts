@@ -1,7 +1,7 @@
 /**
  * The schema-driven walk that turns a parsed UBL document into an `Unchecked*` model.
  *
- * The runtime schema of `@albertfdp/core` decides everything: which child of an element is known,
+ * The runtime schema of `@einvoice-ts/core` decides everything: which child of an element is known,
  * which property it maps to, whether it repeats, which attributes it declares and in which order
  * siblings must appear. Anything the schema does not account for becomes a diagnostic and is
  * dropped, so a document always yields a model - a best-effort one - next to the list of what is
@@ -17,11 +17,11 @@
  * and is reported once for that frame, as the Schematron reports a failed assert once per context
  * node.
  */
-import type { DocumentKind, Issue, ModelPath, Severity } from '@albertfdp/core';
-import type { SchemaNode } from '@albertfdp/core/schema';
+import type { DocumentKind, Issue, ModelPath, Severity } from '@einvoice-ts/core';
+import type { SchemaNode } from '@einvoice-ts/core/schema';
 
-import { createIssue, fractionDigits, NS } from '@albertfdp/core';
-import { childByQName, schemaFor } from '@albertfdp/core/schema';
+import { createIssue, fractionDigits, NS } from '@einvoice-ts/core';
+import { childByQName, schemaFor } from '@einvoice-ts/core/schema';
 import { XmlElement, XmlText } from '@rgrove/parse-xml';
 
 import type { UblSrRule } from './generated/structural.generated';

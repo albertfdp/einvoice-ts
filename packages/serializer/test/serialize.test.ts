@@ -1,6 +1,6 @@
-import type { UncheckedCreditNote, UncheckedInvoice } from '@albertfdp/core';
+import type { UncheckedCreditNote, UncheckedInvoice } from '@einvoice-ts/core';
 
-import { Decimal, NS } from '@albertfdp/core';
+import { Decimal, NS } from '@einvoice-ts/core';
 import { describe, expect, it } from 'vitest';
 
 import { serialize } from '../src/index.ts';

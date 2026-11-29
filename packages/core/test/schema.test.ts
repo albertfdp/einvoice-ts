@@ -1,7 +1,7 @@
-import type { ModelPath } from '@albertfdp/core';
-import type { SchemaNode } from '@albertfdp/core/schema';
+import type { ModelPath } from '@einvoice-ts/core';
+import type { SchemaNode } from '@einvoice-ts/core/schema';
 
-import { NS } from '@albertfdp/core';
+import { NS } from '@einvoice-ts/core';
 import {
   childByQName,
   creditNoteSchema,
@@ -10,7 +10,7 @@ import {
   schemaFor,
   toXPath,
   walk,
-} from '@albertfdp/core/schema';
+} from '@einvoice-ts/core/schema';
 import { describe, expect, it } from 'vitest';
 
 /**

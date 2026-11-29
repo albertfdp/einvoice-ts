@@ -1,4 +1,4 @@
-import { rule } from '@albertfdp/einvoice';
+import { rule } from 'einvoice-ts';
 
 // #region kind-context
 // Schematron: <rule context="ubl-creditnote:CreditNote">: the rule has no context in an invoice.

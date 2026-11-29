@@ -1,4 +1,4 @@
-import type { InvoiceInput } from '@albertfdp/einvoice';
+import type { InvoiceInput } from 'einvoice-ts';
 
 // #region base
 export const baseInvoice: InvoiceInput = {

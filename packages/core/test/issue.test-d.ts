@@ -5,9 +5,9 @@ import type {
   ModelPath,
   RulesetInfo,
   Severity,
-} from '@albertfdp/core';
+} from '@einvoice-ts/core';
 
-import { createIssue } from '@albertfdp/core';
+import { createIssue } from '@einvoice-ts/core';
 import { describe, expectTypeOf, it } from 'vitest';
 
 /** Keys of `T` that may be omitted. */

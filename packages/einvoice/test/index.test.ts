@@ -1,20 +1,20 @@
-import * as core from '@albertfdp/core';
-import * as codelists from '@albertfdp/core/codelists';
-import * as schema from '@albertfdp/core/schema';
-import * as einvoice from '@albertfdp/einvoice';
-import * as umbrellaCodelists from '@albertfdp/einvoice/codelists';
-import * as umbrellaSchema from '@albertfdp/einvoice/schema';
-import * as parser from '@albertfdp/parser';
-import * as serializer from '@albertfdp/serializer';
-import * as validator from '@albertfdp/validator';
+import * as core from '@einvoice-ts/core';
+import * as codelists from '@einvoice-ts/core/codelists';
+import * as schema from '@einvoice-ts/core/schema';
+import * as parser from '@einvoice-ts/parser';
+import * as serializer from '@einvoice-ts/serializer';
+import * as validator from '@einvoice-ts/validator';
+import * as einvoice from 'einvoice-ts';
+import * as umbrellaCodelists from 'einvoice-ts/codelists';
+import * as umbrellaSchema from 'einvoice-ts/schema';
 import { describe, expect, it } from 'vitest';
 
 /** The packages the umbrella re-exports, by name. */
 const PACKAGES: Readonly<Record<string, object>> = {
-  '@albertfdp/core': core,
-  '@albertfdp/parser': parser,
-  '@albertfdp/serializer': serializer,
-  '@albertfdp/validator': validator,
+  '@einvoice-ts/core': core,
+  '@einvoice-ts/parser': parser,
+  '@einvoice-ts/serializer': serializer,
+  '@einvoice-ts/validator': validator,
 };
 
 /**
@@ -31,9 +31,9 @@ function differences(reexporting: object, original: object): string[] {
     .map(([name]) => name);
 }
 
-describe('@albertfdp/einvoice', () => {
+describe('einvoice-ts', () => {
   it('exports its own package name, not one of the packages it re-exports', () => {
-    expect(einvoice.PACKAGE_NAME).toBe('@albertfdp/einvoice');
+    expect(einvoice.PACKAGE_NAME).toBe('einvoice-ts');
   });
 
   it.each(Object.entries(PACKAGES))('re-exports every runtime value of %s', (_name, module) => {
@@ -47,13 +47,13 @@ describe('@albertfdp/einvoice', () => {
   });
 });
 
-describe('the subpaths of @albertfdp/einvoice', () => {
-  it('re-expose @albertfdp/core/codelists as ./codelists', () => {
+describe('the subpaths of einvoice-ts', () => {
+  it('re-expose @einvoice-ts/core/codelists as ./codelists', () => {
     expect(Object.keys(umbrellaCodelists)).toEqual(Object.keys(codelists));
     expect(differences(umbrellaCodelists, codelists)).toEqual([]);
   });
 
-  it('re-expose @albertfdp/core/schema as ./schema', () => {
+  it('re-expose @einvoice-ts/core/schema as ./schema', () => {
     expect(Object.keys(umbrellaSchema)).toEqual(Object.keys(schema));
     expect(differences(umbrellaSchema, schema)).toEqual([]);
   });

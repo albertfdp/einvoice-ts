@@ -8,7 +8,7 @@ import type { CodeList } from './code-list';
  *
  * @example
  * ```ts
- * import { PAYMENT_MEANS_CODES } from '@albertfdp/core/codelists/payment-means';
+ * import { PAYMENT_MEANS_CODES } from '@einvoice-ts/core/codelists/payment-means';
  *
  * PAYMENT_MEANS_CODES.includes('1'); // true
  * ```

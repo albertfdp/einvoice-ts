@@ -1,4 +1,4 @@
-import { createInvoice, serialize } from '@albertfdp/einvoice';
+import { createInvoice, serialize } from 'einvoice-ts';
 
 import { baseInvoice } from '../base.ts';
 

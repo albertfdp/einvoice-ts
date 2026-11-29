@@ -1,6 +1,6 @@
-import type { UncheckedDocument, UncheckedInvoice } from '@albertfdp/core';
+import type { UncheckedDocument, UncheckedInvoice } from '@einvoice-ts/core';
 
-import { CIUS_ES_FACE_CUSTOMIZATION_ID } from '@albertfdp/core';
+import { CIUS_ES_FACE_CUSTOMIZATION_ID } from '@einvoice-ts/core';
 import { describe, expect, it } from 'vitest';
 
 import type { Expectation } from '../../fixtures/builders.ts';

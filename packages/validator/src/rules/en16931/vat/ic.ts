@@ -4,7 +4,7 @@
  * reason required) plus the two delivery rules, `BR-IC-11` (delivery date or invoicing period)
  * and `BR-IC-12` (deliver-to country).
  */
-import type { UncheckedDocument } from '@albertfdp/core';
+import type { UncheckedDocument } from '@einvoice-ts/core';
 
 import type { Rule } from '../../../engine/rule';
 import type { DocumentView } from '../../../engine/view';

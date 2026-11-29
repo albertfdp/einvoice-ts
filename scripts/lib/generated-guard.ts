@@ -7,7 +7,7 @@
  *
  * - the `<name>.generated.<ext>` file-name suffix;
  * - directories a generator owns entirely, whose files keep their natural names because they are
- *   public subpath exports (`@albertfdp/core/codelists/tax-category` would read badly as
+ *   public subpath exports (`@einvoice-ts/core/codelists/tax-category` would read badly as
  *   `tax-category.generated`) or documentation pages (`docs/reference/generated/rules-index.md`,
  *   `docs/reference/generated/codelists/unit.md`). Every file in such a directory carries an
  *   `AUTO-GENERATED` header, `codelists/code-list.ts` and `codelists/index.ts` included.

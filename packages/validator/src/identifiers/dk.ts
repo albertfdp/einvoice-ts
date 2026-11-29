@@ -15,7 +15,7 @@ const DK_PREFIXED = /^DK[0-9]{8}$/;
  * @returns `true` when the format matches.
  * @example
  * ```ts
- * import { dkCvr } from '@albertfdp/validator';
+ * import { dkCvr } from '@einvoice-ts/validator';
  *
  * dkCvr('DK12345678'); // true
  * dkCvr('12345678'); // true
@@ -33,7 +33,7 @@ export function dkCvr(value: string): boolean {
  * @returns `true` when the format matches.
  * @example
  * ```ts
- * import { dkPNumber } from '@albertfdp/validator';
+ * import { dkPNumber } from '@einvoice-ts/validator';
  *
  * dkPNumber('1234567890'); // true
  * dkPNumber('DK12345678'); // false
@@ -50,7 +50,7 @@ export function dkPNumber(value: string): boolean {
  * @returns `true` when the format matches.
  * @example
  * ```ts
- * import { dkSeNumber } from '@albertfdp/validator';
+ * import { dkSeNumber } from '@einvoice-ts/validator';
  *
  * dkSeNumber('DK12345678'); // true
  * dkSeNumber('12345678'); // false

@@ -29,8 +29,8 @@ later (`[peppolRuleset, en16931Ruleset]`), names a constant twice or is empty th
 Say ACME, a buyer, wants every invoice to carry its purchase order number, does not care about a
 missing supporting document id, and receives documents from an old export that leaves out the
 profile id. That is one constant, made with
-[`defineRuleset()`](/api/@albertfdp/einvoice/functions/defineRuleset) and
-[`rule.custom()`](/api/@albertfdp/einvoice/variables/rule):
+[`defineRuleset()`](/api/einvoice-ts/functions/defineRuleset) and
+[`rule.custom()`](/api/einvoice-ts/variables/rule):
 
 <<< @/snippets/rulesets/company.ts#define
 
@@ -65,7 +65,7 @@ option:
 
 <<< @/snippets/rulesets/company.ts#register
 
-[`registerRuleset()`](/api/@albertfdp/einvoice/functions/registerRuleset) compiles the list
+[`registerRuleset()`](/api/einvoice-ts/functions/registerRuleset) compiles the list
 immediately, so a broken composition fails when you register
 it. A document's rules are resolved in this order: the `ruleset` option, an exact customization id
 match, the longest registered prefix among registrations with `matchPrefix: true`, then the

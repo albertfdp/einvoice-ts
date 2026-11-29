@@ -1,4 +1,4 @@
-import type { Invoice, Issue, ModelPath } from '@albertfdp/core';
+import type { Invoice, Issue, ModelPath } from '@einvoice-ts/core';
 import type { FieldPath } from 'react-hook-form';
 
 import type { InvoiceFormValues } from './form-schema';

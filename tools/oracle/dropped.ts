@@ -10,9 +10,9 @@
  * parser's diagnostics, because a cap reports only its first extra occurrence while every later
  * one is dropped too.
  */
-import type { SchemaNode } from '@albertfdp/core/schema';
+import type { SchemaNode } from '@einvoice-ts/core/schema';
 
-import { childByQName, schemaFor } from '@albertfdp/core/schema';
+import { childByQName, schemaFor } from '@einvoice-ts/core/schema';
 import { parseXml, XmlElement } from '@rgrove/parse-xml';
 
 import { NAMESPACE_PREFIXES } from './compare.ts';

@@ -70,7 +70,7 @@ export type SpecIndex = Readonly<Record<string, SpecIndexEntry>>;
 
 /**
  * Rule id prefixes whose documentation lives under `rules/ubl-peppol`, mirroring
- * `ruleDocsUrl` in `@albertfdp/core` (a test asserts the two agree).
+ * `ruleDocsUrl` in `@einvoice-ts/core` (a test asserts the two agree).
  */
 const PEPPOL_DOC_PREFIXES = [
   'DE-R-',
@@ -316,7 +316,7 @@ export function renderSpecMessages(index: SpecIndex, provenance: string, sources
     `// Source: ${sources}.`,
     `// ${SCHEMATRON_NOTICE}`,
     '',
-    "import type { Severity } from '@albertfdp/core';",
+    "import type { Severity } from '@einvoice-ts/core';",
     '',
     '/**',
     ' * The families the rule identifiers of Peppol BIS Billing 3.0 fall into: EN 16931 business',
@@ -414,7 +414,7 @@ export function renderStructuralMessages(
     '',
     '/**',
     ' * Every `UBL-CR`, `UBL-SR` and `UBL-DT` rule id the parser reports from its structural tables',
-    ' * (see `@albertfdp/parser`); the bespoke ones the validator implements are `SpecRuleId`.',
+    ' * (see `@einvoice-ts/parser`); the bespoke ones the validator implements are `SpecRuleId`.',
     ' */',
     'export type StructuralRuleId =',
     ...structural.map(([id]) => `  | ${literal(id)}`),

@@ -2,7 +2,7 @@
  * How the issues of `validateXml()` get the position in the source XML of the element they are
  * about, which only the parser's diagnostics carry on their own.
  */
-import type { Issue, IssueLocation } from '@albertfdp/core';
+import type { Issue, IssueLocation } from '@einvoice-ts/core';
 
 /**
  * The XPaths an issue can be located at, most precise first:

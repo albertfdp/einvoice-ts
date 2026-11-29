@@ -1,6 +1,6 @@
-import type { InvoiceLineInput } from '@albertfdp/einvoice';
+import type { InvoiceLineInput } from 'einvoice-ts';
 
-import { createInvoice } from '@albertfdp/einvoice';
+import { createInvoice } from 'einvoice-ts';
 
 import { baseInvoice } from '../base.ts';
 

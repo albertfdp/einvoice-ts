@@ -13,7 +13,7 @@
  * pinned jar, so a spec or tool bump starts a fresh cache.
  *
  * As a command, prints what the Schematron reports for XML files:
- * `pnpm --filter @albertfdp/oracle run run -- <file.xml>... [--cen]` (the CEN and Peppol files by
+ * `pnpm --filter @einvoice-ts/oracle run run -- <file.xml>... [--cen]` (the CEN and Peppol files by
  * default, the CEN file alone with `--cen`).
  */
 import {

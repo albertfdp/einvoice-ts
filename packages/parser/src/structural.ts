@@ -6,7 +6,7 @@
  * everywhere (`UBL-DT`). This module answers one question each time the parser meets an element
  * or an attribute: which rules, if any, are about it, and do they fire here.
  */
-import type { DocumentKind } from '@albertfdp/core';
+import type { DocumentKind } from '@einvoice-ts/core';
 
 import type {
   UblCrAttributeRule,

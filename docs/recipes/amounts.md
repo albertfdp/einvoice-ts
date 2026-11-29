@@ -29,7 +29,7 @@ matches your accounting system to the cent, and let the validator check it.
 
 ## Decimal
 
-[`Decimal`](/api/@albertfdp/einvoice/classes/Decimal) does exact decimal arithmetic with the
+[`Decimal`](/api/einvoice-ts/classes/Decimal) does exact decimal arithmetic with the
 rounding of XPath: halves round towards positive
 infinity, so `-2.5` becomes `-2`. The rules compare with it, so a rounding difference you see in a
 validation issue is the one the Schematron would see.

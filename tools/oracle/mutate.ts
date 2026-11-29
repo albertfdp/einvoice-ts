@@ -18,10 +18,10 @@
  * corpus is the same on every run and every machine; the SVRL cache is keyed by document sha256,
  * so nightly runs only pay Saxon for documents the cache has not seen.
  */
-import type { SchemaNode } from '@albertfdp/core/schema';
+import type { SchemaNode } from '@einvoice-ts/core/schema';
 
-import { Decimal } from '@albertfdp/core';
-import { childByQName, schemaFor } from '@albertfdp/core/schema';
+import { Decimal } from '@einvoice-ts/core';
+import { childByQName, schemaFor } from '@einvoice-ts/core/schema';
 import { parseXml, XmlElement, XmlText } from '@rgrove/parse-xml';
 
 import type { Corpus, CorpusDocument } from './corpus.ts';

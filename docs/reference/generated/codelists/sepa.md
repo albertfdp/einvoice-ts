@@ -7,12 +7,12 @@
 `SEPA`, version 1.0, published by OpenPEPPOL: 1 code. [Specification page](https://docs.peppol.eu/poacc/billing/3.0/codelist/SEPA/).
 
 ```ts
-import { isSepaCode, SEPA_CODES, sepaCodeList } from '@albertfdp/core/codelists/sepa';
+import { isSepaCode, SEPA_CODES, sepaCodeList } from '@einvoice-ts/core/codelists/sepa';
 ```
 
 `SEPA_CODES` holds the codes, `SepaCode` is their union type, `isSepaCode()`
-narrows a string to it and `sepaCodeList` is the list as data. `@albertfdp/core/codelists` and
-`@albertfdp/einvoice/codelists` re-export them together with every other list.
+narrows a string to it and `sepaCodeList` is the list as data. `@einvoice-ts/core/codelists` and
+`einvoice-ts/codelists` re-export them together with every other list.
 
 ::: v-pre
 

@@ -1,5 +1,5 @@
-import { schemaFor } from '@albertfdp/core/schema';
-import { parse } from '@albertfdp/parser';
+import { schemaFor } from '@einvoice-ts/core/schema';
+import { parse } from '@einvoice-ts/parser';
 import { describe, expect, it } from 'vitest';
 
 import {

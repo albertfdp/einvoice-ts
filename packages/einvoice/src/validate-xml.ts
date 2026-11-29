@@ -2,12 +2,12 @@
  * `validateXml()`: the parser's structural diagnostics and the validator's issues about one UBL
  * document, in one result.
  */
-import type { Issue } from '@albertfdp/core';
-import type { ValidateOptions, ValidationResult } from '@albertfdp/validator';
+import type { Issue } from '@einvoice-ts/core';
+import type { ValidateOptions, ValidationResult } from '@einvoice-ts/validator';
 
-import { isFatal, isWarning } from '@albertfdp/core';
-import { parse } from '@albertfdp/parser';
-import { compileRulesets, resolveDocumentRuleset, validate } from '@albertfdp/validator';
+import { isFatal, isWarning } from '@einvoice-ts/core';
+import { parse } from '@einvoice-ts/parser';
+import { compileRulesets, resolveDocumentRuleset, validate } from '@einvoice-ts/validator';
 
 import { withoutReportedEmptyElements } from './diagnostics';
 import { withSourceLocations } from './locations';
@@ -18,8 +18,8 @@ import { withSourceLocations } from './locations';
  *
  * @example
  * ```ts
- * import type { ValidateXmlOptions } from '@albertfdp/einvoice';
- * import { dkRuleset, en16931Ruleset, peppolRuleset } from '@albertfdp/einvoice';
+ * import type { ValidateXmlOptions } from 'einvoice-ts';
+ * import { dkRuleset, en16931Ruleset, peppolRuleset } from 'einvoice-ts';
  *
  * const danish: ValidateXmlOptions = { ruleset: [en16931Ruleset, peppolRuleset, dkRuleset] };
  * ```
@@ -40,7 +40,7 @@ export type ValidateXmlOptions = Omit<ValidateOptions, 'diagnostics'>;
  *
  * @example
  * ```ts
- * import type { XmlValidationResult } from '@albertfdp/einvoice';
+ * import type { XmlValidationResult } from 'einvoice-ts';
  *
  * const report = (result: XmlValidationResult) =>
  *   result.issues.map((issue) => `${issue.severity} ${issue.id} at line ${String(issue.location?.line)}`);
@@ -98,7 +98,7 @@ export type XmlValidationResult = ValidationResult & {
  *   composition does not compile; see `validate()` for every case.
  * @example
  * ```ts
- * import { defineRuleset, en16931Ruleset, peppolRuleset, validateXml } from '@albertfdp/einvoice';
+ * import { defineRuleset, en16931Ruleset, peppolRuleset, validateXml } from 'einvoice-ts';
  *
  * const result = validateXml(xml);
  * if (result.ok) {

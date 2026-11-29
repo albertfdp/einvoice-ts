@@ -1,6 +1,6 @@
 # einvoice-ts
 
-[![npm](https://img.shields.io/npm/v/@albertfdp/einvoice)](https://www.npmjs.com/package/@albertfdp/einvoice)
+[![npm](https://img.shields.io/npm/v/einvoice-ts)](https://www.npmjs.com/package/einvoice-ts)
 [![CI](https://github.com/albertfdp/einvoice-ts/actions/workflows/ci.yml/badge.svg)](https://github.com/albertfdp/einvoice-ts/actions/workflows/ci.yml)
 ![Peppol BIS Billing 3.0.21](https://img.shields.io/badge/Peppol_BIS_Billing-3.0.21-2f6fb3)
 ![EN 16931 rules 1.3.15](https://img.shields.io/badge/EN_16931_rules-1.3.15-2f6fb3)
@@ -21,7 +21,7 @@ generated with typedoc (`pnpm docs:dev` serves it locally).
 ## Quickstart
 
 ```ts
-import { createInvoice, parse, serialize, validate } from '@albertfdp/einvoice';
+import { createInvoice, parse, serialize, validate } from 'einvoice-ts';
 
 const { document } = parse(xml); // UBL XML to model; structural problems go to `diagnostics`
 const result = validate(document); // EN 16931 + Peppol, chosen by the customization id
@@ -36,13 +36,13 @@ do. [Your first invoice](docs/guide/first-invoice.md) builds a complete `input`.
 
 ## Packages
 
-| Package                                        | Purpose                                                                                |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------- |
-| [`@albertfdp/einvoice`](packages/einvoice)     | Umbrella: re-exports the four packages below and adds `validateXml()`                  |
-| [`@albertfdp/core`](packages/core)             | Model types, `createInvoice()`, runtime schema, code lists, `Decimal`, `Issue`, errors |
-| [`@albertfdp/parser`](packages/parser)         | UBL XML to model, with structural diagnostics                                          |
-| [`@albertfdp/serializer`](packages/serializer) | Model to deterministic, schema-ordered UBL XML                                         |
-| [`@albertfdp/validator`](packages/validator)   | Rule engine, the EN 16931, Peppol and Danish rulesets, and the extension API           |
+| Package                                          | Purpose                                                                                |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| [`einvoice-ts`](packages/einvoice)               | Umbrella: re-exports the four packages below and adds `validateXml()`                  |
+| [`@einvoice-ts/core`](packages/core)             | Model types, `createInvoice()`, runtime schema, code lists, `Decimal`, `Issue`, errors |
+| [`@einvoice-ts/parser`](packages/parser)         | UBL XML to model, with structural diagnostics                                          |
+| [`@einvoice-ts/serializer`](packages/serializer) | Model to deterministic, schema-ordered UBL XML                                         |
+| [`@einvoice-ts/validator`](packages/validator)   | Rule engine, the EN 16931, Peppol and Danish rulesets, and the extension API           |
 
 All five are versioned and released together.
 
@@ -51,7 +51,7 @@ All five are versioned and released together.
 The packages are published to the npm registry:
 
 ```sh
-pnpm add @albertfdp/einvoice   # or npm, yarn, bun, `deno add npm:@albertfdp/einvoice`
+pnpm add einvoice-ts   # or npm, yarn, bun, `deno add npm:einvoice-ts`
 ```
 
 ## Status and versioning

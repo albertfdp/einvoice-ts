@@ -1,9 +1,9 @@
-import * as core from '@albertfdp/core';
+import * as core from '@einvoice-ts/core';
 import { describe, expect, it } from 'vitest';
 
-describe('@albertfdp/core', () => {
+describe('@einvoice-ts/core', () => {
   it('exports its package name', () => {
-    expect(core.PACKAGE_NAME).toBe('@albertfdp/core');
+    expect(core.PACKAGE_NAME).toBe('@einvoice-ts/core');
   });
 
   it('exports exactly the runtime primitives of the package', () => {

@@ -6,7 +6,7 @@ import type { SpecRule } from './spec-messages.generated';
 
 /**
  * Every `UBL-CR`, `UBL-SR` and `UBL-DT` rule id the parser reports from its structural tables
- * (see `@albertfdp/parser`); the bespoke ones the validator implements are `SpecRuleId`.
+ * (see `@einvoice-ts/parser`); the bespoke ones the validator implements are `SpecRuleId`.
  */
 export type StructuralRuleId =
   | 'UBL-CR-001'

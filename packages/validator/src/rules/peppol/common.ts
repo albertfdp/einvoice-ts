@@ -22,7 +22,7 @@
  * `VAT` party tax scheme fails `PEPPOL-COMMON-R040` upstream, but fails `PEPPOL-COMMON-R056-2`
  * here.
  */
-import type { ModelPath, UncheckedIdentifier, UncheckedPartyTaxScheme } from '@albertfdp/core';
+import type { ModelPath, UncheckedIdentifier, UncheckedPartyTaxScheme } from '@einvoice-ts/core';
 
 import type { RuleContext } from '../../engine/context';
 import type { Hit, Rule } from '../../engine/rule';

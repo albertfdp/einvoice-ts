@@ -8,7 +8,7 @@ import type { CodeList } from './code-list';
  *
  * @example
  * ```ts
- * import { ICD_CODES } from '@albertfdp/core/codelists/icd';
+ * import { ICD_CODES } from '@einvoice-ts/core/codelists/icd';
  *
  * ICD_CODES.includes('0002'); // true
  * ```

@@ -1,6 +1,6 @@
 import type { DefaultTheme } from 'vitepress';
 
-import einvoice from '@albertfdp/einvoice/package.json' with { type: 'json' };
+import einvoice from 'einvoice-ts/package.json' with { type: 'json' };
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { defineConfig } from 'vitepress';
 
@@ -88,7 +88,7 @@ export default defineConfig({
       {
         items: [
           {
-            link: `https://github.com/albertfdp/einvoice-ts/releases/tag/%40albertfdp/einvoice%40${einvoice.version}`,
+            link: `https://github.com/albertfdp/einvoice-ts/releases/tag/einvoice-ts%40${einvoice.version}`,
             text: 'Release notes',
           },
           {
@@ -96,7 +96,7 @@ export default defineConfig({
             text: 'Changelog',
           },
           // Not the numbers themselves: VitePress loads this config with Node, which cannot run the
-          // TypeScript source `@albertfdp/core` resolves to in the workspace.
+          // TypeScript source `@einvoice-ts/core` resolves to in the workspace.
           { link: '/reference/spec-versions', text: 'Specification versions' },
         ],
         text: `v${einvoice.version}`,

@@ -15,7 +15,7 @@ import {
   CIUS_ES_FACE_CUSTOMIZATION_ID,
   PEPPOL_BIS_BILLING_3_CUSTOMIZATION_ID,
   RulesetError,
-} from '@albertfdp/core';
+} from '@einvoice-ts/core';
 
 import type { RulesetComposition } from './define';
 
@@ -29,7 +29,7 @@ import { peppolRuleset } from './peppol';
  *
  * @example
  * ```ts
- * import type { RulesetRegistration } from '@albertfdp/validator';
+ * import type { RulesetRegistration } from '@einvoice-ts/validator';
  *
  * const registration: RulesetRegistration = {
  *   customizationId: 'urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0#acme',
@@ -71,7 +71,7 @@ const registrations = new Map<string, Required<RulesetRegistration>>();
  *   composition does not compile.
  * @example
  * ```ts
- * import { en16931Ruleset, peppolRuleset, registerRuleset } from '@albertfdp/validator';
+ * import { en16931Ruleset, peppolRuleset, registerRuleset } from '@einvoice-ts/validator';
  *
  * registerRuleset({
  *   customizationId: 'urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0#acme',
@@ -105,7 +105,7 @@ export function registerRuleset(registration: RulesetRegistration): void {
  * @returns The registrations, `matchPrefix` filled in.
  * @example
  * ```ts
- * import { registeredRulesets } from '@albertfdp/validator';
+ * import { registeredRulesets } from '@einvoice-ts/validator';
  *
  * registeredRulesets().map((registration) => registration.customizationId);
  * // ['urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0', ...]
@@ -125,8 +125,8 @@ export function registeredRulesets(): readonly Required<RulesetRegistration>[] {
  * @returns The composition to run.
  * @example
  * ```ts
- * import { CIUS_ES_FACE_CUSTOMIZATION_ID, PEPPOL_BIS_BILLING_3_CUSTOMIZATION_ID } from '@albertfdp/core';
- * import { resolveRuleset } from '@albertfdp/validator';
+ * import { CIUS_ES_FACE_CUSTOMIZATION_ID, PEPPOL_BIS_BILLING_3_CUSTOMIZATION_ID } from '@einvoice-ts/core';
+ * import { resolveRuleset } from '@einvoice-ts/validator';
  *
  * resolveRuleset({ customizationId: PEPPOL_BIS_BILLING_3_CUSTOMIZATION_ID }).map((ruleset) => ruleset.id); // ['en16931', 'peppol']
  * resolveRuleset({ customizationId: CIUS_ES_FACE_CUSTOMIZATION_ID }).map((ruleset) => ruleset.id); // ['en16931', 'es-face']

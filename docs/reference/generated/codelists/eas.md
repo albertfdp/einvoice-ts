@@ -7,12 +7,12 @@
 `eas`, published by CEF: 94 codes. [Specification page](https://docs.peppol.eu/poacc/billing/3.0/codelist/eas/).
 
 ```ts
-import { EAS_CODES, easCodeList, isEasCode } from '@albertfdp/core/codelists/eas';
+import { EAS_CODES, easCodeList, isEasCode } from '@einvoice-ts/core/codelists/eas';
 ```
 
 `EAS_CODES` holds the codes, `EasCode` is their union type, `isEasCode()`
-narrows a string to it and `easCodeList` is the list as data. `@albertfdp/core/codelists` and
-`@albertfdp/einvoice/codelists` re-export them together with every other list.
+narrows a string to it and `easCodeList` is the list as data. `@einvoice-ts/core/codelists` and
+`einvoice-ts/codelists` re-export them together with every other list.
 
 ::: v-pre
 

@@ -7,12 +7,12 @@
 `UNCL7143`, version D.19A, published by UN/CEFACT: 185 codes. [Specification page](https://docs.peppol.eu/poacc/billing/3.0/codelist/UNCL7143/).
 
 ```ts
-import { isItemClassificationSchemeCode, ITEM_CLASSIFICATION_SCHEME_CODES, itemClassificationSchemeCodeList } from '@albertfdp/core/codelists/item-classification-scheme';
+import { isItemClassificationSchemeCode, ITEM_CLASSIFICATION_SCHEME_CODES, itemClassificationSchemeCodeList } from '@einvoice-ts/core/codelists/item-classification-scheme';
 ```
 
 `ITEM_CLASSIFICATION_SCHEME_CODES` holds the codes, `ItemClassificationSchemeCode` is their union type, `isItemClassificationSchemeCode()`
-narrows a string to it and `itemClassificationSchemeCodeList` is the list as data. `@albertfdp/core/codelists` and
-`@albertfdp/einvoice/codelists` re-export them together with every other list.
+narrows a string to it and `itemClassificationSchemeCodeList` is the list as data. `@einvoice-ts/core/codelists` and
+`einvoice-ts/codelists` re-export them together with every other list.
 
 ::: v-pre
 

@@ -3,10 +3,10 @@
  * composition's structural configuration has applied, the empty-element reports that a
  * validation issue already makes about the same element are dropped.
  */
-import type { Issue } from '@albertfdp/core';
-import type { SpecRuleId } from '@albertfdp/validator';
+import type { Issue } from '@einvoice-ts/core';
+import type { SpecRuleId } from '@einvoice-ts/validator';
 
-import { XSD_LEXICAL_ID } from '@albertfdp/validator';
+import { XSD_LEXICAL_ID } from '@einvoice-ts/validator';
 
 /** The parser's diagnostic for an element with neither child elements nor text. */
 const EMPTY_ELEMENT_ID = 'EINV-XML-EMPTY';

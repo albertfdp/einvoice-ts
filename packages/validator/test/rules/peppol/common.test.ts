@@ -5,7 +5,7 @@
  * (whose official testSet uses an `<Order>` root the runner skips), `PEPPOL-COMMON-R056-2`
  * (which has no official testSet) and the upstream-disabled `PEPPOL-COMMON-R048`.
  */
-import type { UncheckedDocument } from '@albertfdp/core';
+import type { UncheckedDocument } from '@einvoice-ts/core';
 
 import { describe, expect, it } from 'vitest';
 

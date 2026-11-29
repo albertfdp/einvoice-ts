@@ -11,7 +11,7 @@
  * @returns `true` when the check digit is right.
  * @example
  * ```ts
- * import { gln } from '@albertfdp/validator';
+ * import { gln } from '@einvoice-ts/validator';
  *
  * gln('5901234123457'); // true
  * gln('5901234123456'); // false

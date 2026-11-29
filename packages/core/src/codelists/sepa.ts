@@ -8,7 +8,7 @@ import type { CodeList } from './code-list';
  *
  * @example
  * ```ts
- * import { SEPA_CODES } from '@albertfdp/core/codelists/sepa';
+ * import { SEPA_CODES } from '@einvoice-ts/core/codelists/sepa';
  *
  * SEPA_CODES.includes('SEPA'); // true
  * ```

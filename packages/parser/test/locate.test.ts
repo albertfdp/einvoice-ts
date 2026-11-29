@@ -1,6 +1,6 @@
-import type { IssueLocation } from '@albertfdp/core';
+import type { IssueLocation } from '@einvoice-ts/core';
 
-import { NS } from '@albertfdp/core';
+import { NS } from '@einvoice-ts/core';
 import { parseXml } from '@rgrove/parse-xml';
 import { describe, expect, it } from 'vitest';
 

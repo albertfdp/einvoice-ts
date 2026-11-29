@@ -1,9 +1,9 @@
-import { isCreditNoteTypeCode } from '@albertfdp/core/codelists/credit-note-type';
-import { isCurrencyCode } from '@albertfdp/core/codelists/currency';
-import { isEasCode } from '@albertfdp/core/codelists/eas';
-import { isInvoiceTypeCode } from '@albertfdp/core/codelists/invoice-type';
-import { isPaymentMeansCode } from '@albertfdp/core/codelists/payment-means';
-import { isUnitCode } from '@albertfdp/core/codelists/unit';
+import { isCreditNoteTypeCode } from '@einvoice-ts/core/codelists/credit-note-type';
+import { isCurrencyCode } from '@einvoice-ts/core/codelists/currency';
+import { isEasCode } from '@einvoice-ts/core/codelists/eas';
+import { isInvoiceTypeCode } from '@einvoice-ts/core/codelists/invoice-type';
+import { isPaymentMeansCode } from '@einvoice-ts/core/codelists/payment-means';
+import { isUnitCode } from '@einvoice-ts/core/codelists/unit';
 import { describe, expect, it } from 'vitest';
 
 import {

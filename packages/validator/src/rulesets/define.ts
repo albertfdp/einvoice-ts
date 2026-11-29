@@ -7,9 +7,9 @@
  * peppolRuleset, acme] })`, and `compileRulesets()` turns the list into the rules the engine
  * runs. There is no inheritance; a constant that builds on another declares it in `requires`.
  */
-import type { UncheckedDocument } from '@albertfdp/core';
+import type { UncheckedDocument } from '@einvoice-ts/core';
 
-import { RulesetError } from '@albertfdp/core';
+import { RulesetError } from '@einvoice-ts/core';
 
 import type { RuleContext } from '../engine/context';
 import type { Rule } from '../engine/rule';
@@ -20,7 +20,7 @@ import type { Rule } from '../engine/rule';
  *
  * @example
  * ```ts
- * import type { RuleOverride } from '@albertfdp/validator';
+ * import type { RuleOverride } from '@einvoice-ts/validator';
  *
  * const softer: RuleOverride = { severity: 'warning' };
  * ```
@@ -34,7 +34,7 @@ export type RuleOverride = Partial<
  *
  * @example
  * ```ts
- * import type { Normalizer } from '@albertfdp/validator';
+ * import type { Normalizer } from '@einvoice-ts/validator';
  *
  * const withProfile: Normalizer = (document) => ({ ...document, profileId: document.profileId ?? '...' });
  * ```
@@ -46,7 +46,7 @@ export type Normalizer = (document: UncheckedDocument) => UncheckedDocument;
  *
  * @example
  * ```ts
- * import type { RulesetDefinition } from '@albertfdp/validator';
+ * import type { RulesetDefinition } from '@einvoice-ts/validator';
  *
  * const definition: RulesetDefinition = { id: 'acme', requires: [peppolRuleset], version: '1.0.0' };
  * ```
@@ -109,7 +109,7 @@ export interface RulesetDefinition {
  *
  * @example
  * ```ts
- * import { dkRuleset, en16931Ruleset, peppolRuleset, validate } from '@albertfdp/validator';
+ * import { dkRuleset, en16931Ruleset, peppolRuleset, validate } from '@einvoice-ts/validator';
  *
  * validate(invoice, { ruleset: [en16931Ruleset, peppolRuleset, dkRuleset] });
  * dkRuleset.requires.map((ruleset) => ruleset.id); // ['peppol']
@@ -148,8 +148,8 @@ export interface Ruleset {
  *
  * @example
  * ```ts
- * import type { RulesetComposition } from '@albertfdp/validator';
- * import { dkRuleset, en16931Ruleset, peppolRuleset } from '@albertfdp/validator';
+ * import type { RulesetComposition } from '@einvoice-ts/validator';
+ * import { dkRuleset, en16931Ruleset, peppolRuleset } from '@einvoice-ts/validator';
  *
  * const peppol: RulesetComposition = [en16931Ruleset, peppolRuleset];
  * const danish: RulesetComposition = [en16931Ruleset, peppolRuleset, dkRuleset];
@@ -170,7 +170,7 @@ export type RulesetComposition = readonly Ruleset[];
  * @throws {RulesetError} When a rule id appears twice in `rules`.
  * @example
  * ```ts
- * import { defineRuleset, en16931Ruleset, peppolRuleset, rule, validate } from '@albertfdp/validator';
+ * import { defineRuleset, en16931Ruleset, peppolRuleset, rule, validate } from '@einvoice-ts/validator';
  *
  * const acme = defineRuleset({
  *   id: 'acme',

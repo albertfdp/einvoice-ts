@@ -8,7 +8,7 @@ import type { CodeList } from './code-list';
  *
  * @example
  * ```ts
- * import { CURRENCY_CODES } from '@albertfdp/core/codelists/currency';
+ * import { CURRENCY_CODES } from '@einvoice-ts/core/codelists/currency';
  *
  * CURRENCY_CODES.includes('AED'); // true
  * ```

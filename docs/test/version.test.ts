@@ -31,7 +31,7 @@ describe('the version menu', () => {
     expect(config.themeConfig?.nav?.at(-1)).toEqual({
       items: [
         {
-          link: `https://github.com/albertfdp/einvoice-ts/releases/tag/%40albertfdp/einvoice%40${current}`,
+          link: `https://github.com/albertfdp/einvoice-ts/releases/tag/einvoice-ts%40${current}`,
           text: 'Release notes',
         },
         {

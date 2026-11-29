@@ -6,8 +6,8 @@ refers to the invoice it corrects in a preceding invoice reference (BG-3).
 
 ## Create a credit note
 
-[`createCreditNote()`](/api/@albertfdp/einvoice/functions/createCreditNote) takes a
-[`CreditNoteInput`](/api/@albertfdp/einvoice/interfaces/CreditNoteInput): `creditNoteTypeCode` (BT-3) instead of
+[`createCreditNote()`](/api/einvoice-ts/functions/createCreditNote) takes a
+[`CreditNoteInput`](/api/einvoice-ts/interfaces/CreditNoteInput): `creditNoteTypeCode` (BT-3) instead of
 `invoiceTypeCode`, `creditNoteLine` with `creditedQuantity` instead of `invoiceLine` with
 `invoicedQuantity`. Amounts are positive: the type code says they are credited.
 

@@ -1,7 +1,7 @@
-import type { Issue, UncheckedInvoice } from '@albertfdp/core';
+import type { Issue, UncheckedInvoice } from '@einvoice-ts/core';
 
-import { DocumentKindError, NS, UnsupportedDocumentError, XmlSyntaxError } from '@albertfdp/core';
-import { toXPath } from '@albertfdp/core/schema';
+import { DocumentKindError, NS, UnsupportedDocumentError, XmlSyntaxError } from '@einvoice-ts/core';
+import { toXPath } from '@einvoice-ts/core/schema';
 import { parseXml, XmlError } from '@rgrove/parse-xml';
 import { describe, expect, it } from 'vitest';
 

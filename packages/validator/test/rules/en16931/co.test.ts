@@ -1,6 +1,6 @@
-import type { UncheckedDocument } from '@albertfdp/core';
+import type { UncheckedDocument } from '@einvoice-ts/core';
 
-import { Decimal } from '@albertfdp/core';
+import { Decimal } from '@einvoice-ts/core';
 import { describe, expect, it } from 'vitest';
 
 import type { Expectation } from '../../fixtures/builders.ts';

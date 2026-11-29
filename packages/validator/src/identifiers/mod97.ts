@@ -10,7 +10,7 @@
  * @returns `true` when the check digits are right.
  * @example
  * ```ts
- * import { mod97Be } from '@albertfdp/validator';
+ * import { mod97Be } from '@einvoice-ts/validator';
  *
  * mod97Be('0123456749'); // true
  * mod97Be('0123456748'); // false

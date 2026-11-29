@@ -1,4 +1,4 @@
-import { createCreditNote, createInvoice } from '@albertfdp/einvoice';
+import { createCreditNote, createInvoice } from 'einvoice-ts';
 
 import { baseInvoice } from '../base.ts';
 

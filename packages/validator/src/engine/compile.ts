@@ -14,14 +14,14 @@
  * composition (by identity of its members, in list order) and frozen.
  *
  * Under every composition lies a base layer: the structural rules of the UBL syntax binding
- * (`UBL-CR-*`, `UBL-SR-*`, `UBL-DT-*`), most of which `@albertfdp/parser` checks. Their ids count
+ * (`UBL-CR-*`, `UBL-SR-*`, `UBL-DT-*`), most of which `@einvoice-ts/parser` checks. Their ids count
  * as defined before the first constant, so `disable` and `override` may name them; an `override`
  * of one the parser checks may change only its `severity` and `message`. The library's own
  * `EINV-` ids report data it could not read or check, and no composition may name them.
  */
-import type { Issue, RulesetInfo, UncheckedDocument } from '@albertfdp/core';
+import type { Issue, RulesetInfo, UncheckedDocument } from '@einvoice-ts/core';
 
-import { RulesetError } from '@albertfdp/core';
+import { RulesetError } from '@einvoice-ts/core';
 
 import type { Normalizer, RuleOverride, Ruleset, RulesetComposition } from '../rulesets/define';
 import type { RuleContext } from './context';
@@ -35,7 +35,7 @@ import { STRUCTURAL_RULES } from '../generated/structural-messages.generated';
  *
  * @example
  * ```ts
- * import type { CompiledRule } from '@albertfdp/validator';
+ * import type { CompiledRule } from '@einvoice-ts/validator';
  *
  * const ids = (compiled: readonly CompiledRule[]) => compiled.map((entry) => entry.rule.id);
  * ```
@@ -53,7 +53,7 @@ export interface CompiledRule {
  *
  * @example
  * ```ts
- * import type { CompiledRuleset } from '@albertfdp/validator';
+ * import type { CompiledRuleset } from '@einvoice-ts/validator';
  *
  * const size = (compiled: CompiledRuleset) => compiled.rules.length;
  * ```
@@ -61,7 +61,7 @@ export interface CompiledRule {
 export interface CompiledRuleset {
   /**
    * Applies the composition's configuration of structural rule ids (`UBL-CR-*`, `UBL-SR-*`,
-   * `UBL-DT-*`) to an issue, typically a diagnostic of `@albertfdp/parser`. `validate()` reports
+   * `UBL-DT-*`) to an issue, typically a diagnostic of `@einvoice-ts/parser`. `validate()` reports
    * no parser diagnostics, so it never calls this; the umbrella's `validateXml()` does, for the
    * diagnostics it merges into its result.
    *
@@ -502,7 +502,7 @@ function compile(composition: RulesetComposition): CompiledRuleset {
  *   `test`, `when` or `context` on a structural id that is not a rule defined earlier.
  * @example
  * ```ts
- * import { compileRulesets, defineRuleset, en16931Ruleset, peppolRuleset } from '@albertfdp/validator';
+ * import { compileRulesets, defineRuleset, en16931Ruleset, peppolRuleset } from '@einvoice-ts/validator';
  *
  * const compiled = compileRulesets([en16931Ruleset, peppolRuleset]);
  * compiled.info.ids; // ['en16931', 'peppol']

@@ -7,12 +7,12 @@
 `UNCL1153`, version D.16B, published by UN/CEFACT: 818 codes. [Specification page](https://docs.peppol.eu/poacc/billing/3.0/codelist/UNCL1153/).
 
 ```ts
-import { INVOICED_OBJECT_SCHEME_CODES, invoicedObjectSchemeCodeList, isInvoicedObjectSchemeCode } from '@albertfdp/core/codelists/invoiced-object-scheme';
+import { INVOICED_OBJECT_SCHEME_CODES, invoicedObjectSchemeCodeList, isInvoicedObjectSchemeCode } from '@einvoice-ts/core/codelists/invoiced-object-scheme';
 ```
 
 `INVOICED_OBJECT_SCHEME_CODES` holds the codes, `InvoicedObjectSchemeCode` is their union type, `isInvoicedObjectSchemeCode()`
-narrows a string to it and `invoicedObjectSchemeCodeList` is the list as data. `@albertfdp/core/codelists` and
-`@albertfdp/einvoice/codelists` re-export them together with every other list.
+narrows a string to it and `invoicedObjectSchemeCodeList` is the list as data. `@einvoice-ts/core/codelists` and
+`einvoice-ts/codelists` re-export them together with every other list.
 
 ::: v-pre
 

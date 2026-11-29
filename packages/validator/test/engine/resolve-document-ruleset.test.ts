@@ -1,4 +1,4 @@
-import { PEPPOL_BIS_BILLING_3_CUSTOMIZATION_ID } from '@albertfdp/core';
+import { PEPPOL_BIS_BILLING_3_CUSTOMIZATION_ID } from '@einvoice-ts/core';
 import { describe, expect, it } from 'vitest';
 
 import { resolveDocumentRuleset, validate } from '../../src/index.ts';

@@ -12,11 +12,11 @@
  * @module
  */
 
-import type { Document, DocumentKind, ModelPath, UncheckedDocument } from '@albertfdp/core';
-import type { SchemaNode } from '@albertfdp/core/schema';
+import type { Document, DocumentKind, ModelPath, UncheckedDocument } from '@einvoice-ts/core';
+import type { SchemaNode } from '@einvoice-ts/core/schema';
 
-import { NS } from '@albertfdp/core';
-import { schemaFor, toXPath } from '@albertfdp/core/schema';
+import { NS } from '@einvoice-ts/core';
+import { schemaFor, toXPath } from '@einvoice-ts/core/schema';
 
 import type { XmlAttribute, XmlElement } from './writer';
 
@@ -322,7 +322,7 @@ function documentKind(document: Document | UncheckedDocument): DocumentKind {
  *   object; or when an array is used for an element that does not repeat (or the other way round).
  * @example
  * ```ts
- * import { serialize } from '@albertfdp/serializer';
+ * import { serialize } from '@einvoice-ts/serializer';
  *
  * serialize(invoice);
  * // <?xml version="1.0" encoding="UTF-8"?>

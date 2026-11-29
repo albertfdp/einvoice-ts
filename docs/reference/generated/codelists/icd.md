@@ -7,12 +7,12 @@
 `ICD`, published by The International Organization for Standardization (ISO): 240 codes. [Specification page](https://docs.peppol.eu/poacc/billing/3.0/codelist/ICD/).
 
 ```ts
-import { ICD_CODES, icdCodeList, isIcdCode } from '@albertfdp/core/codelists/icd';
+import { ICD_CODES, icdCodeList, isIcdCode } from '@einvoice-ts/core/codelists/icd';
 ```
 
 `ICD_CODES` holds the codes, `IcdCode` is their union type, `isIcdCode()`
-narrows a string to it and `icdCodeList` is the list as data. `@albertfdp/core/codelists` and
-`@albertfdp/einvoice/codelists` re-export them together with every other list.
+narrows a string to it and `icdCodeList` is the list as data. `@einvoice-ts/core/codelists` and
+`einvoice-ts/codelists` re-export them together with every other list.
 
 ::: v-pre
 

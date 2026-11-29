@@ -1,4 +1,4 @@
-# @albertfdp/demo
+# @einvoice-ts/demo
 
 A private single-page app that shows the einvoice-ts packages working together in the browser.
 It is not published.
@@ -11,7 +11,7 @@ It is not published.
   files keep their MIT notices in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - **Inspect**: drop, choose or paste a UBL invoice or credit note, or load the valid or broken
   sample, or send the Create tab's XML over. `parse()` maps it into the unchecked model, and
-  `validateXml()` from `@albertfdp/einvoice` reports its structural diagnostics and rule issues as
+  `validateXml()` from `einvoice-ts` reports its structural diagnostics and rule issues as
   one list, for the rulesets its customization id calls for (EN 16931, plus Peppol for a Peppol
   document), or the rulesets you choose. You get a status per layer, the issue list, the parsed
   model with issue markers, the XML source with the offending lines highlighted, and the same PDF

@@ -25,7 +25,7 @@ const allExtensions = [...typeScriptExtensions, '.js', '.cjs', '.mjs'];
 const isomorphicMessage =
   'packages/*/src must stay isomorphic (Node, Bun, Deno, browsers): no runtime-specific globals.';
 const decimalMessage =
-  'Never parse amounts into binary floats; use Decimal from @albertfdp/core instead.';
+  'Never parse amounts into binary floats; use Decimal from @einvoice-ts/core instead.';
 
 /** @type {import('eslint').Linter.RulesRecord} */
 const jsdocRules = {

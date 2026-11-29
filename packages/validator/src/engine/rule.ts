@@ -11,7 +11,7 @@
  * company or country CIUS; it refuses ids that belong to the specification and ids starting with
  * the library's reserved `EINV-` prefix.
  */
-import type { DocumentPaths, ModelPath, Severity } from '@albertfdp/core';
+import type { DocumentPaths, ModelPath, Severity } from '@einvoice-ts/core';
 
 import type { SpecRuleId } from '../generated/spec-messages.generated';
 import type { RuleContext } from './context';
@@ -26,7 +26,7 @@ import { SPEC_RULES } from '../generated/spec-messages.generated';
  *
  * @example
  * ```ts
- * import type { Verdict } from '@albertfdp/validator';
+ * import type { Verdict } from '@einvoice-ts/validator';
  *
  * const verdict: Verdict = { at: ['payableAmount'], data: { actual: '99.00', expected: '100.00' } };
  * ```
@@ -40,7 +40,7 @@ export type Verdict =
  *
  * @example
  * ```ts
- * import type { Hit, UncheckedTaxSubtotal } from '@albertfdp/validator';
+ * import type { Hit, UncheckedTaxSubtotal } from '@einvoice-ts/validator';
  *
  * const hit: Hit<UncheckedTaxSubtotal> = {
  *   node: subtotal,
@@ -67,7 +67,7 @@ export interface Hit<N = unknown, P = unknown> {
  *
  * @example
  * ```ts
- * import type { Rule } from '@albertfdp/validator';
+ * import type { Rule } from '@einvoice-ts/validator';
  *
  * const ids = (rules: readonly Rule[]) => rules.map((rule) => rule.id);
  * ```
@@ -124,7 +124,7 @@ interface RuleLogic<N> {
  *
  * @example
  * ```ts
- * import type { ContextRuleDefinition, UncheckedTaxSubtotal } from '@albertfdp/validator';
+ * import type { ContextRuleDefinition, UncheckedTaxSubtotal } from '@einvoice-ts/validator';
  *
  * const definition: ContextRuleDefinition<UncheckedTaxSubtotal> = {
  *   context: (view) => view.taxSubtotals(),
@@ -145,7 +145,7 @@ export interface ContextRuleDefinition<N> extends RuleLogic<N> {
  *
  * @example
  * ```ts
- * import type { AtRuleDefinition } from '@albertfdp/validator';
+ * import type { AtRuleDefinition } from '@einvoice-ts/validator';
  *
  * const definition: AtRuleDefinition<'legalMonetaryTotal'> = {
  *   at: 'legalMonetaryTotal',
@@ -167,7 +167,7 @@ export interface AtRuleDefinition<K extends keyof DocumentPaths> extends RuleLog
  *
  * @example
  * ```ts
- * import type { CustomRuleMetadata } from '@albertfdp/validator';
+ * import type { CustomRuleMetadata } from '@einvoice-ts/validator';
  *
  * const metadata: CustomRuleMetadata = { message: 'A PO number is required.', severity: 'fatal' };
  * ```
@@ -191,7 +191,7 @@ export interface CustomRuleMetadata {
  *
  * @example
  * ```ts
- * import type { RuleFactory } from '@albertfdp/validator';
+ * import type { RuleFactory } from '@einvoice-ts/validator';
  *
  * const build = (factory: RuleFactory) => factory('BR-02', { at: 'document', test: (d) => d.id !== undefined });
  * ```
@@ -359,7 +359,7 @@ function customRule(id: string, definition: AnyDefinition & CustomRuleMetadata):
  *
  * @example
  * ```ts
- * import { rule } from '@albertfdp/validator';
+ * import { rule } from '@einvoice-ts/validator';
  *
  * const br01 = rule('BR-01', {
  *   at: 'document',

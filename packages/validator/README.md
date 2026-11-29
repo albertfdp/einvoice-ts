@@ -1,10 +1,10 @@
-# @albertfdp/validator
+# @einvoice-ts/validator
 
 Rule engine, `rule()` / `defineRuleset()` extension API and the `en16931Ruleset`,
 `peppolRuleset`, `dkRuleset`, `esFaceRuleset` and `esFaceLenientRuleset` constants (EN 16931,
 Peppol BIS Billing 3.0, the Danish national rules and CIUS-ES-FACE 1.0.0), composed as a list, for
 validating invoices and credit notes. Depends only on
-`@albertfdp/core`; validating an in-memory model never pulls in an XML parser.
+`@einvoice-ts/core`; validating an in-memory model never pulls in an XML parser.
 
 Every active rule of the EN 16931 and Peppol BIS Billing 3.0.21 Schematron files is implemented,
 here or in the parser's structural tables, and so are the Danish national rules. The German, Greek,
@@ -19,7 +19,7 @@ extensions](../../docs/guide/rulesets.md).
 ## Install
 
 ```sh
-pnpm add @albertfdp/validator
+pnpm add @einvoice-ts/validator
 ```
 
 ## Usage
@@ -33,7 +33,7 @@ import {
   esFaceRuleset,
   peppolRuleset,
   validate,
-} from '@albertfdp/validator';
+} from '@einvoice-ts/validator';
 
 const result = validate(parsed.document); // resolves the composition from cbc:CustomizationID
 if (result.ok) {
@@ -76,7 +76,7 @@ All carry `spec: { cen: '1.3.15', cenTests: '1.3.16', peppol: '3.0.21', release:
 the rules come from the EN 16931 Schematron embedded in the pinned Peppol 3.0.21 release (which
 declares itself 1.3.15 and is what Peppol validators run); the CEN repository tag
 `validation-1.3.16` supplies the unit-test corpus only. The table-driven `UBL-CR`/`UBL-SR`/`UBL-DT`
-rules are reported by `@albertfdp/parser` from its structural tables, not by this package.
+rules are reported by `@einvoice-ts/parser` from its structural tables, not by this package.
 
 **Defaults.** Without a `ruleset` option, `validate()` resolves the composition from the
 document's `cbc:CustomizationID`:
@@ -112,7 +112,7 @@ import {
   registerRuleset,
   rule,
   validate,
-} from '@albertfdp/validator';
+} from '@einvoice-ts/validator';
 
 const acme = defineRuleset({
   id: 'acme',
@@ -153,7 +153,7 @@ field of a rule, the later one wins. A disable cannot be undone later in the lis
 rule id again throws too (to replace a rule, list it in `override` instead of disabling it).
 
 **Structural ids.** Every composition sits on a base layer: the structural rules of the UBL
-syntax binding (`UBL-CR-*`, `UBL-SR-*`, `UBL-DT-*`), most of which `@albertfdp/parser` reports.
+syntax binding (`UBL-CR-*`, `UBL-SR-*`, `UBL-DT-*`), most of which `@einvoice-ts/parser` reports.
 `disable` matches their ids as it matches earlier rules (`disable: ['UBL-CR-*']` compiles, and a
 typo such as `UBL-CR-9999` still throws), and `override` may change their `severity` and
 `message`; `test`, `when` or `context` on a structural rule the parser checks throws. The

@@ -9,7 +9,7 @@ import type { CodeList } from './code-list';
  *
  * @example
  * ```ts
- * import { INVOICED_OBJECT_SCHEME_CODES } from '@albertfdp/core/codelists/invoiced-object-scheme';
+ * import { INVOICED_OBJECT_SCHEME_CODES } from '@einvoice-ts/core/codelists/invoiced-object-scheme';
  *
  * INVOICED_OBJECT_SCHEME_CODES.includes('AAA'); // true
  * ```

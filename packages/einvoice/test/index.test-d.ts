@@ -1,6 +1,9 @@
-import type * as core from '@albertfdp/core';
-import type * as coreCodelists from '@albertfdp/core/codelists';
-import type * as coreSchema from '@albertfdp/core/schema';
+import type * as core from '@einvoice-ts/core';
+import type * as coreCodelists from '@einvoice-ts/core/codelists';
+import type * as coreSchema from '@einvoice-ts/core/schema';
+import type * as parser from '@einvoice-ts/parser';
+import type * as serializer from '@einvoice-ts/serializer';
+import type * as validator from '@einvoice-ts/validator';
 import type {
   Document,
   Invoice,
@@ -13,19 +16,16 @@ import type {
   ValidateXmlOptions,
   ValidationResult,
   XmlValidationResult,
-} from '@albertfdp/einvoice';
-import type { CodeList, TaxCategoryCode } from '@albertfdp/einvoice/codelists';
-import type { SchemaNode } from '@albertfdp/einvoice/schema';
-import type * as parser from '@albertfdp/parser';
-import type * as serializer from '@albertfdp/serializer';
-import type * as validator from '@albertfdp/validator';
+} from 'einvoice-ts';
+import type { CodeList, TaxCategoryCode } from 'einvoice-ts/codelists';
+import type { SchemaNode } from 'einvoice-ts/schema';
 
-import { PACKAGE_NAME, validateXml } from '@albertfdp/einvoice';
+import { PACKAGE_NAME, validateXml } from 'einvoice-ts';
 import { describe, expectTypeOf, it } from 'vitest';
 
-describe('@albertfdp/einvoice types', () => {
+describe('einvoice-ts types', () => {
   it('types PACKAGE_NAME as its string literal', () => {
-    expectTypeOf(PACKAGE_NAME).toEqualTypeOf<'@albertfdp/einvoice'>();
+    expectTypeOf(PACKAGE_NAME).toEqualTypeOf<'einvoice-ts'>();
   });
 
   it('re-exports the types of the four packages unchanged', () => {

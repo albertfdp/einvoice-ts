@@ -7,12 +7,12 @@
 `ISO4217`, version 2018-01-01, published by ISO: 179 codes. [Specification page](https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO4217/).
 
 ```ts
-import { CURRENCY_CODES, currencyCodeList, isCurrencyCode } from '@albertfdp/core/codelists/currency';
+import { CURRENCY_CODES, currencyCodeList, isCurrencyCode } from '@einvoice-ts/core/codelists/currency';
 ```
 
 `CURRENCY_CODES` holds the codes, `CurrencyCode` is their union type, `isCurrencyCode()`
-narrows a string to it and `currencyCodeList` is the list as data. `@albertfdp/core/codelists` and
-`@albertfdp/einvoice/codelists` re-export them together with every other list.
+narrows a string to it and `currencyCodeList` is the list as data. `@einvoice-ts/core/codelists` and
+`einvoice-ts/codelists` re-export them together with every other list.
 
 ::: v-pre
 

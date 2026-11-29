@@ -1,4 +1,4 @@
-import { createIssue, isFatal, isWarning, pathToString } from '@albertfdp/core';
+import { createIssue, isFatal, isWarning, pathToString } from '@einvoice-ts/core';
 import { describe, expect, it } from 'vitest';
 
 describe('pathToString', () => {

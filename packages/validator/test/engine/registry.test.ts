@@ -2,7 +2,7 @@ import {
   CIUS_ES_FACE_CUSTOMIZATION_ID,
   PEPPOL_BIS_BILLING_3_CUSTOMIZATION_ID,
   RulesetError,
-} from '@albertfdp/core';
+} from '@einvoice-ts/core';
 import { describe, expect, it } from 'vitest';
 
 import {

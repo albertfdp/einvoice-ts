@@ -33,9 +33,9 @@ import type {
   UncheckedPartyTaxScheme,
   UncheckedTaxSubtotal,
   UncheckedTaxSubtotalTaxCategory,
-} from '@albertfdp/core';
+} from '@einvoice-ts/core';
 
-import { Decimal } from '@albertfdp/core';
+import { Decimal } from '@einvoice-ts/core';
 
 import type { FailureRefinement, RuleContext } from '../../../engine/context';
 import type { Hit, Rule } from '../../../engine/rule';

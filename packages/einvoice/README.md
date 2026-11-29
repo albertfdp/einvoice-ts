@@ -1,7 +1,7 @@
-# @albertfdp/einvoice
+# einvoice-ts
 
 Umbrella package for Peppol BIS Billing 3.0 UBL invoices in TypeScript: re-exports
-`@albertfdp/core`, `@albertfdp/parser`, `@albertfdp/serializer` and `@albertfdp/validator`, and adds
+`@einvoice-ts/core`, `@einvoice-ts/parser`, `@einvoice-ts/serializer` and `@einvoice-ts/validator`, and adds
 `validateXml()` (parser diagnostics + validator issues in one call).
 
 Part of [einvoice-ts](../../README.md). Guide, recipes and reference:
@@ -10,19 +10,13 @@ Part of [einvoice-ts](../../README.md). Guide, recipes and reference:
 ## Install
 
 ```sh
-pnpm add @albertfdp/einvoice
+pnpm add einvoice-ts
 ```
 
 ## Usage
 
 ```ts
-import {
-  defineRuleset,
-  dkRuleset,
-  en16931Ruleset,
-  peppolRuleset,
-  validateXml,
-} from '@albertfdp/einvoice';
+import { defineRuleset, dkRuleset, en16931Ruleset, peppolRuleset, validateXml } from 'einvoice-ts';
 
 const result = validateXml(xml);
 if (result.ok) {
@@ -55,11 +49,11 @@ element is reported once: the parser's `EINV-XML-EMPTY` warning is dropped where
 `PEPPOL-EN16931-R008` or `EINV-XSD-LEXICAL` already reports it. `result.diagnostics` keeps every
 parser diagnostic, unfiltered.
 
-The code lists and the runtime schema are subpaths, as in `@albertfdp/core`:
+The code lists and the runtime schema are subpaths, as in `@einvoice-ts/core`:
 
 ```ts
-import { isTaxCategoryCode } from '@albertfdp/einvoice/codelists';
-import { toXPath } from '@albertfdp/einvoice/schema';
+import { isTaxCategoryCode } from 'einvoice-ts/codelists';
+import { toXPath } from 'einvoice-ts/schema';
 ```
 
 ## License

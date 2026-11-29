@@ -10,12 +10,12 @@
  * of the composition runs over every fragment, so a rule that throws on a partial document is
  * caught here first.
  *
- * Fragments are cut out of the testSet text by their offsets and parsed with `@albertfdp/parser`,
+ * Fragments are cut out of the testSet text by their offsets and parsed with `@einvoice-ts/parser`,
  * which maps a partial document as far as it goes and reports the rest as diagnostics.
  */
-import type { Issue, UncheckedDocument } from '@albertfdp/core';
+import type { Issue, UncheckedDocument } from '@einvoice-ts/core';
 
-import { parse } from '@albertfdp/parser';
+import { parse } from '@einvoice-ts/parser';
 import { parseXml, XmlElement } from '@rgrove/parse-xml';
 
 import type { RulesetComposition } from '../../src/index.ts';

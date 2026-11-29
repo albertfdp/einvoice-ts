@@ -1,13 +1,13 @@
-import type { CodeList, TaxCategoryCode, UnitCode } from '@albertfdp/core/codelists';
+import type { CodeList, TaxCategoryCode, UnitCode } from '@einvoice-ts/core/codelists';
 
 import {
   isTaxCategoryCode,
   TAX_CATEGORY_CODES,
   taxCategoryCodeList,
-} from '@albertfdp/core/codelists/tax-category';
+} from '@einvoice-ts/core/codelists/tax-category';
 import { describe, expectTypeOf, it } from 'vitest';
 
-describe('@albertfdp/core/codelists types', () => {
+describe('@einvoice-ts/core/codelists types', () => {
   it('types the codes as a readonly tuple of literals', () => {
     expectTypeOf(TAX_CATEGORY_CODES).toEqualTypeOf<
       readonly ['AE', 'E', 'S', 'Z', 'G', 'O', 'K', 'L', 'M', 'B']

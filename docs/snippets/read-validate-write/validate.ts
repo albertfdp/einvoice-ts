@@ -1,7 +1,7 @@
 // #region validate
-import type { Invoice } from '@albertfdp/einvoice';
+import type { Invoice } from 'einvoice-ts';
 
-import { assertValid, parseInvoice, validate } from '@albertfdp/einvoice';
+import { assertValid, parseInvoice, validate } from 'einvoice-ts';
 
 import { xml } from '../first-invoice/create.ts';
 import { document } from './parse.ts';

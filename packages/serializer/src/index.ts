@@ -1,5 +1,5 @@
 /**
- * `@albertfdp/serializer`: model in, deterministic UBL 2.1 XML out.
+ * `@einvoice-ts/serializer`: model in, deterministic UBL 2.1 XML out.
  *
  * @module
  */
@@ -12,9 +12,9 @@ export { serialize } from './serialize';
  *
  * @example
  * ```ts
- * import { PACKAGE_NAME } from '@albertfdp/serializer';
+ * import { PACKAGE_NAME } from '@einvoice-ts/serializer';
  *
- * console.log(PACKAGE_NAME); // '@albertfdp/serializer'
+ * console.log(PACKAGE_NAME); // '@einvoice-ts/serializer'
  * ```
  */
-export const PACKAGE_NAME = '@albertfdp/serializer' as const;
+export const PACKAGE_NAME = '@einvoice-ts/serializer' as const;

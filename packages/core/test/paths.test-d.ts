@@ -10,7 +10,7 @@ import type {
   UncheckedInvoicePaymentMeans,
   UncheckedLineAllowanceCharge,
   UncheckedTaxSubtotal,
-} from '@albertfdp/core';
+} from '@einvoice-ts/core';
 
 import { describe, expectTypeOf, it } from 'vitest';
 

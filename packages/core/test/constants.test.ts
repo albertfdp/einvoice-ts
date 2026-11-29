@@ -8,7 +8,7 @@ import {
   PROFILE_IDS,
   ruleDocsUrl,
   SPEC_VERSIONS,
-} from '@albertfdp/core';
+} from '@einvoice-ts/core';
 import { describe, expect, it } from 'vitest';
 
 describe('customization and profile identifiers', () => {

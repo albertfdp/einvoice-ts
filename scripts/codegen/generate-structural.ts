@@ -1228,7 +1228,7 @@ export function renderStructural(
     `// Source: ${sources}.`,
     `// ${SCHEMATRON_NOTICE}`,
     '',
-    "import type { Severity } from '@albertfdp/core';",
+    "import type { Severity } from '@einvoice-ts/core';",
     '',
     '/**',
     ' * A condition a structural table cannot express on its own.',

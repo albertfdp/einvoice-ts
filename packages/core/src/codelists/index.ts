@@ -3,7 +3,7 @@
 
 /**
  * Every Peppol BIS Billing 3.0 code list. Importing one list on its own
- * (`@albertfdp/core/codelists/tax-category`) keeps the other 16 out of the bundle.
+ * (`@einvoice-ts/core/codelists/tax-category`) keeps the other 16 out of the bundle.
  */
 export * from './allowance-reason';
 export * from './charge-reason';

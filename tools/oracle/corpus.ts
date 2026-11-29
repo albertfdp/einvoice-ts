@@ -11,17 +11,17 @@
  * testSets and test files (`tc434-ubl`) against the CEN file alone, everything Peppol against the
  * CEN file and then the Peppol file, which applies its national rules by supplier country.
  */
-import type { RulesetComposition } from '@albertfdp/validator';
+import type { RulesetComposition } from '@einvoice-ts/validator';
 
-import { createCreditNote, createInvoice } from '@albertfdp/core';
-import { parse } from '@albertfdp/parser';
-import { serialize } from '@albertfdp/serializer';
+import { createCreditNote, createInvoice } from '@einvoice-ts/core';
+import { parse } from '@einvoice-ts/parser';
+import { serialize } from '@einvoice-ts/serializer';
 import {
   dkRuleset,
   en16931Ruleset,
   peppolRuleset,
   resolveDocumentRuleset,
-} from '@albertfdp/validator';
+} from '@einvoice-ts/validator';
 import { parseXml, XmlElement } from '@rgrove/parse-xml';
 
 import { creditNoteInput, invoiceInput } from '../../packages/core/test/fixtures.ts';

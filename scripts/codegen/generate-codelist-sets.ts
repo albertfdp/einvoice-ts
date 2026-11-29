@@ -3,7 +3,7 @@
  * pinned Schematron files spell out *inside* a test or a `<let>` variable, as a `Set` keyed by the
  * rule id or variable name it belongs to.
  *
- * These are deliberately separate from the code lists of `@albertfdp/core`, which come from the
+ * These are deliberately separate from the code lists of `@einvoice-ts/core`, which come from the
  * VEFA code-list XML files. The two disagree, and the Schematron is what the conformance oracle
  * runs: `PEPPOL-EN16931-P0100` accepts 26 invoice type codes where UNTDID 1001 (`BR-CL-01`) has
  * 52, the Peppol `$ISO4217` variable and `BR-CL-03` differ by a handful of currencies, and
@@ -360,7 +360,7 @@ export function renderCodeListSets(
     ` * The ${String(lists.length)} code lists (${String(total)} codes) the pinned Schematron files check`,
     ' * against, exactly as they are written there.',
     ' *',
-    ' * They are not the same lists as `@albertfdp/core/codelists`, which come from the published',
+    ' * They are not the same lists as `@einvoice-ts/core/codelists`, which come from the published',
     ' * code-list files: where the two disagree, a document is judged by these.',
     ' *',
     ' * @example',

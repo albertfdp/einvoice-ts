@@ -7,12 +7,12 @@
 `ISO3166`, version 2013, published by ISO: 251 codes. [Specification page](https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO3166/).
 
 ```ts
-import { COUNTRY_CODES, countryCodeList, isCountryCode } from '@albertfdp/core/codelists/country';
+import { COUNTRY_CODES, countryCodeList, isCountryCode } from '@einvoice-ts/core/codelists/country';
 ```
 
 `COUNTRY_CODES` holds the codes, `CountryCode` is their union type, `isCountryCode()`
-narrows a string to it and `countryCodeList` is the list as data. `@albertfdp/core/codelists` and
-`@albertfdp/einvoice/codelists` re-export them together with every other list.
+narrows a string to it and `countryCodeList` is the list as data. `@einvoice-ts/core/codelists` and
+`einvoice-ts/codelists` re-export them together with every other list.
 
 ::: v-pre
 

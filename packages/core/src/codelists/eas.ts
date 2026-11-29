@@ -8,7 +8,7 @@ import type { CodeList } from './code-list';
  *
  * @example
  * ```ts
- * import { EAS_CODES } from '@albertfdp/core/codelists/eas';
+ * import { EAS_CODES } from '@einvoice-ts/core/codelists/eas';
  *
  * EAS_CODES.includes('0002'); // true
  * ```

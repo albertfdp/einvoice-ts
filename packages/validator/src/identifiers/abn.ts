@@ -10,7 +10,7 @@
  * @returns `true` when the check passes.
  * @example
  * ```ts
- * import { abn } from '@albertfdp/validator';
+ * import { abn } from '@einvoice-ts/validator';
  *
  * abn('51824753556'); // true
  * abn('51824753557'); // false

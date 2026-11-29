@@ -9,7 +9,7 @@ import {
   registerRuleset,
   rule,
   validate,
-} from '@albertfdp/einvoice';
+} from 'einvoice-ts';
 
 import { baseInvoice } from '../base.ts';
 

@@ -4,9 +4,9 @@
  * must name exactly the places the runtime schema of either document has the element, so a
  * schema change that adds or removes one fails here.
  */
-import type { SchemaNode } from '@albertfdp/core/schema';
+import type { SchemaNode } from '@einvoice-ts/core/schema';
 
-import { creditNoteSchema, invoiceSchema } from '@albertfdp/core/schema';
+import { creditNoteSchema, invoiceSchema } from '@einvoice-ts/core/schema';
 import { describe, expect, it } from 'vitest';
 
 import { COUNTRIES } from '../../../src/rules/en16931/cl.ts';

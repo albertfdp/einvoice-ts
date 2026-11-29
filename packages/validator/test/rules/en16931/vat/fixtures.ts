@@ -7,9 +7,9 @@
  * The base examples have two lines (net 2800 and -1500) and one document charge of 25, so the
  * taxable amount is 1325 and the tax amount is 1325 times the rate.
  */
-import type { UncheckedCreditNote, UncheckedDocument, UncheckedInvoice } from '@albertfdp/core';
+import type { UncheckedCreditNote, UncheckedDocument, UncheckedInvoice } from '@einvoice-ts/core';
 
-import { Decimal } from '@albertfdp/core';
+import { Decimal } from '@einvoice-ts/core';
 
 import { baseCreditNote, baseInvoice } from '../../../fixtures/builders.ts';
 

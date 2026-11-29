@@ -11,7 +11,7 @@
  * @returns `true` when the format matches.
  * @example
  * ```ts
- * import { nlKvk } from '@albertfdp/validator';
+ * import { nlKvk } from '@einvoice-ts/validator';
  *
  * nlKvk('12345678'); // true
  * ```
@@ -27,7 +27,7 @@ export function nlKvk(value: string): boolean {
  * @returns `true` when the format matches.
  * @example
  * ```ts
- * import { nlOin } from '@albertfdp/validator';
+ * import { nlOin } from '@einvoice-ts/validator';
  *
  * nlOin('00000001234567890000'); // true
  * ```
@@ -43,7 +43,7 @@ export function nlOin(value: string): boolean {
  * @returns `true` when the format matches.
  * @example
  * ```ts
- * import { nlVat } from '@albertfdp/validator';
+ * import { nlVat } from '@einvoice-ts/validator';
  *
  * nlVat('NL123456789B01'); // true
  * nlVat('NL123456789B1'); // false

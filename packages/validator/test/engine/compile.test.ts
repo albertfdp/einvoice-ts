@@ -1,6 +1,6 @@
-import type { UncheckedDocument } from '@albertfdp/core';
+import type { UncheckedDocument } from '@einvoice-ts/core';
 
-import { RulesetError } from '@albertfdp/core';
+import { RulesetError } from '@einvoice-ts/core';
 import { describe, expect, it } from 'vitest';
 
 import type { CompiledRuleset, Rule, RuleContext, Ruleset } from '../../src/index.ts';

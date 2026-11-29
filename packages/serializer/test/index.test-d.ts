@@ -1,12 +1,12 @@
-import type { CreditNote, Invoice, UncheckedCreditNote, UncheckedInvoice } from '@albertfdp/core';
-import type { SerializeOptions } from '@albertfdp/serializer';
+import type { CreditNote, Invoice, UncheckedCreditNote, UncheckedInvoice } from '@einvoice-ts/core';
+import type { SerializeOptions } from '@einvoice-ts/serializer';
 
-import { PACKAGE_NAME, serialize } from '@albertfdp/serializer';
+import { PACKAGE_NAME, serialize } from '@einvoice-ts/serializer';
 import { assertType, describe, expectTypeOf, it } from 'vitest';
 
-describe('@albertfdp/serializer', () => {
+describe('@einvoice-ts/serializer', () => {
   it('types PACKAGE_NAME as its string literal', () => {
-    expectTypeOf(PACKAGE_NAME).toEqualTypeOf<'@albertfdp/serializer'>();
+    expectTypeOf(PACKAGE_NAME).toEqualTypeOf<'@einvoice-ts/serializer'>();
   });
 });
 

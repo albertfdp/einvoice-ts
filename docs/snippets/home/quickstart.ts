@@ -1,5 +1,5 @@
 // #region quickstart
-import { createInvoice, serialize, validateXml } from '@albertfdp/einvoice';
+import { createInvoice, serialize, validateXml } from 'einvoice-ts';
 
 import { baseInvoice } from '../base.ts';
 

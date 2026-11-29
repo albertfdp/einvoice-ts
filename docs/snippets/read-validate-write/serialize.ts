@@ -1,5 +1,5 @@
 // #region serialize
-import { serialize } from '@albertfdp/einvoice';
+import { serialize } from 'einvoice-ts';
 
 import { invoice } from '../first-invoice/create.ts';
 

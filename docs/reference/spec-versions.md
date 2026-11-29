@@ -15,7 +15,7 @@ Peppol release reaches the library.
 
 The EN 16931 rules come from the Schematron embedded in the Peppol release, because that is what
 Peppol validators run; the newer CEN repository supplies test cases only. In code, the versions are
-`SPEC_VERSIONS` of `@albertfdp/core` and `SPEC` of `@albertfdp/validator`, and each ruleset
+`SPEC_VERSIONS` of `@einvoice-ts/core` and `SPEC` of `@einvoice-ts/validator`, and each ruleset
 constant carries them in `spec` (`esFaceRuleset` adds `ciusEsFace`).
 
 CIUS-ES-FACE is a document, not a Schematron, so its rules are written by hand from the document,

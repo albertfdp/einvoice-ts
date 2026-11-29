@@ -7,7 +7,7 @@
  * `cbc:ChargeIndicator = false()` casts the indicator to `xs:boolean`, so the contexts use the
  * view's `cen` reading (`0`/`1` count, other text selects neither).
  */
-import type { UncheckedAllowanceCharge, UncheckedLineAllowanceCharge } from '@albertfdp/core';
+import type { UncheckedAllowanceCharge, UncheckedLineAllowanceCharge } from '@einvoice-ts/core';
 
 import type { RuleContext } from '../../engine/context';
 import type { Rule, Verdict } from '../../engine/rule';

@@ -75,7 +75,7 @@ function assertDigitCount(value: number, what: string): void {
  *
  * @example
  * ```ts
- * import { Decimal } from '@albertfdp/core';
+ * import { Decimal } from '@einvoice-ts/core';
  *
  * Decimal.from('0.1').add(Decimal.from('0.2')).toString(); // '0.3'
  * Decimal.from('2.5').round().toString(); // '3', XPath rounds halves towards +infinity
@@ -547,7 +547,7 @@ export class Decimal {
  * @returns The number of characters after the first decimal point; `0` when there is none.
  * @example
  * ```ts
- * import { fractionDigits } from '@albertfdp/core';
+ * import { fractionDigits } from '@einvoice-ts/core';
  *
  * fractionDigits('100.500'); // 3
  * fractionDigits('100'); // 0

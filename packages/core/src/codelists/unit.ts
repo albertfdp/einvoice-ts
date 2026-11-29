@@ -9,7 +9,7 @@ import type { CodeList } from './code-list';
  *
  * @example
  * ```ts
- * import { UNIT_CODES } from '@albertfdp/core/codelists/unit';
+ * import { UNIT_CODES } from '@einvoice-ts/core/codelists/unit';
  *
  * UNIT_CODES.includes('10'); // true
  * ```

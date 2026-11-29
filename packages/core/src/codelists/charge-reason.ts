@@ -8,7 +8,7 @@ import type { CodeList } from './code-list';
  *
  * @example
  * ```ts
- * import { CHARGE_REASON_CODES } from '@albertfdp/core/codelists/charge-reason';
+ * import { CHARGE_REASON_CODES } from '@einvoice-ts/core/codelists/charge-reason';
  *
  * CHARGE_REASON_CODES.includes('AA'); // true
  * ```

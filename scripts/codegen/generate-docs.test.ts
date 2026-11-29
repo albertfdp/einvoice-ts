@@ -263,7 +263,7 @@ describe('renderCodeListPage', () => {
 
   it('shows the subpath import of the list module', () => {
     expect(page).toContain(
-      "import { isTaxCategoryCode, TAX_CATEGORY_CODES, taxCategoryCodeList } from '@albertfdp/core/codelists/tax-category';",
+      "import { isTaxCategoryCode, TAX_CATEGORY_CODES, taxCategoryCodeList } from '@einvoice-ts/core/codelists/tax-category';",
     );
   });
 
@@ -284,7 +284,7 @@ describe('renderCodeListIndexPage', () => {
     const page = renderCodeListIndexPage([eas, taxCategory], FIXTURE_PROVENANCE);
 
     expect(page).toContain(
-      '| [Duty or tax or fee category code (Subset of UNCL5305)](./tax-category.md) | `UNCL5305` | 2 | `@albertfdp/core/codelists/tax-category` |',
+      '| [Duty or tax or fee category code (Subset of UNCL5305)](./tax-category.md) | `UNCL5305` | 2 | `@einvoice-ts/core/codelists/tax-category` |',
     );
     expect(page.indexOf('(./eas.md)')).toBeLessThan(page.indexOf('(./tax-category.md)'));
   });

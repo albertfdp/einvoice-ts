@@ -34,7 +34,7 @@ export type SchemaNodeType =
  *
  * @example
  * ```ts
- * import type { SchemaAttribute } from '@albertfdp/core/schema';
+ * import type { SchemaAttribute } from '@einvoice-ts/core/schema';
  *
  * const currency: SchemaAttribute = { name: 'currencyID', prop: 'currencyId', required: true };
  * ```
@@ -57,7 +57,7 @@ export interface SchemaAttribute {
  *
  * @example
  * ```ts
- * import { invoiceSchema } from '@albertfdp/core/schema';
+ * import { invoiceSchema } from '@einvoice-ts/core/schema';
  *
  * const line = invoiceSchema.children?.find((node) => node.name === 'InvoiceLine');
  * line?.max; // Infinity

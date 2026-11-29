@@ -8,14 +8,14 @@ APIs, so the same code runs on a server and in a browser.
 ## What it does
 
 - **Build** an invoice from the facts you know.
-  [`createInvoice()`](/api/@albertfdp/einvoice/functions/createInvoice) fills in the identifiers the
+  [`createInvoice()`](/api/einvoice-ts/functions/createInvoice) fills in the identifiers the
   syntax requires and computes the line amounts, the VAT breakdown and the totals.
 - **Serialize** a document to UBL 2.1 XML with
-  [`serialize()`](/api/@albertfdp/einvoice/functions/serialize). Equal documents give identical XML.
-- **Parse** UBL XML into a typed model with [`parse()`](/api/@albertfdp/einvoice/functions/parse).
+  [`serialize()`](/api/einvoice-ts/functions/serialize). Equal documents give identical XML.
+- **Parse** UBL XML into a typed model with [`parse()`](/api/einvoice-ts/functions/parse).
   Structural problems are reported, not thrown.
 - **Validate** a document against the EN 16931, Peppol and Danish rules with
-  [`validate()`](/api/@albertfdp/einvoice/functions/validate), without
+  [`validate()`](/api/einvoice-ts/functions/validate), without
   a Schematron or XSLT engine. Each issue carries the official rule id, its message, the XPath of
   the element and a link to the rule's page on docs.peppol.eu.
 - **Extend** the rules: compose rulesets, add your own rules, disable or soften existing ones.
@@ -31,24 +31,24 @@ accept one.
 
 ## The packages
 
-| Package                 | What it holds                                                                   | Depends on                |
-| ----------------------- | ------------------------------------------------------------------------------- | ------------------------- |
-| `@albertfdp/einvoice`   | Everything below, re-exported, plus `validateXml()`                             | the four packages below   |
-| `@albertfdp/core`       | Model types, `createInvoice()`, `Decimal`, code lists, runtime schema, errors   | nothing                   |
-| `@albertfdp/parser`     | `parse()`, `parseInvoice()`, `parseCreditNote()` and the structural diagnostics | core, `@rgrove/parse-xml` |
-| `@albertfdp/serializer` | `serialize()`                                                                   | core                      |
-| `@albertfdp/validator`  | `validate()`, `assertValid()`, the built-in rulesets and the extension API      | core                      |
+| Package                   | What it holds                                                                   | Depends on                |
+| ------------------------- | ------------------------------------------------------------------------------- | ------------------------- |
+| `einvoice-ts`             | Everything below, re-exported, plus `validateXml()`                             | the four packages below   |
+| `@einvoice-ts/core`       | Model types, `createInvoice()`, `Decimal`, code lists, runtime schema, errors   | nothing                   |
+| `@einvoice-ts/parser`     | `parse()`, `parseInvoice()`, `parseCreditNote()` and the structural diagnostics | core, `@rgrove/parse-xml` |
+| `@einvoice-ts/serializer` | `serialize()`                                                                   | core                      |
+| `@einvoice-ts/validator`  | `validate()`, `assertValid()`, the built-in rulesets and the extension API      | core                      |
 
 All five are versioned and released together, so any set of them with the same version works
 together.
 
 ## Which one to install
 
-Install `@albertfdp/einvoice` unless you have a reason not to: one import gives you the whole
+Install `einvoice-ts` unless you have a reason not to: one import gives you the whole
 pipeline. The packages are side-effect free ES modules, so a bundler drops what you do not use.
 
 Install single packages when you need only part of the pipeline and want the dependency to say so:
-`@albertfdp/core` and `@albertfdp/serializer` to emit invoices, or `@albertfdp/validator` to check
+`@einvoice-ts/core` and `@einvoice-ts/serializer` to emit invoices, or `@einvoice-ts/validator` to check
 documents you build. The validator never loads the XML parser. See [Installation](./installation).
 
 ## Status

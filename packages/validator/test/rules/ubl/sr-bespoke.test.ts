@@ -4,10 +4,10 @@
  * the CEN Schematron embedded in the pinned Peppol release. The ids the parser reports as well are
  * also tested on parsed documents, to show that each context fails once.
  */
-import type { Issue, UncheckedInvoice, UncheckedPartyTaxScheme } from '@albertfdp/core';
+import type { Issue, UncheckedInvoice, UncheckedPartyTaxScheme } from '@einvoice-ts/core';
 
-import { NS } from '@albertfdp/core';
-import { parseInvoice } from '@albertfdp/parser';
+import { NS } from '@einvoice-ts/core';
+import { parseInvoice } from '@einvoice-ts/parser';
 import { describe, expect, it } from 'vitest';
 
 import type { ValidationResult } from '../../../src/index.ts';

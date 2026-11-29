@@ -24,7 +24,7 @@ export { creditNoteSchema, invoiceSchema };
  *
  * @example
  * ```ts
- * import type { SchemaVisitor } from '@albertfdp/core/schema';
+ * import type { SchemaVisitor } from '@einvoice-ts/core/schema';
  *
  * const amounts: SchemaVisitor = (node, value, path) => {
  *   if (node.type === 'Amount') console.log(path, value);
@@ -85,7 +85,7 @@ function qualifiedName(node: SchemaNode): string {
  * @returns The root node.
  * @example
  * ```ts
- * import { schemaFor } from '@albertfdp/core/schema';
+ * import { schemaFor } from '@einvoice-ts/core/schema';
  *
  * schemaFor('CreditNote').name; // 'CreditNote'
  * ```
@@ -106,8 +106,8 @@ export function schemaFor(kind: DocumentKind): SchemaNode {
  * @returns The child, or `undefined` when the parent has no such child.
  * @example
  * ```ts
- * import { childByQName, invoiceSchema } from '@albertfdp/core/schema';
- * import { NS } from '@albertfdp/core';
+ * import { childByQName, invoiceSchema } from '@einvoice-ts/core/schema';
+ * import { NS } from '@einvoice-ts/core';
  *
  * childByQName(invoiceSchema, NS.cac, 'InvoiceLine')?.prop; // 'invoiceLine'
  * ```
@@ -130,7 +130,7 @@ export function childByQName(
  * @returns The node, or `undefined` when the path does not exist in the schema.
  * @example
  * ```ts
- * import { nodeAt } from '@albertfdp/core/schema';
+ * import { nodeAt } from '@einvoice-ts/core/schema';
  *
  * nodeAt(['invoiceLine', 2, 'item', 'name'], 'Invoice')?.type; // 'Text'
  * ```
@@ -158,7 +158,7 @@ export function nodeAt(path: ModelPath, kind: DocumentKind): SchemaNode | undefi
  * @throws {RangeError} When the path does not exist in the schema.
  * @example
  * ```ts
- * import { toXPath } from '@albertfdp/core/schema';
+ * import { toXPath } from '@einvoice-ts/core/schema';
  *
  * toXPath(['invoiceLine', 2, 'item', 'name'], 'Invoice');
  * // '/ubl:Invoice/cac:InvoiceLine[3]/cac:Item/cbc:Name'
@@ -244,7 +244,7 @@ function visit(node: SchemaNode, value: unknown, path: ModelPath, visitor: Schem
  * @param visitor - Called for each visited value.
  * @example
  * ```ts
- * import { walk } from '@albertfdp/core/schema';
+ * import { walk } from '@einvoice-ts/core/schema';
  *
  * walk(document, 'Invoice', (node, value, path) => {
  *   if (node.type === 'Amount') amounts.push({ path, value });

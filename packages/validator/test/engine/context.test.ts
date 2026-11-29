@@ -1,6 +1,6 @@
-import type { UncheckedDocument, UncheckedInvoice } from '@albertfdp/core';
+import type { UncheckedDocument, UncheckedInvoice } from '@einvoice-ts/core';
 
-import { createIssue, Decimal } from '@albertfdp/core';
+import { createIssue, Decimal } from '@einvoice-ts/core';
 import { describe, expect, it } from 'vitest';
 
 import { createRuleContext } from '../../src/engine/context.ts';

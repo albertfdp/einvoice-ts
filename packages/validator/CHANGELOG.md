@@ -1,13 +1,13 @@
-# @albertfdp/validator
+# @einvoice-ts/validator
 
 ## 0.4.0
 
 ### Minor Changes
 
-- [`c7df9d1`](https://github.com/albertfdp/einvoice-ts/commit/c7df9d1c9d8032a40c48c48b8554511ddd4e64ab) Thanks [@albertfdp](https://github.com/albertfdp)! - First public release. The packages are published to the public npm registry as `@albertfdp/core`,
-  `@albertfdp/parser`, `@albertfdp/serializer`, `@albertfdp/validator` and `@albertfdp/einvoice`,
+- [`c7df9d1`](https://github.com/albertfdp/einvoice-ts/commit/c7df9d1c9d8032a40c48c48b8554511ddd4e64ab) Thanks [@albertfdp](https://github.com/albertfdp)! - First public release. The packages are published to the public npm registry as `@einvoice-ts/core`,
+  `@einvoice-ts/parser`, `@einvoice-ts/serializer`, `@einvoice-ts/validator` and `einvoice-ts`,
   with npm provenance; the source is at `https://github.com/albertfdp/einvoice-ts`. Install
-  them with `pnpm add @albertfdp/einvoice`; no `.npmrc` registry setting or access token is needed.
+  them with `pnpm add einvoice-ts`; no `.npmrc` registry setting or access token is needed.
 
 ### Patch Changes
 
@@ -16,7 +16,7 @@
   messages of the CEN EN 16931 Schematron (EUPL-1.2) and OASIS UBL 2.1. Each generated file names
   its source and licence in its header. No code changes.
 - Updated dependencies [[`c7df9d1`](https://github.com/albertfdp/einvoice-ts/commit/c7df9d1c9d8032a40c48c48b8554511ddd4e64ab), [`c7df9d1`](https://github.com/albertfdp/einvoice-ts/commit/c7df9d1c9d8032a40c48c48b8554511ddd4e64ab)]:
-  - @albertfdp/core@0.4.0
+  - @einvoice-ts/core@0.4.0
 
 ## 0.3.0
 
@@ -24,7 +24,7 @@
 
 - Thanks [@albertfdp](https://github.com/albertfdp)! - CIUS-ES-FACE 1.0.0, the CIUS for invoices sent to Spanish public administrations through FACe.
   `validate()` and `validateXml()` now resolve a document whose `cbc:CustomizationID` is
-  `CIUS_ES_FACE_CUSTOMIZATION_ID` (new in `@albertfdp/core`) to
+  `CIUS_ES_FACE_CUSTOMIZATION_ID` (new in `@einvoice-ts/core`) to
   `[en16931Ruleset, esFaceRuleset]` instead of EN 16931 alone. Such documents can now fail where they
   passed before.
   
@@ -45,7 +45,7 @@
 ### Patch Changes
 
 - Updated dependencies:
-  - @albertfdp/core@0.3.0
+  - @einvoice-ts/core@0.3.0
 
 ## 0.2.0
 
@@ -77,7 +77,7 @@
     without `en16931Ruleset` earlier now says that `en16931Ruleset` must come earlier, not that the
     parser checks the rule.
 - Updated dependencies:
-  - @albertfdp/core@0.2.0
+  - @einvoice-ts/core@0.2.0
 
 ## 0.1.0
 
@@ -87,7 +87,7 @@
   
   - **Breaking type change.** `note` on `Invoice`, `CreditNote`, their `Input` variants and their
     `Unchecked` variants is now `string[]` instead of `string`. The runtime schema's `max` for it is
-    `Infinity`. The same break reaches `@albertfdp/einvoice`, which re-exports these types: write
+    `Infinity`. The same break reaches `einvoice-ts`, which re-exports these types: write
     `note: ['A note']` instead of `note: 'A note'`.
   - **Parser.** Every document-level note is kept. Before, a second note was reported as a fatal
     `EINV-XML-CARDINALITY` and dropped. Diagnostics on a note now point at `note[i]` /
@@ -128,7 +128,7 @@
 - Thanks [@albertfdp](https://github.com/albertfdp)! - Replace the inheritance ruleset model with composable ruleset constants, and make national rules
   opt-in.
   
-  `@albertfdp/validator` now exports `en16931Ruleset`, `peppolRuleset` and `dkRuleset`, immutable
+  `@einvoice-ts/validator` now exports `en16931Ruleset`, `peppolRuleset` and `dkRuleset`, immutable
   constants that callers compose as an ordered list of layers: `validate(doc, { ruleset:
   [en16931Ruleset, peppolRuleset, dkRuleset] })`. Later entries modify earlier ones, as in an
   ESLint flat config. `defineRuleset({ id, version, spec?, rules?, requires?, when?, disable?,
@@ -166,7 +166,7 @@
   `DK-R-*` issues now lists them after its `PEPPOL-*` ones. The issue sets and counts are
   unchanged.
   
-  `@albertfdp/core`: `RulesetInfo` describes a composition. `chain` (ancestors, parent first) is
+  `@einvoice-ts/core`: `RulesetInfo` describes a composition. `chain` (ancestors, parent first) is
   replaced by `ids` and `versions` (the composed ruleset ids and versions, parallel, in list
   order); `id` and `version` are display strings that join them with `+` (`en16931+peppol`,
   `1.3.15+3.0.21`), so `ValidationError` still reads `Validation against <id>@<version> failed ...`.
@@ -187,7 +187,7 @@
   FIK requirements, the customer's CVR scheme, UNSPSC versions and non-VAT tax allowances and
   charges.
 
-- Thanks [@albertfdp](https://github.com/albertfdp)! - Add the validation engine of `@albertfdp/validator` and its extension API:
+- Thanks [@albertfdp](https://github.com/albertfdp)! - Add the validation engine of `@einvoice-ts/validator` and its extension API:
   
   - `validate()` / `assertValid()`: run a composition of rulesets over a parsed or built invoice
     or credit note and report every issue with its rule id, verbatim specification message,
@@ -216,7 +216,7 @@
   - The generated runtime message table now holds only the rules the validator implements; the
     table-driven `UBL-CR`/`UBL-SR`/`UBL-DT` messages moved to `structural-messages.generated.ts`.
   
-  `@albertfdp/core`: `SPEC_VERSIONS.cen` is now `1.3.15`, the version the EN 16931 Schematron
+  `@einvoice-ts/core`: `SPEC_VERSIONS.cen` is now `1.3.15`, the version the EN 16931 Schematron
   embedded in the pinned Peppol 3.0.21 release declares (the CEN tag `validation-1.3.16` supplies
   the unit-test corpus only).
 
@@ -272,7 +272,7 @@
     - otherwise the overridden severity and message, or the issue unchanged.
   
     `validate()` reports no parser diagnostics, so its results are unchanged; `validateXml()` in
-    `@albertfdp/einvoice` applies this to the diagnostics it merges.
+    `einvoice-ts` applies this to the diagnostics it merges.
   
   - The library's own `EINV-` ids (`EINV-XML-*`, `EINV-XSD-LEXICAL`, `EINV-RULE-ERROR`) report data
     that could not be read or checked. A `disable` entry that can match one (`EINV-XML-EMPTY`,
@@ -285,7 +285,7 @@
   `53`), `UBL-DT-01`, `UBL-DT-06`, `UBL-DT-07` and `PEPPOL-EN16931-R008`.
   
   `validate()` and `assertValid()` take a new `diagnostics` option - the diagnostics
-  `@albertfdp/parser` reported for the document - so that `PEPPOL-EN16931-R008` reports the parser's
+  `@einvoice-ts/parser` reported for the document - so that `PEPPOL-EN16931-R008` reports the parser's
   `EINV-XML-EMPTY` diagnostics as empty elements next to the ones it finds in the model, one issue
   per path. `RuleContext` exposes them to every rule as `ctx.diagnostics` (empty by default).
 
@@ -343,7 +343,7 @@
 
 - Thanks [@albertfdp](https://github.com/albertfdp)! - Documentation: every package README now describes what the 0.1.0 release contains and links to the
   guide and reference in the repository's `docs/`.
-  `@albertfdp/validator` and `@albertfdp/einvoice` also export the `WithTaxScheme` and
+  `@einvoice-ts/validator` and `einvoice-ts` also export the `WithTaxScheme` and
   `SpecCodeListId` types, which `taxSchemeIsVatExact()`, `taxSchemeIsVatNorm()` and
   `RuleContext.codes.has()` are typed with.
 
@@ -351,4 +351,4 @@
   for every empty element the model holds, so reconciling a large parsed document with many
   `EINV-XML-EMPTY` diagnostics is no longer quadratic. The issues it reports are unchanged.
 - Updated dependencies:
-  - @albertfdp/core@0.1.0
+  - @einvoice-ts/core@0.1.0

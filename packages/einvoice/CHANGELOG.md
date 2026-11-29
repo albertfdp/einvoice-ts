@@ -1,13 +1,13 @@
-# @albertfdp/einvoice
+# einvoice-ts
 
 ## 0.4.0
 
 ### Minor Changes
 
-- [`c7df9d1`](https://github.com/albertfdp/einvoice-ts/commit/c7df9d1c9d8032a40c48c48b8554511ddd4e64ab) Thanks [@albertfdp](https://github.com/albertfdp)! - First public release. The packages are published to the public npm registry as `@albertfdp/core`,
-  `@albertfdp/parser`, `@albertfdp/serializer`, `@albertfdp/validator` and `@albertfdp/einvoice`,
+- [`c7df9d1`](https://github.com/albertfdp/einvoice-ts/commit/c7df9d1c9d8032a40c48c48b8554511ddd4e64ab) Thanks [@albertfdp](https://github.com/albertfdp)! - First public release. The packages are published to the public npm registry as `@einvoice-ts/core`,
+  `@einvoice-ts/parser`, `@einvoice-ts/serializer`, `@einvoice-ts/validator` and `einvoice-ts`,
   with npm provenance; the source is at `https://github.com/albertfdp/einvoice-ts`. Install
-  them with `pnpm add @albertfdp/einvoice`; no `.npmrc` registry setting or access token is needed.
+  them with `pnpm add einvoice-ts`; no `.npmrc` registry setting or access token is needed.
 
 ### Patch Changes
 
@@ -21,10 +21,10 @@
   the limit. Before, about 20,000 nested elements made the XML parser overflow the call stack, and a
   `RangeError` escaped instead of one of the documented errors.
 - Updated dependencies [[`c7df9d1`](https://github.com/albertfdp/einvoice-ts/commit/c7df9d1c9d8032a40c48c48b8554511ddd4e64ab), [`c7df9d1`](https://github.com/albertfdp/einvoice-ts/commit/c7df9d1c9d8032a40c48c48b8554511ddd4e64ab), [`c7df9d1`](https://github.com/albertfdp/einvoice-ts/commit/c7df9d1c9d8032a40c48c48b8554511ddd4e64ab)]:
-  - @albertfdp/core@0.4.0
-  - @albertfdp/parser@0.4.0
-  - @albertfdp/serializer@0.4.0
-  - @albertfdp/validator@0.4.0
+  - @einvoice-ts/core@0.4.0
+  - @einvoice-ts/parser@0.4.0
+  - @einvoice-ts/serializer@0.4.0
+  - @einvoice-ts/validator@0.4.0
 
 ## 0.3.0
 
@@ -32,7 +32,7 @@
 
 - Thanks [@albertfdp](https://github.com/albertfdp)! - CIUS-ES-FACE 1.0.0, the CIUS for invoices sent to Spanish public administrations through FACe.
   `validate()` and `validateXml()` now resolve a document whose `cbc:CustomizationID` is
-  `CIUS_ES_FACE_CUSTOMIZATION_ID` (new in `@albertfdp/core`) to
+  `CIUS_ES_FACE_CUSTOMIZATION_ID` (new in `@einvoice-ts/core`) to
   `[en16931Ruleset, esFaceRuleset]` instead of EN 16931 alone. Such documents can now fail where they
   passed before.
   
@@ -53,10 +53,10 @@
 ### Patch Changes
 
 - Updated dependencies:
-  - @albertfdp/core@0.3.0
-  - @albertfdp/validator@0.3.0
-  - @albertfdp/parser@0.3.0
-  - @albertfdp/serializer@0.3.0
+  - @einvoice-ts/core@0.3.0
+  - @einvoice-ts/validator@0.3.0
+  - @einvoice-ts/parser@0.3.0
+  - @einvoice-ts/serializer@0.3.0
 
 ## 0.2.0
 
@@ -73,27 +73,27 @@
 ### Patch Changes
 
 - Updated dependencies:
-  - @albertfdp/core@0.2.0
-  - @albertfdp/serializer@0.2.0
-  - @albertfdp/parser@0.2.0
-  - @albertfdp/validator@0.2.0
+  - @einvoice-ts/core@0.2.0
+  - @einvoice-ts/serializer@0.2.0
+  - @einvoice-ts/parser@0.2.0
+  - @einvoice-ts/validator@0.2.0
 
 ## 0.1.0
 
 ### Minor Changes
 
-- Thanks [@albertfdp](https://github.com/albertfdp)! - Rename the builder functions to `createInvoice()` and `createCreditNote()`, in `@albertfdp/core`
-  and in the `@albertfdp/einvoice` re-exports. The earlier `build`-prefixed names are gone, with no
+- Thanks [@albertfdp](https://github.com/albertfdp)! - Rename the builder functions to `createInvoice()` and `createCreditNote()`, in `@einvoice-ts/core`
+  and in the `einvoice-ts` re-exports. The earlier `build`-prefixed names are gone, with no
   aliases; behaviour is unchanged. The serializer's error for input that needs normalizing now points
   at `createInvoice()` / `createCreditNote()`.
 
 - Thanks [@albertfdp](https://github.com/albertfdp)! - Ship the umbrella package: one install for the whole library.
   
-  - `@albertfdp/einvoice` re-exports every public name of `@albertfdp/core`, `@albertfdp/parser`,
-    `@albertfdp/serializer` and `@albertfdp/validator`, types included. `PACKAGE_NAME` is the
-    umbrella's own (`'@albertfdp/einvoice'`). `@albertfdp/einvoice/codelists` and
-    `@albertfdp/einvoice/schema` re-expose `@albertfdp/core/codelists` and
-    `@albertfdp/core/schema`.
+  - `einvoice-ts` re-exports every public name of `@einvoice-ts/core`, `@einvoice-ts/parser`,
+    `@einvoice-ts/serializer` and `@einvoice-ts/validator`, types included. `PACKAGE_NAME` is the
+    umbrella's own (`'einvoice-ts'`). `einvoice-ts/codelists` and
+    `einvoice-ts/schema` re-expose `@einvoice-ts/core/codelists` and
+    `@einvoice-ts/core/schema`.
   - New `validateXml(xml, options?)`. It parses a UBL invoice or credit note, validates it with
     `validate(document, { ...options, diagnostics })` and returns a `ValidationResult` whose
     `issues`, `fatal`, `warnings`, `counts` and `ok` include the parser's structural diagnostics.
@@ -115,7 +115,7 @@
   
   - **Breaking type change.** `note` on `Invoice`, `CreditNote`, their `Input` variants and their
     `Unchecked` variants is now `string[]` instead of `string`. The runtime schema's `max` for it is
-    `Infinity`. The same break reaches `@albertfdp/einvoice`, which re-exports these types: write
+    `Infinity`. The same break reaches `einvoice-ts`, which re-exports these types: write
     `note: ['A note']` instead of `note: 'A note'`.
   - **Parser.** Every document-level note is kept. Before, a second note was reported as a fatal
     `EINV-XML-CARDINALITY` and dropped. Diagnostics on a note now point at `note[i]` /
@@ -131,11 +131,11 @@
 
 - Thanks [@albertfdp](https://github.com/albertfdp)! - Documentation: every package README now describes what the 0.1.0 release contains and links to the
   guide and reference in the repository's `docs/`.
-  `@albertfdp/validator` and `@albertfdp/einvoice` also export the `WithTaxScheme` and
+  `@einvoice-ts/validator` and `einvoice-ts` also export the `WithTaxScheme` and
   `SpecCodeListId` types, which `taxSchemeIsVatExact()`, `taxSchemeIsVatNorm()` and
   `RuleContext.codes.has()` are typed with.
 - Updated dependencies:
-  - @albertfdp/core@0.1.0
-  - @albertfdp/parser@0.1.0
-  - @albertfdp/serializer@0.1.0
-  - @albertfdp/validator@0.1.0
+  - @einvoice-ts/core@0.1.0
+  - @einvoice-ts/parser@0.1.0
+  - @einvoice-ts/serializer@0.1.0
+  - @einvoice-ts/validator@0.1.0

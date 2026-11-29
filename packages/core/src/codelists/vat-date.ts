@@ -8,7 +8,7 @@ import type { CodeList } from './code-list';
  *
  * @example
  * ```ts
- * import { VAT_DATE_CODES } from '@albertfdp/core/codelists/vat-date';
+ * import { VAT_DATE_CODES } from '@einvoice-ts/core/codelists/vat-date';
  *
  * VAT_DATE_CODES.includes('3'); // true
  * ```

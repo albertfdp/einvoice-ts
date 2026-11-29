@@ -1,4 +1,4 @@
-import type { Ruleset, RulesetComposition, ValidationRulesetInfo } from '@albertfdp/einvoice';
+import type { Ruleset, RulesetComposition, ValidationRulesetInfo } from 'einvoice-ts';
 
 import {
   defineRuleset,
@@ -7,7 +7,7 @@ import {
   esFaceLenientRuleset,
   esFaceRuleset,
   peppolRuleset,
-} from '@albertfdp/einvoice';
+} from 'einvoice-ts';
 
 /** A country whose national rules the demo offers. */
 export type NationalCode = 'DK';

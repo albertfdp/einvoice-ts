@@ -1,6 +1,6 @@
-import type { Issue, ModelPath } from '@albertfdp/core';
+import type { Issue, ModelPath } from '@einvoice-ts/core';
 
-import { pathToString } from '@albertfdp/core';
+import { pathToString } from '@einvoice-ts/core';
 import { useMemo, useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';

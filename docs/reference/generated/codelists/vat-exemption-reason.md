@@ -7,12 +7,12 @@
 `vatex`, published by CEF: 88 codes. [Specification page](https://docs.peppol.eu/poacc/billing/3.0/codelist/vatex/).
 
 ```ts
-import { isVatExemptionReasonCode, VAT_EXEMPTION_REASON_CODES, vatExemptionReasonCodeList } from '@albertfdp/core/codelists/vat-exemption-reason';
+import { isVatExemptionReasonCode, VAT_EXEMPTION_REASON_CODES, vatExemptionReasonCodeList } from '@einvoice-ts/core/codelists/vat-exemption-reason';
 ```
 
 `VAT_EXEMPTION_REASON_CODES` holds the codes, `VatExemptionReasonCode` is their union type, `isVatExemptionReasonCode()`
-narrows a string to it and `vatExemptionReasonCodeList` is the list as data. `@albertfdp/core/codelists` and
-`@albertfdp/einvoice/codelists` re-export them together with every other list.
+narrows a string to it and `vatExemptionReasonCodeList` is the list as data. `@einvoice-ts/core/codelists` and
+`einvoice-ts/codelists` re-export them together with every other list.
 
 ::: v-pre
 

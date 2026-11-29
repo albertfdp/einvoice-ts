@@ -13,9 +13,9 @@
  *
  * `typecheck.test.ts` checks that the same regions compile the way a reader copies them.
  */
-import type { RulesetComposition, UncheckedDocument } from '@albertfdp/einvoice';
+import type { RulesetComposition, UncheckedDocument } from 'einvoice-ts';
 
-import { validate, validateXml } from '@albertfdp/einvoice';
+import { validate, validateXml } from 'einvoice-ts';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 

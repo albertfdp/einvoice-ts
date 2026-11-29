@@ -1,5 +1,5 @@
 // #region structural
-import { defineRuleset, en16931Ruleset, peppolRuleset, validateXml } from '@albertfdp/einvoice';
+import { defineRuleset, en16931Ruleset, peppolRuleset, validateXml } from 'einvoice-ts';
 
 import { xml } from '../first-invoice/create.ts';
 

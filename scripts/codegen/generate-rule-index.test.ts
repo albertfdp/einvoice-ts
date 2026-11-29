@@ -239,7 +239,7 @@ describe('renderSpecMessages', () => {
     expect(
       source.startsWith('// AUTO-GENERATED from OpenPEPPOL/peppol-bis-invoice-3@abc (3.0.21)'),
     ).toBe(true);
-    expect(source).toContain("import type { Severity } from '@albertfdp/core';");
+    expect(source).toContain("import type { Severity } from '@einvoice-ts/core';");
   });
 
   it('emits one entry per active rule, with its business terms and documentation URL', () => {

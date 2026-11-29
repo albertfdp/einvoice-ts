@@ -20,9 +20,9 @@ import type {
   UncheckedCreditNote,
   UncheckedDocument,
   UncheckedInvoice,
-} from '@albertfdp/core';
+} from '@einvoice-ts/core';
 
-import { DocumentKindError, isFatal, isWarning, ValidationError } from '@albertfdp/core';
+import { DocumentKindError, isFatal, isWarning, ValidationError } from '@einvoice-ts/core';
 
 import type { RulesetComposition } from '../rulesets/define';
 
@@ -39,8 +39,8 @@ import { createDocumentView } from './view';
  *
  * @example
  * ```ts
- * import { parse } from '@albertfdp/parser';
- * import { dkRuleset, en16931Ruleset, peppolRuleset, validate } from '@albertfdp/validator';
+ * import { parse } from '@einvoice-ts/parser';
+ * import { dkRuleset, en16931Ruleset, peppolRuleset, validate } from '@einvoice-ts/validator';
  *
  * validate(invoice, { ruleset: [en16931Ruleset, peppolRuleset, dkRuleset] });
  *
@@ -50,7 +50,7 @@ import { createDocumentView } from './view';
  */
 export interface ValidateOptions {
   /**
-   * The diagnostics `@albertfdp/parser` reported for the document, so that rules can account for
+   * The diagnostics `@einvoice-ts/parser` reported for the document, so that rules can account for
    * what the model cannot hold: `PEPPOL-EN16931-R008` reports the parser's `EINV-XML-EMPTY`
    * diagnostics as empty elements next to the ones it finds in the model, one issue per element.
    * Omit for a built document. The diagnostics themselves are not copied into the result, and
@@ -81,7 +81,7 @@ export interface ValidateOptions {
  *
  * @example
  * ```ts
- * import type { ValidationCounts } from '@albertfdp/validator';
+ * import type { ValidationCounts } from '@einvoice-ts/validator';
  *
  * const ran = (counts: ValidationCounts) => counts.evaluated + counts.skippedByGate;
  * ```
@@ -116,7 +116,7 @@ export interface ValidationCounts {
  *
  * @example
  * ```ts
- * import type { ValidationRulesetInfo } from '@albertfdp/validator';
+ * import type { ValidationRulesetInfo } from '@einvoice-ts/validator';
  *
  * const describe = (info: ValidationRulesetInfo) => `${info.id}@${info.version}`;
  * ```
@@ -145,7 +145,7 @@ interface ValidationReport {
  *
  * @example
  * ```ts
- * import type { ValidationSuccess } from '@albertfdp/validator';
+ * import type { ValidationSuccess } from '@einvoice-ts/validator';
  * ```
  */
 export interface ValidationSuccess<D extends Document> extends ValidationReport {
@@ -160,7 +160,7 @@ export interface ValidationSuccess<D extends Document> extends ValidationReport 
  *
  * @example
  * ```ts
- * import type { ValidationFailure } from '@albertfdp/validator';
+ * import type { ValidationFailure } from '@einvoice-ts/validator';
  * ```
  */
 export interface ValidationFailure extends ValidationReport {
@@ -175,7 +175,7 @@ export interface ValidationFailure extends ValidationReport {
  *
  * @example
  * ```ts
- * import { validate } from '@albertfdp/validator';
+ * import { validate } from '@einvoice-ts/validator';
  *
  * const result = validate(parsed.document);
  * if (result.ok) {
@@ -210,7 +210,7 @@ function isDocumentKind(kind: unknown): kind is Document['kind'] {
  * @returns The composition.
  * @example
  * ```ts
- * import { resolveDocumentRuleset, validate } from '@albertfdp/validator';
+ * import { resolveDocumentRuleset, validate } from '@einvoice-ts/validator';
  *
  * const ruleset = resolveDocumentRuleset(parsed.document);
  * ruleset.map((constant) => constant.id); // ['en16931', 'peppol'] for a Peppol invoice
@@ -253,7 +253,7 @@ export function resolveDocumentRuleset(
  *   not a rule defined earlier.
  * @example
  * ```ts
- * import { dkRuleset, en16931Ruleset, peppolRuleset, validate } from '@albertfdp/validator';
+ * import { dkRuleset, en16931Ruleset, peppolRuleset, validate } from '@einvoice-ts/validator';
  *
  * const result = validate({ kind: 'Invoice' }); // no customization id: EN 16931 alone
  * result.ok; // false
@@ -397,7 +397,7 @@ export function validate(
  *   composition does not compile; see `validate()` for every case.
  * @example
  * ```ts
- * import { assertValid } from '@albertfdp/validator';
+ * import { assertValid } from '@einvoice-ts/validator';
  *
  * const invoice = assertValid(parsed.document); // Invoice
  * ```

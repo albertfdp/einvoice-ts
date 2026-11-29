@@ -1,6 +1,6 @@
 // #region subpaths
-import { isTaxCategoryCode, TAX_CATEGORY_CODES } from '@albertfdp/core/codelists/tax-category';
-import { toXPath } from '@albertfdp/einvoice/schema';
+import { isTaxCategoryCode, TAX_CATEGORY_CODES } from '@einvoice-ts/core/codelists/tax-category';
+import { toXPath } from 'einvoice-ts/schema';
 
 isTaxCategoryCode('S'); // true, and narrows the string to TaxCategoryCode
 const codes = TAX_CATEGORY_CODES.length; // 10
