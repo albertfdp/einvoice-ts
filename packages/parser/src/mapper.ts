@@ -301,6 +301,28 @@ function hasLocalName(name: string, local: string): boolean {
 }
 
 /**
+ * Whether a child element has a given qualified name, as the Schematron matches it. The local
+ * name is compared first, so the namespace is resolved only for a likely match.
+ *
+ * @param child - The child.
+ * @param scope - The namespace declarations in force inside its parent.
+ * @param namespace - The namespace URI.
+ * @param local - The local name.
+ * @returns `true` when the child is `{namespace}local`, whatever its prefix.
+ */
+function isNamed(
+  child: XmlElement,
+  scope: NamespaceScope,
+  namespace: string,
+  local: string,
+): boolean {
+  return (
+    hasLocalName(child.name, local) &&
+    resolveElement(childScope(scope, child.attributes), child.name).namespace === namespace
+  );
+}
+
+/**
  * A `cbc:ChargeIndicator`, as a boolean.
  *
  * @param raw - Its text, when there is one.
@@ -329,11 +351,7 @@ function vatComparisons(
   let ids = 0;
   let vatIds = 0;
   for (const child of scheme.children) {
-    if (
-      child instanceof XmlElement &&
-      hasLocalName(child.name, 'ID') &&
-      resolveElement(childScope(scope, child.attributes), child.name).namespace === NS.cbc
-    ) {
+    if (child instanceof XmlElement && isNamed(child, scope, NS.cbc, 'ID')) {
       ids += 1;
       if (directText(child).toUpperCase() === 'VAT') {
         vatIds += 1;
@@ -361,17 +379,14 @@ function factsOf(element: XmlElement, scope: NamespaceScope): ParentFacts {
     if (!(child instanceof XmlElement)) {
       continue;
     }
-    if (hasLocalName(child.name, 'DocumentTypeCode')) {
+    if (isNamed(child, scope, NS.cbc, 'DocumentTypeCode')) {
       documentTypeCode ??= directText(child);
-    } else if (hasLocalName(child.name, 'ChargeIndicator')) {
+    } else if (isNamed(child, scope, NS.cbc, 'ChargeIndicator')) {
       chargeIndicator ??= directText(child);
-    } else if (hasLocalName(child.name, 'TaxScheme')) {
-      const inner = childScope(scope, child.attributes);
-      if (resolveElement(inner, child.name).namespace === NS.cac) {
-        const { other, vat } = vatComparisons(child, inner);
-        taxSchemeNotVat ||= other;
-        taxSchemeVat ||= vat;
-      }
+    } else if (isNamed(child, scope, NS.cac, 'TaxScheme')) {
+      const { other, vat } = vatComparisons(child, childScope(scope, child.attributes));
+      taxSchemeNotVat ||= other;
+      taxSchemeVat ||= vat;
     }
   }
   return {
@@ -388,14 +403,15 @@ function factsOf(element: XmlElement, scope: NamespaceScope): ParentFacts {
  *
  * @param isPrice - Whether the element is a `cac:Price`.
  * @param element - The element.
+ * @param scope - The namespace declarations in force inside it.
  * @returns `true` for a `cac:Price` with a `cac:AllowanceCharge` child.
  */
-function exemptsAmounts(isPrice: boolean, element: XmlElement): boolean {
+function exemptsAmounts(isPrice: boolean, element: XmlElement, scope: NamespaceScope): boolean {
   if (!isPrice) {
     return false;
   }
   for (const child of element.children) {
-    if (child instanceof XmlElement && hasLocalName(child.name, 'AllowanceCharge')) {
+    if (child instanceof XmlElement && isNamed(child, scope, NS.cac, 'AllowanceCharge')) {
       return true;
     }
   }
@@ -838,7 +854,7 @@ function mapElement(context: ElementContext, state: MapperState): unknown {
   const positions = new Map<string, number>();
   const underPriceAllowance =
     context.underPriceAllowance ||
-    exemptsAmounts(node.ns === 'cac' && node.name === 'Price', element);
+    exemptsAmounts(node.ns === 'cac' && node.name === 'Price', element, context.scope);
   let highest = -1;
   let highestName = '';
 
@@ -1095,7 +1111,11 @@ function droppedChildrenOf(context: DroppedContext, frame: Frame): DroppedContex
   const positions = new Map<string, number>();
   const underPriceAllowance =
     context.underPriceAllowance ||
-    exemptsAmounts(context.namespace === NS.cac && context.local === 'Price', element);
+    exemptsAmounts(
+      context.namespace === NS.cac && context.local === 'Price',
+      element,
+      context.scope,
+    );
   const children: DroppedContext[] = [];
 
   for (const child of element.children) {

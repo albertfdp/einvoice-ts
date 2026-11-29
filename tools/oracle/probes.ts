@@ -352,6 +352,28 @@ export const PROBES: readonly Probe[] = [
         '<cac:AllowanceCharge><cbc:ChargeIndicator></cbc:ChargeIndicator><cbc:AllowanceChargeReason>Discount</cbc:AllowanceChargeReason><cbc:Amount currencyID="EUR">10</cbc:Amount></cac:AllowanceCharge><cac:Item>',
       ),
   },
+  {
+    about:
+      'UBL-CR-665/673 (#66): a document type code 130 in another namespace is not cbc:DocumentTypeCode, so the reference is not an invoiced object',
+    name: 'reference-foreign-document-type-code',
+    xml: (base) =>
+      replaceOnce(
+        base,
+        '<cac:AccountingSupplierParty>',
+        '<cac:AdditionalDocumentReference><cbc:ID schemeID="ABT">R1</cbc:ID><x:DocumentTypeCode xmlns:x="urn:x">130</x:DocumentTypeCode><cbc:DocumentDescription>d</cbc:DocumentDescription></cac:AdditionalDocumentReference><cac:AccountingSupplierParty>',
+      ),
+  },
+  {
+    about:
+      'UBL-SR-30/31 (#66): a charge indicator in another namespace before cbc:ChargeIndicator does not decide whether the allowance or charge reason is capped',
+    name: 'allowance-foreign-charge-indicator',
+    xml: (base) =>
+      replaceOnce(
+        base,
+        /<cbc:ChargeIndicator>true<\/cbc:ChargeIndicator>\s*<cbc:AllowanceChargeReason>Insurance<\/cbc:AllowanceChargeReason>/,
+        '<x:ChargeIndicator xmlns:x="urn:x">false</x:ChargeIndicator><cbc:ChargeIndicator>true</cbc:ChargeIndicator><cbc:AllowanceChargeReason>Insurance</cbc:AllowanceChargeReason><cbc:AllowanceChargeReason>Other</cbc:AllowanceChargeReason>',
+      ),
+  },
 ];
 
 /**
