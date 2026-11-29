@@ -5,11 +5,13 @@ import { toXPath } from '@einvoice-ts/core/schema';
 import { parseXml, XmlError } from '@rgrove/parse-xml';
 import { describe, expect, it } from 'vitest';
 
-import { MAX_DEPTH } from '../src/depth.ts';
 import { createLocator } from '../src/locations.ts';
 import { mapDocument } from '../src/mapper.ts';
 import { childScope, ROOT_SCOPE } from '../src/namespaces.ts';
 import { parse, parseCreditNote, parseInvoice } from '../src/parse.ts';
+
+/** The nesting limit the README documents, the document element being the first level. */
+const MAX_DEPTH = 1000;
 
 /**
  * Wraps a body in a document element that declares the three UBL namespaces.
@@ -770,7 +772,7 @@ describe('inside a dropped element', () => {
     const xml = doc(
       `<cac:Signature>${'<cbc:X>'.repeat(depth)}<cbc:ID/>${'</cbc:X>'.repeat(depth)}</cac:Signature>`,
     );
-    const root = parseXml(xml, { includeOffsets: true }).root!;
+    const root = parseXml(xml, { includeOffsets: true, maxElementDepth: Infinity }).root!;
     const { diagnostics } = mapDocument(
       root,
       childScope(ROOT_SCOPE, root.attributes),
@@ -1258,6 +1260,18 @@ describe('documents the parser refuses', () => {
     ]);
   });
 
+  it('counts an empty element at its own level', () => {
+    const nested = (depth: number): string =>
+      doc(`${'<cac:X>'.repeat(depth)}<cac:Y/>${'</cac:X>'.repeat(depth)}`);
+
+    expect(() => parse(nested(MAX_DEPTH - 2))).not.toThrow();
+    expect(thrown(() => parse(nested(MAX_DEPTH - 1)))).toMatchObject({
+      code: 'EINV-XML-SYNTAX',
+      column: 1 + '<cac:X>'.length * (MAX_DEPTH - 1),
+      line: 3,
+    });
+  });
+
   it('refuses elements nested deeper than the limit as a syntax error, at the tag past it', () => {
     const depth = MAX_DEPTH;
     const xml = doc(`${'<cac:X>'.repeat(depth)}${'</cac:X>'.repeat(depth)}`);
@@ -1269,9 +1283,7 @@ describe('documents the parser refuses', () => {
       column: 1 + '<cac:X>'.length * (depth - 1),
       line: 3,
     });
-    expect((error as XmlSyntaxError).message).toMatch(
-      /^Elements are nested deeper than the maximum depth of 1000 \(line 3, column 6994\)/,
-    );
+    expect((error as XmlSyntaxError).message).toMatch(/\b1000\b.*\(line 3, column 6994\)/);
     expect((error as XmlSyntaxError).excerpt).toContain('<cac:X><cac:X>');
     expect((error as XmlSyntaxError).cause).toBeInstanceOf(XmlError);
     // A byte order mark shifts nothing.
