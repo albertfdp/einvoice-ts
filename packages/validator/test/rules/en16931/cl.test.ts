@@ -1,11 +1,13 @@
 import type { UncheckedDocument } from '@einvoice-ts/core';
 
+import { parse } from '@einvoice-ts/parser';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import type { Expectation } from '../../fixtures/builders.ts';
 
+import { readSpecFile } from '../../../../../scripts/lib/spec-files.ts';
 import { SPEC_CODE_LISTS } from '../../../src/generated/codelists.generated.ts';
 import { validate } from '../../../src/index.ts';
 import {
@@ -355,6 +357,36 @@ describe('BR-CL rules', () => {
     ).toEqual([]);
     expect(count(document, 'BR-CL-14')).toBe(4);
     expect(judge(patch(baseInvoice(), supplier, '1A'), [pass('BR-CL-14')])).toEqual([]);
+  });
+
+  it('BR-CL-14: a country code inside an element the Peppol syntax forbids, at its XPath', () => {
+    const companyId = '<cbc:CompanyID>GB983294</cbc:CompanyID>';
+    const address =
+      '/ubl:Invoice/cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity/cac:RegistrationAddress';
+    const parsed = (code: string) =>
+      parse(
+        readSpecFile('peppol-bis', 'rules/examples/base-example.xml').replace(
+          companyId,
+          `${companyId}<cac:RegistrationAddress><cac:Country><cbc:IdentificationCode>${code}</cbc:IdentificationCode></cac:Country></cac:RegistrationAddress>`,
+        ),
+      );
+    const reported = (code: string) => {
+      const { diagnostics, document, dropped } = parsed(code);
+      return validate(document, { diagnostics, dropped }).issues.filter(
+        (issue) => issue.id === 'BR-CL-14',
+      );
+    };
+
+    expect(reported('XX')).toMatchObject([
+      {
+        contextXPath: `${address}/cac:Country/cbc:IdentificationCode`,
+        path: ['accountingSupplierParty', 'party', 'partyLegalEntity'],
+        severity: 'fatal',
+        xpath: `${address}/cac:Country/cbc:IdentificationCode`,
+      },
+    ]);
+    expect(reported('GB')).toEqual([]);
+    expect(count(parsed('XX').document, 'BR-CL-14')).toBe(0);
   });
 
   it('BR-CL-15: item country of origin', () => {

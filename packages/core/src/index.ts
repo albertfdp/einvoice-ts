@@ -1,6 +1,7 @@
 export * from './constants';
 export * from './create';
 export * from './decimal';
+export type * from './dropped';
 export * from './errors';
 export * from './issue';
 export type * from './model';

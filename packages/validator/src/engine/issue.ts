@@ -11,6 +11,8 @@ import { nodeAt, toXPath } from '@einvoice-ts/core/schema';
 
 import type { Hit, Rule, Verdict } from './rule';
 
+import { droppedXPath } from './match';
+
 /**
  * Id of the issue the engine reports when a rule throws instead of returning a verdict.
  *
@@ -214,15 +216,18 @@ export interface IssueEnvironment {
  * The issue for a rule that failed on one of its context nodes.
  *
  * The context XPath is the hit's own `xpath` when it has one, else the XPath of its model path.
- * The issue's `xpath` is the context XPath, or the XPath of the refined path when the verdict
- * has an `at`.
+ * Without an `at`, the issue's `xpath` is the context XPath and its `path` the hit's. An `at`
+ * refines a hit with its own `xpath` below that XPath (`at: ['schemeId']` on a dropped
+ * `cbc:CompanyID` is `.../cbc:CompanyID/@schemeID`), and the issue keeps the hit's `path`, which
+ * cannot name the step; it refines any other hit as the model path `[...hit.path, ...at]`.
  *
  * @param rule - The rule.
  * @param hit - The context node.
  * @param verdict - The failing verdict: `false`, or a refinement.
  * @param env - The run's shared fields.
  * @returns The issue.
- * @throws {RangeError} When the refinement's `at` does not exist in the schema.
+ * @throws {RangeError} When the refinement's `at` does not exist in the schema, or, below a hit's
+ *   own `xpath`, in the syntax under that element.
  * @example
  * ```ts
  * import { failureIssue } from '@einvoice-ts/validator';
@@ -238,8 +243,13 @@ export function failureIssue(
   env: IssueEnvironment,
 ): Issue {
   const refinement = verdict === false ? {} : verdict;
-  const path = refinement.at === undefined ? hit.path : [...hit.path, ...refinement.at];
+  const { at } = refinement;
   const contextXPath = hit.xpath ?? toXPath(hit.path, env.kind);
+  const path = at === undefined || hit.xpath !== undefined ? hit.path : [...hit.path, ...at];
+  let xpath = contextXPath;
+  if (at !== undefined) {
+    xpath = hit.xpath === undefined ? toXPath(path, env.kind) : droppedXPath(hit.xpath, at);
+  }
   return createIssue({
     bt: rule.bt,
     contextPath: hit.path,
@@ -254,7 +264,7 @@ export function failureIssue(
     ruleset: env.ruleset,
     severity: rule.severity,
     source: 'rule',
-    xpath: refinement.at === undefined ? contextXPath : toXPath(path, env.kind),
+    xpath,
   });
 }
 

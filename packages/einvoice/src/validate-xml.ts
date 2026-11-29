@@ -13,8 +13,8 @@ import { withoutReportedEmptyElements } from './diagnostics';
 import { withSourceLocations } from './locations';
 
 /**
- * Options of {@link validateXml}: those of `validate()`, without `diagnostics`, which come from
- * parsing the document.
+ * Options of {@link validateXml}: those of `validate()`, without `diagnostics` and `dropped`,
+ * which come from parsing the document.
  *
  * @example
  * ```ts
@@ -24,7 +24,7 @@ import { withSourceLocations } from './locations';
  * const danish: ValidateXmlOptions = { ruleset: [en16931Ruleset, peppolRuleset, dkRuleset] };
  * ```
  */
-export type ValidateXmlOptions = Omit<ValidateOptions, 'diagnostics'>;
+export type ValidateXmlOptions = Omit<ValidateOptions, 'diagnostics' | 'dropped'>;
 
 /**
  * What {@link validateXml} returns: a validation result that includes the parser's diagnostics,
@@ -61,7 +61,9 @@ export type XmlValidationResult = ValidationResult & {
  *
  * The document is parsed; its composition is resolved as `validate()` resolves it
  * (`resolveDocumentRuleset()`), and the document is validated against exactly that composition,
- * with the diagnostics, so rules that count what the model cannot hold see the parser's reports.
+ * with the diagnostics and the elements the parser dropped, so rules that count what the model
+ * cannot hold see the parser's reports, and rules see inside an element the Peppol syntax forbids,
+ * as the Schematron does (`BR-CL-14` on the country of a seller `cac:RegistrationAddress`).
  * The diagnostics then join the result ahead of the validation issues - the structure is checked
  * first, as in the official pipeline - with two adjustments:
  * - The composition's configuration of structural ids (`UBL-CR-*`, `UBL-SR-*`, `UBL-DT-*`)
@@ -109,9 +111,9 @@ export type XmlValidationResult = ValidationResult & {
  * ```
  */
 export function validateXml(xml: string, options: ValidateXmlOptions = {}): XmlValidationResult {
-  const { diagnostics, document, locate } = parse(xml);
+  const { diagnostics, document, dropped, locate } = parse(xml);
   const ruleset = resolveDocumentRuleset(document, options);
-  const validation = validate(document, { ...options, diagnostics, ruleset });
+  const validation = validate(document, { ...options, diagnostics, dropped, ruleset });
   const { applyStructural } = compileRulesets(ruleset);
   const merged = withoutReportedEmptyElements(
     diagnostics.flatMap((diagnostic) => applyStructural(diagnostic) ?? []),

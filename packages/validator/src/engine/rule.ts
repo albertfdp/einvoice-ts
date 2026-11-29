@@ -60,6 +60,8 @@ export interface Hit<N = unknown, P = unknown> {
   /**
    * XPath of the node, when its model path cannot name it: an element the parser dropped, whose
    * path is the one the model would have given it. The issue's `xpath` and `contextXPath` use it.
+   * `view.match()` sets it on the elements it finds in dropped content, whose path is the model
+   * path of the held element that contains them, and a verdict's `at` renders below it.
    */
   readonly xpath?: string;
 }

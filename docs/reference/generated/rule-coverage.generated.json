@@ -1,22 +1,18 @@
 {
   "oracle": {
     "corpus": {
-      "documents": 1890,
+      "documents": 1892,
       "excluded": 4,
       "parts": {
         "cen-testfile": 29,
         "example": 10,
         "fixture": 14,
         "national-example": 3,
-        "probe": 29,
+        "probe": 31,
         "testset": 1805
       }
     },
     "knownDifferences": {
-      "BR-CL-14 on the country of a registration address the Peppol syntax forbids": {
-        "category": "library-bug",
-        "differences": 2
-      },
       "Danish reason codes on a price allowance": {
         "category": "model-gap",
         "differences": 1
@@ -1390,9 +1386,9 @@
       "implementedBy": ["validator"],
       "officialTests": 2,
       "parity": {
-        "documents": 5,
-        "knownDifferences": ["library-bug"],
-        "reports": 10,
+        "documents": 6,
+        "knownDifferences": [],
+        "reports": 11,
         "status": "exercised"
       },
       "status": "implemented"
@@ -5236,10 +5232,10 @@
       "implementedBy": ["parser"],
       "officialTests": 0,
       "parity": {
-        "documents": 0,
+        "documents": 1,
         "knownDifferences": [],
-        "reports": 0,
-        "status": "not-exercised"
+        "reports": 1,
+        "status": "exercised"
       },
       "status": "implemented"
     },
@@ -7615,9 +7611,9 @@
       "implementedBy": ["parser"],
       "officialTests": 0,
       "parity": {
-        "documents": 3,
+        "documents": 4,
         "knownDifferences": [],
-        "reports": 3,
+        "reports": 4,
         "status": "exercised"
       },
       "status": "implemented"

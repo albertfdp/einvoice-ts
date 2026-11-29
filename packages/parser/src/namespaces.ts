@@ -211,3 +211,22 @@ export function qualify(namespace: string, local: string, written: string): stri
     ? written
     : `${prefix}:${local}`;
 }
+
+/**
+ * Whether a namespace is one of the UBL component vocabularies: the aggregate and basic
+ * components, and the extensions.
+ *
+ * @param namespace - Namespace URI of an element.
+ * @returns `true` for a UBL namespace.
+ * @example
+ * ```ts
+ * import { NS } from '@einvoice-ts/core';
+ * import { isUblNamespace } from './namespaces';
+ *
+ * isUblNamespace(NS.cbc); // true
+ * isUblNamespace('http://www.w3.org/2000/09/xmldsig#'); // false
+ * ```
+ */
+export function isUblNamespace(namespace: string): boolean {
+  return CANONICAL_PREFIX.has(namespace);
+}

@@ -9,15 +9,23 @@
  *
  * The structural rules are matched on the elements' qualified names (see `qualify`), so an
  * element in a namespace the syntax does not use never matches a rule about the UBL element of the
- * same local name. A dropped element is still walked, for diagnostics only (see `walkDropped`):
- * the Schematron runs on the XML, so it sees content the model has no place for.
+ * same local name. A dropped element is still walked (see `walkDropped`): the Schematron runs on
+ * the XML, so it sees content the model has no place for. The walk reports what the structural
+ * rules find there and records the content, so the validator's rules can evaluate it too.
  *
  * Every element the walk visits, mapped or dropped, is a {@link Frame}: a possible Schematron rule
  * context. A `UBL-SR` cap counts the elements it selects in the frame of their context element,
  * and is reported once for that frame, as the Schematron reports a failed assert once per context
  * node.
  */
-import type { DocumentKind, Issue, ModelPath, Severity } from '@einvoice-ts/core';
+import type {
+  DocumentKind,
+  DroppedElement,
+  DroppedRoot,
+  Issue,
+  ModelPath,
+  Severity,
+} from '@einvoice-ts/core';
 import type { SchemaNode } from '@einvoice-ts/core/schema';
 
 import { createIssue, fractionDigits, NS } from '@einvoice-ts/core';
@@ -32,6 +40,7 @@ import type { CapConditions, RequiredCap, RuleConditions } from './structural';
 import {
   childScope,
   isNamespaceDeclaration,
+  isUblNamespace,
   qualify,
   resolveAttribute,
   resolveElement,
@@ -78,12 +87,17 @@ const XML_FAMILY = 'xml';
  */
 const XML_SPACE = '\t\n\r ';
 
+/** The attributes of a dropped element that has none in no namespace, shared by all of them. */
+const NO_ATTRIBUTES: Readonly<Record<string, string>> = Object.freeze({});
+
 /** What one document's walk accumulates. */
 interface MapperState {
   /** The child position of each aggregate's children, cached per schema node. */
   readonly childOrder: WeakMap<SchemaNode, readonly string[]>;
   /** Every diagnostic, in document order. */
   readonly diagnostics: Issue[];
+  /** Every outermost element the model does not hold, with its content, in document order. */
+  readonly dropped: DroppedRoot[];
   /** Which document is being parsed. */
   readonly kind: DocumentKind;
   /** Offset to line and column of the source text. */
@@ -180,6 +194,14 @@ interface DroppedContext extends Omit<ElementContext, 'node' | 'parentFrame'> {
    */
   readonly root: boolean;
 }
+
+/**
+ * What the walk over a dropped element has left to do: visit an element and put its record in
+ * its parent's children, or check the lower bounds of an element it leaves.
+ */
+type DroppedStep =
+  | { readonly context: DroppedContext; readonly into: DroppedElement[] }
+  | { readonly leave: Frame };
 
 /** An element a `UBL-SR` cap may count. */
 interface Counted extends Located {
@@ -910,7 +932,7 @@ function mapElement(context: ElementContext, state: MapperState): unknown {
         xpath,
       };
       countElement(state, dropped);
-      walkDropped(dropped, state);
+      state.dropped.push({ ...walkDropped(dropped, state), parentPath: context.path });
       continue;
     }
 
@@ -958,7 +980,7 @@ function mapElement(context: ElementContext, state: MapperState): unknown {
       if (!countElement(state, dropped)) {
         reportCardinality(state, dropped, written, schemaChild.max);
       }
-      walkDropped(dropped, state);
+      state.dropped.push({ ...walkDropped(dropped, state), parentPath: context.path });
       continue;
     }
 
@@ -1021,7 +1043,8 @@ function reportCardinality(state: MapperState, at: Located, written: string, max
 
 /**
  * Walks an element the model does not hold - unknown, forbidden or over its cap - and everything
- * below it, for diagnostics only. Nothing it visits enters the model.
+ * below it, reporting what the Schematron reports on that content and recording the content for
+ * the rules. Nothing it visits enters the model.
  *
  * What it reports, as the Schematron does on that content:
  *
@@ -1045,23 +1068,67 @@ function reportCardinality(state: MapperState, at: Located, written: string, max
  *
  * @param root - The dropped element.
  * @param state - The walk's state.
+ * @returns The record of the element, with the records of everything below it.
  */
-function walkDropped(root: DroppedContext, state: MapperState): void {
-  const pending: (DroppedContext | { readonly leave: Frame })[] = [root];
-  for (let next = pending.pop(); next !== undefined; next = pending.pop()) {
-    if ('leave' in next) {
-      leave(state, next.leave);
-      continue;
-    }
-    visitDropped(next, state);
-    const frame = frameOf(next, state);
+function walkDropped(root: DroppedContext, state: MapperState): DroppedElement {
+  const pending: DroppedStep[] = [];
+  const visit = (context: DroppedContext): DroppedElement => {
+    visitDropped(context, state);
+    const frame = frameOf(context, state);
     if (frame.required.length > 0) {
       pending.push({ leave: frame });
     }
-    for (const child of droppedChildrenOf(next, frame).reverse()) {
-      pending.push(child);
+    const contexts = droppedChildrenOf(context, frame);
+    const children: DroppedElement[] = [];
+    for (const child of contexts.toReversed()) {
+      pending.push({ context: child, into: children });
+    }
+    return recordOf(context, contexts.length === 0, children);
+  };
+
+  const record = visit(root);
+  for (let next = pending.pop(); next !== undefined; next = pending.pop()) {
+    if ('leave' in next) {
+      leave(state, next.leave);
+    } else {
+      next.into.push(visit(next.context));
     }
   }
+  return record;
+}
+
+/**
+ * The record of a dropped element, as the rules read it: its name and XPath, its attributes in no
+ * namespace and, for a leaf of a UBL vocabulary, its text.
+ *
+ * @param context - The element.
+ * @param leaf - Whether it has no child elements.
+ * @param children - The records of its children, filled in as the walk visits them.
+ * @returns The record.
+ */
+function recordOf(
+  context: DroppedContext,
+  leaf: boolean,
+  children: readonly DroppedElement[],
+): DroppedElement {
+  const { element, namespace, scope, written, xpath } = context;
+  const attributes: [string, string][] = [];
+  for (const [name, value] of Object.entries(element.attributes)) {
+    if (isNamespaceDeclaration(name)) {
+      continue;
+    }
+    const attribute = resolveAttribute(scope, name);
+    if (attribute.namespace === '') {
+      attributes.push([attribute.local, value]);
+    }
+  }
+  const record = {
+    attributes: attributes.length === 0 ? NO_ATTRIBUTES : Object.fromEntries(attributes),
+    children,
+    name: written,
+    xpath,
+  };
+  return leaf && isUblNamespace(namespace) ? { ...record, text: directText(element) } : record;
 }
 
 /**
@@ -1203,11 +1270,17 @@ function reportMixedContent(context: ElementContext, state: MapperState, text: X
  * @param scope - The namespace declarations in force inside it.
  * @param kind - Which document it is.
  * @param locate - Offset to line and column of the source text.
- * @returns The model, with its `kind` discriminant, every structural diagnostic, and every
- *   element the walk visited, parent first, as the XPath index records it.
+ * @returns The model, with its `kind` discriminant, every structural diagnostic, every
+ *   outermost element the model does not hold, with its content, and every element the walk
+ *   visited, parent first, as the XPath index records it.
  * @example
  * ```ts
- * const { diagnostics, document, starts } = mapDocument(root, scope, 'Invoice', createLocator(xml));
+ * const { diagnostics, document, dropped, starts } = mapDocument(
+ *   root,
+ *   scope,
+ *   'Invoice',
+ *   createLocator(xml),
+ * );
  * ```
  */
 export function mapDocument(
@@ -1215,10 +1288,16 @@ export function mapDocument(
   scope: NamespaceScope,
   kind: DocumentKind,
   locate: Locator,
-): { diagnostics: Issue[]; document: Record<string, unknown>; starts: ElementStart[] } {
+): {
+  diagnostics: Issue[];
+  document: Record<string, unknown>;
+  dropped: DroppedRoot[];
+  starts: ElementStart[];
+} {
   const state: MapperState = {
     childOrder: new WeakMap(),
     diagnostics: [],
+    dropped: [],
     kind,
     locate,
     starts: [],
@@ -1241,5 +1320,10 @@ export function mapDocument(
     state,
   ) as Record<string, unknown>;
 
-  return { diagnostics: state.diagnostics, document: { kind, ...value }, starts: state.starts };
+  return {
+    diagnostics: state.diagnostics,
+    document: { kind, ...value },
+    dropped: state.dropped,
+    starts: state.starts,
+  };
 }

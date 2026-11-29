@@ -2,6 +2,7 @@ import type {
   CreditNote,
   Document,
   DocumentPaths,
+  DroppedRoot,
   Invoice,
   Issue,
   UncheckedCreditNote,
@@ -28,6 +29,7 @@ import type {
 import {
   assertValid,
   compileRulesets,
+  createDocumentView,
   defineRuleset,
   dkRuleset,
   en16931Ruleset,
@@ -153,5 +155,15 @@ describe('@einvoice-ts/validator types', () => {
     validate({} as UncheckedInvoice, { diagnostics: [] as readonly Issue[] });
     // @ts-expect-error - diagnostics are the parser's issues, not ids
     validate({} as UncheckedInvoice, { diagnostics: ['EINV-XML-EMPTY'] });
+  });
+
+  it('takes the dropped elements as an optional input, and gives hits their own node type', () => {
+    expectTypeOf<ValidateOptions['dropped']>().toEqualTypeOf<readonly DroppedRoot[] | undefined>();
+    expectTypeOf(createDocumentView)
+      .parameter(1)
+      .toEqualTypeOf<undefined | { readonly dropped?: readonly DroppedRoot[] }>();
+    expectTypeOf(
+      createDocumentView({ kind: 'Invoice' }).match<string>('cac:Country/cbc:IdentificationCode'),
+    ).toEqualTypeOf<readonly Hit<string>[]>();
   });
 });

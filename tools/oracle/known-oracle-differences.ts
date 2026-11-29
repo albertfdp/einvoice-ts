@@ -191,20 +191,6 @@ function fatalAmong(document: DifferenceEvidence, ids: readonly string[]): boole
   return document.issues.some((issue) => issue.severity === 'fatal' && ids.includes(issue.id));
 }
 
-/**
- * Whether the library reported a fatal structural check (`EINV-XML-*`, `EINV-XSD-LEXICAL`).
- *
- * @param document - The evidence.
- * @returns `true` when it did.
- */
-function hasFatalStructuralCheck(document: DifferenceEvidence): boolean {
-  return document.issues.some(
-    (issue) =>
-      issue.severity === 'fatal' &&
-      (issue.id.startsWith('EINV-XML-') || issue.id === 'EINV-XSD-LEXICAL'),
-  );
-}
-
 /** The `UBL-CR` element rows, by id. */
 const CR_ROWS = new Map<string, UblCrRule[]>();
 for (const row of UBL_CR_TABLE) {
@@ -284,14 +270,6 @@ function holdsAt(context: string, value: string, path: readonly string[]): boole
   );
 }
 
-/** The country code of a registration address, where #5 was observed. */
-const REGISTRATION_ADDRESS_COUNTRY = [
-  'cac:PartyLegalEntity',
-  'cac:RegistrationAddress',
-  'cac:Country',
-  'cbc:IdentificationCode',
-];
-
 /**
  * The postponed national rules of one issue, as a known difference.
  *
@@ -350,45 +328,6 @@ export const KNOWN_ORACLE_DIFFERENCES: readonly KnownOracleDifference[] = [
     title: 'a repeated element the Schematron cannot evaluate',
   },
   {
-    allowsAcceptance: true,
-    category: 'library-bug',
-    link: `${ISSUES}/5`,
-    matches: (difference, document) => {
-      if (
-        difference.id !== 'BR-CL-14' ||
-        (difference.kind !== 'missing' && difference.kind !== 'location') ||
-        onlyInOurs(difference).length > 0 ||
-        hasFatalStructuralCheck(document)
-      ) {
-        return false;
-      }
-      const forbidden = new Set(
-        document.issues
-          .filter((issue) => issue.id.startsWith('UBL-CR-') && !issue.xpath.includes('/@'))
-          .map((issue) => canonicalLocation(issue.xpath)),
-      );
-      const dropped = droppedElements(document.xml).filter((location) => forbidden.has(location));
-      const fatal = new Set(
-        (document.asserts ?? [])
-          .filter((failed) => failed.id === difference.id && failed.flag === 'fatal')
-          .map((failed) => canonicalLocation(failed.location)),
-      );
-      const missing = onlyInOracle(difference);
-      return (
-        missing.length > 0 &&
-        missing.every(
-          (location) =>
-            fatal.has(location) &&
-            endsWith(namesOf(location), REGISTRATION_ADDRESS_COUNTRY) &&
-            insideDropped(location, dropped),
-        )
-      );
-    },
-    reason:
-      'Library bug, tracked in #5, and it changes the verdict: cac:PartyLegalEntity/cac:RegistrationAddress is UBL but forbidden by the Peppol syntax (UBL-CR-185/249, warnings), so the parser drops it with its content and BR-CL-14, which the Schematron evaluates on its country code, is never evaluated. Without another fatal issue, validateXml() accepts a document the official pipeline rejects. Matched only for BR-CL-14 failing fatally at a registration address country code inside such a dropped element, with no fatal EINV-XML-* or EINV-XSD-LEXICAL. Delete this entry when #83 lands.',
-    title: 'BR-CL-14 on the country of a registration address the Peppol syntax forbids',
-  },
-  {
     category: 'dropped-element',
     link: `${SOURCE}/packages/parser/src/structural.ts`,
     matches: (difference, document) => {
@@ -404,7 +343,7 @@ export const KNOWN_ORACLE_DIFFERENCES: readonly KnownOracleDifference[] = [
       return missing.length > 0 && missing.every((location) => insideDropped(location, dropped));
     },
     reason:
-      'The Schematron evaluates a rule wherever its context sits. The model has no place for an element UBL does not define there, for an occurrence past its cap, or for an element the Peppol syntax forbids, so the parser drops it with its content and reports why: EINV-XML-UNKNOWN-ELEMENT, EINV-XML-CARDINALITY or the UBL-SR cap (all fatal), or the UBL-CR warning. Rules on what is inside are not evaluated, and every Schematron location the library does not report lies at or under such an element. This category does not allow the library to accept a document the official pipeline rejects; the verdict tests fail when that happens (see #83).',
+      'The Schematron evaluates a rule wherever its context sits. The model has no place for an element UBL does not define there, for an occurrence past its cap, or for an element the Peppol syntax forbids, so the parser drops it and reports why: EINV-XML-UNKNOWN-ELEMENT, EINV-XML-CARDINALITY or the UBL-SR cap (all fatal), or the UBL-CR warning. The parser keeps the content (ParseResult.dropped), but only a rule whose context comes from view.match() evaluates it, BR-CL-14 so far; the other rules move to it in follow-ups to #5. Every Schematron location the library does not report lies at or under such an element. This category does not allow the library to accept a document the official pipeline rejects; the verdict tests fail when that happens.',
     title: 'rules inside an element the parser dropped',
   },
   {
@@ -488,7 +427,7 @@ export const KNOWN_ORACLE_DIFFERENCES: readonly KnownOracleDifference[] = [
         .every((issue) => sameNames(namesOf(canonicalLocation(issue.xpath)), SELLER_LEGAL_ENTITY));
     },
     reason:
-      'Library bug, tracked in #8, and it changes the verdict the other way: the library is stricter than the official pipeline. The UBL XSD allows any number of seller cac:PartyLegalEntity, and the Peppol Schematron caps only their children across the entities (a registration name, a company id, a legal form), never the entity itself; the parser binds the entity once and rejects a second one with EINV-XML-CARDINALITY (fatal), so validateXml() rejects a document the official pipeline accepts. Matched only for the XSD verdict difference, when EINV-XML-CARDINALITY is the only structural check and every one sits on a seller legal entity. It is the only entry that allows the library to reject what the official pipeline accepts; delete it when #87 lands.',
+      'Library bug, tracked in #8, and it changes the verdict the other way: the library is stricter than the official pipeline. The UBL XSD allows any number of seller cac:PartyLegalEntity, and the Peppol Schematron caps only their children across the entities (a registration name, a company id, a legal form), never the entity itself; the parser binds the entity once and rejects a second one with EINV-XML-CARDINALITY (fatal), so validateXml() rejects a document the official pipeline accepts. Matched only for the XSD verdict difference, when EINV-XML-CARDINALITY is the only structural check and every one sits on a seller legal entity. It is the only entry that allows the library to reject what the official pipeline accepts; delete it when #8 lands.',
     title:
       'a second seller legal entity, which the official pipeline accepts and the parser rejects',
   },

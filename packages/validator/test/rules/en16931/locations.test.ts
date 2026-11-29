@@ -1,6 +1,6 @@
 /**
- * Drift guard for the rules whose XPath context is a relative element path (`cac:Country/...`,
- * `//cac:PartyTaxScheme`) and which list the model locations of that element by hand: the lists
+ * Drift guard for the rules whose XPath context is a relative element path
+ * (`//cac:PartyTaxScheme`) and which list the model locations of that element by hand: the lists
  * must name exactly the places the runtime schema of either document has the element, so a
  * schema change that adds or removes one fails here.
  */
@@ -9,7 +9,6 @@ import type { SchemaNode } from '@einvoice-ts/core/schema';
 import { creditNoteSchema, invoiceSchema } from '@einvoice-ts/core/schema';
 import { describe, expect, it } from 'vitest';
 
-import { COUNTRIES } from '../../../src/rules/en16931/cl.ts';
 import { PARTY_TAX_SCHEMES } from '../../../src/rules/en16931/co.ts';
 
 /**
@@ -36,10 +35,6 @@ function schemaKeys(name: string): string[] {
 }
 
 describe('hand-listed element locations', () => {
-  it('BR-CL-14 lists every cac:Country of the schema', () => {
-    expect(schemaKeys('Country')).toEqual([...COUNTRIES]);
-  });
-
   it('BR-CO-09 lists every cac:PartyTaxScheme of the schema', () => {
     expect(schemaKeys('PartyTaxScheme')).toEqual([...PARTY_TAX_SCHEMES]);
   });

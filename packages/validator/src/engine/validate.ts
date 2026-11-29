@@ -14,6 +14,7 @@
 import type {
   CreditNote,
   Document,
+  DroppedRoot,
   Invoice,
   Issue,
   RulesetInfo,
@@ -45,7 +46,7 @@ import { createDocumentView } from './view';
  * validate(invoice, { ruleset: [en16931Ruleset, peppolRuleset, dkRuleset] });
  *
  * const parsed = parse(xml);
- * validate(parsed.document, { diagnostics: parsed.diagnostics });
+ * validate(parsed.document, { diagnostics: parsed.diagnostics, dropped: parsed.dropped });
  * ```
  */
 export interface ValidateOptions {
@@ -57,6 +58,14 @@ export interface ValidateOptions {
    * their paths refer to the document as parsed, before the composition's `normalize` hooks run.
    */
   readonly diagnostics?: readonly Issue[];
+  /**
+   * The elements `@einvoice-ts/parser` dropped from the document (`ParseResult.dropped`), so that
+   * the rules whose context comes from `view.match()` check them too, as the Schematron does, and
+   * report at their XPath: `BR-CL-14` on the country of a registration address the Peppol syntax
+   * forbids. Omit for a built document. Their parent paths refer to the document as parsed,
+   * before the composition's `normalize` hooks run.
+   */
+  readonly dropped?: readonly DroppedRoot[];
   /**
    * The ruleset constants to run, as an ordered list of layers: later entries modify earlier
    * ones, and a constant must come after what it `requires` (`[en16931Ruleset, peppolRuleset,
@@ -315,7 +324,7 @@ export function validate(
   const customizationId = normalizeSpace(document.customizationId);
   const compiled = compileRulesets(resolveDocumentRuleset(document, options));
   const normalized = compiled.normalize === undefined ? document : compiled.normalize(document);
-  const view = createDocumentView(normalized);
+  const view = createDocumentView(normalized, options);
   const ctx = createRuleContext(view, options);
   const lexical = lexicalPrePass(normalized, kind);
 

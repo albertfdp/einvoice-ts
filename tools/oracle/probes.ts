@@ -71,6 +71,23 @@ const withSellerTaxSchemes = (base: string, schemes: string): string =>
 
 const name = (value: string) => `<cac:PartyName><cbc:Name>${value}</cbc:Name></cac:PartyName>`;
 
+/** The start tag of the base invoice's document element, which ends its namespace declarations. */
+const INVOICE_START = 'xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2">';
+
+/**
+ * A seller registration address, which the Peppol syntax forbids, after the seller's company id.
+ *
+ * @param base - The base invoice.
+ * @param code - The address's country code.
+ * @returns The document.
+ */
+const withRegistrationCountry = (base: string, code: string): string =>
+  replaceOnce(
+    base,
+    '<cbc:CompanyID>GB983294</cbc:CompanyID>',
+    `<cbc:CompanyID>GB983294</cbc:CompanyID><cac:RegistrationAddress><cac:Country><cbc:IdentificationCode>${code}</cbc:IdentificationCode></cac:Country></cac:RegistrationAddress>`,
+  );
+
 /** The probes. */
 export const PROBES: readonly Probe[] = [
   {
@@ -290,11 +307,23 @@ export const PROBES: readonly Probe[] = [
     about:
       'Verdict parity: a seller registration address, which UBL allows and the Peppol syntax forbids (UBL-CR-185), with an invalid country code, which the Schematron rejects (BR-CL-14)',
     name: 'forbidden-registration-address-with-invalid-country',
+    xml: (base) => withRegistrationCountry(base, 'XX'),
+  },
+  {
+    about:
+      'Verdict parity: the same seller registration address with a valid country code, which both accept with the UBL-CR-185 warning alone',
+    name: 'forbidden-registration-address-with-valid-country',
+    xml: (base) => withRegistrationCountry(base, 'GB'),
+  },
+  {
+    about:
+      'Verdict parity: an invalid country code inside an extension, which UBL allows and the Peppol syntax forbids (UBL-CR-001), and which the Schematron checks like any other (BR-CL-14)',
+    name: 'extension-with-invalid-country',
     xml: (base) =>
       replaceOnce(
         base,
-        '<cbc:CompanyID>GB983294</cbc:CompanyID>',
-        '<cbc:CompanyID>GB983294</cbc:CompanyID><cac:RegistrationAddress><cac:Country><cbc:IdentificationCode>XX</cbc:IdentificationCode></cac:Country></cac:RegistrationAddress>',
+        INVOICE_START,
+        `${INVOICE_START}<ext:UBLExtensions xmlns:ext="urn:oasis:names:specification:ubl:schema:xsd:CommonExtensionComponents-2"><ext:UBLExtension><ext:ExtensionContent><cac:Country><cbc:IdentificationCode>XX</cbc:IdentificationCode></cac:Country></ext:ExtensionContent></ext:UBLExtension></ext:UBLExtensions>`,
       ),
   },
   {
