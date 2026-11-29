@@ -48,7 +48,7 @@ const lineSchema = z
   // Category O carries no rate (its field is disabled and the mapping drops it), so an old value
   // left in the field must not block the form.
   .refine((line) => line.vatCategory === 'O' || isDecimal(line.vatRate), {
-    message: DECIMAL_MESSAGE,
+    error: DECIMAL_MESSAGE,
     path: ['vatRate'],
   });
 
