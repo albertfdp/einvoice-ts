@@ -1,14 +1,14 @@
 {
   "oracle": {
     "corpus": {
-      "documents": 1887,
+      "documents": 1889,
       "excluded": 4,
       "parts": {
         "cen-testfile": 29,
         "example": 10,
         "fixture": 14,
         "national-example": 3,
-        "probe": 26,
+        "probe": 28,
         "testset": 1805
       }
     },
@@ -13820,9 +13820,9 @@
       "implementedBy": ["parser"],
       "officialTests": 0,
       "parity": {
-        "documents": 1,
+        "documents": 2,
         "knownDifferences": [],
-        "reports": 1,
+        "reports": 2,
         "status": "exercised"
       },
       "status": "implemented"
@@ -14774,10 +14774,10 @@
       "implementedBy": ["parser"],
       "officialTests": 0,
       "parity": {
-        "documents": 0,
+        "documents": 1,
         "knownDifferences": [],
-        "reports": 0,
-        "status": "not-exercised"
+        "reports": 1,
+        "status": "exercised"
       },
       "status": "implemented"
     },
@@ -14904,9 +14904,9 @@
       "implementedBy": ["validator"],
       "officialTests": 2,
       "parity": {
-        "documents": 1,
+        "documents": 2,
         "knownDifferences": [],
-        "reports": 1,
+        "reports": 2,
         "status": "exercised"
       },
       "status": "implemented"
