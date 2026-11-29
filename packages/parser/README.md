@@ -55,7 +55,13 @@ therefore never escapes `parse()` as a `RangeError`.
 
 Every diagnostic is an `Issue` of `@einvoice-ts/core` with `source: 'structure'` and carries the
 model `path`, the `pathString`, the `xpath` and the `location` (`offset`, 1-based `line` and
-`column`) of what it is about.
+`column`) of what it is about. The `xpath` writes the document element as `ubl:Invoice` or
+`ubl:CreditNote`, and the UBL component namespaces with the `cac`, `cbc` and `ext` prefixes,
+whatever prefixes the document uses. Any other element is written as the EQName `Q{uri}local`,
+as the Schematron's SVRL writes it, so `<cbc:Note xmlns:cbc="urn:x"/>` is
+`/ubl:Invoice/Q{urn:x}Note` and never the XPath of a real `cbc:Note`. That includes an element
+in no namespace (`Q{}Note`) and one that forgets its prefix in a document whose default namespace
+is the invoice namespace (`Q{urn:oasis:names:specification:ubl:schema:xsd:Invoice-2}Note`).
 
 The EN 16931 UBL syntax rules that only the XML can show are reported under their own ids, with
 the specification's wording and severity, from the tables generated out of the Schematron:

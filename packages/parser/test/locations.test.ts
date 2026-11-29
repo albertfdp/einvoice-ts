@@ -12,9 +12,9 @@ import { createElementLocator, createLocator, indexElements } from '../src/locat
  * @returns The records, parent first.
  */
 function chain(depth: number): ElementStart[] {
-  const starts: ElementStart[] = [[-1, 'ubl:Invoice', 1, 0, true]];
+  const starts: ElementStart[] = [[-1, 'ubl:Invoice', 1, 0]];
   for (let level = 1; level <= depth; level += 1) {
-    starts.push([level - 1, 'cbc:X', 1, level, false]);
+    starts.push([level - 1, 'cbc:X', 1, level]);
   }
   return starts;
 }
@@ -91,9 +91,9 @@ describe('indexElements', () => {
 
   it('writes a position after the first into the step', () => {
     const index = indexElements([
-      [-1, 'ubl:Invoice', 1, 0, true],
-      [0, 'cac:InvoiceLine', 1, 10, true],
-      [0, 'cac:InvoiceLine', 2, 20, true],
+      [-1, 'ubl:Invoice', 1, 0],
+      [0, 'cac:InvoiceLine', 1, 10],
+      [0, 'cac:InvoiceLine', 2, 20],
     ]);
 
     expect([...index].map(([key, entry]) => [key, entry.offset])).toEqual([
@@ -101,23 +101,6 @@ describe('indexElements', () => {
       ['0 cac:InvoiceLine', 10],
       ['0 cac:InvoiceLine[2]', 20],
     ]);
-  });
-
-  it('lets an element the model holds win over a dropped one, and a first dropped one over a later one', () => {
-    const index = indexElements([
-      [-1, 'ubl:Invoice', 1, 0, true],
-      [0, 'cbc:Note', 1, 10, false],
-      [0, 'cbc:Note', 1, 20, true],
-      [0, 'x:Foo', 1, 30, false],
-      [0, 'x:Foo', 1, 40, false],
-      [4, 'x:Bar', 1, 50, false],
-    ]);
-    const foo = index.get('0 x:Foo');
-
-    expect(index.get('0 cbc:Note')?.offset).toBe(20);
-    expect(foo?.offset).toBe(30);
-    // Both x:Foo share one entry, so the second one's child is found under it.
-    expect(index.get(`${String(foo?.id)} x:Bar`)?.offset).toBe(50);
   });
 });
 

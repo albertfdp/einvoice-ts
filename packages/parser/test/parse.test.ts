@@ -296,7 +296,7 @@ describe('unknown elements', () => {
 
   it('matches a rule only on the namespace it names, never on a local name alone', () => {
     expect(report(doc('<x:UUID xmlns:x="urn:x">1</x:UUID><cac:UUID>2</cac:UUID>'))).toEqual([
-      'EINV-XML-UNKNOWN-ELEMENT /ubl:Invoice/x:UUID',
+      'EINV-XML-UNKNOWN-ELEMENT /ubl:Invoice/Q{urn:x}UUID',
       'EINV-XML-UNKNOWN-ELEMENT /ubl:Invoice/cac:UUID',
     ]);
   });
@@ -677,9 +677,9 @@ describe('inside a dropped element', () => {
 
     expect(report(xml)).toEqual([
       'UBL-CR-137 /ubl:Invoice/cac:Signature',
-      'EINV-XML-EMPTY /ubl:Invoice/cac:Signature/x:Wrapper/cbc:Note',
-      'UBL-DT-08 /ubl:Invoice/cac:Signature/x:Wrapper/cbc:Name/@schemeName',
-      'EINV-XML-EMPTY /ubl:Invoice/cac:Signature/x:Wrapper/cbc:ID',
+      'EINV-XML-EMPTY /ubl:Invoice/cac:Signature/Q{urn:acme}Wrapper/cbc:Note',
+      'UBL-DT-08 /ubl:Invoice/cac:Signature/Q{urn:acme}Wrapper/cbc:Name/@schemeName',
+      'EINV-XML-EMPTY /ubl:Invoice/cac:Signature/Q{urn:acme}Wrapper/cbc:ID',
     ]);
   });
 
