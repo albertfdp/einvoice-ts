@@ -81,7 +81,9 @@ Saxon:
 - `xpath-conformance.test.ts` runs every case of the evaluator's conformance table
   (`packages/validator/test/xpath/conformance.ts`) through Saxon-HE, one small stylesheet per
   case, all in one JVM through `fn:transform()` (`xpath.ts`), and expects the value the table
-  states. The validator's tests run the same table through the evaluator.
+  states: a case's items, or, for a test case, its effective boolean value as the test of an
+  `xsl:when`, which is how the compiled Schematron evaluates an assert and where Saxon stops at
+  the item that decides. The validator's tests run the same table through the evaluator.
 - `oioubl-evaluator-parity.test.ts` runs the OIOUBL 2.1 checks, extracted from the compiled
   stylesheets by `oioubl-evaluator.ts`, through the evaluator, and compares the failed asserts and
   their locations with Saxon's on every example and every edit of `oioubl-edits.ts`.

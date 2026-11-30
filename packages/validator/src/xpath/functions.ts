@@ -77,6 +77,12 @@ export interface XPathFunction {
   readonly call: (args: readonly Sequence[], context: FunctionContext) => Sequence;
   /** The name it is written with, for messages. */
   readonly name: string;
+  /**
+   * How much of its argument the function reads, when not all of it: `first`, its first item
+   * (`exists()`); `boolean`, its effective boolean value (`boolean()`, `not()`). The evaluator
+   * then evaluates no more, and passes that item, or that boolean as an `xs:boolean`.
+   */
+  readonly reads?: 'boolean' | 'first';
 }
 
 /** Parsed pictures of `format-number()`, by picture string. */
@@ -93,7 +99,7 @@ const pictures = new Map<string, ReturnType<typeof parsePicture>>();
 export const FUNCTIONS: ReadonlyMap<string, XPathFunction> = new Map(
   [
     fn('abs', 1, 1, (args) => numeric(argument(args, 0), 'abs')),
-    fn('boolean', 1, 1, (args) => [boolean(effectiveBooleanValue(argument(args, 0)))]),
+    fn('boolean', 1, 1, (args) => [boolean(effectiveBooleanValue(argument(args, 0)))], 'boolean'),
     fn('ceiling', 1, 1, (args) => numeric(argument(args, 0), 'ceiling')),
     fn('concat', 2, Infinity, (args) => [
       string(args.map((arg) => optionalString(arg, 'concat()', true)).join('')),
@@ -110,7 +116,7 @@ export const FUNCTIONS: ReadonlyMap<string, XPathFunction> = new Map(
         stringArgument(args, 0, 'ends-with()').endsWith(stringArgument(args, 1, 'ends-with()')),
       ),
     ]),
-    fn('exists', 1, 1, (args) => [boolean(argument(args, 0).length > 0)]),
+    fn('exists', 1, 1, (args) => [boolean(argument(args, 0).length > 0)], 'first'),
     fn('false', 0, 0, () => [boolean(false)]),
     fn('floor', 1, 1, (args) => numeric(argument(args, 0), 'floor')),
     fn('format-number', 2, 2, (args) => {
@@ -170,7 +176,7 @@ export const FUNCTIONS: ReadonlyMap<string, XPathFunction> = new Map(
           .replace(/^ | $/gu, ''),
       ),
     ]),
-    fn('not', 1, 1, (args) => [boolean(!effectiveBooleanValue(argument(args, 0)))]),
+    fn('not', 1, 1, (args) => [boolean(!effectiveBooleanValue(argument(args, 0)))], 'boolean'),
     fn('number', 0, 1, (args, context) => {
       const value = atomizeOne(args.length === 0 ? [context.item] : argument(args, 0), 'number()');
       return [{ type: 'xs:double', value: value === undefined ? Number.NaN : toNumber(value) }];
@@ -292,6 +298,7 @@ function stringArgument(args: readonly Sequence[], index: number, what: string):
  * @param min - The fewest arguments it takes.
  * @param max - The most arguments it takes.
  * @param call - Its implementation.
+ * @param reads - How much of its argument it reads, when not all of it.
  * @returns The library entry.
  */
 function fn(
@@ -299,8 +306,15 @@ function fn(
   min: number,
   max: number,
   call: XPathFunction['call'],
+  reads?: XPathFunction['reads'],
 ): { fn: XPathFunction; key: string } {
-  return { fn: { arity: [min, max], call, name }, key: `Q{${FN_NAMESPACE}}${name}` };
+  return {
+    fn:
+      reads === undefined
+        ? { arity: [min, max], call, name }
+        : { arity: [min, max], call, name, reads },
+    key: `Q{${FN_NAMESPACE}}${name}`,
+  };
 }
 
 /**

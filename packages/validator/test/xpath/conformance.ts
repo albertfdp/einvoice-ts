@@ -8,7 +8,9 @@
  *
  * A result is written one item per string: an atomic value as its type and canonical string
  * (`xs:decimal 1.5`), a node as its kind and the official Schematron's location of it
- * (`element /Invoice[1]/cbc:ID[1]`), a dynamic or static error as `error` and its code.
+ * (`element /Invoice[1]/cbc:ID[1]`), a dynamic or static error as `error` and its code. A test
+ * case evaluates its expression as a test, as the compiled Schematron evaluates an assert, and
+ * its result is the effective boolean value (`xs:boolean true`).
  */
 import { NS } from '@einvoice-ts/core';
 
@@ -81,6 +83,15 @@ export const DOCUMENTS = {
   <plain>no namespace</plain>
 </ubl:Invoice>
 `,
+  /** Three lines, the second of which has an amount that is not a number. */
+  lines: `<Invoice xmlns="${NS.invoice}" xmlns:cac="${NS.cac}" xmlns:cbc="${NS.cbc}">
+  <cac:InvoiceLine><cbc:ID>1</cbc:ID><cbc:LineExtensionAmount>10.00</cbc:LineExtensionAmount></cac:InvoiceLine>
+  <cac:InvoiceLine><cbc:ID>2</cbc:ID><cbc:LineExtensionAmount>abc</cbc:LineExtensionAmount></cac:InvoiceLine>
+  <cac:InvoiceLine><cbc:ID>3</cbc:ID><cbc:LineExtensionAmount>30.00</cbc:LineExtensionAmount></cac:InvoiceLine>
+  <cbc:Note>abc</cbc:Note>
+  <cbc:ID>5</cbc:ID>
+</Invoice>
+`,
   /** Untyped zeros of both signs, NaN and the infinities, which Saxon compares with numbers. */
   signed: `<Invoice xmlns="${NS.invoice}" xmlns:cbc="${NS.cbc}">
   <cbc:Zero>-0.00</cbc:Zero>
@@ -108,6 +119,8 @@ export interface ConformanceCase {
   readonly document: keyof typeof DOCUMENTS;
   /** The result, one string per item: `type value`, `kind location` or `error CODE`. */
   readonly expected: readonly string[];
+  /** Whether the expression is evaluated as a test, to its effective boolean value. */
+  readonly test?: true;
   /** The expression. */
   readonly xpath: string;
 }
@@ -118,20 +131,22 @@ export interface ConformanceCase {
  * @param xpath - The expression.
  * @param expected - The result: one item or several, or `error CODE`.
  * @param options - Where it runs: the document (the invoice by default) and the context node
- *   (the document element by default).
+ *   (the document element by default), and whether it is a test.
  * @param options.context - An expression selecting the context node from the document node.
  * @param options.document - The document.
+ * @param options.test - Whether the expression is evaluated as a test.
  * @returns The case.
  */
 function c(
   xpath: string,
   expected: readonly string[] | string,
-  options: { context?: string; document?: keyof typeof DOCUMENTS } = {},
+  options: { context?: string; document?: keyof typeof DOCUMENTS; test?: true } = {},
 ): ConformanceCase {
   return {
     context: options.context ?? '/*',
     document: options.document ?? 'invoice',
     expected: typeof expected === 'string' ? [expected] : expected,
+    ...(options.test === undefined ? {} : { test: options.test }),
     xpath,
   };
 }
@@ -149,6 +164,12 @@ const PREFIXED = { document: 'prefixed' } as const;
 
 /** The document of signed zeros, NaN and infinities, as the context of a case. */
 const SIGNED = { document: 'signed' } as const;
+
+/** The document of lines, for a case evaluated for its items. */
+const LINES = { document: 'lines' } as const;
+
+/** The document of lines, for a case evaluated as a test. */
+const LINES_TEST = { document: 'lines', test: true } as const;
 
 /** The locations the cases select, as the official Schematron writes them. */
 const AT = {
@@ -884,6 +905,777 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
   c("matches('a', '[\\b]')", 'error FORX0002'),
   c("matches('a', '[\\ ]')", 'error FORX0002'),
   c("matches('a', '[\\1]')", 'error FORX0002'),
+
+  // Items evaluated as Saxon pulls them, over lines of which the second is not a number: a test,
+  // exists(), a predicate, [n], a comparison or a quantifier stops at the item that decides, an
+  // order-insensitive consumer reads paths unsorted, a comparison reads an operand Saxon knows to
+  // hold one item first and two others in turn, and E[false()] and () fold.
+  c('cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5]', 'xs:boolean true', LINES_TEST),
+  c('cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5]', 'error FORG0001', LINES),
+  c(
+    'exists(cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5])',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c('exists(cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5])', 'xs:boolean true', LINES),
+  c(
+    'not(cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5])',
+    'xs:boolean false',
+    LINES_TEST,
+  ),
+  c('boolean(cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5])', 'xs:boolean true', LINES),
+  c('cac:InvoiceLine/xs:decimal(cbc:LineExtensionAmount) = 10', 'xs:boolean true', LINES_TEST),
+  c('cac:InvoiceLine/xs:decimal(cbc:LineExtensionAmount) = 10', 'xs:boolean true', LINES),
+  c('10 = cac:InvoiceLine/xs:decimal(cbc:LineExtensionAmount)', 'xs:boolean true', LINES_TEST),
+  c('cac:InvoiceLine/xs:decimal(cbc:LineExtensionAmount) = 30', 'error FORG0001', LINES_TEST),
+  c('30 = cac:InvoiceLine/xs:decimal(cbc:LineExtensionAmount)', 'error FORG0001', LINES_TEST),
+  c(
+    'cac:InvoiceLine/xs:decimal(cbc:LineExtensionAmount) = (10, xs:decimal(cbc:Note))',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    '(10, xs:decimal(cbc:Note)) = cac:InvoiceLine/xs:decimal(cbc:LineExtensionAmount)',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    '(30, xs:decimal(cbc:Note)) = cac:InvoiceLine/xs:decimal(cbc:LineExtensionAmount)',
+    'error FORG0001',
+    LINES_TEST,
+  ),
+  c(
+    'cac:InvoiceLine/xs:decimal(cbc:LineExtensionAmount) = (30, xs:decimal(cbc:Note))',
+    'error FORG0001',
+    LINES_TEST,
+  ),
+  c(
+    'cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5][1]/cbc:ID',
+    'element /Invoice[1]/cac:InvoiceLine[1]/cbc:ID[1]',
+    LINES,
+  ),
+  c('(cac:InvoiceLine/xs:decimal(cbc:LineExtensionAmount))[1]', 'xs:decimal 10', LINES),
+  c('(cac:InvoiceLine/xs:decimal(cbc:LineExtensionAmount))[2]', 'error FORG0001', LINES),
+  c('(cac:InvoiceLine/xs:decimal(cbc:LineExtensionAmount))[0]', [], LINES),
+  c('exists((cbc:ID, xs:decimal(cbc:Note)))', 'xs:boolean true', LINES),
+  c('(cbc:ID, xs:decimal(cbc:Note))[1]', 'element /Invoice[1]/cbc:ID[1]', LINES),
+  c('(xs:decimal(cbc:Note), cbc:ID)[2]', 'error FORG0001', LINES),
+  c('cbc:ID[xs:decimal(../cbc:Note) = 1][false()]', [], LINES),
+  c('cbc:ID[false()][xs:decimal(../cbc:Note) = 1]', [], LINES),
+  c('count(cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5])', 'error FORG0001', LINES),
+  c('//cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5]', 'xs:boolean true', LINES_TEST),
+  c('/*/cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5]', 'xs:boolean true', LINES_TEST),
+  c(
+    'cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5]/cbc:ID',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c('cac:InvoiceLine/cbc:LineExtensionAmount[xs:decimal(.) > 5]', 'xs:boolean true', LINES_TEST),
+  c('//cbc:LineExtensionAmount[xs:decimal(.) > 5]', 'xs:boolean true', LINES_TEST),
+  c('descendant::cbc:LineExtensionAmount[xs:decimal(.) > 5]', 'xs:boolean true', LINES_TEST),
+  c('cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 20]', 'error FORG0001', LINES_TEST),
+  c('cac:InvoiceLine[cbc:LineExtensionAmount > 5]', 'xs:boolean true', LINES_TEST),
+  c(
+    'some $x in cac:InvoiceLine satisfies xs:decimal($x/cbc:LineExtensionAmount) > 5',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'some $x in (cac:InvoiceLine/xs:decimal(cbc:LineExtensionAmount)) satisfies $x > 5',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'every $x in (cac:InvoiceLine/xs:decimal(cbc:LineExtensionAmount)) satisfies $x > 20',
+    'xs:boolean false',
+    LINES_TEST,
+  ),
+  c(
+    'string(cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5][1]/cbc:ID)',
+    'xs:string 1',
+    LINES,
+  ),
+  c('boolean((1, xs:decimal(cbc:Note)))', 'error FORG0001', LINES_TEST),
+  c('(1, xs:decimal(cbc:Note))', 'error FORG0001', LINES_TEST),
+  c('(cbc:ID, xs:decimal(cbc:Note))', 'xs:boolean true', LINES_TEST),
+  c('string((cbc:ID, xs:decimal(cbc:Note)))', 'error FORG0001', LINES),
+  c('cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5][2]', 'error FORG0001', LINES_TEST),
+  c(
+    'cac:InvoiceLine[position() = 1][xs:decimal(cbc:LineExtensionAmount) > 5]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5][position() = 1]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5][last()]',
+    'error FORG0001',
+    LINES_TEST,
+  ),
+  c(
+    'exists(cbc:ID | cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5])',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    '(cac:InvoiceLine/xs:decimal(cbc:LineExtensionAmount))[1] eq 10',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'cac:InvoiceLine[exists(cbc:LineExtensionAmount[xs:decimal(.) > 5])]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'not(cac:InvoiceLine/xs:decimal(cbc:LineExtensionAmount) = 10)',
+    'xs:boolean false',
+    LINES_TEST,
+  ),
+  c('cac:InvoiceLine/xs:decimal(cbc:LineExtensionAmount) > 5', 'xs:boolean true', LINES_TEST),
+  c('cac:InvoiceLine/xs:decimal(cbc:LineExtensionAmount) != 10', 'error FORG0001', LINES_TEST),
+  c('cac:InvoiceLine/xs:decimal(cbc:LineExtensionAmount) < 5', 'error FORG0001', LINES_TEST),
+  c('sum(cac:InvoiceLine/xs:decimal(cbc:LineExtensionAmount)) > 0', 'error FORG0001', LINES_TEST),
+  c('cac:InvoiceLine/cbc:LineExtensionAmount > 5', 'xs:boolean true', LINES_TEST),
+  c("cac:InvoiceLine/cbc:LineExtensionAmount = '10.00'", 'xs:boolean true', LINES_TEST),
+  c('cac:InvoiceLine/cbc:LineExtensionAmount = 10', 'xs:boolean true', LINES_TEST),
+  c('cac:InvoiceLine/cbc:LineExtensionAmount = 30', 'error FORG0001', LINES_TEST),
+  c('xs:decimal(cbc:Note) = 1 or exists(cbc:ID)', 'xs:boolean true', LINES_TEST),
+  c(
+    'cac:InvoiceLine/cbc:ID[xs:decimal(../cbc:LineExtensionAmount) > 5]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c('*[xs:decimal(.) > 0]', 'xs:boolean true', LINES_TEST),
+  c('cbc:*[xs:decimal(.) > 0]', 'error FORG0001', LINES_TEST),
+  c(
+    '(cac:InvoiceLine | cbc:ID)[xs:decimal(cbc:LineExtensionAmount) > 5]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'cac:InvoiceLine/../cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'cac:InvoiceLine/(cbc:ID | cbc:LineExtensionAmount)[xs:decimal(.) > 5]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c('./cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5]', 'xs:boolean true', LINES_TEST),
+  c(
+    'self::*/cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5][cbc:ID]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'cac:InvoiceLine[cbc:ID][xs:decimal(cbc:LineExtensionAmount) > 5]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5 and cbc:ID]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c('cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount)]', 'error FORG0001', LINES_TEST),
+  c(
+    'cac:InvoiceLine[cbc:ID = 1][xs:decimal(cbc:LineExtensionAmount) > 5]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'cac:InvoiceLine[cbc:ID = 2][xs:decimal(cbc:LineExtensionAmount) > 5]',
+    'error FORG0001',
+    LINES_TEST,
+  ),
+  c('cac:InvoiceLine[1]/xs:decimal(cbc:LineExtensionAmount)', 'xs:decimal 10', LINES),
+  c(
+    'count(cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5]) > 0',
+    'error FORG0001',
+    LINES_TEST,
+  ),
+  c('() = xs:decimal(cbc:Note)', 'xs:boolean false', LINES_TEST),
+  c('cbc:Nothing = xs:decimal(cbc:Note)', 'error FORG0001', LINES_TEST),
+  c('1 = (xs:decimal(cbc:Note), 1)', 'error FORG0001', LINES_TEST),
+  c('(1, xs:decimal(cbc:Note)) = (2, 1)', 'error FORG0001', LINES_TEST),
+  c('(xs:decimal(cbc:Note))[1.5]', [], LINES),
+  c('(cac:InvoiceLine/xs:decimal(cbc:LineExtensionAmount))[last()]', 'error FORG0001', LINES),
+  c(
+    'exists((cbc:ID, cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5]))',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5] | cbc:ID',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'cbc:ID | cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    '(cbc:Note, cbc:ID) | cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'cac:InvoiceLine/cbc:ID[. = 1]/../cbc:LineExtensionAmount[xs:decimal(.) > 5]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'cac:InvoiceLine[cbc:ID][1][xs:decimal(cbc:LineExtensionAmount) > 5]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c('cac:InvoiceLine/@*[xs:decimal(.) > 5]', 'xs:boolean false', LINES_TEST),
+  c(
+    'cac:InvoiceLine/self::*[xs:decimal(cbc:LineExtensionAmount) > 5]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'descendant::*/self::cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'cac:InvoiceLine/cbc:ID/following-sibling::cbc:LineExtensionAmount[xs:decimal(.) > 5]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'cac:InvoiceLine/(cbc:ID, cbc:LineExtensionAmount)[xs:decimal(.) > 5]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c('cac:InvoiceLine/xs:decimal(cbc:LineExtensionAmount)[. > 5]', 'error FORG0001', LINES_TEST),
+  c(
+    'cac:InvoiceLine[last()][xs:decimal(cbc:LineExtensionAmount) > 5]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'cac:InvoiceLine/(xs:decimal(cbc:LineExtensionAmount) div count(../cac:InvoiceLine))[. > 1]',
+    'error FORG0001',
+    LINES_TEST,
+  ),
+  c(
+    'cac:InvoiceLine/(xs:decimal(cbc:LineExtensionAmount) * last()) > 1',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'boolean(cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5])',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'not(not(cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5]))',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c('xs:decimal(cbc:Note) = xs:decimal(cbc:Nothing)', 'error FORG0001', LINES_TEST),
+  c('xs:decimal(cbc:Nothing) = xs:decimal(cbc:Note)', 'xs:boolean false', LINES_TEST),
+  c(
+    'cac:InvoiceLine/xs:decimal(cbc:LineExtensionAmount) = xs:decimal(cbc:Note)',
+    'error FORG0001',
+    LINES_TEST,
+  ),
+  c('cbc:Nothing = (xs:decimal(cbc:Note), 1)', 'error FORG0001', LINES_TEST),
+  c('(cbc:Nothing, cbc:Nothing) = (xs:decimal(cbc:Note), 1)', 'error FORG0001', LINES_TEST),
+  c('cac:InvoiceLine/cbc:ID = (5, xs:decimal(cbc:Note))', 'error FORG0001', LINES_TEST),
+  c('cbc:ID = (5, xs:decimal(cbc:Note))', 'xs:boolean true', LINES_TEST),
+  c('(cbc:ID, cbc:Note) = (6, 5, xs:decimal(cbc:Note))', 'error FORG0001', LINES_TEST),
+  c('(cbc:ID, cbc:Note) = (5, 6)', 'xs:boolean true', LINES_TEST),
+  c('(cbc:Note, cbc:ID) = (6, 5)', 'error FORG0001', LINES_TEST),
+  c('(5, xs:decimal(cbc:Note)) = (6, 5)', 'error FORG0001', LINES_TEST),
+  c('(6, 5) = (5, xs:decimal(cbc:Note))', 'xs:boolean true', LINES_TEST),
+  c('(1, 2) = (3, xs:decimal(cbc:Note), 2)', 'error FORG0001', LINES_TEST),
+  c('(1, 2, 3) = (4, 5, 1)', 'xs:boolean true', LINES_TEST),
+  c('(1, xs:decimal(cbc:Note), 3) = (4, 1)', 'error FORG0001', LINES_TEST),
+  c('(4, 1) = (1, xs:decimal(cbc:Note))', 'xs:boolean true', LINES_TEST),
+  c('cbc:ID/@x = xs:decimal(cbc:Note)', 'error FORG0001', LINES_TEST),
+  c('@x = xs:decimal(cbc:Note)', 'xs:boolean false', LINES_TEST),
+  c('cbc:Nothing[1] = xs:decimal(cbc:Note)', 'xs:boolean false', LINES_TEST),
+  c('(cbc:Nothing)[1] = xs:decimal(cbc:Note)', 'xs:boolean false', LINES_TEST),
+  c('.. = xs:decimal(cbc:Note)', 'error FORG0001', LINES_TEST),
+  c('self::cbc:X = xs:decimal(cbc:Note)', 'xs:boolean false', LINES_TEST),
+  c(
+    'cbc:Nothing = cac:InvoiceLine/xs:decimal(cbc:LineExtensionAmount)',
+    'error FORG0001',
+    LINES_TEST,
+  ),
+  c(
+    'cac:InvoiceLine/xs:decimal(cbc:LineExtensionAmount) = cbc:Nothing',
+    'error FORG0001',
+    LINES_TEST,
+  ),
+  c(
+    'xs:decimal(cbc:Nothing) = cac:InvoiceLine/xs:decimal(cbc:LineExtensionAmount)',
+    'xs:boolean false',
+    LINES_TEST,
+  ),
+  c(
+    'cac:InvoiceLine[2]/xs:decimal(cbc:LineExtensionAmount) = xs:decimal(cbc:Nothing)',
+    'error FORG0001',
+    LINES_TEST,
+  ),
+  c('xs:decimal(cbc:Nothing) != (xs:decimal(cbc:Note), 1)', 'xs:boolean false', LINES_TEST),
+  c('count(cbc:Nothing) = xs:decimal(cbc:Note)', 'error FORG0001', LINES_TEST),
+  c('(cbc:Nothing, 1)[2] = xs:decimal(cbc:Note)', 'error FORG0001', LINES_TEST),
+  c('xs:decimal(cbc:Note) = ()', 'xs:boolean false', LINES_TEST),
+  c('cbc:Note = 1', 'error FORG0001', LINES_TEST),
+  c('1 = cbc:Note', 'error FORG0001', LINES_TEST),
+  c('cbc:Note = (1, 2)', 'error FORG0001', LINES_TEST),
+  c('xs:decimal(cbc:Nothing) eq xs:decimal(cbc:Note)', 'xs:boolean false', LINES_TEST),
+  c('xs:decimal(cbc:Note) eq xs:decimal(cbc:Nothing)', 'error FORG0001', LINES_TEST),
+  c('xs:decimal(cbc:Note) eq ()', 'xs:boolean false', LINES_TEST),
+  c('() eq xs:decimal(cbc:Note)', 'xs:boolean false', LINES_TEST),
+  c('cbc:Nothing eq xs:decimal(cbc:Note)', 'xs:boolean false', LINES_TEST),
+  c('cbc:Note eq xs:decimal(cbc:Nothing)', 'xs:boolean false', LINES_TEST),
+  c('(cbc:Nothing, cbc:Nothing)[2] = xs:decimal(cbc:Note)', 'xs:boolean false', LINES_TEST),
+  c('(cbc:Nothing, cbc:Nothing)[1] = xs:decimal(cbc:Note)', 'xs:boolean false', LINES_TEST),
+  c('cbc:Nothing[2] = xs:decimal(cbc:Note)', 'xs:boolean false', LINES_TEST),
+  c('(cbc:Nothing)[2] = xs:decimal(cbc:Note)', 'xs:boolean false', LINES_TEST),
+  c('(cbc:ID | cbc:Nothing)[1] = xs:decimal(cbc:Note)', 'error FORG0001', LINES_TEST),
+  c('(cbc:Nothing | cbc:Nothing)[1] = xs:decimal(cbc:Note)', 'xs:boolean false', LINES_TEST),
+  c('cbc:Nothing/cbc:X[2] = xs:decimal(cbc:Note)', 'error FORG0001', LINES_TEST),
+  c(
+    'cac:InvoiceLine/../cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5]/cbc:ID = 1',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    '(cac:InvoiceLine/../cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5])[1]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'exists(cac:InvoiceLine/../cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5])',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'some $x in cac:InvoiceLine/../cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5] satisfies true()',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'count(cac:InvoiceLine/../cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5]) > 0',
+    'error FORG0001',
+    LINES_TEST,
+  ),
+  c(
+    'cac:InvoiceLine/../cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5][1]',
+    'element /Invoice[1]/cac:InvoiceLine[1]',
+    LINES,
+  ),
+  c(
+    "cac:InvoiceLine/../cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5] = 'x'",
+    'error FORG0001',
+    LINES_TEST,
+  ),
+  c(
+    "'110.00' = cac:InvoiceLine/../cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5]",
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'cac:InvoiceLine/(cbc:LineExtensionAmount, cbc:ID)[xs:decimal(.) > 5]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'cac:InvoiceLine/(cbc:ID, cbc:LineExtensionAmount)[xs:decimal(.) > 5][1]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'exists(cac:InvoiceLine/(cbc:ID, cbc:LineExtensionAmount)[xs:decimal(.) > 5])',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'not(cac:InvoiceLine/(cbc:ID, cbc:LineExtensionAmount)[xs:decimal(.) > 5])',
+    'xs:boolean false',
+    LINES_TEST,
+  ),
+  c(
+    'cac:InvoiceLine[cbc:ID/following-sibling::cbc:LineExtensionAmount[xs:decimal(.) > 5]]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'cac:InvoiceLine[(cbc:ID, cbc:LineExtensionAmount)[xs:decimal(.) > 5]]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    '(cac:InvoiceLine/(cbc:ID, cbc:LineExtensionAmount)[xs:decimal(.) > 5])[1]',
+    'error FORG0001',
+    LINES_TEST,
+  ),
+  c(
+    "cac:InvoiceLine/cbc:ID/following-sibling::cbc:LineExtensionAmount[xs:decimal(.) > 5] = '10.00'",
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    '(cac:InvoiceLine/cbc:ID/following-sibling::cbc:LineExtensionAmount[xs:decimal(.) > 5])[1]',
+    'error FORG0001',
+    LINES,
+  ),
+  c(
+    '(cbc:Note, cac:InvoiceLine)[xs:decimal(cbc:LineExtensionAmount) > 5]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    '(cbc:ID, cac:InvoiceLine)[xs:decimal(cbc:LineExtensionAmount) > 5]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    '(cbc:ID, cac:InvoiceLine)[xs:decimal(cbc:LineExtensionAmount) > 5][1]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    '(cbc:ID, cac:InvoiceLine)[cbc:LineExtensionAmount][xs:decimal(cbc:LineExtensionAmount) > 5]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c('(.)/cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5]', 'xs:boolean true', LINES_TEST),
+  c(
+    'cac:InvoiceLine[1]/../cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'some $x in cac:InvoiceLine/cbc:ID/following-sibling::cbc:LineExtensionAmount[xs:decimal(.) > 5] satisfies true()',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'some $x in cac:InvoiceLine/(cbc:ID, cbc:LineExtensionAmount)[xs:decimal(.) > 5] satisfies true()',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'every $x in cac:InvoiceLine/(cbc:ID, cbc:LineExtensionAmount)[xs:decimal(.) > 5] satisfies false()',
+    'xs:boolean false',
+    LINES_TEST,
+  ),
+  c(
+    'exists(cac:InvoiceLine/(cbc:ID, cbc:LineExtensionAmount)[xs:decimal(.) > 5] | cbc:Nothing)',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'exists(cbc:Nothing | cac:InvoiceLine/(cbc:ID, cbc:LineExtensionAmount)[xs:decimal(.) > 5])',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'cac:InvoiceLine/(cbc:ID, cbc:LineExtensionAmount)[xs:decimal(.) > 5] | cbc:Nothing',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'count(cac:InvoiceLine/(cbc:ID, cbc:LineExtensionAmount)[xs:decimal(.) > 5]) ge 0',
+    'error FORG0001',
+    LINES_TEST,
+  ),
+  c('cac:InvoiceLine/(., 1)', 'error XPTY0018', LINES_TEST),
+  c(
+    'boolean(cac:InvoiceLine/(cbc:ID, cbc:LineExtensionAmount)[xs:decimal(.) > 5])',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'cac:InvoiceLine/(cbc:LineExtensionAmount, cbc:ID)[1]',
+    [
+      'element /Invoice[1]/cac:InvoiceLine[1]/cbc:LineExtensionAmount[1]',
+      'element /Invoice[1]/cac:InvoiceLine[2]/cbc:LineExtensionAmount[1]',
+      'element /Invoice[1]/cac:InvoiceLine[3]/cbc:LineExtensionAmount[1]',
+    ],
+    LINES,
+  ),
+  c(
+    'cac:InvoiceLine/(cbc:ID, cbc:LineExtensionAmount)[xs:decimal(.) > 5]/..',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    'cac:InvoiceLine[cbc:ID = 1]/(cbc:ID, cbc:LineExtensionAmount)[xs:decimal(.) > 5]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    '(cac:InvoiceLine/cbc:ID/following-sibling::cbc:LineExtensionAmount)[xs:decimal(.) > 5]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c('(1, cbc:Nothing)[2] = xs:decimal(cbc:Note)', 'error FORG0001', LINES_TEST),
+  c("(cbc:Nothing, 'a')[2] = xs:decimal(cbc:Note)", 'error FORG0001', LINES_TEST),
+  c('(cbc:ID, cbc:Nothing)[2] = xs:decimal(cbc:Note)', 'xs:boolean false', LINES_TEST),
+  c('(cbc:Nothing, cbc:ID)[2] = xs:decimal(cbc:Note)', 'xs:boolean false', LINES_TEST),
+  c('(cbc:Nothing, 1)[2] eq xs:decimal(cbc:Note)', 'xs:boolean false', LINES_TEST),
+  c('(cbc:Nothing, 1, 2)[3] = xs:decimal(cbc:Note)', 'error FORG0001', LINES_TEST),
+  c('(1, 2)[3] = xs:decimal(cbc:Note)', 'xs:boolean false', LINES_TEST),
+  c('(cbc:Nothing, 1)[1] = xs:decimal(cbc:Nothing)', 'xs:boolean false', LINES_TEST),
+  c('(cbc:Nothing, cbc:ID/xs:decimal(.))[2] = xs:decimal(cbc:Note)', 'error FORG0001', LINES_TEST),
+
+  // How the evaluator reads each kind of expression as a predicate, a path step and a union
+  // operand: which select by position, which give nodes in order, which give at most one item.
+  c(
+    '//cbc:ID[current()]',
+    [
+      'element /Invoice[1]/cac:InvoiceLine[1]/cbc:ID[1]',
+      'element /Invoice[1]/cac:InvoiceLine[2]/cbc:ID[1]',
+      'element /Invoice[1]/cac:InvoiceLine[3]/cbc:ID[1]',
+      'element /Invoice[1]/cbc:ID[1]',
+    ],
+    LINES,
+  ),
+  c(
+    '//cbc:ID[.]',
+    [
+      'element /Invoice[1]/cac:InvoiceLine[1]/cbc:ID[1]',
+      'element /Invoice[1]/cac:InvoiceLine[2]/cbc:ID[1]',
+      'element /Invoice[1]/cac:InvoiceLine[3]/cbc:ID[1]',
+      'element /Invoice[1]/cbc:ID[1]',
+    ],
+    LINES,
+  ),
+  c('//cbc:ID[cbc:Nothing[1]]', [], LINES),
+  c('//cbc:ID[1 + 1]', [], LINES),
+  c('//cbc:ID[-1]', [], LINES),
+  c(
+    "//cbc:ID['a']",
+    [
+      'element /Invoice[1]/cac:InvoiceLine[1]/cbc:ID[1]',
+      'element /Invoice[1]/cac:InvoiceLine[2]/cbc:ID[1]',
+      'element /Invoice[1]/cac:InvoiceLine[3]/cbc:ID[1]',
+      'element /Invoice[1]/cbc:ID[1]',
+    ],
+    LINES,
+  ),
+  c(
+    '//cbc:ID[../cbc:LineExtensionAmount]',
+    [
+      'element /Invoice[1]/cac:InvoiceLine[1]/cbc:ID[1]',
+      'element /Invoice[1]/cac:InvoiceLine[2]/cbc:ID[1]',
+      'element /Invoice[1]/cac:InvoiceLine[3]/cbc:ID[1]',
+    ],
+    LINES,
+  ),
+  c(
+    '//cbc:ID[(.., .)]',
+    [
+      'element /Invoice[1]/cac:InvoiceLine[1]/cbc:ID[1]',
+      'element /Invoice[1]/cac:InvoiceLine[2]/cbc:ID[1]',
+      'element /Invoice[1]/cac:InvoiceLine[3]/cbc:ID[1]',
+      'element /Invoice[1]/cbc:ID[1]',
+    ],
+    LINES,
+  ),
+  c('//cbc:ID[(1, 2)]', 'error FORG0006', LINES),
+  c("//cbc:ID[('a', 'b')]", 'error FORG0006', LINES),
+  c("//cbc:ID[(1, 'a')]", 'error FORG0006', LINES),
+  c(
+    '//cbc:ID[cbc:Nothing | .]',
+    [
+      'element /Invoice[1]/cac:InvoiceLine[1]/cbc:ID[1]',
+      'element /Invoice[1]/cac:InvoiceLine[2]/cbc:ID[1]',
+      'element /Invoice[1]/cac:InvoiceLine[3]/cbc:ID[1]',
+      'element /Invoice[1]/cbc:ID[1]',
+    ],
+    LINES,
+  ),
+  c('//cbc:ID[xs:decimal(.)]', 'element /Invoice[1]/cac:InvoiceLine[1]/cbc:ID[1]', LINES),
+  c('//cbc:ID[. = 1 and true()]', 'element /Invoice[1]/cac:InvoiceLine[1]/cbc:ID[1]', LINES),
+  c(
+    '//cbc:ID[some $y in . satisfies $y = 1]',
+    'element /Invoice[1]/cac:InvoiceLine[1]/cbc:ID[1]',
+    LINES,
+  ),
+  c('//cbc:ID[-xs:decimal(.) = -1]', 'element /Invoice[1]/cac:InvoiceLine[1]/cbc:ID[1]', LINES),
+  c("//cbc:ID[. eq '1']", 'element /Invoice[1]/cac:InvoiceLine[1]/cbc:ID[1]', LINES),
+  c('//cbc:ID[not(position() = 1)]', [], LINES),
+  c(
+    '//cbc:ID[string(.)]',
+    [
+      'element /Invoice[1]/cac:InvoiceLine[1]/cbc:ID[1]',
+      'element /Invoice[1]/cac:InvoiceLine[2]/cbc:ID[1]',
+      'element /Invoice[1]/cac:InvoiceLine[3]/cbc:ID[1]',
+      'element /Invoice[1]/cbc:ID[1]',
+    ],
+    LINES,
+  ),
+  c('(cac:InvoiceLine[1] | cbc:ID)[1]', 'element /Invoice[1]/cac:InvoiceLine[1]', LINES),
+  c(
+    '(cac:InvoiceLine)[1] | cbc:ID',
+    ['element /Invoice[1]/cac:InvoiceLine[1]', 'element /Invoice[1]/cbc:ID[1]'],
+    LINES,
+  ),
+  c('. | cbc:ID', ['element /Invoice[1]', 'element /Invoice[1]/cbc:ID[1]'], LINES),
+  c(
+    '(cbc:ID, cbc:Note) | cbc:ID',
+    ['element /Invoice[1]/cbc:Note[1]', 'element /Invoice[1]/cbc:ID[1]'],
+    LINES,
+  ),
+  c(
+    'cac:InvoiceLine/(cbc:ID/..)',
+    [
+      'element /Invoice[1]/cac:InvoiceLine[1]',
+      'element /Invoice[1]/cac:InvoiceLine[2]',
+      'element /Invoice[1]/cac:InvoiceLine[3]',
+    ],
+    LINES,
+  ),
+  c('cac:InvoiceLine/(/*/cbc:ID)', 'element /Invoice[1]/cbc:ID[1]', LINES),
+  c(
+    'cac:InvoiceLine/(cbc:ID/xs:decimal(.))',
+    ['xs:decimal 1', 'xs:decimal 2', 'xs:decimal 3'],
+    LINES,
+  ),
+  c("cac:InvoiceLine/(cbc:ID/'a')", ['xs:string a', 'xs:string a', 'xs:string a'], LINES),
+  c('cac:InvoiceLine/(cbc:Nothing, 1)', ['xs:integer 1', 'xs:integer 1', 'xs:integer 1'], LINES),
+  c(
+    'cac:InvoiceLine/(1, 2)',
+    [
+      'xs:integer 1',
+      'xs:integer 2',
+      'xs:integer 1',
+      'xs:integer 2',
+      'xs:integer 1',
+      'xs:integer 2',
+    ],
+    LINES,
+  ),
+  c('cac:InvoiceLine/(1 | cbc:ID)', 'error XPTY0004', LINES),
+  c('cac:InvoiceLine/current()', 'element /Invoice[1]', LINES),
+  c(
+    'cac:InvoiceLine/(cbc:ID | cbc:ID/text())',
+    [
+      'element /Invoice[1]/cac:InvoiceLine[1]/cbc:ID[1]',
+      'text /Invoice[1]/cac:InvoiceLine[1]/cbc:ID[1]/text()[1]',
+      'element /Invoice[1]/cac:InvoiceLine[2]/cbc:ID[1]',
+      'text /Invoice[1]/cac:InvoiceLine[2]/cbc:ID[1]/text()[1]',
+      'element /Invoice[1]/cac:InvoiceLine[3]/cbc:ID[1]',
+      'text /Invoice[1]/cac:InvoiceLine[3]/cbc:ID[1]/text()[1]',
+    ],
+    LINES,
+  ),
+  c(
+    'cac:InvoiceLine/(.//cbc:ID)',
+    [
+      'element /Invoice[1]/cac:InvoiceLine[1]/cbc:ID[1]',
+      'element /Invoice[1]/cac:InvoiceLine[2]/cbc:ID[1]',
+      'element /Invoice[1]/cac:InvoiceLine[3]/cbc:ID[1]',
+    ],
+    LINES,
+  ),
+  c(
+    'cac:InvoiceLine/(cbc:ID)[1]',
+    [
+      'element /Invoice[1]/cac:InvoiceLine[1]/cbc:ID[1]',
+      'element /Invoice[1]/cac:InvoiceLine[2]/cbc:ID[1]',
+      'element /Invoice[1]/cac:InvoiceLine[3]/cbc:ID[1]',
+    ],
+    LINES,
+  ),
+  c(
+    'cac:InvoiceLine/(cbc:ID, cbc:LineExtensionAmount)',
+    [
+      'element /Invoice[1]/cac:InvoiceLine[1]/cbc:ID[1]',
+      'element /Invoice[1]/cac:InvoiceLine[1]/cbc:LineExtensionAmount[1]',
+      'element /Invoice[1]/cac:InvoiceLine[2]/cbc:ID[1]',
+      'element /Invoice[1]/cac:InvoiceLine[2]/cbc:LineExtensionAmount[1]',
+      'element /Invoice[1]/cac:InvoiceLine[3]/cbc:ID[1]',
+      'element /Invoice[1]/cac:InvoiceLine[3]/cbc:LineExtensionAmount[1]',
+    ],
+    LINES,
+  ),
+  c(
+    'cac:InvoiceLine/(cbc:LineExtensionAmount, cbc:ID)',
+    [
+      'element /Invoice[1]/cac:InvoiceLine[1]/cbc:ID[1]',
+      'element /Invoice[1]/cac:InvoiceLine[1]/cbc:LineExtensionAmount[1]',
+      'element /Invoice[1]/cac:InvoiceLine[2]/cbc:ID[1]',
+      'element /Invoice[1]/cac:InvoiceLine[2]/cbc:LineExtensionAmount[1]',
+      'element /Invoice[1]/cac:InvoiceLine[3]/cbc:ID[1]',
+      'element /Invoice[1]/cac:InvoiceLine[3]/cbc:LineExtensionAmount[1]',
+    ],
+    LINES,
+  ),
+  c(
+    "cac:InvoiceLine/(xs:decimal(cbc:ID), 'a')",
+    ['xs:decimal 1', 'xs:string a', 'xs:decimal 2', 'xs:string a', 'xs:decimal 3', 'xs:string a'],
+    LINES,
+  ),
+  c('cac:InvoiceLine/(. , 1)', 'error XPTY0018', LINES),
+  c('cbc:Note[(1, 2)]', 'error FORG0006', LINES),
+  c("cbc:Note[('a', 'b')]", 'error FORG0006', LINES),
+  c('cbc:Note[(1, 2)]', 'error FORG0006', LINES_TEST),
+  c('cbc:Note[(cbc:Nothing, 1)]', 'xs:boolean true', LINES_TEST),
+  c(
+    'cac:InvoiceLine/(cbc:ID | ../cbc:Note)',
+    [
+      'element /Invoice[1]/cac:InvoiceLine[1]/cbc:ID[1]',
+      'element /Invoice[1]/cac:InvoiceLine[2]/cbc:ID[1]',
+      'element /Invoice[1]/cac:InvoiceLine[3]/cbc:ID[1]',
+      'element /Invoice[1]/cbc:Note[1]',
+    ],
+    LINES,
+  ),
+  c(
+    'cac:InvoiceLine/cbc:ID/(.., .)',
+    [
+      'element /Invoice[1]/cac:InvoiceLine[1]',
+      'element /Invoice[1]/cac:InvoiceLine[1]/cbc:ID[1]',
+      'element /Invoice[1]/cac:InvoiceLine[2]',
+      'element /Invoice[1]/cac:InvoiceLine[2]/cbc:ID[1]',
+      'element /Invoice[1]/cac:InvoiceLine[3]',
+      'element /Invoice[1]/cac:InvoiceLine[3]/cbc:ID[1]',
+    ],
+    LINES,
+  ),
+  c(
+    'cac:InvoiceLine/(cbc:ID/.., cbc:LineExtensionAmount)[xs:decimal(cbc:LineExtensionAmount) > 5]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    '(cac:InvoiceLine, cbc:Note)/cbc:LineExtensionAmount[xs:decimal(.) > 5]',
+    'xs:boolean true',
+    LINES_TEST,
+  ),
+  c(
+    '//cbc:ID[(..)[1]]',
+    [
+      'element /Invoice[1]/cac:InvoiceLine[1]/cbc:ID[1]',
+      'element /Invoice[1]/cac:InvoiceLine[2]/cbc:ID[1]',
+      'element /Invoice[1]/cac:InvoiceLine[3]/cbc:ID[1]',
+      'element /Invoice[1]/cbc:ID[1]',
+    ],
+    LINES,
+  ),
+  c('cac:InvoiceLine/(/)', 'document /', LINES),
 
   // Name functions and names as written.
   c('name()', 'xs:string Invoice'),

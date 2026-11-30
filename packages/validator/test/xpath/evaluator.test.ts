@@ -10,7 +10,14 @@ import { parseTree } from '../../../parser/src/tree.ts';
 import { XPathDynamicError, XPathStaticError } from '../../src/xpath/errors.ts';
 import { evaluateBoolean, evaluateXPath } from '../../src/xpath/evaluate.ts';
 import { compileXPath } from '../../src/xpath/syntax.ts';
-import { decimalToString, toBoolean, toDecimal, toDouble } from '../../src/xpath/values.ts';
+import {
+  decimalToString,
+  effectiveBooleanValue,
+  string,
+  toBoolean,
+  toDecimal,
+  toDouble,
+} from '../../src/xpath/values.ts';
 import { NAMESPACES } from './conformance.ts';
 import { describeResult } from './describe.ts';
 
@@ -135,6 +142,18 @@ describe('evaluateXPath', () => {
     ]);
   });
 
+  it('evaluates a variable as a path step for every node, in order', () => {
+    const variable = (): { ok: true; value: readonly [{ type: 'xs:string'; value: string }] } => ({
+      ok: true,
+      value: [{ type: 'xs:string', value: 'v' }],
+    });
+    expect(
+      describeResult(
+        evaluateXPath(compileXPath('cbc:Note/$v', NAMESPACES), { item: root, variable }),
+      ),
+    ).toEqual(['xs:string v', 'xs:string v']);
+  });
+
   it('starts a path from a variable', () => {
     const variable = (): { ok: true; value: readonly [typeof root] } => ({
       ok: true,
@@ -211,6 +230,14 @@ describe('evaluateBoolean', () => {
     expect(result.ok ? undefined : result.error.code).toBe('FORG0006');
     const cast = evaluateBoolean(compileXPath('cbc:ID = 1', NAMESPACES), { item: tree.root });
     expect(cast.ok ? undefined : cast.error.code).toBe('FORG0001');
+  });
+});
+
+describe('effective boolean values no expression reaches', () => {
+  it('is false for the empty sequence and true for one starting with a node', () => {
+    // The evaluator stops before both, reading no more than Saxon does.
+    expect(effectiveBooleanValue([])).toBe(false);
+    expect(effectiveBooleanValue([tree.root, string('a')])).toBe(true);
   });
 });
 
