@@ -174,6 +174,14 @@ describe('parseTree', () => {
     },
   );
 
+  it.each([
+    ['in the prolog', '<?a:b c?><a/>'],
+    ['in an element', '<a><?a:b c?></a>'],
+  ])('refuses a processing instruction whose target holds a colon %s', (_where, xml) => {
+    expect(() => parseTree(xml)).toThrow(XmlSyntaxError);
+    expect(() => parseTree(xml)).toThrow('The processing instruction target a:b holds a colon');
+  });
+
   it('takes a local name that starts as a name starts, and refuses one that starts with a combining mark', () => {
     expect(parseTree('<a:Ωb xmlns:a="urn:a"/>').root.local).toBe('Ωb');
     expect(() => parseTree('<a:\u0301b xmlns:a="urn:a"/>')).toThrow(

@@ -187,6 +187,12 @@ export function parseTree(xml: string): ParsedTree {
     if (!(node instanceof XmlProcessingInstruction)) {
       throw new TypeError(`Unexpected ${node.type} node.`);
     }
+    if (node.name.includes(':')) {
+      throw namespaceError(
+        `The processing instruction target ${node.name} holds a colon, which XML Namespaces forbids.`,
+        node.start,
+      );
+    }
     return { ...base, kind: 'processing-instruction', name: node.name, value: node.content };
   };
 
