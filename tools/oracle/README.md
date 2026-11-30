@@ -72,6 +72,24 @@ not SchXslt2's EQNames. Reports are cached like the SVRL ones, keyed by the styl
 Invoice and CreditNote example of the release, and that two edited examples fail exactly the rules
 they break. The OIOUBL rules of the library and their parity with this Schematron come later.
 
+## The XPath evaluator
+
+The validator's internal XPath 2.0-subset evaluator (`packages/validator/src/xpath`, not exported)
+is what will run the official Schematron as data. Two suites of `pnpm test:oracle` hold it to
+Saxon:
+
+- `xpath-conformance.test.ts` runs every case of the evaluator's conformance table
+  (`packages/validator/test/xpath/conformance.ts`) through Saxon-HE, one small stylesheet per
+  case, all in one JVM through `fn:transform()` (`xpath.ts`), and expects the value the table
+  states. The validator's tests run the same table through the evaluator.
+- `oioubl-evaluator-parity.test.ts` runs the OIOUBL 2.1 checks, extracted from the compiled
+  stylesheets by `oioubl-evaluator.ts`, through the evaluator, and compares the failed asserts and
+  their locations with Saxon's on every example and every edit of `oioubl-edits.ts`.
+  `oioubl-evaluator.test.ts` checks the same without Java, in `pnpm test`.
+
+`pnpm exec tsx tools/oracle/oioubl-evaluator.ts [<file.xml>...]` prints what the evaluator finds
+on the official examples, or on the given files.
+
 ## What is compared
 
 - **Corpus** (`corpus.ts`, `probes.ts`): the Peppol examples and national examples, the CEN

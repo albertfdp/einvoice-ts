@@ -4,7 +4,13 @@ import { defineProject } from 'vitest/config';
 // the regular test run. The Schematron runs are the `oracle` and `oracle-mutation` projects.
 export default defineProject({
   test: {
-    exclude: ['mutation.test.ts', 'oioubl-examples.test.ts', 'parity.test.ts'],
+    exclude: [
+      'mutation.test.ts',
+      'oioubl-evaluator-parity.test.ts',
+      'oioubl-examples.test.ts',
+      'parity.test.ts',
+      'xpath-conformance.test.ts',
+    ],
     include: ['*.test.ts'],
     name: 'oracle-tools',
   },
