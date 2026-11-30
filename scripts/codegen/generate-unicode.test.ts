@@ -21,9 +21,9 @@ describe('regexPatterns', () => {
       regexPatterns(
         `<assert test="matches(normalize-space(cbc:ID), '^\\d+$') and matches(f(a, b), &quot;a&quot;&quot;b&quot;)"/>` +
           `<value-of select="replace(., 'it''s', '') , tokenize(x, '\\s')"/>` +
-          `<if test="matches(cbc:InstructionID, '[^\\d]+'[.]) and matches(a[1], '&#x3C;|&#60;')"/>`,
+          `<if test="matches(cbc:Note, '[^\\d]*'[true()]) and matches(a[1], '&#x3C;|&#60;')"/>`,
       ),
-    ).toEqual(['^\\d+$', 'a"b', "it's", '\\s', '[^\\d]+', '<|<']);
+    ).toEqual(['^\\d+$', 'a"b', "it's", '\\s', '[^\\d]*', '<|<']);
   });
 
   it('rejects a pattern that is not a literal, and finds none in a call of one argument', () => {
