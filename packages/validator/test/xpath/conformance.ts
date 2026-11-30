@@ -2657,6 +2657,21 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
     LATE,
   ),
 
+  // Characters Saxon's tables, of about Unicode 6, do not know: a category no pinned Schematron
+  // reaches has no table of Saxon's, and follows the runtime; upper-case() follows the runtime but
+  // where either result is ASCII.
+  c('matches("\u1C90", "^\\p{Lu}$")', 'xs:boolean false', {
+    difference:
+      "No pinned Schematron reaches \\p{Lu}, so it has no table of Saxon's characters and follows the runtime, whose Unicode has Georgian Mtavruli capitals (Unicode 11).",
+    evaluator: ['xs:boolean true'],
+  }),
+  c('upper-case("\u10D0")', 'xs:string \u10D0', {
+    difference:
+      "upper-case() follows the runtime, whose Unicode upper-cases Georgian (Unicode 11); Saxon's tables leave it. Where either result is ASCII they agree.",
+    evaluator: ['xs:string \u1C90'],
+  }),
+  c('upper-case("VAT\u00DF\u0131\uFB00")', 'xs:string VATSSIFF'),
+
   // Saxon lifts an operand that does not depend on a range variable out of the quantifier and
   // evaluates it first; the evaluator does not.
   c(
