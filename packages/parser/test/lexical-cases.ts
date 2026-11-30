@@ -2,9 +2,12 @@
  * Values of each XSD type the UBL 2.1 structure step checks, split as xmllint splits them on the
  * pinned UBL 2.1 schemas (`structure-xmllint.test.ts` asserts the split through xmllint). The
  * cases pin where xmllint departs from a plain reading of XML Schema 1.0: it does not trim the
- * whitespace around a date or a time, its `base64Binary` skips the characters outside the base64
- * alphabet, and its `anyURI` takes any character outside RFC 3986's but checks the syntax of the
- * rest.
+ * whitespace around a date, and skips only the whitespace before a time; it adds a time's
+ * fraction to its seconds digit by digit in binary floating point, so seconds that round to 60
+ * are rejected; it keeps a year and a port in 32 bits; its `base64Binary` skips the characters outside the
+ * base64 alphabet; and its `anyURI` strips the whitespace around the value, takes any character
+ * outside RFC 3986's, `[` and `]` in a fragment and anything but `]` between the brackets of a
+ * host, but checks the syntax of the rest.
  */
 
 /** Valid and invalid values, by XSD type. */
@@ -32,6 +35,20 @@ export const LEXICAL_CASES: Readonly<
       '+a:b',
       'a#b?c#',
       'http://a:',
+      ' //a:8a',
+      '\t//a:b',
+      ' //a:',
+      '\n//u@h@x',
+      ' //:@:',
+      'a?[',
+      '?]',
+      '/a[',
+      '//[',
+      '//[b]@a',
+      '//a[b]',
+      'a#b#[',
+      'http://a:2147483648',
+      'http://a:000000010000000000000001',
     ],
     valid: [
       'x',
@@ -67,6 +84,27 @@ export const LEXICAL_CASES: Readonly<
       'http://a?b#c',
       'a?b?c',
       "!$&'()*+,;=",
+      ' http://a/b',
+      'http://a/b ',
+      '\thttp://[::1]/',
+      '\r a:b:c ',
+      '//a:80 ',
+      '//:1 ',
+      'a#[',
+      '#[]',
+      '#]',
+      '?#]',
+      'http://a:b@c:1/d?e#]f',
+      '//[/]',
+      '//[?]',
+      '//[#]',
+      '//[@]',
+      '//[[]',
+      '//[/ ]',
+      'http://[:[1]/',
+      '//a@[.[.bb]',
+      'http://a:2147483647',
+      'http://a:0000000000000000000000000000000000001',
     ],
   },
   base64Binary: {
@@ -117,6 +155,11 @@ export const LEXICAL_CASES: Readonly<
       '2020-01-01z',
       '',
       'abc',
+      '2147483648-01-01',
+      '-2147483648-01-01',
+      '9999999999-11-20',
+      '9999999999999999999999-11-20',
+      '2147483647-02-29',
     ],
     valid: [
       '2020-01-01',
@@ -134,6 +177,10 @@ export const LEXICAL_CASES: Readonly<
       '2000-02-29',
       '-0004-02-29',
       '0004-02-29',
+      '2147483647-01-01',
+      '-2147483647-01-01',
+      '999999999-01-01',
+      '2147483644-02-29',
     ],
   },
   decimal: {
@@ -172,6 +219,12 @@ export const LEXICAL_CASES: Readonly<
       '10:00:00.5.',
       '24:00:00.5',
       '',
+      '10:00:00 ',
+      '23:59:59.99999999999999',
+      '23:59:59.999999999999993',
+      '00:00:59.9999999999999999999',
+      `24:00:00.${'0'.repeat(322)}1`,
+      ' 1:00:00',
     ],
     valid: [
       '10:00:00',
@@ -187,6 +240,13 @@ export const LEXICAL_CASES: Readonly<
       '24:00:00.0',
       '24:00:00Z',
       '24:00:00+01:00',
+      ' 10:00:00',
+      '\t24:00:00',
+      '\n10:00:00Z',
+      '\r\n 24:00:00.0',
+      '23:59:59.9999999999999',
+      '23:59:59.9999999999999899',
+      `24:00:00.${'0'.repeat(323)}1`,
     ],
   },
 };

@@ -47,3 +47,46 @@ describe('validate() from einvoice-ts/oioubl', () => {
     ]);
   });
 });
+
+describe('validate() on large and hostile values', () => {
+  /**
+   * The invoice example with an attachment.
+   *
+   * @param base64 - The attachment's content.
+   * @returns The invoice.
+   */
+  const attached = (base64: string): string =>
+    INVOICE.replace(
+      '<cac:AccountingSupplierParty>',
+      `<cac:AdditionalDocumentReference><cbc:ID>1</cbc:ID><cbc:IssueDate>2005-11-20</cbc:IssueDate><cbc:DocumentType>Bilag</cbc:DocumentType><cac:Attachment><cbc:EmbeddedDocumentBinaryObject mimeCode="application/pdf">${base64}</cbc:EmbeddedDocumentBinaryObject></cac:Attachment></cac:AdditionalDocumentReference><cac:AccountingSupplierParty>`,
+    );
+
+  it('accepts an attachment of 11 MiB of base64, as the official pipeline does', () => {
+    const result = validate(attached('QUJD'.repeat(3_000_000)));
+
+    expect(result.issues).toEqual([]);
+    expect(result.ok).toBe(true);
+  });
+
+  it.each([
+    [
+      'an amount',
+      '<cbc:PayableAmount currencyID="DKK">6312.50</cbc:PayableAmount>',
+      '/Invoice[1]/cac:LegalMonetaryTotal[1]/cbc:PayableAmount[1]',
+    ],
+    ['a date', '<cbc:IssueDate>2005-11-20</cbc:IssueDate>', '/Invoice[1]/cbc:IssueDate[1]'],
+    [
+      'an indicator',
+      '<cbc:CopyIndicator>false</cbc:CopyIndicator>',
+      '/Invoice[1]/cbc:CopyIndicator[1]',
+    ],
+  ])('rejects a run of whitespace inside %s in linear time', (_what, leaf, xpath) => {
+    const xml = INVOICE.replace(leaf, leaf.replace('</', `${' '.repeat(120_000)}x</`));
+    const start = performance.now();
+    const result = validate(xml);
+
+    expect(performance.now() - start).toBeLessThan(3000);
+    expect(result.ok).toBe(false);
+    expect(result.issues[0]).toMatchObject({ id: 'EINV-XSD-LEXICAL', xpath });
+  });
+});
