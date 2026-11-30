@@ -63,6 +63,13 @@ or a type of the common libraries that no invoice uses, is not checked, with its
 a `cac:` or `cbc:` element that no invoice or credit note holds, beyond its children. A document
 type declaration is dropped, so its attribute defaults do not apply.
 
+Two kinds of document are read differently from the official pipeline, by the XML reader the Peppol
+entry shares. An `xml:space` attribute with a value other than `default` or `preserve` throws
+`XmlSyntaxError`, while the official pipeline reads the document. A name with a character that only
+XML 1.0's fifth edition allows in names, such as U+2160 in `<x:aⅠ/>`, is read, as xmllint reads it,
+while the XML parser of the official Schematron step reads names by the fourth edition and refuses
+the document.
+
 ## Read an OIOUBL 2.0x document as UBL 2.1
 
 `parse()` of `einvoice-ts` maps a document into the Peppol model and drops every element the Peppol

@@ -139,6 +139,13 @@ an element whose `xsi:type` names a type of the schemas that the grammar lacks (
 content; and a `cac:` or `cbc:` element of the common libraries that no invoice or credit note
 holds, beyond its children.
 
+Two kinds of document are read differently from the official pipeline, by the XML reader the Peppol
+entry shares. An `xml:space` attribute with a value other than `default` or `preserve` throws
+`XmlSyntaxError`, while the official pipeline reads the document. A name with a character that only
+XML 1.0's fifth edition allows in names, such as U+2160 in `<x:aⅠ/>`, is read, as xmllint reads it,
+while the XML parser of the official Schematron step reads names by the fourth edition and refuses
+the document.
+
 The result is plain data, which JSON and structured cloning keep whole. The tree it was read from
 travels with it, out of sight, for `validateParsed()` of `@einvoice-ts/validator/oioubl`.
 
