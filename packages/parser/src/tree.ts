@@ -23,21 +23,38 @@ import type {
   UblText,
   UblTree,
 } from '../../core/src/tree';
-import type { NamespaceScope } from './namespaces';
 
 import { createLocator } from './locations';
-import {
-  childScope,
-  isNamespaceDeclaration,
-  resolveAttribute,
-  resolveElement,
-  ROOT_SCOPE,
-  XML_NAMESPACE,
-} from './namespaces';
+import { isNamespaceDeclaration, XML_NAMESPACE } from './namespaces';
 import { readXml, withoutBom } from './xml';
 
 /** Namespace URI the `xmlns` prefix stands for, which no declaration may bind. */
 const XMLNS_NAMESPACE = 'http://www.w3.org/2000/xmlns/';
+
+/**
+ * The namespace declarations in scope on an element: its own, over those of its ancestors. Each
+ * element keeps only what it declares, so a document whose many elements each declare a prefix,
+ * under many declarations of its document element, takes memory and time in proportion to its
+ * declarations, not to their product.
+ *
+ * @example
+ * ```ts
+ * parseTree(xml).scopes.get(element)?.get('cbc'); // the URI cbc is bound to there
+ * ```
+ */
+export interface Scope {
+  /**
+   * The namespace URI a prefix is bound to.
+   *
+   * @param prefix - The prefix; `''` for the default namespace.
+   * @returns The URI (`''` where `xmlns=""` undeclares the default namespace), or `undefined` when
+   *   the prefix is not declared.
+   */
+  readonly get: (prefix: string) => string | undefined;
+}
+
+/** The declarations in scope outside the document element: the `xml` prefix only. */
+const ROOT: Scope = { get: (prefix) => (prefix === 'xml' ? XML_NAMESPACE : undefined) };
 
 /** A node under construction: the tree's readonly shapes, writable while the walk fills them. */
 type Writable<T> = { -readonly [K in keyof T]: T[K] extends readonly (infer U)[] ? U[] : T[K] };
@@ -60,7 +77,7 @@ export interface ParsedTree extends UblTree {
    */
   readonly cdata: ReadonlySet<UblElement>;
   /** The namespace declarations in scope on each element, which resolve a QName in a value. */
-  readonly scopes: ReadonlyMap<UblElement, NamespaceScope>;
+  readonly scopes: ReadonlyMap<UblElement, Scope>;
 }
 
 /**
@@ -93,7 +110,7 @@ export function parseTree(xml: string): ParsedTree {
   const source = withoutBom(xml);
   const parsed = readXml(source, { preserveCdata: true, preserveComments: true });
   const cdata = new Set<UblElement>();
-  const scopes = new Map<UblElement, NamespaceScope>();
+  const scopes = new Map<UblElement, Scope>();
   let order = 0;
   const document: Writable<UblDocumentNode> = {
     children: [],
@@ -124,7 +141,7 @@ export function parseTree(xml: string): ParsedTree {
   const children = (
     nodes: readonly XmlNode[],
     parent: UblDocumentNode | UblElement,
-    scope: NamespaceScope,
+    scope: Scope,
   ): UblChildNode[] => {
     const result: UblChildNode[] = [];
     let text: undefined | Writable<UblText>;
@@ -156,7 +173,7 @@ export function parseTree(xml: string): ParsedTree {
   const child = (
     node: XmlNode,
     parent: UblDocumentNode | UblElement,
-    scope: NamespaceScope,
+    scope: Scope,
   ): UblChildNode => {
     if (node instanceof XmlElement) {
       return element(node, parent, scope);
@@ -176,27 +193,34 @@ export function parseTree(xml: string): ParsedTree {
   const element = (
     node: XmlElement,
     parent: UblDocumentNode | UblElement,
-    outer: NamespaceScope,
+    outer: Scope,
   ): UblElement => {
     const problem = declarationProblem(node.attributes);
     if (problem !== undefined) {
       throw namespaceError(problem, node.start);
     }
-    const scope = childScope(outer, node.attributes);
-    const unbound = (name: string): string | undefined => {
+    const scope = scopeOf(outer, node.attributes);
+    // A name resolved in the element's scope; an unprefixed attribute is in no namespace, not in
+    // the default one.
+    const resolve = (
+      name: string,
+      attribute: boolean,
+    ): { local: string; namespace: string; prefix: string } => {
       if (!isQName(name)) {
-        return `${name} is not a qualified name.`;
+        throw namespaceError(`${name} is not a qualified name.`, node.start);
       }
       const prefix = prefixOf(name);
-      return prefix === '' || scope.has(prefix)
-        ? undefined
-        : `The prefix ${prefix} of ${name} is not declared.`;
+      const bound = scope.get(prefix);
+      if (prefix !== '' && bound === undefined) {
+        throw namespaceError(`The prefix ${prefix} of ${name} is not declared.`, node.start);
+      }
+      return {
+        local: prefix === '' ? name : name.slice(prefix.length + 1),
+        namespace: attribute && prefix === '' ? '' : (bound ?? ''),
+        prefix,
+      };
     };
-    const elementProblem = unbound(node.name);
-    if (elementProblem !== undefined) {
-      throw namespaceError(elementProblem, node.start);
-    }
-    const { local, namespace } = resolveElement(scope, node.name);
+    const { local, namespace, prefix } = resolve(node.name, false);
     const result: Writable<UblElement> = {
       attributes: [],
       children: [],
@@ -207,7 +231,7 @@ export function parseTree(xml: string): ParsedTree {
       namespace,
       order: order++,
       parent,
-      prefix: prefixOf(node.name),
+      prefix,
       start: node.start,
     };
     scopes.set(result, scope);
@@ -216,11 +240,7 @@ export function parseTree(xml: string): ParsedTree {
       if (isNamespaceDeclaration(name)) {
         continue;
       }
-      const attributeProblem = unbound(name);
-      if (attributeProblem !== undefined) {
-        throw namespaceError(attributeProblem, node.start);
-      }
-      const resolved = resolveAttribute(scope, name);
+      const resolved = resolve(name, true);
       const key = `{${resolved.namespace}}${resolved.local}`;
       if (expanded.has(key)) {
         throw namespaceError(`${name} is a second attribute ${key} of ${node.name}.`, node.start);
@@ -232,7 +252,6 @@ export function parseTree(xml: string): ParsedTree {
         name,
         order: order++,
         parent: result,
-        prefix: prefixOf(name),
         value,
       });
     }
@@ -240,13 +259,36 @@ export function parseTree(xml: string): ParsedTree {
     return result;
   };
 
-  document.children.push(...children(parsed.children, document, ROOT_SCOPE));
+  document.children.push(...children(parsed.children, document, ROOT));
   const root = document.children.find((node): node is UblElement => node.kind === 'element');
   /* v8 ignore next 3 -- @preserve: parse-xml rejects a document without a document element. */
   if (root === undefined) {
     throw new XmlSyntaxError('No document element.', { column: 1, excerpt: '', line: 1 });
   }
   return { cdata, document, root, scopes };
+}
+
+/**
+ * The scope inside an element: the declarations it makes over those outside it, or the outer
+ * scope itself when it makes none.
+ *
+ * @param outer - The scope outside the element.
+ * @param attributes - The element's attributes, declarations included.
+ * @returns The scope inside it.
+ */
+function scopeOf(outer: Scope, attributes: Readonly<Record<string, string>>): Scope {
+  let own: Map<string, string> | undefined;
+  for (const [name, value] of Object.entries(attributes)) {
+    if (isNamespaceDeclaration(name)) {
+      own ??= new Map();
+      own.set(name === 'xmlns' ? '' : name.slice('xmlns:'.length), value);
+    }
+  }
+  if (own === undefined) {
+    return outer;
+  }
+  const declared: ReadonlyMap<string, string> = own;
+  return { get: (prefix) => declared.get(prefix) ?? outer.get(prefix) };
 }
 
 /**

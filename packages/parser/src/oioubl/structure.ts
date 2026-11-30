@@ -48,8 +48,7 @@ import { childrenOf } from '@einvoice-ts/core/ubl';
 import type { UblElement, UblNode } from '../../../core/src/tree';
 import type { UblParticle, UblTerm, UblTypeName } from '../../../core/src/ubl/grammar';
 import type { Locator } from '../locations';
-import type { NamespaceScope } from '../namespaces';
-import type { ParsedTree } from '../tree';
+import type { ParsedTree, Scope } from '../tree';
 
 import { EXT_NAMESPACE, qualify, XSI_NAMESPACE } from '../namespaces';
 import { inLexicalSpace } from './lexical';
@@ -120,7 +119,7 @@ interface Walk {
   /** The model path of every element the walk visits. */
   readonly paths: Map<UblElement, ModelPath>;
   /** The namespace declarations in scope on each element. */
-  readonly scopes: ReadonlyMap<UblElement, NamespaceScope>;
+  readonly scopes: ReadonlyMap<UblElement, Scope>;
 }
 
 /**
@@ -578,7 +577,7 @@ function readLaxChildren(element: UblElement, path: ModelPath, walk: Walk): void
  * @param value - The value.
  * @returns The name, or `undefined` when the value is not a QName or its prefix is not declared.
  */
-function resolveQName(scope: NamespaceScope | undefined, value: string): TypeName | undefined {
+function resolveQName(scope: Scope | undefined, value: string): TypeName | undefined {
   const colon = value.indexOf(':');
   const prefix = colon === -1 ? '' : value.slice(0, colon);
   const local = value.slice(colon + 1);
