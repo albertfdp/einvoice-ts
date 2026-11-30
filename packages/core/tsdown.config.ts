@@ -5,7 +5,13 @@ import { defineConfig } from 'tsdown';
 // generated `exports` map is collapsed back into one `./codelists/*` wildcard so that adding a
 // list is a codegen change, not a packaging change.
 export default defineConfig({
-  entry: ['src/index.ts', 'src/codelists/index.ts', 'src/codelists/*.ts', 'src/schema/index.ts'],
+  entry: [
+    'src/index.ts',
+    'src/codelists/index.ts',
+    'src/codelists/*.ts',
+    'src/schema/index.ts',
+    'src/ubl/index.ts',
+  ],
   exports: {
     /**
      * Replaces the per-module `./codelists/<name>` entries with a single wildcard.

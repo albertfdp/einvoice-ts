@@ -18,6 +18,7 @@ const UMBRELLA: Readonly<Record<string, string>> = {
   '.': join(packages, 'einvoice/src/index.ts'),
   './codelists': join(packages, 'einvoice/src/codelists.ts'),
   './schema': join(packages, 'einvoice/src/schema.ts'),
+  './ubl': join(packages, 'einvoice/src/ubl.ts'),
 };
 
 /** The packages the umbrella's main entry re-exports, by name. */
@@ -32,6 +33,7 @@ const PACKAGES: Readonly<Record<string, string>> = {
 const SUBPATHS: Readonly<Record<string, string>> = {
   './codelists': join(packages, 'core/src/codelists/index.ts'),
   './schema': join(packages, 'core/src/schema/index.ts'),
+  './ubl': join(packages, 'core/src/ubl/index.ts'),
 };
 
 const config = ts.getParsedCommandLineOfConfigFile(

@@ -43,7 +43,7 @@ import type { FailedAssert } from './svrl.ts';
 import { parseTree } from '../../packages/parser/src/tree.ts';
 import { detectJava } from './java.ts';
 import { CACHE_DIR, ensureArtifacts, readOracleLock, sha256 } from './lock.ts';
-import { oioublRules, runOioublRules } from './oioubl-evaluator.ts';
+import { runOioublRules } from './oioubl-evaluator.ts';
 import {
   type OioublDocumentType,
   oioublDocumentType,
@@ -379,7 +379,6 @@ export function compareMutants(
   mutants: readonly OracleDocument[],
   outcomes: readonly SaxonOutcome[],
 ): { differences: MutantDifference[]; stopped: number } {
-  const rules = oioublRules();
   const differences: MutantDifference[] = [];
   let stopped = 0;
   for (const [index, mutant] of mutants.entries()) {
@@ -390,7 +389,7 @@ export function compareMutants(
     }
     let run;
     try {
-      run = runOioublRules(rules[oioublDocumentType(mutant.xml)], mutant.xml);
+      run = runOioublRules(oioublDocumentType(mutant.xml), mutant.xml);
     } catch (error) {
       differences.push({
         evaluator: String(error),

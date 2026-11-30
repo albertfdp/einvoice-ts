@@ -1,9 +1,10 @@
 /**
  * The XPath evaluator against Saxon on the official OIOUBL 2.1 Schematron (the `oracle` project,
- * `pnpm test:oracle`, CI's conformance job): the rule checks extracted from the compiled
- * stylesheets, run by the evaluator, fail exactly the asserts, at exactly the locations, that the
- * stylesheets fail through Saxon, on every example and every edit of `oioubl-edits.ts`. Where Saxon
- * stops at a dynamic error, the evaluator's first error has the code Saxon stops with.
+ * `pnpm test:oracle`, CI's conformance job): the generated rule table, read from the compiled
+ * stylesheets by `pnpm codegen` and run by the evaluator, fails exactly the asserts, at exactly
+ * the locations, that the stylesheets fail through Saxon, on every example and every edit of
+ * `oioubl-edits.ts`. Where Saxon stops at a dynamic error, the evaluator's first error has the
+ * code Saxon stops with.
  *
  * Without a usable Java runtime the suite reports that it did not run, with the reason, unless
  * `ORACLE_REQUIRE_JAVA=1`, as in CI, makes that a failure.
@@ -19,7 +20,7 @@ import type { SaxonRuntime } from './saxon.ts';
 import { detectJava } from './java.ts';
 import { ensureArtifacts, readOracleLock } from './lock.ts';
 import { oioublEditedDocuments } from './oioubl-edits.ts';
-import { oioublRules, runOioublRules } from './oioubl-evaluator.ts';
+import { runOioublRules } from './oioubl-evaluator.ts';
 import { oioublDocumentType, oioublExamples, oioublStylesheets, runOioubl } from './oioubl.ts';
 import { runSaxon } from './saxon.ts';
 
@@ -44,7 +45,6 @@ describe('the XPath evaluator on the OIOUBL 2.1 Schematron, against Saxon', () =
     // error messages, so those documents run through Saxon one by one.
     const reported = [...oioublExamples(), ...edits.filter((edit) => edit.stops === undefined)];
     const stopping = edits.filter((edit) => edit.stops !== undefined);
-    const rules = oioublRules();
     let outcomes = new Map<string, OracleOutcome>();
     let runtime: SaxonRuntime;
     let stylesheets: ReturnType<typeof oioublStylesheets>;
@@ -59,8 +59,11 @@ describe('the XPath evaluator on the OIOUBL 2.1 Schematron, against Saxon', () =
     it.each(reported.map((document) => [document.name, document] as const))(
       'fails what Saxon fails on %s',
       (_name, document) => {
-        const run = runOioublRules(rules[oioublDocumentType(document.xml)], document.xml);
-        expect({ asserts: run.asserts, errors: run.errors }).toEqual({
+        const run = runOioublRules(oioublDocumentType(document.xml), document.xml);
+        expect({
+          asserts: run.asserts.map(({ flag, id, location }) => ({ flag, id, location })),
+          errors: run.errors,
+        }).toEqual({
           asserts: (outcomes.get(document.name) as undefined | { asserts: unknown })?.asserts,
           errors: [],
         });
@@ -70,7 +73,7 @@ describe('the XPath evaluator on the OIOUBL 2.1 Schematron, against Saxon', () =
     it.each(stopping.map((document) => [document.name, document] as const))(
       'raises the dynamic error Saxon stops at on %s',
       (_name, document) => {
-        const run = runOioublRules(rules[oioublDocumentType(document.xml)], document.xml);
+        const run = runOioublRules(oioublDocumentType(document.xml), document.xml);
         const dir = mkdtempSync(join(tmpdir(), 'einvoice-oioubl-'));
         try {
           writeFileSync(join(dir, 'in.xml'), document.xml);

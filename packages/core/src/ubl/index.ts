@@ -1,0 +1,62 @@
+/**
+ * `@einvoice-ts/core/ubl`: a parsed document, read whole into the UBL 2.1 model.
+ *
+ * `parse()` maps a document into the Peppol BIS model and drops the elements it has no place
+ * for. `readUbl()` puts the two back together, typed as UBL 2.1, so that a document in another
+ * UBL customization, such as Danish OIOUBL, can be read whole. The `Ubl*` types are generated from
+ * the UBL 2.1 schemas, one per complex type, named as the schemas name it.
+ */
+import type { DroppedRoot } from '../dropped';
+import type { UncheckedDocument } from '../model';
+import type { UblCreditNote, UblInvoice } from './ubl.types.generated';
+
+export { readUbl } from './read';
+export type * from './ubl.types.generated';
+
+/**
+ * What `readUbl()` reads: a parsed document with the elements the parser dropped from it. A
+ * `ParseResult` is one. The two travel as one value, so a document is not read with the dropped
+ * elements of another.
+ *
+ * @example
+ * ```ts
+ * import type { UblSource } from '@einvoice-ts/core/ubl';
+ *
+ * const built: UblSource = { document: createInvoice(input), dropped: [] };
+ * ```
+ */
+export interface UblSource<T extends UncheckedDocument = UncheckedDocument> {
+  /** The model `parse()` returned, or a document that was built. */
+  readonly document: T;
+  /** The elements `parse()` dropped from that model; `[]` for a document that was built. */
+  readonly dropped: readonly DroppedRoot[];
+}
+
+/**
+ * The view of a model type: `UblInvoice` for an invoice, `UblCreditNote` for a credit note, and
+ * their union for either.
+ *
+ * @example
+ * ```ts
+ * import type { UncheckedInvoice } from '@einvoice-ts/core';
+ * import type { UblOf } from '@einvoice-ts/core/ubl';
+ *
+ * type View = UblOf<UncheckedInvoice>; // UblInvoice
+ * ```
+ */
+export type UblOf<T extends UncheckedDocument> = T extends { readonly kind: 'Invoice' }
+  ? UblInvoice
+  : UblCreditNote;
+
+/**
+ * A view of either kind; narrow on `kind`.
+ *
+ * @example
+ * ```ts
+ * import type { UblDocument } from '@einvoice-ts/core/ubl';
+ *
+ * const lines = (view: UblDocument) =>
+ *   view.kind === 'Invoice' ? view.invoiceLine : view.creditNoteLine;
+ * ```
+ */
+export type UblDocument = UblCreditNote | UblInvoice;

@@ -20,7 +20,8 @@
  * The asserts carry no `id` or `flag`: the rule id is the bracketed prefix of each message, and a
  * `W-` id is a warning. An id without the `F-`/`W-` letter (the `OIOUBL-Common-GP*` emission-data
  * rules of release 1.16) counts as fatal, since the stylesheet writes every failed assert as an
- * `<Error>` and only the letter marks a warning.
+ * `<Error>` and only the letter marks a warning. One report, F-INV171's, also writes its message as
+ * a stray `<Description>` before its `<Error>`; the oracle skips it.
  */
 import { parseXml, XmlElement } from '@rgrove/parse-xml';
 
@@ -55,14 +56,13 @@ const RULE_ID = /^\s*\[([^\]\s]+)\]/u;
  *
  * @param description - The text of the assert's `<Description>`.
  * @returns The id and `fatal` or `warning`.
- * @throws {Error} When the message does not start with a bracketed id.
+ * @throws {Error} When the message does not start with a bracketed id. The error does not quote
+ *   the message, which is OIOUBL text and would reach a public CI log (#92).
  */
 export function oioublRuleId(description: string): Pick<FailedAssert, 'flag' | 'id'> {
   const id = RULE_ID.exec(description)?.[1];
   if (id === undefined) {
-    throw new Error(
-      `OIOUBL failed assert without a rule id: ${JSON.stringify(description.trim().slice(0, 80))}.`,
-    );
+    throw new Error('OIOUBL failed assert without a rule id.');
   }
   return { flag: id.startsWith('W-') ? 'warning' : 'fatal', id };
 }
@@ -74,7 +74,8 @@ export function oioublRuleId(description: string): Pick<FailedAssert, 'flag' | '
  * @param xml - The report.
  * @returns The failed asserts.
  * @throws {Error} When the document is not such a report, holds an element other than
- *   `<Information>` and `<Error>`, or an `<Error>` lacks its rule id or `<Xpath>`.
+ *   `<Information>`, `<Error>` and a stray `<Description>`, or an `<Error>` lacks its rule id or
+ *   `<Xpath>`.
  */
 export function parseOioublReport(xml: string): FailedAssert[] {
   const root = rootElement(xml);
@@ -82,7 +83,8 @@ export function parseOioublReport(xml: string): FailedAssert[] {
     throw new Error(`Not an OIOUBL Schematron report: <${root.name}>.`);
   }
   return elements(root).flatMap((child) => {
-    if (child.name === 'Information') {
+    // F-INV171's report writes its message as a `<Description>` of its own, then its `<Error>`.
+    if (child.name === 'Information' || child.name === 'Description') {
       return [];
     }
     if (child.name !== 'Error') {

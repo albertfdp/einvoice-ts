@@ -12,6 +12,7 @@ import * as firstInvoice from '../snippets/first-invoice/create.ts';
 import * as subpaths from '../snippets/installation/subpaths.ts';
 import * as issues from '../snippets/issues/issues.ts';
 import * as lines from '../snippets/lines/lines.ts';
+import * as oioubl from '../snippets/oioubl/oioubl.ts';
 import * as otherCius from '../snippets/other-cius/other-cius.ts';
 import * as payment from '../snippets/payment/payment.ts';
 import * as parsing from '../snippets/read-validate-write/parse.ts';
@@ -126,5 +127,19 @@ describe('recipe snippets say what the libraries do', () => {
     expect(otherCius.faceRules).toEqual(['en16931', 'es-face']);
     expect(otherCius.strictIssues).toEqual(['ES-FACE-R007']);
     expect(otherCius.lenientOk).toBe(true);
+  });
+
+  it('OIOUBL: the facts the UBL view reads, the Peppol verdict and what OIOUBL states', () => {
+    expect(oioubl.dueDate).toBe('2026-12-01');
+    expect(oioubl.buildingNumber).toBe('11');
+    expect(oioubl.lineVat).toEqual({ currencyId: 'DKK', value: '1250.00' });
+    expect(oioubl.chargeVat).toEqual({ currencyId: 'DKK', value: '12.50' });
+    expect(oioubl.terms).toEqual(['Netto 30 dage', 'Rykkergebyr 100 DKK']);
+    expect(oioubl.vatNumber).toEqual({ value: 'DK16356706' });
+    expect(oioubl.reported).toBe(true);
+    expect(oioubl.fikLine).toEqual(['71', '000000000095678', '87654321']);
+    expect(oioubl.ok).toBe(false);
+    expect(oioubl.fatal).toEqual(['EINV-XML-CARDINALITY', 'UBL-SR-05', 'UBL-SR-48']);
+    expect(oioubl.taxExclusive).toBe('1262.50');
   });
 });

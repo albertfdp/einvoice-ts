@@ -1,12 +1,14 @@
 import * as core from '@einvoice-ts/core';
 import * as codelists from '@einvoice-ts/core/codelists';
 import * as schema from '@einvoice-ts/core/schema';
+import * as ubl from '@einvoice-ts/core/ubl';
 import * as parser from '@einvoice-ts/parser';
 import * as serializer from '@einvoice-ts/serializer';
 import * as validator from '@einvoice-ts/validator';
 import * as einvoice from 'einvoice-ts';
 import * as umbrellaCodelists from 'einvoice-ts/codelists';
 import * as umbrellaSchema from 'einvoice-ts/schema';
+import * as umbrellaUbl from 'einvoice-ts/ubl';
 import { describe, expect, it } from 'vitest';
 
 /** The packages the umbrella re-exports, by name. */
@@ -56,5 +58,10 @@ describe('the subpaths of einvoice-ts', () => {
   it('re-expose @einvoice-ts/core/schema as ./schema', () => {
     expect(Object.keys(umbrellaSchema)).toEqual(Object.keys(schema));
     expect(differences(umbrellaSchema, schema)).toEqual([]);
+  });
+
+  it('re-expose @einvoice-ts/core/ubl as ./ubl', () => {
+    expect(Object.keys(umbrellaUbl)).toEqual(['readUbl']);
+    expect(differences(umbrellaUbl, ubl)).toEqual([]);
   });
 });

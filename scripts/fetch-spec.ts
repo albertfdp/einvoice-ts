@@ -18,13 +18,19 @@ import { randomUUID } from 'node:crypto';
  * failure. `GITHUB_TOKEN` is used when present (higher GitHub rate limits) and only ever sent to
  * GitHub hosts.
  *
+ * A fetch of every source then writes the generated files that are never committed (the OIOUBL
+ * rule table, #92), as `pnpm codegen --uncommitted` does: they come from these artefacts, so
+ * `pnpm install` and `pnpm spec:fetch` are the whole setup of a fresh clone.
+ *
  * This file is the command line only; the work lives in `scripts/lib/spec-sync.ts`, where it is
  * unit-tested against an injected {@link SpecIo}.
  */
 import { appendFile } from 'node:fs/promises';
 
+import { generators } from './codegen/generators.ts';
+import { runGenerators } from './lib/codegen.ts';
 import { parseFetchArgs } from './lib/spec-fetch.ts';
-import { readSpecLock, writeSpecLock } from './lib/spec-lock.ts';
+import { readSpecLock, SPEC_SOURCES, writeSpecLock } from './lib/spec-lock.ts';
 import { createNodeSpecIo, updateSpec, verifySpec } from './lib/spec-sync.ts';
 
 /**
@@ -55,6 +61,13 @@ try {
 
   if (!options.update) {
     await verifySpec(lock, options, io);
+    if (options.sources.length === SPEC_SOURCES.length) {
+      await runGenerators(generators, { check: false, uncommitted: true });
+    } else {
+      console.log(
+        'Fetched some sources only: run `pnpm codegen --uncommitted` to regenerate the files that are never committed.',
+      );
+    }
   } else {
     const result = await updateSpec(lock, options, io);
 

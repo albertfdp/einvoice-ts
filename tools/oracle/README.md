@@ -84,10 +84,12 @@ Saxon:
   states: a case's items, or, for a test case, its effective boolean value as the test of an
   `xsl:when`, which is how the compiled Schematron evaluates an assert and where Saxon stops at
   the item that decides. The validator's tests run the same table through the evaluator.
-- `oioubl-evaluator-parity.test.ts` runs the OIOUBL 2.1 checks, extracted from the compiled
-  stylesheets by `oioubl-evaluator.ts`, through the evaluator, and compares the failed asserts and
-  their locations with Saxon's on every example and every edit of `oioubl-edits.ts`.
-  `oioubl-evaluator.test.ts` checks the same without Java, in `pnpm test`.
+- `oioubl-evaluator-parity.test.ts` runs the OIOUBL 2.1 rule table through the evaluator with
+  `oioubl-evaluator.ts`, and compares the failed asserts and their locations with Saxon's on every
+  example and every edit of `oioubl-edits.ts`. The table is what `pnpm codegen` reads from the
+  compiled stylesheets (`scripts/codegen/generate-oioubl-rules.ts`), written to the gitignored
+  `packages/validator/src/generated/oioubl.rules.generated.ts`. `oioubl-evaluator.test.ts` checks
+  the same without Java, in `pnpm test`, and fails when that file is stale.
 - The shadow run of the CEN Schematron, in `parity.test.ts`: `cen-evaluator.ts` compiles the
   pinned `CEN-EN16931-UBL.sch` into a rule table at test time (in memory only; nothing is written
   or published) and runs it through the evaluator with the semantics of the stylesheet SchXslt2
@@ -111,17 +113,19 @@ Saxon:
   Saxon's result on every character whose result is ASCII.
 
 `pnpm exec tsx tools/oracle/oioubl-evaluator.ts [<file.xml>...]` prints what the evaluator finds
-on the official examples, or on the given files. It refuses a document with an internal DTD
-subset: the evaluator's tree drops it, while Saxon applies its attribute defaults.
+on the official examples, or on the given files, with each failed check's message. It refuses a
+document with an internal DTD subset: the evaluator's tree drops it, while Saxon applies its
+attribute defaults.
 `pnpm exec tsx tools/oracle/cen-evaluator.ts <file.xml>...` prints what the evaluator finds with
 the CEN Schematron.
 
 `pnpm exec tsx tools/oracle/oioubl-mutants.ts [values|dupgarbage|structure|attributes ...]` is the
-same comparison on mutants (`oioubl-mutants.ts`): 22,456 edits of the examples and of an
-enriched invoice, one value, element or attribute at a time, made in memory and never written to
-the repository. It is opt-in and takes some minutes for each kind. It prints how many mutants
-differ, by signature, writes each difference to `.cache/reports/oioubl-mutants-<kind>.json`, and
-exits with 1 when any mutant differs. `oioubl-mutants.test.ts` covers its parts without Java.
+same comparison, through the generated table, on mutants (`oioubl-mutants.ts`): 22,456 edits of
+the examples and of an enriched invoice, one value, element or attribute at a time, made in memory
+and never written to the repository. It is opt-in and takes some minutes for each kind. It prints
+how many mutants differ, by signature, writes each difference to
+`.cache/reports/oioubl-mutants-<kind>.json`, and exits with 1 when any mutant differs.
+`oioubl-mutants.test.ts` covers its parts without Java.
 
 ## What is compared
 

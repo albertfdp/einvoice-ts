@@ -10,6 +10,11 @@
     "limit": "4 kB"
   },
   {
+    "name": "@einvoice-ts/core/ubl",
+    "path": "packages/core/dist/ubl/index.js",
+    "limit": "8 kB"
+  },
+  {
     "name": "@einvoice-ts/core/codelists/tax-category",
     "path": "packages/core/dist/codelists/tax-category.js",
     "limit": "1 kB"
@@ -33,5 +38,10 @@
     "name": "einvoice-ts",
     "path": "packages/einvoice/dist/index.js",
     "limit": "70 kB"
+  },
+  {
+    "name": "einvoice-ts/ubl",
+    "path": "packages/einvoice/dist/ubl.js",
+    "limit": "8 kB"
   }
 ]

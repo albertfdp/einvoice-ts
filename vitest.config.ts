@@ -1,16 +1,21 @@
 import { coverageConfigDefaults, defineConfig } from 'vitest/config';
 
+import { UNCOMMITTED_GENERATED_FILES } from './scripts/lib/generated-paths.ts';
+
 export default defineConfig({
   test: {
     coverage: {
       // Extends vitest's default excludes instead of replacing them. Vitest 5 ships an empty
       // default list and already keeps test files out, but hand-written .d.ts files matching
-      // `include` would still be listed, hence the explicit `**/*.d.ts`.
+      // `include` would still be listed, hence the explicit `**/*.d.ts`. The generated files that
+      // are never committed (the OIOUBL rule table, #92) stay out because the HTML and lcov
+      // reports hold each file's source, and CI uploads them.
       exclude: [
         ...coverageConfigDefaults.exclude,
         '**/*.d.ts',
         '**/*.test-d.ts',
         '**/*.types.generated.ts',
+        ...UNCOMMITTED_GENERATED_FILES,
       ],
       include: ['packages/*/src/**/*.ts'],
       provider: 'v8',

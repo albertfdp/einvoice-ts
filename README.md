@@ -127,7 +127,7 @@ tests and the release process. To get a working checkout with Node 24 and pnpm:
 
 ```sh
 pnpm install      # dependencies and git hooks
-pnpm spec:fetch   # the pinned specification files
+pnpm spec:fetch   # the pinned specification files, and the tables generated from them
 pnpm test
 pnpm demo         # the demo app, on http://localhost:5173
 ```
