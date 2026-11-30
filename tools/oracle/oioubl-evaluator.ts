@@ -144,7 +144,6 @@ export function runOioublRules(
       for (const pooled of rule.checks) {
         const check = tables.checks[pooled];
         if (check === undefined) {
-          // Named by its place, never by its context, which is OIOUBL text (#92).
           const place = `${type} rule ${String(index + 1)}.${String(pattern.indexOf(rule) + 1)}`;
           throw new Error(`${place} refers to check ${String(pooled)}, which the table lacks.`);
         }

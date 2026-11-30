@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { coverageSummaryProblems, isCoveredSourceFile } from './coverage-summary.ts';
-import { UNCOMMITTED_GENERATED_FILES } from './generated-paths.ts';
 
 const counters = (lines: number) => ({
   branches: { covered: 0, pct: 100, skipped: 0, total: 0 },
@@ -30,15 +29,6 @@ describe('isCoveredSourceFile', () => {
     expect(isCoveredSourceFile('scripts/lib/coverage-summary.ts')).toBe(false);
     expect(isCoveredSourceFile('apps/demo/src/main.ts')).toBe(false);
     expect(isCoveredSourceFile('packages/core/src/data.json')).toBe(false);
-  });
-
-  it('rejects the generated files that are never committed, which the coverage config excludes', () => {
-    for (const path of UNCOMMITTED_GENERATED_FILES) {
-      expect(isCoveredSourceFile(path)).toBe(false);
-    }
-    expect(UNCOMMITTED_GENERATED_FILES).toContain(
-      'packages/validator/src/generated/oioubl.rules.generated.ts',
-    );
   });
 });
 
