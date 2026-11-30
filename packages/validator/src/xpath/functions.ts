@@ -326,7 +326,12 @@ export const FUNCTIONS: ReadonlyMap<string, XPathFunction> = new Map(
       ];
     }),
     fn('true', 0, 0, 'boolean', () => [boolean(true)]),
-    // Unicode's full case mapping, as Java's toUpperCase() applies it: 'ß' becomes 'SS'.
+    // The runtime's full case mapping: 'ß' becomes 'SS'. Saxon's own tables are of about
+    // Unicode 6 and the runtime's of its version, so the two differ on some 450 characters (the
+    // Georgian letters, which Saxon leaves, and those assigned since). They agree wherever either
+    // result is ASCII (ASCII letters, 'ß', 'ı', 'ſ' and the ligatures from U+FB00 to U+FB06, as
+    // the oracle's tools check against Saxon on every character), so an upper-cased value
+    // compared with ASCII text, as the CEN Schematron compares tax scheme ids, is Saxon's answer.
     fn('upper-case', 1, 1, 'string', (args) => [
       string(stringArgument(args, 0, 'upper-case()').toUpperCase()),
     ]),

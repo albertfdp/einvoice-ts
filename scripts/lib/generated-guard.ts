@@ -32,6 +32,7 @@ const RULE_COVERAGE_INPUTS: readonly RegExp[] = [
  * file may be staged with any of them. The rule coverage data changes whenever a rule moves, the
  * coverage gate's exceptions change or the oracle's summary is refreshed, and the rule index
  * renders it, so ordinary rule and oracle pull requests commit both without `ALLOW_GENERATED=1`.
+ * The evaluator's character tables change when the oracle refreshes Saxon's answers.
  */
 const GENERATED_INPUTS: readonly { inputs: readonly RegExp[]; output: RegExp }[] = [
   {
@@ -44,6 +45,10 @@ const GENERATED_INPUTS: readonly { inputs: readonly RegExp[]; output: RegExp }[]
       /^docs\/reference\/generated\/rule-coverage\.generated\.json$/,
     ],
     output: /^docs\/reference\/generated\/rules-index\.md$/,
+  },
+  {
+    inputs: [/^tools\/oracle\/saxon-unicode\.json$/],
+    output: /^packages\/validator\/src\/xpath\/unicode\.generated\.ts$/,
   },
 ];
 

@@ -113,11 +113,11 @@ describe('compileXPath outside the subset', () => {
     expect(staticError("format-number(1, '#.#,#')").message).toContain(
       'grouping in the fractional part is outside the subset',
     );
-    for (const pattern of ['\\i', '\\C', '\\p{IsBasicLatin}', '[a-z-[aeiou]]', '[\\S]', '[\\w]']) {
+    for (const pattern of ['\\i', '\\C', '\\p{IsBasicLatin}', '[\\c]']) {
       expect(staticError(`matches('a', '${pattern}')`).code).toBe('FORX0002');
     }
-    expect(staticError("matches('a', '[\\S]')").message).toContain(
-      'the escape \\S is outside the subset',
+    expect(staticError("matches('a', '[\\i]')").message).toContain(
+      'the escape \\i is outside the subset',
     );
     expect(staticError("matches('a', 'a\\')").message).toContain('Invalid regular expression');
   });

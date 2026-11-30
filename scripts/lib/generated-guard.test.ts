@@ -141,4 +141,14 @@ describe('findUnjustifiedGeneratedFiles', () => {
       ]),
     ).toEqual(['docs/reference/generated/codelists/unit.md']);
   });
+
+  it("accepts the evaluator's character tables staged with Saxon's answers they are made from", () => {
+    const tables = 'packages/validator/src/xpath/unicode.generated.ts';
+
+    expect(findUnjustifiedGeneratedFiles([tables, 'tools/oracle/saxon-unicode.json'])).toEqual([]);
+    expect(findUnjustifiedGeneratedFiles([tables])).toEqual([tables]);
+    expect(findUnjustifiedGeneratedFiles([tables, 'tools/oracle/parity-summary.json'])).toEqual([
+      tables,
+    ]);
+  });
 });

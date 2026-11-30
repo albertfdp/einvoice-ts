@@ -10,6 +10,7 @@ import { generateCodeLists } from './generate-codelists.ts';
 import { generateDocs } from './generate-docs.ts';
 import { generateRuleCoverage } from './generate-rule-coverage.ts';
 import { structureGenerators } from './generate-structure.ts';
+import { generateUnicode } from './generate-unicode.ts';
 import { schematronGenerators } from './schematron.ts';
 
 /** The generators, in run order. */
@@ -17,6 +18,7 @@ export const generators: readonly Generator[] = [
   generateCodeLists,
   ...schematronGenerators,
   ...structureGenerators,
+  generateUnicode,
   generateRuleCoverage,
   generateDocs,
 ];
