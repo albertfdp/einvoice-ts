@@ -1,32 +1,37 @@
 /**
- * The OIOUBL 2.1 Schematron's checks through the XPath evaluator, without Java: every check of
- * the compiled stylesheets is extracted, the official examples pass them all, and edits of the
- * examples fail the checks Saxon fails (`oioubl-evaluator-parity.test.ts` compares the two
+ * The OIOUBL 2.1 Schematron's checks through the XPath evaluator, without Java: the generated
+ * rule table is the pinned release's, the official examples pass every check of it, and edits of
+ * the examples fail the checks Saxon fails (`oioubl-evaluator-parity.test.ts` compares the two
  * through Saxon, in the oracle run).
  */
 import { describe, expect, it } from 'vitest';
 
+import type { RuleTables } from '../../packages/validator/src/rule-table.ts';
+import type { OioublDocumentType } from './oioubl.ts';
+
 import { parseTree } from '../../packages/parser/src/tree.ts';
+import { OIOUBL_RULES } from '../../packages/validator/src/generated/oioubl.rules.generated.ts';
+import { oioublRuleTables } from '../../scripts/codegen/generate-oioubl-rules.ts';
+import { OIOUBL_RULES_PATH } from '../../scripts/lib/generated-paths.ts';
 import { oioublEditedDocuments } from './oioubl-edits.ts';
-import { extractOioublRules, location, oioublRules, runOioublRules } from './oioubl-evaluator.ts';
+import { location, runOioublRules } from './oioubl-evaluator.ts';
 import { oioublDocumentType, oioublExamples } from './oioubl.ts';
 
-const rules = oioublRules();
+/**
+ * Runs the generated table of a document's type over it.
+ *
+ * @param xml - The document.
+ * @returns What the run found.
+ */
+const run = (xml: string): ReturnType<typeof runOioublRules> =>
+  runOioublRules(oioublDocumentType(xml), xml);
 
-describe('extractOioublRules', () => {
-  it('extracts one check per <Error> site of each compiled stylesheet', () => {
-    expect(rules.Invoice.counts).toEqual({ checks: 2298, errorSites: 2298, unapplied: 2 });
-    expect(rules.CreditNote.counts).toEqual({ checks: 1600, errorSites: 1600, unapplied: 0 });
-    expect([rules.Invoice.patterns.length, rules.CreditNote.patterns.length]).toEqual([33, 26]);
-  });
-
-  it('rejects a stylesheet construct it does not know', () => {
-    const xsl = (body: string): string =>
-      `<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"><xsl:template match="/"><xsl:apply-templates select="/" mode="M1"/></xsl:template><xsl:template match="a" priority="10" mode="M1">${body}</xsl:template></xsl:stylesheet>`;
-    expect(() => extractOioublRules(xsl('<xsl:for-each select="b"/>'))).toThrow(
-      'Unsupported <xsl:for-each> in the rule for a.',
-    );
-    expect(() => extractOioublRules('<!-- nothing -->')).toThrow();
+describe('the generated OIOUBL rule table', () => {
+  it('is what the generator reads from the pinned release (run `pnpm codegen` when not)', () => {
+    expect(
+      JSON.stringify(OIOUBL_RULES) === JSON.stringify(oioublRuleTables()),
+      `${OIOUBL_RULES_PATH} is stale: run \`pnpm codegen\`.`,
+    ).toBe(true);
   });
 });
 
@@ -34,37 +39,38 @@ describe('runOioublRules', () => {
   it('refuses a document with an internal DTD subset, which the tree does not model', () => {
     const invoice = '<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"/>';
     expect(() =>
-      runOioublRules(
-        rules.Invoice,
-        `<!DOCTYPE Invoice [<!ATTLIST Invoice a CDATA "b">]>${invoice}`,
-      ),
+      runOioublRules('Invoice', `<!DOCTYPE Invoice [<!ATTLIST Invoice a CDATA "b">]>${invoice}`),
     ).toThrow('internal DTD subset');
-    expect(() => runOioublRules(rules.Invoice, `<!DOCTYPE Invoice []>${invoice}`)).toThrow(
+    expect(() => runOioublRules('Invoice', `<!DOCTYPE Invoice []>${invoice}`)).toThrow(
       'internal DTD subset',
     );
-    expect(
-      runOioublRules(rules.Invoice, `<!DOCTYPE Invoice SYSTEM "x.dtd">${invoice}`).checks,
-    ).toBe(runOioublRules(rules.Invoice, invoice).checks);
+    expect(runOioublRules('Invoice', `<!DOCTYPE Invoice SYSTEM "x.dtd">${invoice}`).checks).toBe(
+      runOioublRules('Invoice', invoice).checks,
+    );
   });
 
   it.each(oioublExamples().map((example) => [example.name, example] as const))(
     'passes every check on %s',
     (_name, example) => {
-      const run = runOioublRules(rules[oioublDocumentType(example.xml)], example.xml);
-      expect({ asserts: run.asserts, errors: run.errors }).toEqual({ asserts: [], errors: [] });
-      expect(run.checks).toBeGreaterThan(300);
+      const result = run(example.xml);
+      // Ids and locations only: a failure must not print the messages, which are OIOUBL text.
+      expect({
+        asserts: result.asserts.map(({ id, location }) => `${id} ${location}`),
+        errors: result.errors.map(({ code, id }) => `${id} ${code}`),
+      }).toEqual({ asserts: [], errors: [] });
+      expect(result.checks).toBeGreaterThan(300);
     },
   );
 
   it('fails the checks each edit breaks, where Saxon fails them', () => {
     const results = Object.fromEntries(
       oioublEditedDocuments().map((document) => {
-        const run = runOioublRules(rules[oioublDocumentType(document.xml)], document.xml);
+        const result = run(document.xml);
         return [
           document.name,
           [
-            ...run.asserts.map((entry) => `${entry.id} ${entry.location}`),
-            ...run.errors.map((entry) => `${entry.id} ${entry.code}`),
+            ...result.asserts.map((entry) => `${entry.id} ${entry.location}`),
+            ...result.errors.map((entry) => `${entry.id} ${entry.code}`),
           ],
         ];
       }),
@@ -103,6 +109,146 @@ describe('runOioublRules', () => {
       'unknown currency on the document taxable amount': [
         'F-LIB403 /Invoice[1]/cac:TaxTotal[1]/cac:TaxSubtotal[1]/cbc:TaxableAmount[1]',
       ],
+    });
+  });
+
+  it('fills in the values of each failed check’s message', () => {
+    const failures = oioublEditedDocuments().flatMap((document) =>
+      run(document.xml).asserts.map((entry) => ({ document: document.name, ...entry })),
+    );
+    expect(failures.every((entry) => entry.message.trim() !== '')).toBe(true);
+    expect(failures.some((entry) => entry.message.startsWith('['))).toBe(false);
+    const payable = failures.find(
+      (entry) => entry.document === 'payable amount off by one' && entry.id === 'F-INV133',
+    );
+    // Booleans, so that a failure prints no message, which is OIOUBL text.
+    expect(payable?.message.includes('6313.50')).toBe(true);
+    expect(payable?.message.includes('6312.50')).toBe(true);
+    const group = failures.find((entry) => entry.id === 'W-LIB223');
+    expect(group?.message.includes('da')).toBe(true);
+  });
+
+  describe('over a made-up table', () => {
+    const table = (
+      context: string,
+      check: RuleTables<OioublDocumentType>['checks'][number],
+      lets: RuleTables<OioublDocumentType>['documents']['Invoice']['globals'] = [],
+    ): RuleTables<OioublDocumentType> => {
+      const document = {
+        globals: [],
+        namespaces: { xs: 'http://www.w3.org/2001/XMLSchema' },
+        patterns: [[{ checks: [0], context, lets }]],
+        unapplied: [],
+      };
+      return {
+        checks: [check],
+        documents: { CreditNote: document, Invoice: document },
+        ruleset: 'test@1',
+      };
+    };
+    const report = {
+      id: 'F-X001',
+      kind: 'report',
+      message: ['Value ', { select: 'xs:double(.)' }],
+      severity: 'fatal',
+      test: 'true()',
+    } as const;
+
+    it('reports the dynamic error a message value raises, and still the failure', () => {
+      const result = runOioublRules('Invoice', '<a>x</a>', table('a', report));
+      expect(result.asserts).toEqual([
+        { flag: 'fatal', id: 'F-X001', location: '/a[1]', message: '' },
+      ]);
+      expect(result.errors.map((entry) => entry.code)).toEqual(['FORG0001']);
+      expect(runOioublRules('Invoice', '<a>2</a>', table('a', report)).asserts[0]?.message).toBe(
+        'Value 2',
+      );
+    });
+
+    it('writes a message as Saxon does, the stylesheet’s whitespace collapsed even around an empty value', () => {
+      const check = {
+        ...report,
+        message: [
+          { select: 'string(@u)' },
+          ' Amount ',
+          { select: 'string(@v)' },
+          ' is not ',
+          { select: 'string(@w)' },
+          ' or ',
+          { select: 'string(@x)' },
+        ],
+      };
+      const message = (xml: string) =>
+        runOioublRules('Invoice', xml, table('a', check)).asserts[0]?.message;
+      expect(message('<a u="0" v="1" w="2" x="3"/>')).toBe('0 Amount 1 is not 2 or 3');
+      // Saxon writes the indentation around an empty value: one run of whitespace, one space.
+      expect(message('<a w="2"/>')).toBe('Amount is not 2 or');
+      expect(message('<a/>')).toBe('Amount is not or');
+      // A value is written as it is, whitespace and all.
+      expect(message('<a v="  1  " w="2" x=" 3"/>')).toBe('Amount   1   is not 2 or  3');
+    });
+
+    it('gives an xsl:choose variable the text of the first branch that holds, or none', () => {
+      const check = { ...report, message: ['[', { select: 'string($v)' }, ']'] };
+      const choose = (test: string) =>
+        table('a', check, [
+          {
+            choose: [
+              { test, value: ['one'] },
+              { test: '. = 2', value: [{ select: '. * 10' }] },
+            ],
+            name: 'v',
+          },
+        ]);
+      const message = (xml: string, test = '. = 1') =>
+        runOioublRules('Invoice', xml, choose(test)).asserts[0]?.message;
+      expect([message('<a>1</a>'), message('<a>2</a>'), message('<a>3</a>')]).toEqual([
+        '[one]',
+        '[20]',
+        '[]',
+      ]);
+      expect(runOioublRules('Invoice', '<a>1</a>', choose('xs:double(.) = 1')).errors).toEqual([]);
+      expect(
+        runOioublRules('Invoice', '<a>x</a>', choose('xs:double(.) = 1')).errors.map(
+          (entry) => entry.code,
+        ),
+      ).toEqual(['FORG0001']);
+      expect(
+        runOioublRules(
+          'Invoice',
+          '<a>2</a>',
+          table('a', check, [{ choose: [{ value: [{ select: 'xs:double("y")' }] }], name: 'v' }]),
+        ).errors.map((entry) => entry.code),
+      ).toEqual(['FORG0001']);
+    });
+
+    it('reports the dynamic error of a group check’s selection or key', () => {
+      const group = (select: string, groupBy: string) =>
+        table('a', {
+          groupBy,
+          id: 'W-X001',
+          kind: 'group',
+          message: ['Twice'],
+          select,
+          severity: 'warning',
+        });
+      const codes = (select: string, groupBy: string) =>
+        runOioublRules('Invoice', '<a><b>1</b><b>1</b></a>', group(select, groupBy)).errors.map(
+          (entry) => entry.code,
+        );
+      expect(codes('b', '.')).toEqual([]);
+      expect(codes('xs:double("z")', '.')).toEqual(['FORG0001']);
+      expect(codes('b', 'xs:double("z")')).toEqual(['FORG0001']);
+    });
+
+    it('throws when a rule refers to a check the table lacks', () => {
+      expect(() =>
+        runOioublRules('Invoice', '<a/>', { ...table('a', report), checks: [] }),
+      ).toThrow('Invoice rule 1.1 refers to check 0, which the table lacks.');
+    });
+
+    it('throws when a rule context cannot be evaluated', () => {
+      expect(() => runOioublRules('Invoice', '<a/>', table('$missing', report))).toThrow();
     });
   });
 });

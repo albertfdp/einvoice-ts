@@ -63,9 +63,9 @@ describe('oioublRuleId', () => {
     });
   });
 
-  it('refuses a message without a bracketed id', () => {
+  it('refuses a message without a bracketed id, without quoting it', () => {
     expect(() => oioublRuleId('Invalid ID. [F-INV001]')).toThrow(
-      'OIOUBL failed assert without a rule id: "Invalid ID. [F-INV001]".',
+      /^OIOUBL failed assert without a rule id\.$/u,
     );
   });
 });
@@ -80,6 +80,19 @@ describe('parseOioublReport', () => {
     expect(parseOioublReport(xml)).toEqual([
       { flag: 'fatal', id: 'F-INV012', location: '/Invoice[1]/cbc:DocumentCurrencyCode[1]' },
       { flag: 'warning', id: 'W-INV005', location: '/Invoice[1]/cbc:Note[1]' },
+    ]);
+  });
+
+  it('skips the stray <Description> a report writes before its <Error>, as F-INV171 does', () => {
+    const xml = report(
+      '<Description>[F-X171] A made-up message</Description>',
+      error('[F-X171] A made-up message', '/Invoice[1]/cbc:Note[1]'),
+      error('[W-X172] Another', '/Invoice[1]'),
+    );
+
+    expect(parseOioublReport(xml)).toEqual([
+      { flag: 'fatal', id: 'F-X171', location: '/Invoice[1]/cbc:Note[1]' },
+      { flag: 'warning', id: 'W-X172', location: '/Invoice[1]' },
     ]);
   });
 
@@ -101,7 +114,7 @@ describe('parseOioublReport', () => {
       parseOioublReport(report('<Error><Description>[F-INV001] x</Description></Error>')),
     ).toThrow('OIOUBL failed assert F-INV001 without an Xpath.');
     expect(() => parseOioublReport(report('<Error><Xpath>/Invoice[1]</Xpath></Error>'))).toThrow(
-      'OIOUBL failed assert without a rule id: "".',
+      'OIOUBL failed assert without a rule id.',
     );
   });
 });

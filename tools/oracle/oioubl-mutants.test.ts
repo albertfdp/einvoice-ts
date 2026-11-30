@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { oioublRules, runOioublRules } from './oioubl-evaluator.ts';
+import { runOioublRules } from './oioubl-evaluator.ts';
 import {
   compareMutants,
   MUTANT_KINDS,
@@ -15,7 +15,6 @@ import {
 } from './oioubl-mutants.ts';
 
 const bases = oioublMutantBases();
-const rules = oioublRules();
 
 /** A small invoice to mutate: a numeric leaf in a block, a text leaf, attributes, an empty element. */
 const SMALL = {
@@ -27,9 +26,9 @@ describe('oioublMutantBases', () => {
   it('adds an enriched invoice to the examples, with more for the rules to check', () => {
     expect(bases.map((base) => base.name)).toContain('Enriched invoice');
     const plain = bases.find((base) => base.name.endsWith('OIOUBL_Invoice_v2p2.xml'));
-    const enriched = runOioublRules(rules.Invoice, bases.at(-1)?.xml ?? '');
+    const enriched = runOioublRules('Invoice', bases.at(-1)?.xml ?? '');
     expect(enriched.errors).toEqual([]);
-    expect(enriched.checks).toBeGreaterThan(runOioublRules(rules.Invoice, plain?.xml ?? '').checks);
+    expect(enriched.checks).toBeGreaterThan(runOioublRules('Invoice', plain?.xml ?? '').checks);
   });
 });
 
@@ -94,9 +93,9 @@ describe('saxonFailures', () => {
 describe('compareMutants', () => {
   const [base] = bases;
   const xml = base?.xml ?? '';
-  const run = runOioublRules(rules.CreditNote, xml);
+  const run = runOioublRules('CreditNote', xml);
   const broken = { name: 'broken', xml: xml.replace(/(<cbc:PayableAmount[^>]*>)[^<]*/u, '$1abc') };
-  const errors = runOioublRules(rules.CreditNote, broken.xml).errors;
+  const errors = runOioublRules('CreditNote', broken.xml).errors;
   const assert = { flag: 'fatal', id: 'F-X1', location: '/CreditNote[1]' } as const;
 
   it('finds no difference where Saxon reports what the evaluator finds, or stops where it stops', () => {
