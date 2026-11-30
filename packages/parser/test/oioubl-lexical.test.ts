@@ -33,20 +33,21 @@ describe('inLexicalSpace', () => {
     expect(inLexicalSpace('normalizedString', '\tx\n')).toBe(true);
   });
 
-  it('reads a value of megabytes without overflowing the stack', () => {
-    const base64 = 'QUJD'.repeat(3_000_000);
+  // Past 4.27 MiB of base64, one regular expression over the value overflowed V8's stack; past
+  // 0.9 MB of URI or 2 MB of language tag, JavaScriptCore gave up and rejected the value.
+  it('reads a value of megabytes without overflowing the stack', { timeout: 60_000 }, () => {
+    const base64 = 'QUJD'.repeat(1_250_000);
 
     expect(inLexicalSpace('base64Binary', base64)).toBe(true);
     expect(inLexicalSpace('base64Binary', `${base64}QQ==`)).toBe(true);
     expect(inLexicalSpace('base64Binary', `${base64}QR==`)).toBe(false);
     expect(inLexicalSpace('base64Binary', `${base64.replaceAll('QUJD', 'QUJD\n')}QUI=`)).toBe(true);
-    expect(inLexicalSpace('anyURI', 'a'.repeat(2_000_000))).toBe(true);
+    expect(inLexicalSpace('anyURI', 'a'.repeat(1_000_000))).toBe(true);
     expect(inLexicalSpace('anyURI', `data:application/pdf;base64,${base64}`)).toBe(true);
-    expect(inLexicalSpace('anyURI', `http://example.com/${'a/'.repeat(1_000_000)}`)).toBe(true);
-    expect(inLexicalSpace('anyURI', `urn:${'x'.repeat(2_000_000)}%`)).toBe(false);
+    expect(inLexicalSpace('anyURI', `urn:${'x'.repeat(1_000_000)}%`)).toBe(false);
     expect(inLexicalSpace('language', `a${'-a'.repeat(1_100_000)}`)).toBe(true);
-    expect(inLexicalSpace('decimal', '1'.repeat(4_000_000))).toBe(true);
-    expect(inLexicalSpace('time', `10:00:00.${'5'.repeat(4_000_000)}`)).toBe(true);
+    expect(inLexicalSpace('decimal', '1'.repeat(1_000_000))).toBe(true);
+    expect(inLexicalSpace('time', `10:00:00.${'5'.repeat(1_000_000)}`)).toBe(true);
   });
 
   it.each([

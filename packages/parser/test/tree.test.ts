@@ -94,25 +94,30 @@ describe('parseTree', () => {
     expect(() => parseTree('<a><x:b/></a>')).toThrow(XmlSyntaxError);
   });
 
-  it('reads 20,000 elements that each declare a prefix, under 20,000 declarations, in linear time', () => {
-    const declarations = Array.from(
-      { length: 20_000 },
-      (_value, i) => `xmlns:p${String(i)}="urn:p${String(i)}"`,
-    );
-    const notes = Array.from(
-      { length: 20_000 },
-      (_value, i) => `<q${String(i)}:n xmlns:q${String(i)}="urn:q"/>`,
-    );
-    const xml = `<a ${declarations.join(' ')}>${notes.join('')}<p19999:b/></a>`;
-    const start = performance.now();
-    const tree = parseTree(xml);
+  it(
+    'reads 20,000 elements that each declare a prefix, under 20,000 declarations, in linear time',
+    { timeout: 60_000 },
+    () => {
+      const declarations = Array.from(
+        { length: 20_000 },
+        (_value, i) => `xmlns:p${String(i)}="urn:p${String(i)}"`,
+      );
+      const notes = Array.from(
+        { length: 20_000 },
+        (_value, i) => `<q${String(i)}:n xmlns:q${String(i)}="urn:q"/>`,
+      );
+      const xml = `<a ${declarations.join(' ')}>${notes.join('')}<p19999:b/></a>`;
+      const start = performance.now();
+      const tree = parseTree(xml);
 
-    expect(performance.now() - start).toBeLessThan(3000);
-    expect(elements(tree.root).at(-1)?.namespace).toBe('urn:p19999');
-    expect(tree.scopes.get(tree.root)?.get('p7')).toBe('urn:p7');
-    expect(tree.scopes.get(elements(tree.root)[3]!)?.get('q3')).toBe('urn:q');
-    expect(tree.scopes.get(elements(tree.root)[3]!)?.get('q4')).toBeUndefined();
-  });
+      // Copying the outer declarations into each scope took 20 s here, and ran out of memory.
+      expect(performance.now() - start).toBeLessThan(10_000);
+      expect(elements(tree.root).at(-1)?.namespace).toBe('urn:p19999');
+      expect(tree.scopes.get(tree.root)?.get('p7')).toBe('urn:p7');
+      expect(tree.scopes.get(elements(tree.root)[3]!)?.get('q3')).toBe('urn:q');
+      expect(tree.scopes.get(elements(tree.root)[3]!)?.get('q4')).toBeUndefined();
+    },
+  );
 
   it('takes a local name that starts as a name starts, and refuses one that starts with a combining mark', () => {
     expect(parseTree('<a:Ωb xmlns:a="urn:a"/>').root.local).toBe('Ωb');

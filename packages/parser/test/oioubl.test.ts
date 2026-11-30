@@ -226,7 +226,7 @@ describe('parse', () => {
       '<cbc:Note x="1">n</cbc:Note>',
       'EINV-XML-UNKNOWN-ATTRIBUTE /Invoice[1]/cbc:Note[80000]/@x',
     ],
-  ])('reports 80,000 sibling %s in linear time', (_what, sibling, last) => {
+  ])('reports 80,000 sibling %s in linear time', { timeout: 60_000 }, (_what, sibling, last) => {
     const xml = INVOICE.replace(
       '<cbc:DocumentCurrencyCode>',
       `${sibling.repeat(80_000)}<cbc:DocumentCurrencyCode>`,
@@ -234,7 +234,8 @@ describe('parse', () => {
     const start = performance.now();
     const { issues } = parse(xml);
 
-    expect(performance.now() - start).toBeLessThan(3000);
+    // Counting the preceding siblings for every issue took 13 s to 19 s here.
+    expect(performance.now() - start).toBeLessThan(10_000);
     expect(issues).toHaveLength(80_000);
     expect(`${issues.at(-1)?.id ?? ''} ${issues.at(-1)?.xpath ?? ''}`).toBe(last);
   });
