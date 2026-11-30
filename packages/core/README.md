@@ -142,6 +142,13 @@ holds: `parse()` reports them and keeps them in `droppedAttributes`, so OIOUBL's
 (`AddressType` is `UblAddress`). The view judges nothing: `ok` is still the Peppol verdict. See
 [OIOUBL and other UBL documents](../../docs/recipes/oioubl.md).
 
+The same subpath exports the UBL 2.1 grammar the view and the UBL 2.1 structure step of
+`@einvoice-ts/parser/oioubl` follow (`childrenOf()`, `wildcardOf()`: each type's children in
+schema order, how often each occurs, the XSD type of a leaf's value and its attributes), the XML
+tree a document is read from (`UblTree` and its nodes) and `UblParseResult`, what reading XML as
+UBL 2.1 returns. The grammar and the `Ubl*` types come from one run of one generator over the
+pinned schemas.
+
 ## License
 
 MIT. Some generated files reproduce specification text from OpenPeppol, CEN (EUPL-1.2) and OASIS; see

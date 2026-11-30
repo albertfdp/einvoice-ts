@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 import type { PeppolElement, UblXsd, UblXsdChild } from './generate-ubl.ts';
 
-import { childrenOf } from '../../packages/core/src/ubl/grammar.ts';
+import { childrenOf, wildcardOf } from '../../packages/core/src/ubl/grammar.ts';
 import { formatGenerated } from '../lib/codegen.ts';
 import { readSpecFile } from '../lib/spec-files.ts';
 import {
@@ -40,6 +40,8 @@ function modules(overrides: Readonly<Record<string, string>> = {}): (path: strin
     'common/CCTS_CCT_SchemaModule-2.1.xsd': `<xsd:schema ${XSD}><xsd:complexType name="TextType"><xsd:simpleContent><xsd:extension base="xsd:string"><xsd:attribute name="languageID"/></xsd:extension></xsd:simpleContent></xsd:complexType></xsd:schema>`,
     'common/UBL-CommonAggregateComponents-2.1.xsd': `<xsd:schema ${XSD}><xsd:element name="Party" type="PartyType"/><xsd:complexType name="PartyType"><xsd:sequence><xsd:element ref="cbc:Note" minOccurs="0" maxOccurs="unbounded"/></xsd:sequence></xsd:complexType></xsd:schema>`,
     'common/UBL-CommonBasicComponents-2.1.xsd': `<xsd:schema ${XSD}><xsd:element name="Note" type="NoteType"/><xsd:complexType name="NoteType"><xsd:simpleContent><xsd:extension base="udt:TextType"/></xsd:simpleContent></xsd:complexType></xsd:schema>`,
+    'common/UBL-CommonExtensionComponents-2.1.xsd': `<xsd:schema ${XSD} targetNamespace="urn:ext"><xsd:element name="UBLExtensions" type="UBLExtensionsType"/><xsd:complexType name="UBLExtensionsType"><xsd:sequence><xsd:element ref="UBLExtension" maxOccurs="unbounded"/></xsd:sequence></xsd:complexType><xsd:element name="UBLExtension" type="UBLExtensionType"/><xsd:complexType name="UBLExtensionType"><xsd:sequence><xsd:element ref="cbc:Note" minOccurs="0"/><xsd:element ref="ExtensionURI" minOccurs="0"/><xsd:element ref="ExtensionContent"/></xsd:sequence></xsd:complexType><xsd:element name="ExtensionContent" type="ExtensionContentType"/><xsd:element name="ExtensionURI" type="ExtensionURIType"/><xsd:complexType name="ExtensionURIType"><xsd:simpleContent><xsd:extension base="udt:TextType"/></xsd:simpleContent></xsd:complexType></xsd:schema>`,
+    'common/UBL-ExtensionContentDataType-2.1.xsd': `<xsd:schema ${XSD}><xsd:complexType name="ExtensionContentType"><xsd:sequence><xsd:any namespace="##other" processContents="lax"/></xsd:sequence></xsd:complexType></xsd:schema>`,
     'common/UBL-UnqualifiedDataTypes-2.1.xsd': `<xsd:schema ${XSD}><xsd:complexType name="TextType"><xsd:simpleContent><xsd:extension base="ccts-cct:TextType"/></xsd:simpleContent></xsd:complexType></xsd:schema>`,
     'maindoc/UBL-CreditNote-2.1.xsd': `<xsd:schema ${XSD}><xsd:complexType name="CreditNoteType"><xsd:sequence/></xsd:complexType></xsd:schema>`,
     'maindoc/UBL-Invoice-2.1.xsd': `<xsd:schema ${XSD}><xsd:complexType name="InvoiceType"><xsd:sequence><xsd:element ref="ext:UBLExtensions" minOccurs="0"/><xsd:element ref="cac:Party"/></xsd:sequence></xsd:complexType></xsd:schema>`,
@@ -56,7 +58,7 @@ function modules(overrides: Readonly<Record<string, string>> = {}): (path: strin
 
 describe('readUblXsd', () => {
   it('reads the two documents and every complex type they reach, by name', () => {
-    expect(pinned.types.size).toBe(110);
+    expect(pinned.types.size).toBe(113);
     expect(pinned.types.has('Invoice')).toBe(true);
     expect(pinned.types.has('CreditNote')).toBe(true);
     expect([...pinned.types.keys()]).toEqual([...pinned.types.keys()].sort());
@@ -92,9 +94,12 @@ describe('readUblXsd', () => {
       kind: 'basic',
       local: 'BuildingNumber',
       min: 0,
+      prefix: 'cbc',
       repeats: false,
       term: 'Text',
     });
+    expect(child('Invoice', 'InvoiceLine')).toMatchObject({ min: 1, repeats: true });
+    expect(child('Invoice', 'ID')).toMatchObject({ min: 1, repeats: false });
   });
 
   it('reads the term of a basic element through its unqualified data type', () => {
@@ -113,26 +118,91 @@ describe('readUblXsd', () => {
     expect(terms('PartyName').get('Name')).toBe('Text');
   });
 
-  it('reads the attributes of each term from the core component types', () => {
-    expect(pinned.attributes.get('Amount')).toEqual(['currencyID', 'currencyCodeListVersionID']);
-    expect(pinned.attributes.get('Identifier')).toEqual([
-      'schemeID',
-      'schemeName',
-      'schemeAgencyID',
-      'schemeAgencyName',
-      'schemeVersionID',
-      'schemeDataURI',
-      'schemeURI',
+  it('reads the attributes of each term from the core component types, as the unqualified data types tighten them', () => {
+    const names = (term: string) =>
+      pinned.terms
+        .get(term)
+        ?.attributes.map(({ name, required, type }) => `${name}${required ? '!' : ''}:${type}`);
+
+    expect(names('Amount')).toEqual([
+      'currencyID!:normalizedString',
+      'currencyCodeListVersionID:normalizedString',
     ]);
-    expect(pinned.attributes.get('Date')).toEqual([]);
+    expect(names('Identifier')).toEqual([
+      'schemeID:normalizedString',
+      'schemeName:string',
+      'schemeAgencyID:normalizedString',
+      'schemeAgencyName:string',
+      'schemeVersionID:normalizedString',
+      'schemeDataURI:anyURI',
+      'schemeURI:anyURI',
+    ]);
+    expect(names('Text')).toEqual(['languageID:language', 'languageLocaleID:normalizedString']);
+    expect(names('Date')).toEqual([]);
   });
 
-  it('leaves out the extension element', () => {
+  it('reads the XSD type of each term’s value, through the data types', () => {
+    expect(Object.fromEntries([...pinned.terms].map(([term, { value }]) => [term, value]))).toEqual(
+      {
+        Amount: 'decimal',
+        BinaryObject: 'base64Binary',
+        Code: 'normalizedString',
+        Date: 'date',
+        Identifier: 'normalizedString',
+        Indicator: 'boolean',
+        Measure: 'decimal',
+        Numeric: 'decimal',
+        Quantity: 'decimal',
+        Text: 'string',
+        Time: 'time',
+      },
+    );
+  });
+
+  it('reads the extension element, its leaves and its one element of another namespace', () => {
     const invoice = readUblXsd(modules());
 
-    expect(invoice.types.get('Invoice')?.map(show)).toEqual(['Party=Party 1..1']);
-    expect(invoice.types.get('Party')?.map(show)).toEqual(['Note:Text 0..n']);
-    expect(invoice.attributes).toEqual(new Map([['Text', ['languageID']]]));
+    expect(invoice.types.get('Invoice')?.map(show)).toEqual([
+      'UBLExtensions=UBLExtensions 0..1',
+      'Party=Party 1..1',
+    ]);
+    expect(
+      invoice.types.get('UBLExtension')?.map((child) => `${child.prefix}:${show(child)}`),
+    ).toEqual([
+      'cbc:Note:Text 0..1',
+      'ext:ExtensionURI:Text 0..1',
+      'ext:ExtensionContent=ExtensionContent 1..1',
+    ]);
+    expect(invoice.types.get('ExtensionContent')).toEqual([]);
+    expect(invoice.wildcards).toEqual(new Map([['ExtensionContent', '##other']]));
+    expect(invoice.namespaces.ext).toBe('urn:ext');
+    expect(invoice.terms).toEqual(
+      new Map([
+        [
+          'Text',
+          {
+            attributes: [{ name: 'languageID', required: false, type: 'string' }],
+            value: 'string',
+          },
+        ],
+      ]),
+    );
+  });
+
+  it('fails when two elements read one term unlike each other', () => {
+    const basics = `<xsd:schema ${XSD}><xsd:element name="Note" type="NoteType"/><xsd:complexType name="NoteType"><xsd:simpleContent><xsd:extension base="udt:TextType"/></xsd:simpleContent></xsd:complexType><xsd:element name="Name" type="NameType"/><xsd:complexType name="NameType"><xsd:simpleContent><xsd:extension base="udt:NameType"/></xsd:simpleContent></xsd:complexType></xsd:schema>`;
+    const unqualified = `<xsd:schema ${XSD}><xsd:complexType name="TextType"><xsd:simpleContent><xsd:extension base="ccts-cct:TextType"/></xsd:simpleContent></xsd:complexType><xsd:complexType name="NameType"><xsd:simpleContent><xsd:restriction base="ccts-cct:TextType"><xsd:attribute name="languageID" use="required"/></xsd:restriction></xsd:simpleContent></xsd:complexType></xsd:schema>`;
+    const party = `<xsd:schema ${XSD}><xsd:element name="Party" type="PartyType"/><xsd:complexType name="PartyType"><xsd:sequence><xsd:element ref="cbc:Note" minOccurs="0"/><xsd:element ref="cbc:Name" minOccurs="0"/></xsd:sequence></xsd:complexType></xsd:schema>`;
+
+    expect(() =>
+      readUblXsd(
+        modules({
+          'common/UBL-CommonAggregateComponents-2.1.xsd': party,
+          'common/UBL-CommonBasicComponents-2.1.xsd': basics,
+          'common/UBL-UnqualifiedDataTypes-2.1.xsd': unqualified,
+        }),
+      ),
+    ).toThrow('`cbc:Name` reads the term Text unlike its other elements');
   });
 
   it('fails when a type is not a plain sequence of element references', () => {
@@ -231,50 +301,126 @@ describe('requirePeppolWithinUbl', () => {
 });
 
 describe('renderGrammar', () => {
-  it('is what the reader decodes back to the children the schemas declare', () => {
+  it('is what the reader decodes back to the children, occurrences and terms the schemas declare', () => {
     for (const [type, children] of pinned.types) {
       expect(
         childrenOf(type as Parameters<typeof childrenOf>[0]).map((child) => ({
           kind: child.kind,
+          min: child.min,
           name: child.name,
+          prefix: child.prefix,
           repeats: child.repeats,
-          ...(child.kind === 'aggregate' ? { type: child.type } : {}),
+          ...(child.kind === 'aggregate'
+            ? { type: child.type }
+            : {
+                term: {
+                  attributes: child.term.attributes.map(({ name, required, type: of }) => ({
+                    name,
+                    required,
+                    type: of,
+                  })),
+                  name: child.term.name,
+                  value: child.term.value,
+                },
+              }),
           ...(child.kind === 'valued'
             ? { attributes: child.attributes.map(([name]) => name) }
             : {}),
         })),
       ).toEqual(
         children.map((child) => {
+          const shared = {
+            min: child.min,
+            name: `${child.prefix}:${child.local}`,
+            prefix: child.prefix,
+            repeats: child.repeats,
+          };
           if (child.kind === 'aggregate') {
-            return {
-              kind: 'aggregate',
-              name: `cac:${child.local}`,
-              repeats: child.repeats,
-              type: child.type,
-            };
+            return { ...shared, kind: 'aggregate', type: child.type };
           }
+          const term = pinned.terms.get(child.term);
           const valued = !['Date', 'Indicator', 'Numeric', 'Text', 'Time'].includes(child.term);
           return {
+            ...shared,
             kind: valued ? 'valued' : 'text',
-            name: `cbc:${child.local}`,
-            repeats: child.repeats,
-            ...(valued ? { attributes: pinned.attributes.get(child.term) } : {}),
+            term: {
+              attributes: (term?.attributes ?? []).map(({ name, required, type: of }) => ({
+                name,
+                required,
+                type: of === 'normalizedString' ? 'string' : of,
+              })),
+              name: child.term,
+              value: term?.value,
+            },
+            ...(valued ? { attributes: term?.attributes.map(({ name }) => name) } : {}),
           };
         }),
       );
     }
+    expect(wildcardOf('ExtensionContent')).toBe('##other');
+    expect(wildcardOf('Invoice')).toBeUndefined();
+  });
+
+  it('writes how often each child occurs after its name', () => {
+    const grammar = renderGrammar(pinned, 'x');
+
+    expect(grammar).toContain('~+UBLExtensions #UBLVersionID');
+    expect(grammar).toContain('+LegalMonetaryTotal=MonetaryTotal! +InvoiceLine+"');
+    expect(grammar).toContain('UBLExtensions: "~+UBLExtension+"');
+    expect(grammar).toContain('%IssueDate! :IssueTime %DueDate');
   });
 
   it('fails on a term it has no reading for', () => {
     const xsd: UblXsd = {
-      attributes: new Map([['Graphic', []]]),
+      namespaces: { cac: 'urn:cac', cbc: 'urn:cbc', ext: 'urn:ext' },
+      terms: new Map([['Graphic', { attributes: [], value: 'base64Binary' }]]),
       types: new Map([
-        ['Invoice', [{ kind: 'basic', local: 'Logo', min: 0, repeats: false, term: 'Graphic' }]],
+        [
+          'Invoice',
+          [
+            {
+              kind: 'basic',
+              local: 'Logo',
+              min: 0,
+              prefix: 'cbc',
+              repeats: false,
+              term: 'Graphic',
+            },
+          ],
+        ],
       ]),
+      wildcards: new Map(),
     };
 
     expect(() => renderGrammar(xsd, 'x')).toThrow(
       'UBL 2.1 term `Graphic` (`cbc:Logo`) has no reading',
+    );
+  });
+
+  it('fails on a name a marker or a suffix could be read in', () => {
+    const xsd: UblXsd = {
+      namespaces: { cac: 'urn:cac', cbc: 'urn:cbc', ext: 'urn:ext' },
+      terms: new Map([['Text', { attributes: [], value: 'string' }]]),
+      types: new Map([
+        [
+          'Invoice',
+          [
+            {
+              kind: 'basic',
+              local: 'Odd-Name',
+              min: 0,
+              prefix: 'cbc',
+              repeats: false,
+              term: 'Text',
+            },
+          ],
+        ],
+      ]),
+      wildcards: new Map(),
+    };
+
+    expect(() => renderGrammar(xsd, 'x')).toThrow(
+      '`cbc:Odd-Name` is not a name of letters and digits',
     );
   });
 });

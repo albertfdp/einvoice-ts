@@ -5,7 +5,10 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { runOioublRules } from './oioubl-evaluator.ts';
+import { parse } from '../../packages/parser/src/oioubl/index.ts';
+import { OIOUBL_RULES } from '../../packages/validator/src/generated/oioubl.rules.generated.ts';
+import { runRuleTable } from '../../packages/validator/src/oioubl/run.ts';
+import { runOioublValidate } from './oioubl-evaluator.ts';
 import {
   compareMutants,
   MUTANT_KINDS,
@@ -26,9 +29,10 @@ describe('oioublMutantBases', () => {
   it('adds an enriched invoice to the examples, with more for the rules to check', () => {
     expect(bases.map((base) => base.name)).toContain('Enriched invoice');
     const plain = bases.find((base) => base.name.endsWith('OIOUBL_Invoice_v2p2.xml'));
-    const enriched = runOioublRules('Invoice', bases.at(-1)?.xml ?? '');
-    expect(enriched.errors).toEqual([]);
-    expect(enriched.checks).toBeGreaterThan(runOioublRules('Invoice', plain?.xml ?? '').checks);
+    const checks = (xml: string) => runRuleTable(OIOUBL_RULES, 'Invoice', parse(xml).tree).checks;
+    const enriched = bases.at(-1)?.xml ?? '';
+    expect(runOioublValidate(enriched).errors).toEqual([]);
+    expect(checks(enriched)).toBeGreaterThan(checks(plain?.xml ?? ''));
   });
 });
 
@@ -93,17 +97,19 @@ describe('saxonFailures', () => {
 describe('compareMutants', () => {
   const [base] = bases;
   const xml = base?.xml ?? '';
-  const run = runOioublRules('CreditNote', xml);
+  const run = runOioublValidate(xml);
   const broken = { name: 'broken', xml: xml.replace(/(<cbc:PayableAmount[^>]*>)[^<]*/u, '$1abc') };
-  const errors = runOioublRules('CreditNote', broken.xml).errors;
+  const errors = runOioublValidate(broken.xml).errors;
   const assert = { flag: 'fatal', id: 'F-X1', location: '/CreditNote[1]' } as const;
+  const lexical = ["'abc' is not a valid value of the atomic type 'xs:decimal'."];
 
-  it('finds no difference where Saxon reports what the evaluator finds, or stops where it stops', () => {
+  it('finds no difference where the official pipeline reports what validate() finds, or stops where it stops', () => {
     expect(errors[0]?.code).toBe('FORG0001');
     expect(
       compareMutants(
         [{ name: 'same', xml }, broken],
         [{ asserts: run.asserts }, { code: 'FORG0001', message: '' }],
+        [[], lexical],
       ),
     ).toEqual({ differences: [], stopped: 1 });
   });
@@ -116,6 +122,8 @@ describe('compareMutants', () => {
         broken,
         broken,
         { name: 'refused', xml: `<!DOCTYPE CreditNote []>${xml}` },
+        { name: 'xsd', xml },
+        { name: 'verdict', xml },
       ],
       [
         { asserts: [assert] },
@@ -123,14 +131,48 @@ describe('compareMutants', () => {
         { code: 'XPTY0004', message: '' },
         { asserts: [] },
         { asserts: [] },
+        { asserts: [] },
+        { asserts: [assert] },
       ],
+      [[], [], lexical, lexical, [], ['an error'], []],
     );
     expect(differences.map((difference) => difference.signature)).toEqual([
-      "asserts differ: the evaluator's only [], Saxon's only [F-X1]",
-      'Saxon stops (FORG0001), the evaluator reports',
-      'error codes differ: Saxon XPTY0004, the evaluator FORG0001',
-      `the evaluator stops (FORG0001 in ${errors[0]?.id ?? ''}), Saxon reports`,
-      'the evaluator refuses the document',
+      'verdicts differ: the official pipeline rejects, validate() accepts',
+      'verdicts differ: the official pipeline rejects, validate() accepts',
+      'error codes differ: Saxon XPTY0004, validate() FORG0001',
+      `validate() stops (FORG0001 in ${errors[0]?.id ?? ''}), Saxon reports`,
+      'validate() refuses the document',
+      'UBL 2.1 verdicts differ: xmllint rejects, the structure step accepts',
+      'verdicts differ: the official pipeline rejects, validate() accepts',
+    ]);
+  });
+
+  it('compares the asserts and the errors without the UBL 2.1 verdicts', () => {
+    const { differences } = compareMutants(
+      [{ name: 'more', xml }, { name: 'reports', xml }, broken],
+      [{ asserts: [assert] }, { code: 'FORG0001', message: '' }, { asserts: [] }],
+    );
+    expect(differences.map((difference) => difference.signature)).toEqual([
+      "asserts differ: validate()'s only [], Saxon's only [F-X1]",
+      'Saxon stops (FORG0001), validate() reports',
+      `validate() stops (FORG0001 in ${errors[0]?.id ?? ''}), Saxon reports`,
+    ]);
+  });
+
+  it('finds the verdicts differ where validate() rejects what the official pipeline accepts', () => {
+    const blank = {
+      name: 'blank',
+      xml: xml.replace(/<cbc:ID>[^<]*<\/cbc:ID>/u, '<cbc:ID> </cbc:ID>'),
+    };
+    const { differences } = compareMutants(
+      [broken, blank],
+      [{ code: 'FORG0001', message: '' }, { asserts: [] }],
+      [[], []],
+    );
+    expect(runOioublValidate(blank.xml).asserts.map((entry) => entry.id)).toEqual(['F-CRN006']);
+    expect(differences.map((difference) => difference.signature)).toEqual([
+      'UBL 2.1 verdicts differ: xmllint accepts, the structure step rejects',
+      'verdicts differ: the official pipeline accepts, validate() rejects',
     ]);
   });
 });

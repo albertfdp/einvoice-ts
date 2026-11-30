@@ -5,7 +5,7 @@
 import type { DroppedAttribute, DroppedElement, DroppedRoot } from '../dropped';
 import type { ModelPath } from '../issue';
 import type { UncheckedDocument } from '../model';
-import type { UblChild, UblTypeName } from './grammar';
+import type { UblParticle, UblTypeName } from './grammar';
 import type { UblOf, UblSource } from './index';
 
 import { pathToString } from '../issue';
@@ -26,7 +26,7 @@ interface Unplaced {
 }
 
 /** A child the view reads as a leaf. */
-type LeafChild = Exclude<UblChild, { readonly kind: 'aggregate' }>;
+type LeafChild = Exclude<UblParticle, { readonly kind: 'aggregate' }>;
 
 /**
  * Reads a parsed document into the UBL 2.1 model: the elements the Peppol model holds and the
@@ -160,7 +160,8 @@ function build(
   unplaced: Unplaced,
 ): Record<string, unknown> {
   const node: Record<string, unknown> = {};
-  for (const child of childrenOf(type)) {
+  // What an `ext:` element holds follows the extension's own schema, which the view cannot type.
+  for (const child of childrenOf(type).filter(({ prefix }) => prefix !== 'ext')) {
     const values = [
       ...(held === undefined ? [] : heldValues(child, held, unplaced)),
       ...extra
@@ -187,7 +188,7 @@ function build(
  * @param unplaced - What is not yet placed.
  * @returns One view per occurrence, in model order.
  */
-function heldValues(child: UblChild, held: Held, unplaced: Unplaced): unknown[] {
+function heldValues(child: UblParticle, held: Held, unplaced: Unplaced): unknown[] {
   const raw = (held.value as Readonly<Record<string, unknown>>)[child.prop];
   const items: readonly unknown[] = raw === undefined ? [] : Array.isArray(raw) ? raw : [raw];
   return items.map((item, index) => {

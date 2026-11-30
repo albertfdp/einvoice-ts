@@ -1,0 +1,227 @@
+/**
+ * `parse()` of `@einvoice-ts/parser/oioubl`: the UBL 2.1 structure step's issues, the view it
+ * reads, and where it places each node. That the issues fall exactly where xmllint rejects a
+ * document is `structure-xmllint.test.ts`'s, over the same cases. Needs `pnpm spec:fetch`.
+ */
+import { NS, UnsupportedDocumentError, XmlSyntaxError } from '@einvoice-ts/core';
+import { parse } from '@einvoice-ts/parser/oioubl';
+import { describe, expect, it } from 'vitest';
+
+import { listSpecFiles, readSpecFile } from '../../../scripts/lib/spec-files.ts';
+import { stylesheetLocation } from '../src/oioubl/structure.ts';
+import { parseTree } from '../src/tree.ts';
+import { STRUCTURE_CASES } from './structure-cases.ts';
+
+/** The invoice example of the pinned OIOUBL release. */
+const INVOICE = readSpecFile('oioubl', 'Eksempelfiler/OIOUBL_Invoice_v2p2.xml');
+
+describe('parse', () => {
+  it.each(listSpecFiles('oioubl', 'Eksempelfiler/*.xml'))(
+    'reads the OIOUBL 2.1 example %s as valid UBL 2.1',
+    (path) => {
+      const result = parse(readSpecFile('oioubl', path));
+
+      expect(result.issues).toEqual([]);
+      expect(result.ok).toBe(true);
+      expect(result.document.kind).toBe(path.includes('CreditNote') ? 'CreditNote' : 'Invoice');
+    },
+  );
+
+  it.each(STRUCTURE_CASES.map((entry) => [entry.name, entry] as const))(
+    'reports what UBL 2.1 rejects in %s',
+    (_name, { issues, xml }) => {
+      const result = parse(xml);
+
+      expect(result.issues.map((issue) => `${issue.id} ${issue.xpath}`)).toEqual(issues);
+      expect(result.ok).toBe(issues.length === 0);
+    },
+  );
+
+  it('reports each issue as a fatal structure issue, with its message, data, path and location', () => {
+    const xml = INVOICE.replace(
+      '<cbc:PayableAmount currencyID="DKK">6312.50</cbc:PayableAmount>',
+      '<cbc:PayableAmount currencyID="DKK" foo="1">6312.50</cbc:PayableAmount><cbc:PayableAmount currencyID="DKK">1e2</cbc:PayableAmount>',
+    );
+    const line = (text: string) => xml.slice(0, xml.indexOf(text)).split('\n').length;
+
+    expect(parse(xml).issues).toEqual([
+      {
+        data: { attribute: 'foo', element: 'cbc:PayableAmount' },
+        family: 'xml',
+        id: 'EINV-XML-UNKNOWN-ATTRIBUTE',
+        location: {
+          column: 9,
+          line: line('<cbc:PayableAmount'),
+          offset: xml.indexOf('<cbc:PayableAmount'),
+        },
+        message: 'Attribute foo of cbc:PayableAmount is not part of UBL 2.1.',
+        path: ['legalMonetaryTotal', 'payableAmount'],
+        pathString: 'legalMonetaryTotal.payableAmount',
+        severity: 'fatal',
+        source: 'structure',
+        xpath: '/Invoice[1]/cac:LegalMonetaryTotal[1]/cbc:PayableAmount[1]/@foo',
+      },
+      expect.objectContaining({
+        data: { element: 'cbc:PayableAmount', max: '1' },
+        id: 'EINV-XML-CARDINALITY',
+        message: 'Element cbc:PayableAmount may appear at most once in cac:LegalMonetaryTotal.',
+        path: ['legalMonetaryTotal', 'payableAmount'],
+        xpath: '/Invoice[1]/cac:LegalMonetaryTotal[1]/cbc:PayableAmount[2]',
+      }),
+      expect.objectContaining({
+        data: { expected: 'xs:decimal', value: '1e2' },
+        family: 'xsd',
+        id: 'EINV-XSD-LEXICAL',
+        message: 'cbc:PayableAmount value `1e2` is not in the lexical space of xs:decimal.',
+        xpath: '/Invoice[1]/cac:LegalMonetaryTotal[1]/cbc:PayableAmount[2]',
+      }),
+    ]);
+  });
+
+  it('names an element outside the UBL namespaces by its expanded name', () => {
+    const [issue] = parse(
+      INVOICE.replace(
+        '<cbc:ID>A00095678</cbc:ID>',
+        '<cbc:ID>A00095678</cbc:ID><x:Foo xmlns:x="urn:x"/>',
+      ),
+    ).issues;
+
+    expect(issue?.message).toBe('Element Q{urn:x}Foo is not part of UBL 2.1 in ubl:Invoice.');
+  });
+
+  it('reads the document whole into the UBL 2.1 view, lists where UBL 2.1 repeats', () => {
+    const { document } = parse(INVOICE);
+
+    expect(document.kind === 'Invoice' && document.paymentTerms).toEqual([
+      {
+        amount: { currencyId: 'DKK', value: '6312.50' },
+        id: { value: '1' },
+        paymentMeansId: [{ value: '1' }],
+      },
+    ]);
+    expect(document.kind === 'Invoice' && document.legalMonetaryTotal?.payableAmount).toEqual({
+      currencyId: 'DKK',
+      value: '6312.50',
+    });
+    expect(document.kind === 'Invoice' && document.invoiceLine?.length).toBe(2);
+  });
+
+  it('keeps the first occurrence of an element UBL 2.1 has once, and leaves out what it does not define', () => {
+    const xml = INVOICE.replace(
+      '<cbc:IssueDate>2005-11-20</cbc:IssueDate>',
+      '<cbc:IssueDate>2005-11-20</cbc:IssueDate><cbc:IssueDate>2005-11-21</cbc:IssueDate><cbc:Foo>1</cbc:Foo>',
+    );
+    const { document } = parse(xml);
+
+    expect(document.kind === 'Invoice' && document.issueDate).toBe('2005-11-20');
+    expect(Object.keys(document)).not.toContain('foo');
+  });
+
+  it('leaves the extension out of the view', () => {
+    const { document } = parse(
+      readSpecFile('oioubl', 'Eksempelfiler/OIOUBL_Invoice_UBLExtensions_v2p2.xml'),
+    );
+
+    expect(Object.keys(document)).not.toContain('ublExtensions');
+    expect(Object.keys(document)[0]).toBe('kind');
+  });
+
+  it('places each node: its element’s location, model path and stylesheet XPath', () => {
+    const xml = INVOICE.replace(
+      '<cbc:ID>A00095678</cbc:ID>',
+      '<cbc:ID>A00095678</cbc:ID><cbc:Foo><cbc:Bar/></cbc:Foo>',
+    );
+    const { place, tree } = parse(xml);
+    const elements = (node: { readonly children: readonly unknown[] }) =>
+      node.children.filter(
+        (child): child is (typeof tree)['root'] => (child as { kind?: string }).kind === 'element',
+      );
+    const [, , , , foo] = elements(tree.root);
+    const line = elements(tree.root).find((element) => element.local === 'InvoiceLine');
+    const quantity = line === undefined ? undefined : elements(line)[1];
+    const unit = quantity?.attributes[0];
+    const text = quantity?.children[0];
+    const bar = foo === undefined ? undefined : elements(foo)[0];
+
+    expect(place(tree.root)).toEqual({
+      location: {
+        column: 1,
+        line: xml.slice(0, xml.indexOf('<Invoice')).split('\n').length,
+        offset: xml.indexOf('<Invoice'),
+      },
+      path: [],
+      xpath: '/Invoice[1]',
+    });
+    expect(place(tree.document)).toMatchObject({ path: [], xpath: '' });
+    expect(quantity && place(quantity)).toMatchObject({
+      path: ['invoiceLine', 0, 'invoicedQuantity'],
+      xpath: '/Invoice[1]/cac:InvoiceLine[1]/cbc:InvoicedQuantity[1]',
+    });
+    expect(unit && place(unit)).toEqual(quantity && place(quantity));
+    expect(text && place(text)).toEqual(
+      quantity && { ...place(quantity), xpath: place(quantity).xpath },
+    );
+    expect(bar && place(bar)).toMatchObject({
+      path: [],
+      xpath: '/Invoice[1]/cbc:Foo[1]/cbc:Bar[1]',
+    });
+  });
+
+  it('places a comment before the document element at the document element', () => {
+    const { place, tree } = parse(`<!-- c -->${INVOICE.replace(/^<\?xml[^>]*>\s*/u, '')}`);
+    const [comment] = tree.document.children;
+
+    expect(comment && place(comment)).toMatchObject({ path: [], xpath: '' });
+    expect(comment && place(comment).location).toEqual(place(tree.root).location);
+  });
+
+  it('places the content of an extension at the document', () => {
+    const { place, tree } = parse(
+      readSpecFile('oioubl', 'Eksempelfiler/OIOUBL_Invoice_UBLExtensions_v2p2.xml'),
+    );
+    let deepest = tree.root;
+    for (
+      let next = deepest.children.find((child) => child.kind === 'element');
+      next?.kind === 'element';
+      next = next.children.find((child) => child.kind === 'element')
+    ) {
+      deepest = next;
+    }
+
+    expect(place(deepest).path).toEqual([]);
+    expect(place(deepest).xpath).toMatch(/^\/Invoice\[1\]\/ext:UBLExtensions\[1\]\//u);
+  });
+
+  it('reads a credit note, a byte order mark and all', () => {
+    const creditNote = readSpecFile('oioubl', 'Eksempelfiler/OIOUBL_CreditNote_v2p2.xml');
+
+    expect(parse(`﻿${creditNote}`).document.kind).toBe('CreditNote');
+  });
+
+  it('throws on XML that is not well-formed', () => {
+    expect(() => parse('<Invoice>')).toThrow(XmlSyntaxError);
+  });
+
+  it('throws on a document element that is not a UBL Invoice or CreditNote', () => {
+    expect(() => parse(`<Order xmlns="${NS.invoice}"/>`)).toThrow(UnsupportedDocumentError);
+    expect(() => parse('<Invoice xmlns="urn:x"/>')).toThrow(UnsupportedDocumentError);
+    expect(() => parse(`<Invoice xmlns="${NS.creditNote}"/>`)).toThrow(UnsupportedDocumentError);
+  });
+});
+
+describe('stylesheetLocation', () => {
+  it('locates a node at its element ancestors, as the compiled stylesheets do', () => {
+    const { document, root } = parseTree('<a><b/><c x="1"/><c/></a>');
+    const [, c1, c2] = root.children;
+
+    expect([
+      stylesheetLocation(document),
+      stylesheetLocation(root),
+      c1 && stylesheetLocation(c1),
+      c2 && stylesheetLocation(c2),
+    ]).toEqual(['', '/a[1]', '/a[1]/c[1]', '/a[1]/c[2]']);
+    expect(
+      c1?.kind === 'element' && c1.attributes[0] ? stylesheetLocation(c1.attributes[0]) : '',
+    ).toBe('/a[1]/c[1]');
+  });
+});

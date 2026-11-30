@@ -17,6 +17,7 @@ const packages = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const UMBRELLA: Readonly<Record<string, string>> = {
   '.': join(packages, 'einvoice/src/index.ts'),
   './codelists': join(packages, 'einvoice/src/codelists.ts'),
+  './oioubl': join(packages, 'einvoice/src/oioubl.ts'),
   './schema': join(packages, 'einvoice/src/schema.ts'),
   './ubl': join(packages, 'einvoice/src/ubl.ts'),
 };
@@ -36,6 +37,12 @@ const SUBPATHS: Readonly<Record<string, string>> = {
   './ubl': join(packages, 'core/src/ubl/index.ts'),
 };
 
+/** The `./oioubl` subpaths of the packages the umbrella's `./oioubl` re-exposes, by package. */
+const OIOUBL: Readonly<Record<string, string>> = {
+  '@einvoice-ts/parser/oioubl': join(packages, 'parser/src/oioubl/index.ts'),
+  '@einvoice-ts/validator/oioubl': join(packages, 'validator/src/oioubl/index.ts'),
+};
+
 const config = ts.getParsedCommandLineOfConfigFile(
   join(packages, 'einvoice/tsconfig.json'),
   {},
@@ -48,7 +55,12 @@ const config = ts.getParsedCommandLineOfConfigFile(
 )!;
 const program = ts.createProgram({
   options: config.options,
-  rootNames: [...config.fileNames, ...Object.values(PACKAGES), ...Object.values(SUBPATHS)],
+  rootNames: [
+    ...config.fileNames,
+    ...Object.values(PACKAGES),
+    ...Object.values(SUBPATHS),
+    ...Object.values(OIOUBL),
+  ],
 });
 const checker = program.getTypeChecker();
 
@@ -132,4 +144,42 @@ describe('the public names of einvoice-ts', () => {
       expect(differences(own, original)).toEqual([]);
     },
   );
+
+  it('of the ./oioubl subpath are parse, validate, the validator’s names and the view’s types', () => {
+    const own = publicNames(UMBRELLA['./oioubl']!);
+    const ubl = publicNames(SUBPATHS['./ubl']!);
+
+    expect([...own.keys()].sort()).toEqual([
+      'OIOUBL_RULESET',
+      'OioublValidationResult',
+      'UblCreditNote',
+      'UblDocument',
+      'UblInvoice',
+      'UblParseResult',
+      'UblPlace',
+      'parse',
+      'validate',
+    ]);
+    expect(own.get('parse')).toBe(publicNames(OIOUBL['@einvoice-ts/parser/oioubl']!).get('parse'));
+    expect(
+      differences(
+        own,
+        new Map(
+          [...publicNames(OIOUBL['@einvoice-ts/validator/oioubl']!)].filter(
+            ([name]) => name !== 'validateParsed',
+          ),
+        ),
+      ),
+    ).toEqual([]);
+    expect(
+      differences(
+        own,
+        new Map(
+          ['UblCreditNote', 'UblDocument', 'UblInvoice', 'UblParseResult', 'UblPlace'].map(
+            (name) => [name, ubl.get(name)!],
+          ),
+        ),
+      ),
+    ).toEqual([]);
+  });
 });

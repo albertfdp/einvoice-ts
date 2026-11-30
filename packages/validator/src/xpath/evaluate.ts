@@ -15,7 +15,8 @@
  * DTD subset is outside what the evaluator models: Saxon applies the subset's attribute defaults,
  * which the tree does not have.
  */
-import type { UblNode } from '../../../core/src/tree';
+import type { UblNode } from '@einvoice-ts/core/ubl';
+
 import type { PlannedStep } from './analysis';
 import type { ComparisonOperator } from './operators';
 import type { Expr, Step } from './syntax';

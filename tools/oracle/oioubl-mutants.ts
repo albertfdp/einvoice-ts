@@ -1,14 +1,16 @@
 /**
- * Mutants of the official OIOUBL 2.1 examples through the XPath evaluator and through Saxon on the
- * compiled stylesheets, compared the way `oioubl-evaluator-parity.test.ts` compares the examples:
- * the same failed asserts at the same locations, or, where Saxon stops at a dynamic error, an
- * evaluator whose first error has the code Saxon stops with.
+ * Mutants of the official OIOUBL 2.1 examples through `validate()` of `einvoice-ts/oioubl` and
+ * through the official pipeline (xmllint on the pinned UBL 2.1 schemas, then Saxon on the compiled
+ * stylesheets), compared the way `oioubl-evaluator-parity.test.ts` compares the examples: the same
+ * failed asserts at the same locations, or, where Saxon stops at a dynamic error, a first
+ * `EINV-RULE-ERROR` with the code Saxon stops with; the UBL 2.1 structure step reports an issue
+ * exactly where xmllint rejects the mutant; and the same verdict.
  *
  * Opt-in and slow (minutes for each kind), so no test suite runs it. As a command,
  * `pnpm exec tsx tools/oracle/oioubl-mutants.ts [values|dupgarbage|structure|attributes ...]`
  * (every kind by default) prints how many mutants differ, by signature, writes each difference to
  * `tools/oracle/.cache/reports/oioubl-mutants-<kind>.json` and exits with 1 when any does. It needs
- * Java, as the oracle does. The mutants are made in memory from the vendored examples and never
+ * Java, as the oracle does; xmllint runs as WebAssembly. The mutants are made in memory from the vendored examples and never
  * written to the repository.
  *
  * The bases are the examples and an enriched invoice: the invoice example with allowances and
@@ -43,7 +45,7 @@ import type { FailedAssert } from './svrl.ts';
 import { parseTree } from '../../packages/parser/src/tree.ts';
 import { detectJava } from './java.ts';
 import { CACHE_DIR, ensureArtifacts, readOracleLock, sha256 } from './lock.ts';
-import { runOioublRules } from './oioubl-evaluator.ts';
+import { runOioublValidate } from './oioubl-evaluator.ts';
 import {
   type OioublDocumentType,
   oioublDocumentType,
@@ -52,6 +54,7 @@ import {
   parseOioublReport,
 } from './oioubl.ts';
 import { runSaxon } from './saxon.ts';
+import { xsdErrors } from './xsd.ts';
 
 /**
  * A kind of mutation.
@@ -85,7 +88,7 @@ export type SaxonOutcome =
   | { readonly code: string; readonly message: string };
 
 /**
- * A mutant on which the evaluator and Saxon differ.
+ * A mutant on which `validate()` and the official pipeline differ.
  *
  * @example
  * ```ts
@@ -93,11 +96,11 @@ export type SaxonOutcome =
  * ```
  */
 export interface MutantDifference {
-  /** What the evaluator found: failed asserts, errors, or why it refused the document. */
+  /** What `validate()` found: failed asserts, errors, structure issues, or why it refused. */
   readonly evaluator: unknown;
   /** The mutant's name: its base, and what was changed where. */
   readonly name: string;
-  /** What Saxon said. */
+  /** What Saxon (or, for the UBL 2.1 verdict, xmllint) said. */
   readonly saxon: unknown;
   /** The class of difference, which groups the mutants in the summary. */
   readonly signature: string;
@@ -365,10 +368,12 @@ export function saxonFailures(stderr: string): Map<string, { code: string; messa
 }
 
 /**
- * Compares the evaluator with Saxon on mutants.
+ * Compares `validate()` with the official pipeline on mutants.
  *
  * @param mutants - The mutants.
  * @param outcomes - What Saxon said about each, in order.
+ * @param xsd - What xmllint said about each, in order: its schema errors, none for a valid one.
+ *   Without it, the UBL 2.1 verdicts and the overall verdicts are not compared.
  * @returns The mutants on which they differ, and on how many Saxon stopped.
  * @example
  * ```ts
@@ -378,6 +383,7 @@ export function saxonFailures(stderr: string): Map<string, { code: string; messa
 export function compareMutants(
   mutants: readonly OracleDocument[],
   outcomes: readonly SaxonOutcome[],
+  xsd?: readonly (readonly string[])[],
 ): { differences: MutantDifference[]; stopped: number } {
   const differences: MutantDifference[] = [];
   let stopped = 0;
@@ -389,15 +395,39 @@ export function compareMutants(
     }
     let run;
     try {
-      run = runOioublRules(oioublDocumentType(mutant.xml), mutant.xml);
+      run = runOioublValidate(mutant.xml);
     } catch (error) {
       differences.push({
         evaluator: String(error),
         name: mutant.name,
         saxon,
-        signature: 'the evaluator refuses the document',
+        signature: 'validate() refuses the document',
       });
       continue;
+    }
+    const schema = xsd?.[index];
+    if (schema !== undefined) {
+      const valid = schema.length === 0;
+      if (valid !== (run.structure.length === 0)) {
+        differences.push({
+          evaluator: run.structure.map((issue) => `${issue.id} ${issue.xpath}`),
+          name: mutant.name,
+          saxon: schema,
+          signature: `UBL 2.1 verdicts differ: xmllint ${valid ? 'accepts' : 'rejects'}, the structure step ${valid ? 'rejects' : 'accepts'}`,
+        });
+        continue;
+      }
+      const official =
+        valid && 'asserts' in saxon && saxon.asserts.every((entry) => entry.flag !== 'fatal');
+      if (official !== run.ok) {
+        differences.push({
+          evaluator: { asserts: run.asserts.map(describe), errors: run.errors, ok: run.ok },
+          name: mutant.name,
+          saxon,
+          signature: `verdicts differ: the official pipeline ${official ? 'accepts' : 'rejects'}, validate() ${run.ok ? 'accepts' : 'rejects'}`,
+        });
+        continue;
+      }
     }
     const [first] = run.errors;
     if ('code' in saxon) {
@@ -407,14 +437,14 @@ export function compareMutants(
           evaluator: run.asserts.map(describe),
           name: mutant.name,
           saxon,
-          signature: `Saxon stops (${saxon.code}), the evaluator reports`,
+          signature: `Saxon stops (${saxon.code}), validate() reports`,
         });
       } else if (first.code !== saxon.code) {
         differences.push({
           evaluator: run.errors.slice(0, 3),
           name: mutant.name,
           saxon,
-          signature: `error codes differ: Saxon ${saxon.code}, the evaluator ${first.code}`,
+          signature: `error codes differ: Saxon ${saxon.code}, validate() ${first.code}`,
         });
       }
       continue;
@@ -425,7 +455,7 @@ export function compareMutants(
         evaluator: run.errors.slice(0, 3),
         name: mutant.name,
         saxon: theirs,
-        signature: `the evaluator stops (${first.code} in ${first.id}), Saxon reports`,
+        signature: `validate() stops (${first.code} in ${first.id}), Saxon reports`,
       });
       continue;
     }
@@ -441,7 +471,7 @@ export function compareMutants(
         evaluator: mine,
         name: mutant.name,
         saxon: theirs,
-        signature: `asserts differ: the evaluator's only [${ids(mine, theirs)}], Saxon's only [${ids(theirs, mine)}]`,
+        signature: `asserts differ: validate()'s only [${ids(mine, theirs)}], Saxon's only [${ids(theirs, mine)}]`,
       });
     }
   }
@@ -659,9 +689,13 @@ async function main(kinds: readonly string[]): Promise<number> {
   let differing = 0;
   for (const kind of kinds.length === 0 ? MUTANT_KINDS : (kinds as readonly MutantKind[])) {
     const mutants = bases.flatMap((base) => oioublMutants(kind, base));
+    const schema = await xsdErrors(
+      mutants.map((mutant, index) => ({ name: String(index), xml: mutant.xml })),
+    );
     const { differences, stopped } = compareMutants(
       mutants,
       saxonOutcomes(mutants, runtime, stylesheets),
+      mutants.map((_mutant, index) => schema.get(String(index)) ?? []),
     );
     const reports = join(CACHE_DIR, 'reports');
     mkdirSync(reports, { recursive: true });
@@ -670,7 +704,7 @@ async function main(kinds: readonly string[]): Promise<number> {
       `${JSON.stringify(differences, null, 1)}\n`,
     );
     console.log(
-      `${kind}: ${String(mutants.length)} mutants of ${String(bases.length)} bases, Saxon stopped on ${String(stopped)}, ${String(differences.length)} differ`,
+      `${kind}: ${String(mutants.length)} mutants of ${String(bases.length)} bases, xmllint rejected ${String([...schema.values()].filter((errors) => errors.length > 0).length)}, Saxon stopped on ${String(stopped)}, ${String(differences.length)} differ`,
     );
     const bySignature = new Map<string, MutantDifference[]>();
     for (const difference of differences) {

@@ -1,3 +1,5 @@
+import type { UblNode } from '@einvoice-ts/core/ubl';
+
 /**
  * The function library of the subset: XPath 1.0's core functions (all but `id()`), XSLT's
  * `current()` and `format-number()`, the XPath 2.0 functions the OIOUBL 2.1 Schematron calls
@@ -10,7 +12,6 @@
  */
 import { Decimal } from '@einvoice-ts/core';
 
-import type { UblNode } from '../../../core/src/tree';
 import type { AtomicValue, Item, NumericValue, Sequence } from './values';
 
 import { XPathDynamicError } from './errors';

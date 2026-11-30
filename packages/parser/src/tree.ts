@@ -1,8 +1,3 @@
-import type { XmlNode } from '@rgrove/parse-xml';
-
-import { XmlSyntaxError } from '@einvoice-ts/core';
-import { XmlComment, XmlElement, XmlProcessingInstruction, XmlText } from '@rgrove/parse-xml';
-
 /**
  * Building the `UblTree` the XPath evaluator reads: the document as an XSLT processor sees it,
  * with names resolved against the namespace declarations in scope and every node numbered in
@@ -10,7 +5,18 @@ import { XmlComment, XmlElement, XmlProcessingInstruction, XmlText } from '@rgro
  *
  * Internal, next to what `parse()` builds: nothing here is exported from the package index.
  */
-import type { UblAttribute, UblChild, UblDocument, UblElement, UblTree } from '../../core/src/tree';
+import type {
+  UblAttribute,
+  UblChildNode,
+  UblDocumentNode,
+  UblElement,
+  UblTree,
+} from '@einvoice-ts/core/ubl';
+import type { XmlNode } from '@rgrove/parse-xml';
+
+import { XmlSyntaxError } from '@einvoice-ts/core';
+import { XmlComment, XmlElement, XmlProcessingInstruction, XmlText } from '@rgrove/parse-xml';
+
 import type { NamespaceScope } from './namespaces';
 
 import {
@@ -49,7 +55,7 @@ type Writable<T> = { -readonly [K in keyof T]: T[K] extends readonly (infer U)[]
 export function parseTree(xml: string): UblTree {
   const parsed = readXml(withoutBom(xml), { preserveComments: true });
   let order = 0;
-  const document: Writable<UblDocument> = {
+  const document: Writable<UblDocumentNode> = {
     children: [],
     kind: 'document',
     order: order++,
@@ -58,9 +64,9 @@ export function parseTree(xml: string): UblTree {
 
   const child = (
     node: XmlNode,
-    parent: UblDocument | UblElement,
+    parent: UblDocumentNode | UblElement,
     scope: NamespaceScope,
-  ): UblChild => {
+  ): UblChildNode => {
     if (node instanceof XmlElement) {
       return element(node, parent, scope);
     }
@@ -81,7 +87,7 @@ export function parseTree(xml: string): UblTree {
 
   const element = (
     node: XmlElement,
-    parent: UblDocument | UblElement,
+    parent: UblDocumentNode | UblElement,
     outer: NamespaceScope,
   ): UblElement => {
     const scope = childScope(outer, node.attributes);

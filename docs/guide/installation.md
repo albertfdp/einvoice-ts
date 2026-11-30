@@ -47,7 +47,8 @@ importing the tax categories does not pull the 2162 unit codes into your bundle:
 
 <<< @/snippets/installation/subpaths.ts#subpaths
 
-`einvoice-ts/ubl` reads a parsed document as UBL 2.1; see
+`einvoice-ts/ubl` reads a parsed document as UBL 2.1, and `einvoice-ts/oioubl` validates a Danish
+OIOUBL 2.1 document against the official OIOUBL rules instead of the Peppol BIS ones; see
 [OIOUBL and other UBL documents](/recipes/oioubl).
 
 ## Runtimes

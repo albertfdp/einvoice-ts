@@ -1,7 +1,7 @@
 import { NS, XmlSyntaxError } from '@einvoice-ts/core';
 import { describe, expect, it } from 'vitest';
 
-import type { UblChild, UblElement, UblNode } from '../../core/src/tree.ts';
+import type { UblChildNode, UblElement, UblNode } from '../../core/src/tree.ts';
 
 import { readSpecFile } from '../../../scripts/lib/spec-files.ts';
 import { parseTree } from '../src/tree.ts';
@@ -13,7 +13,7 @@ import { parseTree } from '../src/tree.ts';
  * @param node.children - Its child nodes.
  * @returns Its child elements.
  */
-const elements = (node: { readonly children: readonly UblChild[] }): UblElement[] =>
+const elements = (node: { readonly children: readonly UblChildNode[] }): UblElement[] =>
   node.children.filter((child): child is UblElement => child.kind === 'element');
 
 /**
