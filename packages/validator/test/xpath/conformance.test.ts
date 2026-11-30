@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 /**
  * The evaluator on the conformance table: every case gives the value Saxon gives it (the oracle
- * checks the table against Saxon, `tools/oracle/xpath-conformance.test.ts`).
+ * checks the table against Saxon, `tools/oracle/xpath-conformance.test.ts`), but a known
+ * difference, which gives the evaluator's stated value.
  */
 import type { UblTree } from '../../../core/src/tree.ts';
 
@@ -67,7 +68,18 @@ describe('the XPath conformance table', () => {
     ),
   )('%s', (_name, entry) => {
     expect(run(entry.xpath, trees[entry.document], entry.context, entry.test === true)).toEqual(
-      entry.expected,
+      entry.evaluator ?? entry.expected,
     );
+  });
+
+  it('says why each known difference differs, and it differs', () => {
+    const differences = CONFORMANCE.filter(
+      (entry) => entry.evaluator !== undefined || entry.difference !== undefined,
+    );
+    expect(differences.length).toBeGreaterThan(0);
+    for (const entry of differences) {
+      expect(entry.difference).toMatch(/\S/u);
+      expect(entry.evaluator).not.toEqual(entry.expected);
+    }
   });
 });

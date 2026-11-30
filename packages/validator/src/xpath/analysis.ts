@@ -1,40 +1,94 @@
 /**
- * What the evaluator knows of an expression before it evaluates it, so that it evaluates no more
- * of a sequence than Saxon does: whether an expression reads its focus size, what kind of value
- * it returns, and whether the nodes a path step selects come in document order without sorting.
- * Every answer is conservative: when it cannot tell, the evaluator evaluates the whole sequence,
- * as it would without the analysis.
+ * What the evaluator knows of an expression before it evaluates it, so that it evaluates as much
+ * of a sequence as Saxon-HE 12 does, no less and no more: whether an expression reads its focus
+ * size, what kind of value it returns, how many items it may hold, and, for a path, whether each
+ * step's nodes come in document order as they are read or must be sorted, which reads them all.
+ *
+ * Every answer follows Saxon's own static analysis as `-explain` shows it, where the evaluator
+ * models it: the ordering properties of path steps, the rewrites of `descendant::x/y`, of
+ * `a | b` and of positional predicates, and the comparisons it turns into `min()` and `max()`.
+ * Where Saxon knows more than the expression says (the declared types of variables), the
+ * evaluator assumes less, and may then read more than Saxon does.
  */
-import type { Axis } from './axes';
+import type { Axis, NodeTest } from './axes';
 import type { Expr, Step } from './syntax';
 
-import { isReverseAxis } from './axes';
-import { isNumeric } from './values';
+import { isNumeric, toDouble } from './values';
 
 /** The kind of value an expression returns. */
 export type ValueKind = 'atomic' | 'boolean' | 'nodes' | 'numeric' | 'unknown';
 
 /**
- * What a path step selects from one node: atomic values, nodes, or either.
- *
- * Nodes are `contained` when every one is the node itself, one of its attributes or one of its
- * descendants, come at a `depth` below it when they are all at the same number of child or
- * attribute steps from it (`0` for the node itself), so that no two are nested, and are `sorted`
- * when one evaluation gives them in document order.
+ * How the nodes an expression selects are ordered, as Saxon's static properties say: whether it
+ * may select several (`many`), whether they come in document order (`ordered`), whether none
+ * contains another (`peer`), whether all are in the context node's subtree (`subtree`) and
+ * whether all are attributes (`attributes`). From these Saxon decides whether a path step needs
+ * a sort.
  *
  * @example
  * ```ts
- * const shape: StepShape = { contained: true, depth: 1, kind: 'nodes', sorted: true }; // child::cbc:ID
+ * const children: NodeOrder = { attributes: false, many: true, ordered: true, peer: true, subtree: true };
+ * ```
+ */
+export interface NodeOrder {
+  readonly attributes: boolean;
+  readonly many: boolean;
+  readonly ordered: boolean;
+  readonly peer: boolean;
+  readonly subtree: boolean;
+}
+
+/**
+ * What a path step selects from one node: atomic values, nodes in a known order, or either.
+ *
+ * @example
+ * ```ts
+ * const shape: StepShape = { kind: 'atomic' }; // cac:TaxSubtotal/xs:decimal(cbc:TaxAmount)
  * ```
  */
 export type StepShape =
-  | {
-      readonly contained: boolean;
-      readonly depth: number | undefined;
-      readonly kind: 'nodes';
-      readonly sorted: boolean;
-    }
-  | { readonly kind: 'atomic' | 'unknown' };
+  | { readonly kind: 'atomic' | 'unknown' }
+  | { readonly kind: 'nodes'; readonly order: NodeOrder };
+
+/** The context item: one node, the root of its own subtree. */
+const CONTEXT_ITEM: NodeOrder = {
+  attributes: false,
+  many: false,
+  ordered: true,
+  peer: true,
+  subtree: true,
+};
+
+/** One node outside the context item's subtree, as far as Saxon knows: the root, `current()`. */
+const ONE: NodeOrder = { ...CONTEXT_ITEM, subtree: false };
+
+/** Nodes of which nothing is known. */
+const UNKNOWN: NodeOrder = {
+  attributes: false,
+  many: true,
+  ordered: false,
+  peer: false,
+  subtree: false,
+};
+
+/** The axes that select, from one node, nodes none of which contains another. */
+const PEER: ReadonlySet<Axis> = new Set<Axis>([
+  'attribute',
+  'child',
+  'following-sibling',
+  'parent',
+  'preceding-sibling',
+  'self',
+]);
+
+/** The axes that select within the node's subtree. */
+const SUBTREE: ReadonlySet<Axis> = new Set<Axis>([
+  'attribute',
+  'child',
+  'descendant',
+  'descendant-or-self',
+  'self',
+]);
 
 /** The functions that return a number. */
 const NUMERIC_FUNCTIONS: ReadonlySet<string> = new Set([
@@ -53,6 +107,19 @@ const NUMERIC_FUNCTIONS: ReadonlySet<string> = new Set([
   'xs:int',
 ]);
 
+/** The numeric functions whose result is an `xs:integer` or `xs:decimal`. */
+const DECIMAL_FUNCTIONS: ReadonlySet<string> = new Set([
+  'count',
+  'last',
+  'position',
+  'string-length',
+  'xs:decimal',
+  'xs:int',
+]);
+
+/** The functions that return the numeric type of their argument. */
+const ARGUMENT_TYPED: ReadonlySet<string> = new Set(['abs', 'ceiling', 'floor', 'round']);
+
 /** The functions that return a boolean. */
 const BOOLEAN_FUNCTIONS: ReadonlySet<string> = new Set([
   'boolean',
@@ -70,6 +137,12 @@ const BOOLEAN_FUNCTIONS: ReadonlySet<string> = new Set([
 /** Answers already computed, by expression. */
 const sizeReads = new WeakMap<Expr, boolean>();
 const positionReads = new WeakMap<Expr, boolean>();
+const shapes = new WeakMap<Step, StepShape>();
+const plans = new WeakMap<readonly Step[], readonly Step[]>();
+const unions = new WeakMap<UnionExpr, Expr | null>();
+
+/** A union expression. */
+type UnionExpr = Extract<Expr, { kind: 'and' | 'or' | 'union' }>;
 
 /**
  * Whether an expression may read the size of its focus, through `last()` anywhere in it.
@@ -103,6 +176,91 @@ export function isPositional(predicate: Expr): boolean {
     kind === 'unknown' ||
     calls(predicate, positionReads, (name) => name === 'position' || name === 'last')
   );
+}
+
+/**
+ * The one position a predicate keeps, as Saxon reads it: a number literal (`[2]`), or
+ * `position()` compared with one (`[position() = 2]`, `[1 eq position()]`).
+ *
+ * @param predicate - The predicate.
+ * @returns The position, which may be no integer (then nothing is kept); `undefined` for any
+ *   other predicate.
+ * @example
+ * ```ts
+ * positionAt(compileXPath('position() = 1', {})); // 1
+ * ```
+ */
+export function positionAt(predicate: Expr): number | undefined {
+  if (isNumberLiteral(predicate)) {
+    return toDouble(predicate.value);
+  }
+  return positionBound(predicate, '=');
+}
+
+/**
+ * The last position a predicate keeps when it keeps every position up to one, as Saxon reads
+ * it and then stops reading: `[position() < 3]`, `[position() <= 2]`, `[3 > position()]`,
+ * `[not(position() > 2)]`.
+ *
+ * @param predicate - The predicate.
+ * @returns The last position kept (0 or less: none); `undefined` for any other predicate.
+ * @example
+ * ```ts
+ * positionLimit(compileXPath('position() < 3', {})); // 2
+ * ```
+ */
+export function positionLimit(predicate: Expr): number | undefined {
+  if (predicate.kind === 'call' && predicate.fn.name === 'not') {
+    const [operand] = predicate.args;
+    // not(position() > n) keeps up to n, not(position() >= n) up to n - 1.
+    const above = positionBound(operand, '>');
+    if (above !== undefined) {
+      return Math.floor(above);
+    }
+    const from = positionBound(operand, '>=');
+    return from === undefined ? undefined : Math.ceil(from) - 1;
+  }
+  const below = positionBound(predicate, '<');
+  if (below !== undefined) {
+    return Math.ceil(below) - 1;
+  }
+  const upTo = positionBound(predicate, '<=');
+  return upTo === undefined ? undefined : Math.floor(upTo);
+}
+
+/**
+ * The number a predicate compares `position()` with, by an operator, either way round.
+ *
+ * @param predicate - The predicate.
+ * @param operator - The operator with `position()` on its left.
+ * @returns The number literal's value; `undefined` when the predicate is not of that form.
+ */
+function positionBound(
+  predicate: Expr | undefined,
+  operator: '<' | '<=' | '=' | '>' | '>=',
+): number | undefined {
+  if (predicate?.kind !== 'comparison' && predicate?.kind !== 'value-comparison') {
+    return undefined;
+  }
+  const { left, right } = predicate;
+  if (isPosition(left) && isNumberLiteral(right) && predicate.operator === operator) {
+    return toDouble(right.value);
+  }
+  const flipped = { '<': '>', '<=': '>=', '=': '=', '>': '<', '>=': '<=' } as const;
+  if (isNumberLiteral(left) && isPosition(right) && predicate.operator === flipped[operator]) {
+    return toDouble(left.value);
+  }
+  return undefined;
+}
+
+/**
+ * Whether an expression is `position()`.
+ *
+ * @param expr - The expression.
+ * @returns `true` for a call of `position()`.
+ */
+function isPosition(expr: Expr): boolean {
+  return expr.kind === 'call' && expr.fn.name === 'position';
 }
 
 /**
@@ -163,6 +321,88 @@ export function valueKind(expr: Expr): ValueKind {
 }
 
 /**
+ * Whether an expression's static type is numeric, as Saxon infers it: a number literal, a
+ * numeric function, arithmetic on nodes or numbers, a path ending in one of those, and a sequence
+ * of numbers that are all doubles or all decimals (`(5, 6.0)`, not `(5, 1e0)`, whose common type
+ * is no numeric type). Saxon reads a `<`, `<=`, `>` or `>=` between two sequences, one of them
+ * numeric, as `min()` against `max()`.
+ *
+ * @param expr - The expression.
+ * @returns `true` when Saxon knows every item is a number.
+ * @example
+ * ```ts
+ * isNumericType(compileXPath('cac:Line/xs:decimal(cbc:Amount)', ns)); // true
+ * ```
+ */
+export function isNumericType(expr: Expr): boolean {
+  return numericType(expr) !== undefined;
+}
+
+/**
+ * The numeric type of an expression, as far as Saxon's comparison needs it.
+ *
+ * @param expr - The expression.
+ * @returns `decimal` for the decimals and integers, `double`, `numeric` for a number of a type
+ *   only known when evaluated, `undefined` for what is not known to be numeric.
+ */
+function numericType(expr: Expr): 'decimal' | 'double' | 'numeric' | undefined {
+  switch (expr.kind) {
+    case 'arithmetic': {
+      const types = [expr.left, expr.right].map(operandType);
+      if (types.includes(undefined)) {
+        return undefined;
+      }
+      if (types.includes('double')) {
+        return 'double';
+      }
+      return types.every((type) => type === 'decimal') ? 'decimal' : 'numeric';
+    }
+    case 'call': {
+      const { name } = expr.fn;
+      if (ARGUMENT_TYPED.has(name)) {
+        return expr.args.map(operandType)[0] ?? 'numeric';
+      }
+      if (DECIMAL_FUNCTIONS.has(name)) {
+        return 'decimal';
+      }
+      return name === 'number' || name === 'xs:double' ? 'double' : undefined;
+    }
+    case 'filter':
+    case 'negate': {
+      return numericType(expr.kind === 'filter' ? expr.base : expr.operand);
+    }
+    case 'literal': {
+      if (!isNumeric(expr.value)) {
+        return undefined;
+      }
+      return expr.value.type === 'xs:double' ? 'double' : 'decimal';
+    }
+    case 'path': {
+      const last = expr.steps.at(-1);
+      return last?.kind === 'expression' ? numericType(last.expression) : undefined;
+    }
+    case 'sequence': {
+      const types = new Set(expr.items.map(numericType));
+      const [type] = types;
+      return types.size === 1 ? type : undefined;
+    }
+    default: {
+      return undefined;
+    }
+  }
+}
+
+/**
+ * The numeric type an arithmetic operand gives: a node or untyped value is cast to a double.
+ *
+ * @param expr - The operand.
+ * @returns Its numeric type; `undefined` when it is neither a number nor a node.
+ */
+function operandType(expr: Expr): 'decimal' | 'double' | 'numeric' | undefined {
+  return valueKind(expr) === 'nodes' || expr.kind === 'context' ? 'double' : numericType(expr);
+}
+
+/**
  * Whether an expression's nodes come in document order when it is evaluated once: a path, a
  * union, the context item, or a filter of one of those.
  *
@@ -190,26 +430,60 @@ export function isOrdered(expr: Expr): boolean {
 }
 
 /**
- * Whether an expression is the empty sequence, written `()`, which Saxon folds a comparison with
- * to its result without evaluating the other operand.
+ * Whether an expression is the empty sequence as Saxon knows it before evaluating: `()`, and a
+ * filter or path step that keeps no position (`E[0]`, `cbc:Note[1.5]`, `E[position() = 0]`) or
+ * has `false()` for a predicate. Saxon folds a comparison with one to its result without
+ * evaluating the other operand.
  *
  * @param expr - The expression.
- * @returns `true` for `()`.
+ * @returns `true` when it is empty by its form.
  * @example
  * ```ts
- * isEmptySequence(compileXPath('()', {})); // true
+ * isEmptySequence(compileXPath('cbc:Note[0]', { cbc: NS.cbc })); // true
  * ```
  */
 export function isEmptySequence(expr: Expr): boolean {
-  return expr.kind === 'sequence' && expr.items.length === 0;
+  switch (expr.kind) {
+    case 'filter': {
+      return isEmptySequence(expr.base) || expr.predicates.some(keepsNothing);
+    }
+    case 'path': {
+      return expr.steps.some((step) => step.kind === 'axis' && step.predicates.some(keepsNothing));
+    }
+    case 'sequence': {
+      return expr.items.length === 0;
+    }
+    default: {
+      return false;
+    }
+  }
+}
+
+/**
+ * Whether a predicate keeps no item by its form: `false()`, or a position that is no positive
+ * integer.
+ *
+ * @param predicate - The predicate.
+ * @returns `true` when nothing passes it.
+ * @example
+ * ```ts
+ * keepsNothing(compileXPath('0', {})); // true
+ * ```
+ */
+export function keepsNothing(predicate: Expr): boolean {
+  if (predicate.kind === 'call' && predicate.fn.name === 'false') {
+    return true;
+  }
+  const at = positionAt(predicate);
+  return at !== undefined && !(Number.isInteger(at) && at >= 1);
 }
 
 /**
  * Whether an expression returns at most one item, as Saxon infers it before evaluating: a
- * literal, a function call, an operator, the context item, a filter with a number literal
- * predicate on nodes or on values (not on a mix of both), and a path from one node whose every
- * step selects at most one node (`self`, `parent`, an attribute by name, a step with a number
- * literal predicate) or one value.
+ * literal, a function call, an operator, the context item, a range variable, a filter with a
+ * predicate that keeps one position on nodes or on values (not on a mix of both), and a path
+ * from one node whose every step selects at most one node (`self`, an attribute by name, a step
+ * that keeps one position) or one value. Saxon counts `..` as a step that may select several.
  *
  * @param expr - The expression.
  * @returns `false` when it may return several items.
@@ -224,29 +498,24 @@ export function atMostOne(expr: Expr): boolean {
       // Saxon does not count a number predicate on a sequence of nodes and values as one item.
       return (
         atMostOne(expr.base) ||
-        (valueKind(expr.base) !== 'unknown' && expr.predicates.some(isNumberLiteral))
+        (valueKind(expr.base) !== 'unknown' &&
+          expr.predicates.some((predicate) => positionAt(predicate) !== undefined))
       );
     }
     case 'path': {
       return (
         (typeof expr.start === 'string' || atMostOne(expr.start)) &&
         expr.steps.every((step) =>
-          step.kind === 'expression'
-            ? atMostOne(step.expression)
-            : step.axis === 'parent' ||
-              step.axis === 'self' ||
-              (step.axis === 'attribute' &&
-                step.test.kind === 'name' &&
-                step.test.local !== undefined &&
-                step.test.namespace !== undefined) ||
-              step.predicates.some(isNumberLiteral),
+          step.kind === 'expression' ? atMostOne(step.expression) : !stepOrder(step).many,
         )
       );
     }
     case 'sequence':
-    case 'union':
-    case 'variable': {
+    case 'union': {
       return false;
+    }
+    case 'variable': {
+      return expr.range === true;
     }
     default: {
       return true;
@@ -260,12 +529,9 @@ export function atMostOne(expr: Expr): boolean {
  * @param expr - The expression.
  * @returns `true` for `1`, `2.5`, `1e0`.
  */
-function isNumberLiteral(expr: Expr): boolean {
+function isNumberLiteral(expr: Expr): expr is Extract<Expr, { kind: 'literal' }> {
   return expr.kind === 'literal' && isNumeric(expr.value);
 }
-
-/** Step shapes already computed, by step. */
-const shapes = new WeakMap<Step, StepShape>();
 
 /**
  * What a path step selects from one node.
@@ -274,128 +540,433 @@ const shapes = new WeakMap<Step, StepShape>();
  * @returns Its shape.
  * @example
  * ```ts
- * stepShape({ axis: 'child', kind: 'axis', predicates: [], test: { kind: 'node' } }); // nodes at depth 1
+ * stepShape({ axis: 'child', kind: 'axis', predicates: [], test: { kind: 'node' } }); // nodes
  * ```
  */
 export function stepShape(step: Step): StepShape {
   let shape = shapes.get(step);
   if (shape === undefined) {
-    shape = step.kind === 'axis' ? axisShape(step.axis) : expressionShape(step.expression);
+    if (step.kind === 'axis') {
+      shape = { kind: 'nodes', order: stepOrder(step) };
+    } else {
+      const order = nodeOrder(step.expression);
+      const kind = valueKind(step.expression);
+      shape =
+        order === undefined
+          ? { kind: kind === 'nodes' || kind === 'unknown' ? 'unknown' : 'atomic' }
+          : { kind: 'nodes', order };
+    }
     shapes.set(step, shape);
   }
   return shape;
 }
 
 /**
- * The shape of an axis step.
+ * How an axis step's nodes are ordered: forward axes (and reverse ones, which Saxon reverses)
+ * in document order; `attribute`, `child`, the sibling axes, `parent` and `self`, and any test
+ * that matches neither elements nor documents (`text()`), give peers; `self` and an attribute by
+ * name, and a step with a predicate that keeps one position, give at most one node.
  *
- * @param axis - The axis.
- * @returns Contained nodes at depth 0 or 1 for `self`, `child` and `attribute`, contained nodes
- *   at any depth for the descendant axes, and nodes outside the subtree for the others, unsorted
- *   for the reverse axes.
+ * @param step - The axis step.
+ * @returns Its order.
  */
-function axisShape(axis: Axis): StepShape {
-  switch (axis) {
-    case 'attribute':
-    case 'child': {
-      return { contained: true, depth: 1, kind: 'nodes', sorted: true };
-    }
-    case 'descendant':
-    case 'descendant-or-self': {
-      return { contained: true, depth: undefined, kind: 'nodes', sorted: true };
-    }
-    case 'self': {
-      return { contained: true, depth: 0, kind: 'nodes', sorted: true };
-    }
-    default: {
-      // A reverse axis gives its nodes nearest first.
-      return { contained: false, depth: undefined, kind: 'nodes', sorted: !isReverseAxis(axis) };
-    }
-  }
-}
-
-/**
- * The shape of an expression step.
- *
- * @param expr - The step's expression.
- * @returns Its shape.
- */
-function expressionShape(expr: Expr): StepShape {
-  switch (expr.kind) {
-    case 'context': {
-      return { contained: true, depth: 0, kind: 'nodes', sorted: true };
-    }
-    case 'filter': {
-      return expressionShape(expr.base);
-    }
-    case 'path': {
-      const shapes = expr.steps.map(stepShape);
-      const last = shapes.at(-1);
-      if (last?.kind !== 'nodes') {
-        return last ?? { kind: 'unknown' };
-      }
-      let depth: number | undefined = 0;
-      for (const shape of shapes) {
-        depth =
-          shape.kind === 'nodes' && depth !== undefined ? addDepth(depth, shape.depth) : undefined;
-      }
-      return {
-        contained:
-          expr.start === 'context' &&
-          shapes.every((shape) => shape.kind === 'nodes' && shape.contained),
-        depth: expr.start === 'context' ? depth : undefined,
-        kind: 'nodes',
-        sorted: true,
-      };
-    }
-    case 'sequence': {
-      // Nodes in the order written, not sorted.
-      const shape = merge(expr.items.map(expressionShape));
-      return shape.kind === 'nodes' ? { ...shape, sorted: false } : shape;
-    }
-    case 'union': {
-      const shape = merge([expressionShape(expr.left), expressionShape(expr.right)]);
-      return shape.kind === 'nodes' ? { ...shape, sorted: true } : shape;
-    }
-    default: {
-      const kind = valueKind(expr);
-      return kind === 'nodes' || kind === 'unknown' ? { kind: 'unknown' } : { kind: 'atomic' };
-    }
-  }
-}
-
-/**
- * The shape of several operands' nodes together.
- *
- * @param shapes - The operands' shapes.
- * @returns Nodes when every operand gives nodes (contained when all are, at a depth when all are
- *   at the same), atomic values when every operand gives them, unknown otherwise.
- */
-function merge(shapes: readonly StepShape[]): StepShape {
-  const nodes = shapes.filter((shape) => shape.kind === 'nodes');
-  if (nodes.length < shapes.length) {
-    return shapes.every((shape) => shape.kind === 'atomic')
-      ? { kind: 'atomic' }
-      : { kind: 'unknown' };
-  }
-  const depths = new Set(nodes.map((shape) => shape.depth));
+function stepOrder(step: Extract<Step, { kind: 'axis' }>): NodeOrder {
+  const { axis, test } = step;
+  const one =
+    axis === 'self' ||
+    (axis === 'attribute' &&
+      test.kind === 'name' &&
+      test.local !== undefined &&
+      test.namespace !== undefined) ||
+    step.predicates.some((predicate) => positionAt(predicate) !== undefined);
   return {
-    contained: nodes.every((shape) => shape.contained),
-    depth: depths.size === 1 ? [...depths][0] : undefined,
-    kind: 'nodes',
-    sorted: nodes.every((shape) => shape.sorted),
+    attributes: axis === 'attribute',
+    many: !one,
+    ordered: true,
+    peer: PEER.has(axis) || !matchesElements(test),
+    subtree: SUBTREE.has(axis),
   };
 }
 
 /**
- * The depth of a step after another.
+ * Whether a node test may match an element (or a document node).
  *
- * @param depth - The depth so far.
- * @param step - The step's depth; `undefined` when its nodes are at any depth.
- * @returns The sum, or `undefined`.
+ * @param test - The test.
+ * @returns `false` for `text()`, `comment()` and `processing-instruction()`.
  */
-function addDepth(depth: number, step: number | undefined): number | undefined {
-  return step === undefined ? undefined : depth + step;
+function matchesElements(test: NodeTest): boolean {
+  switch (test.kind) {
+    case 'either': {
+      return matchesElements(test.left) || matchesElements(test.right);
+    }
+    case 'name':
+    case 'node': {
+      return true;
+    }
+    default: {
+      return false;
+    }
+  }
+}
+
+/**
+ * How the nodes of an expression are ordered when it selects nodes.
+ *
+ * @param expr - The expression.
+ * @returns Its order; `undefined` when it is not known to select nodes.
+ * @example
+ * ```ts
+ * nodeOrder(compileXPath('cbc:Note', { cbc: NS.cbc })); // many, ordered, peers
+ * ```
+ */
+export function nodeOrder(expr: Expr): NodeOrder | undefined {
+  switch (expr.kind) {
+    case 'call': {
+      return expr.fn.name === 'current' ? ONE : undefined;
+    }
+    case 'context': {
+      return CONTEXT_ITEM;
+    }
+    case 'filter': {
+      const order = nodeOrder(expr.base);
+      return order === undefined ? undefined : { ...order, many: !atMostOne(expr) };
+    }
+    case 'path': {
+      let order = startOrder(expr.start);
+      for (const step of planned(expr.start, expr.steps)) {
+        const shape = stepShape(step);
+        if (shape.kind !== 'nodes') {
+          return undefined;
+        }
+        order = slash(order, shape.order);
+      }
+      // A path's nodes are sorted where its steps need it.
+      return { ...order, ordered: true };
+    }
+    case 'sequence': {
+      return sequenceOrder(expr.items);
+    }
+    case 'union': {
+      const merged = mergedUnion(expr);
+      if (merged !== undefined) {
+        return nodeOrder(merged);
+      }
+      const subtree = [expr.left, expr.right].every((side) => nodeOrder(side)?.subtree === true);
+      return { attributes: false, many: true, ordered: true, peer: false, subtree };
+    }
+    case 'variable': {
+      return expr.range === true ? ONE : undefined;
+    }
+    default: {
+      return undefined;
+    }
+  }
+}
+
+/**
+ * How the nodes of a sequence expression of several items are ordered, as Saxon says of one: for
+ * steps from the context item without predicates, peers when all are child steps, within the
+ * subtree when all are on subtree axes, and in order for `(@x, y)` (an attribute step then a child
+ * step); nothing known otherwise.
+ *
+ * @param items - The sequence's items.
+ * @returns Their order, or `undefined` when they are not known to be nodes.
+ */
+function sequenceOrder(items: readonly Expr[]): NodeOrder | undefined {
+  const axes = items.map(bareAxis);
+  if (axes.every((axis) => axis !== undefined)) {
+    return {
+      attributes: false,
+      many: true,
+      ordered: axes.length === 2 && axes[0] === 'attribute' && axes[1] === 'child',
+      peer: axes.every((axis) => axis === 'child'),
+      subtree: axes.every((axis) => SUBTREE.has(axis)),
+    };
+  }
+  return valueKind({ items, kind: 'sequence' }) === 'nodes' ? UNKNOWN : undefined;
+}
+
+/**
+ * The axis of an expression that is one step from the context item without predicates.
+ *
+ * @param expr - The expression.
+ * @returns The axis, or `undefined` for any other expression.
+ */
+function bareAxis(expr: Expr): Axis | undefined {
+  if (expr.kind !== 'path' || expr.start !== 'context' || expr.steps.length !== 1) {
+    return undefined;
+  }
+  const [step] = expr.steps;
+  return step?.kind === 'axis' && step.predicates.length === 0 ? step.axis : undefined;
+}
+
+/**
+ * How the items a path starts from are ordered.
+ *
+ * @param start - The path's start.
+ * @returns One node for the root and the context item; otherwise the start's order, or nothing
+ *   known.
+ * @example
+ * ```ts
+ * startOrder('root').many; // false
+ * ```
+ */
+export function startOrder(start: 'context' | 'root' | Expr): NodeOrder {
+  if (typeof start === 'string') {
+    return start === 'context' ? CONTEXT_ITEM : ONE;
+  }
+  return nodeOrder(start) ?? UNKNOWN;
+}
+
+/**
+ * Whether Saxon reads a step's nodes in document order as they come, without sorting them: the
+ * step's nodes are ordered, and the path so far is one node, or its nodes are ordered and the
+ * step selects attributes, or within the subtree of nodes none of which contains another.
+ *
+ * @param start - How the path so far is ordered.
+ * @param step - How the step's nodes from one node are ordered.
+ * @returns `true` when the step needs no sort.
+ * @example
+ * ```ts
+ * naturallySorted(startOrder('root'), followingSiblings); // true
+ * ```
+ */
+export function naturallySorted(start: NodeOrder, step: NodeOrder): boolean {
+  const from = promote(start);
+  const to = promote(step);
+  if (!to.ordered) {
+    return false;
+  }
+  if (!start.many) {
+    return true;
+  }
+  return from.ordered && (to.attributes || (from.peer && to.subtree));
+}
+
+/**
+ * How a path's nodes are ordered after one more step, before any sort.
+ *
+ * @param start - How the path so far is ordered.
+ * @param step - How the step's nodes from one node are ordered.
+ * @returns The order of the path with the step.
+ * @example
+ * ```ts
+ * slash(startOrder('context'), children); // many, ordered, peers
+ * ```
+ */
+export function slash(start: NodeOrder, step: NodeOrder): NodeOrder {
+  const from = promote(start);
+  const to = promote(step);
+  return {
+    attributes: false,
+    many: start.many || step.many,
+    ordered: naturallySorted(start, step),
+    peer: from.peer && to.peer,
+    subtree: from.subtree && to.subtree,
+  };
+}
+
+/**
+ * The order of at most one node: ordered and peers, whatever else is known.
+ *
+ * @param order - The order.
+ * @returns The order, ordered and peers when it holds one node.
+ */
+function promote(order: NodeOrder): NodeOrder {
+  return order.many ? order : { ...order, ordered: true, peer: true };
+}
+
+/**
+ * The steps of a path as Saxon evaluates them. `//` before a child step that does not select by
+ * position is one descendant step (`//cac:InvoiceLine[cbc:ID = 1]` is
+ * `descendant::cac:InvoiceLine[cbc:ID = 1]`). A path from the context item whose first two steps
+ * are `descendant::x/child::y`, neither selecting by position, selects the descendants `y` of its
+ * child elements that have a parent `x` (`child::*\/descendant::y[parent::x]`), which come in
+ * document order.
+ *
+ * @param start - Where the path starts.
+ * @param steps - Its steps.
+ * @returns The steps to evaluate.
+ * @example
+ * ```ts
+ * planned('root', compiled.steps); // the steps, with `//x` as `descendant::x`
+ * ```
+ */
+export function planned(start: 'context' | 'root' | Expr, steps: readonly Step[]): readonly Step[] {
+  let plan = plans.get(steps);
+  if (plan === undefined) {
+    const merged: Step[] = [];
+    let skip = false;
+    for (const [index, step] of steps.entries()) {
+      const next = steps[index + 1];
+      if (skip) {
+        skip = false;
+      } else if (
+        step.kind === 'axis' &&
+        step.axis === 'descendant-or-self' &&
+        step.test.kind === 'node' &&
+        step.predicates.length === 0 &&
+        next?.kind === 'axis' &&
+        next.axis === 'child' &&
+        !next.predicates.some(isPositional)
+      ) {
+        merged.push({ ...next, axis: 'descendant' });
+        skip = true;
+      } else {
+        merged.push(step);
+      }
+    }
+    plan = fromContext(start) ? descendantChildren(merged) : merged;
+    plans.set(steps, plan);
+  }
+  return plan;
+}
+
+/**
+ * Whether a path starts from the context item: no start, or `.`.
+ *
+ * @param start - Where the path starts.
+ * @returns `true` for the context item.
+ */
+function fromContext(start: 'context' | 'root' | Expr): boolean {
+  return start === 'context' || (typeof start !== 'string' && start.kind === 'context');
+}
+
+/**
+ * Saxon's rewrite of `descendant::x/child::y` from the context item into
+ * `child::*\/descendant::y[parent::x]`, when neither step selects by position and `x` tests
+ * elements.
+ *
+ * @param steps - The steps.
+ * @returns The steps, rewritten when they start that way.
+ */
+function descendantChildren(steps: readonly Step[]): readonly Step[] {
+  const [first, second, ...rest] = steps;
+  if (
+    first?.kind !== 'axis' ||
+    first.axis !== 'descendant' ||
+    first.test.kind !== 'name' ||
+    first.predicates.some(isPositional) ||
+    second?.kind !== 'axis' ||
+    second.axis !== 'child' ||
+    second.predicates.some(isPositional)
+  ) {
+    return steps;
+  }
+  const parent: Expr = {
+    kind: 'path',
+    start: 'context',
+    steps: [{ axis: 'parent', kind: 'axis', predicates: first.predicates, test: first.test }],
+  };
+  return [
+    {
+      axis: 'child',
+      kind: 'axis',
+      predicates: [],
+      test: { kind: 'name', local: undefined, namespace: undefined },
+    },
+    { ...second, axis: 'descendant', predicates: [parent, ...second.predicates] },
+    ...rest,
+  ];
+}
+
+/**
+ * A union Saxon evaluates as one path: two paths from the same place through the same steps
+ * without predicates but the last, whose last steps are on the same axis and either have no
+ * predicates (`a | b`, `@a | @b`, `x/a | x/b`: the step then tests either name) or test the same
+ * nodes with one predicate each that does not select by position (`x[p] | x[q]` is `x[p or q]`).
+ * The nodes then come in document order.
+ *
+ * @param expr - The union.
+ * @returns The path, or `undefined` when Saxon keeps the union.
+ * @example
+ * ```ts
+ * mergedUnion(compileXPath('cac:InvoiceLine | cac:CreditNoteLine', ns)); // one child step
+ * ```
+ */
+export function mergedUnion(expr: UnionExpr): Expr | undefined {
+  let merged = unions.get(expr);
+  if (merged === undefined) {
+    merged = mergeUnion(expr.left, expr.right) ?? null;
+    unions.set(expr, merged);
+  }
+  return merged ?? undefined;
+}
+
+/**
+ * Merges the operands of a union into one path when Saxon does.
+ *
+ * @param left - The left operand.
+ * @param right - The right operand.
+ * @returns The path, or `undefined`.
+ */
+function mergeUnion(left: Expr, right: Expr): Expr | undefined {
+  if (
+    left.kind !== 'path' ||
+    right.kind !== 'path' ||
+    typeof left.start !== 'string' ||
+    left.start !== right.start ||
+    left.steps.length !== right.steps.length
+  ) {
+    return undefined;
+  }
+  const a = left.steps.at(-1);
+  const b = right.steps.at(-1);
+  const prefix = left.steps.slice(0, -1);
+  if (
+    a?.kind !== 'axis' ||
+    b?.kind !== 'axis' ||
+    a.axis !== b.axis ||
+    !prefix.every((step, index) => bare(step) && sameStep(step, right.steps[index]))
+  ) {
+    return undefined;
+  }
+  const [p, other] = a.predicates;
+  const [q, more] = b.predicates;
+  let last: Step | undefined;
+  if (p === undefined && q === undefined) {
+    last = { ...a, test: { kind: 'either', left: a.test, right: b.test } };
+  } else if (
+    p !== undefined &&
+    q !== undefined &&
+    other === undefined &&
+    more === undefined &&
+    !isPositional(p) &&
+    !isPositional(q) &&
+    sameStep({ ...a, predicates: [] }, { ...b, predicates: [] })
+  ) {
+    last = { ...a, predicates: [{ kind: 'or', left: p, right: q }] };
+  }
+  return last === undefined
+    ? undefined
+    : { kind: 'path', start: left.start, steps: [...prefix, last] };
+}
+
+/**
+ * Whether a step is an axis step without predicates.
+ *
+ * @param step - The step.
+ * @returns `true` for `child::cac:InvoiceLine`, `false` for `cac:InvoiceLine[1]`.
+ */
+function bare(step: Step): boolean {
+  return step.kind === 'axis' && step.predicates.length === 0;
+}
+
+/**
+ * Whether two axis steps without predicates select the same nodes.
+ *
+ * @param a - The first step.
+ * @param b - The second step.
+ * @returns `true` when their axes and node tests are the same.
+ */
+function sameStep(a: Step, b: Step | undefined): boolean {
+  return (
+    a.kind === 'axis' &&
+    b?.kind === 'axis' &&
+    bare(b) &&
+    a.axis === b.axis &&
+    JSON.stringify(a.test) === JSON.stringify(b.test)
+  );
 }
 
 /**

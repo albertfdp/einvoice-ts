@@ -85,7 +85,12 @@ export type Expr =
       readonly operator: ComparisonOperator;
       readonly right: Expr;
     }
-  | { readonly kind: 'variable'; readonly name: string };
+  | {
+      readonly kind: 'variable';
+      readonly name: string;
+      /** Whether it is the range variable of a `some` or `every`, which holds one item. */
+      readonly range?: true;
+    };
 
 /**
  * A step of a path: an axis step, or any other expression evaluated for each node.
@@ -828,7 +833,9 @@ class Parser {
             token.offset,
           );
         }
-        return { kind: 'variable', name: name.value };
+        return this.#ranges.includes(name.value)
+          ? { kind: 'variable', name: name.value, range: true }
+          : { kind: 'variable', name: name.value };
       }
       case '(': {
         if (this.#accept(')')) {

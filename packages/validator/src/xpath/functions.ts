@@ -91,11 +91,14 @@ export interface XPathFunction {
   /** The name it is written with, for messages. */
   readonly name: string;
   /**
-   * How much of its argument the function reads, when not all of it: `first`, its first item
-   * (`exists()`); `boolean`, its effective boolean value (`boolean()`, `not()`). The evaluator
-   * then evaluates no more, and passes that item, or that boolean as an `xs:boolean`.
+   * How much of its arguments the function reads: `all` of a sequence (`count()`, `sum()`);
+   * `first`, its first item (`exists()`); `boolean`, its effective boolean value (`boolean()`,
+   * `not()`); `item`, one item as it is (`string()`, `name()`). The evaluator then evaluates no
+   * more, and passes that item, or that boolean as an `xs:boolean`. Absent, each argument is one
+   * atomic value. For one item, the evaluator reads no more than Saxon does to reject a sequence
+   * of several.
    */
-  readonly reads?: 'boolean' | 'first';
+  readonly reads?: 'all' | 'boolean' | 'first' | 'item';
   /** What it returns, which the compiler checks an arithmetic operand against. */
   readonly returns: Returns;
 }
@@ -135,7 +138,7 @@ export const FUNCTIONS: ReadonlyMap<string, XPathFunction> = new Map(
         stringArgument(args, 0, 'contains()').includes(stringArgument(args, 1, 'contains()')),
       ),
     ]),
-    fn('count', 1, 1, 'number', (args) => [integer(argument(args, 0).length)]),
+    fn('count', 1, 1, 'number', (args) => [integer(argument(args, 0).length)], 'all'),
     fn('current', 0, 0, 'item', (_args, context) => [context.current]),
     fn('ends-with', 2, 2, 'boolean', (args) => [
       boolean(
@@ -173,10 +176,17 @@ export const FUNCTIONS: ReadonlyMap<string, XPathFunction> = new Map(
       return [boolean(false)];
     }),
     fn('last', 0, 0, 'number', (_args, context) => [integer(context.size)]),
-    fn('local-name', 0, 1, 'string', (args, context) => {
-      const node = nodeArgument(args, context, 'local-name()');
-      return [string(node === undefined ? '' : nodeName(node, 'local'))];
-    }),
+    fn(
+      'local-name',
+      0,
+      1,
+      'string',
+      (args, context) => {
+        const node = nodeArgument(args, context, 'local-name()');
+        return [string(node === undefined ? '' : nodeName(node, 'local'))];
+      },
+      'item',
+    ),
     fn('matches', 2, 2, 'boolean', (args) => [
       boolean(
         xpathRegex(requiredString(argument(args, 1), 'matches()')).test(
@@ -184,19 +194,33 @@ export const FUNCTIONS: ReadonlyMap<string, XPathFunction> = new Map(
         ),
       ),
     ]),
-    fn('name', 0, 1, 'string', (args, context) => {
-      const node = nodeArgument(args, context, 'name()');
-      return [string(node === undefined ? '' : nodeName(node, 'name'))];
-    }),
-    fn('namespace-uri', 0, 1, 'uri', (args, context) => {
-      const node = nodeArgument(args, context, 'namespace-uri()');
-      return [
-        {
-          type: 'xs:anyURI',
-          value: node?.kind === 'element' || node?.kind === 'attribute' ? node.namespace : '',
-        },
-      ];
-    }),
+    fn(
+      'name',
+      0,
+      1,
+      'string',
+      (args, context) => {
+        const node = nodeArgument(args, context, 'name()');
+        return [string(node === undefined ? '' : nodeName(node, 'name'))];
+      },
+      'item',
+    ),
+    fn(
+      'namespace-uri',
+      0,
+      1,
+      'uri',
+      (args, context) => {
+        const node = nodeArgument(args, context, 'namespace-uri()');
+        return [
+          {
+            type: 'xs:anyURI',
+            value: node?.kind === 'element' || node?.kind === 'attribute' ? node.namespace : '',
+          },
+        ];
+      },
+      'item',
+    ),
     fn('normalize-space', 0, 1, 'string', (args, context) => [
       string(
         stringArgumentOrContext(args, context, 'normalize-space()')
@@ -225,14 +249,21 @@ export const FUNCTIONS: ReadonlyMap<string, XPathFunction> = new Map(
         ),
       ),
     ]),
-    fn('string', 0, 1, 'string', (args, context) => {
-      const value = args.length === 0 ? [context.item] : argument(args, 0);
-      const [item, extra] = value;
-      if (extra !== undefined) {
-        throw tooMany('string()', value.length);
-      }
-      return [string(item === undefined ? '' : itemString(item))];
-    }),
+    fn(
+      'string',
+      0,
+      1,
+      'string',
+      (args, context) => {
+        const value = args.length === 0 ? [context.item] : argument(args, 0);
+        const [item, extra] = value;
+        if (extra !== undefined) {
+          throw tooMany('string()', value.length);
+        }
+        return [string(item === undefined ? '' : itemString(item))];
+      },
+      'item',
+    ),
     fn('string-length', 0, 1, 'number', (args, context) => [
       integer(Array.from(stringArgumentOrContext(args, context, 'string-length()')).length),
     ]),
@@ -254,25 +285,32 @@ export const FUNCTIONS: ReadonlyMap<string, XPathFunction> = new Map(
       const index = text.indexOf(stringArgument(args, 1, 'substring-before()'));
       return [string(index === -1 ? '' : text.slice(0, index))];
     }),
-    fn('sum', 1, 1, 'item', (args) => {
-      const values = atomize(argument(args, 0));
-      let total: NumericValue = { type: 'xs:integer', value: Decimal.ZERO };
-      for (const [index, item] of values.entries()) {
-        let addend: NumericValue;
-        if (item.type === 'xs:untypedAtomic') {
-          addend = { type: 'xs:double', value: toDouble(item) };
-        } else if (isNumeric(item)) {
-          addend = item;
-        } else {
-          throw new XPathDynamicError(
-            'FORG0006',
-            `sum() cannot add ${item.type} ${JSON.stringify(stringOf(item))}.`,
-          );
+    fn(
+      'sum',
+      1,
+      1,
+      'item',
+      (args) => {
+        const values = atomize(argument(args, 0));
+        let total: NumericValue = { type: 'xs:integer', value: Decimal.ZERO };
+        for (const [index, item] of values.entries()) {
+          let addend: NumericValue;
+          if (item.type === 'xs:untypedAtomic') {
+            addend = { type: 'xs:double', value: toDouble(item) };
+          } else if (isNumeric(item)) {
+            addend = item;
+          } else {
+            throw new XPathDynamicError(
+              'FORG0006',
+              `sum() cannot add ${item.type} ${JSON.stringify(stringOf(item))}.`,
+            );
+          }
+          total = index === 0 ? addend : arithmetic('+', total, addend);
         }
-        total = index === 0 ? addend : arithmetic('+', total, addend);
-      }
-      return [total];
-    }),
+        return [total];
+      },
+      'all',
+    ),
     fn('translate', 3, 3, 'string', (args) => {
       const map = Array.from(requiredString(argument(args, 1), 'translate()'));
       const replacements = Array.from(requiredString(argument(args, 2), 'translate()'));

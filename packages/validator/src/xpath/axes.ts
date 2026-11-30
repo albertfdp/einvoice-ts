@@ -27,8 +27,9 @@ export type Axis =
   | 'self';
 
 /**
- * A node test: a name test (`cbc:ID`, `*`, `cbc:*`, `*:ID`) or a kind test (`node()`, `text()`,
- * `comment()`, `processing-instruction()`).
+ * A node test: a name test (`cbc:ID`, `*`, `cbc:*`, `*:ID`), a kind test (`node()`, `text()`,
+ * `comment()`, `processing-instruction()`), or either of two, which is how Saxon evaluates a
+ * union of two steps on the same axis (`cac:InvoiceLine | cac:CreditNoteLine`).
  *
  * @example
  * ```ts
@@ -37,6 +38,7 @@ export type Axis =
  */
 export type NodeTest =
   | { readonly kind: 'comment' | 'node' | 'text' }
+  | { readonly kind: 'either'; readonly left: NodeTest; readonly right: NodeTest }
   | {
       readonly kind: 'name';
       /** The local name; `undefined` matches any. */
@@ -150,6 +152,9 @@ export function matchesNodeTest(test: NodeTest, node: UblNode, axis: Axis): bool
     case 'comment':
     case 'text': {
       return node.kind === test.kind;
+    }
+    case 'either': {
+      return matchesNodeTest(test.left, node, axis) || matchesNodeTest(test.right, node, axis);
     }
     case 'name': {
       return (

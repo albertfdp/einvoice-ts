@@ -153,7 +153,8 @@ export function arithmetic(
 
 /**
  * Negates a value (`-x`) or applies unary plus (`+x`), which casts an untyped value to a double.
- * Both make an `xs:int` an `xs:integer`, as Saxon does.
+ * Both make an `xs:int` an `xs:integer`, as Saxon does. Saxon adds `0e0` for the unary plus of a
+ * double, so a negative zero becomes zero.
  *
  * @param value - The operand.
  * @param minus - `true` for `-`, `false` for `+`.
@@ -168,7 +169,7 @@ export function arithmetic(
 export function negate(value: AtomicValue, minus: boolean): AtomicValue {
   const operand = numericOperand(value, minus ? 'unary -' : 'unary +');
   if (operand.type === 'xs:double') {
-    return { type: 'xs:double', value: minus ? -operand.value : operand.value };
+    return { type: 'xs:double', value: minus ? -operand.value : operand.value + 0 };
   }
   return {
     type: operand.type === 'xs:decimal' ? 'xs:decimal' : 'xs:integer',
@@ -297,6 +298,44 @@ function comparePair(operator: ComparisonOperator, left: AtomicValue, right: Ato
 }
 
 /**
+ * The least or greatest of atomic values, as `min()` and `max()` find it in the comparison Saxon
+ * makes of `A < B` when one side is numeric: an untyped value is cast to `xs:double` and NaN is
+ * left out.
+ *
+ * @param values - The values.
+ * @param which - `min` or `max`.
+ * @returns The least or greatest value; `undefined` when there is none but NaN.
+ * @throws {XPathDynamicError} `FORG0001` when an untyped value is not a number, `FORG0006` when two
+ *   values do not compare.
+ * @example
+ * ```ts
+ * extremeOf([integer(2), { type: 'xs:untypedAtomic', value: '5' }], 'max'); // xs:double 5
+ * ```
+ */
+export function extremeOf(
+  values: Iterable<AtomicValue>,
+  which: 'max' | 'min',
+): AtomicValue | undefined {
+  let extreme: AtomicValue | undefined;
+  for (const value of values) {
+    const item: AtomicValue =
+      value.type === 'xs:untypedAtomic' ? { type: 'xs:double', value: toDouble(value) } : value;
+    if (item.type === 'xs:double' && Number.isNaN(item.value)) {
+      continue;
+    }
+    if (extreme === undefined) {
+      extreme = item;
+      continue;
+    }
+    const order = atomicOrder(item, extreme, `${which}()`);
+    if (which === 'max' ? order > 0 : order < 0) {
+      extreme = item;
+    }
+  }
+  return extreme;
+}
+
+/**
  * Compares two atomic values of comparable types.
  *
  * @param operator - The operator.
@@ -306,22 +345,36 @@ function comparePair(operator: ComparisonOperator, left: AtomicValue, right: Ato
  * @throws {XPathDynamicError} `XPTY0004` when the types cannot be compared.
  */
 function compareAtomic(operator: ComparisonOperator, a: AtomicValue, b: AtomicValue): boolean {
-  let order: number;
+  return holds(operator, atomicOrder(a, b));
+}
+
+/**
+ * Orders two atomic values of comparable types.
+ *
+ * @param a - The first value.
+ * @param b - The second value.
+ * @param within - The function comparing them, which raises `FORG0006` rather than `XPTY0004`
+ *   for values that do not compare.
+ * @returns Negative, zero or positive; NaN when a double is NaN.
+ * @throws {XPathDynamicError} When the types cannot be compared.
+ */
+function atomicOrder(a: AtomicValue, b: AtomicValue, within?: string): number {
   if (isNumeric(a) && isNumeric(b)) {
-    order = compareNumbers(a, b);
-  } else if (isStringLike(a) && isStringLike(b)) {
-    order = compareStrings(a.value, b.value);
-  } else if (a.type === 'xs:boolean' && b.type === 'xs:boolean') {
-    order = Number(a.value) - Number(b.value);
-  } else if (a.type === 'xs:date' && b.type === 'xs:date') {
-    order = compareDates(a.value, b.value);
-  } else {
-    throw new XPathDynamicError(
-      'XPTY0004',
-      `Cannot compare ${a.type} ${JSON.stringify(stringOf(a))} with ${b.type} ${JSON.stringify(stringOf(b))}.`,
-    );
+    return compareNumbers(a, b);
   }
-  return holds(operator, order);
+  if (isStringLike(a) && isStringLike(b)) {
+    return compareStrings(a.value, b.value);
+  }
+  if (a.type === 'xs:boolean' && b.type === 'xs:boolean') {
+    return Number(a.value) - Number(b.value);
+  }
+  if (a.type === 'xs:date' && b.type === 'xs:date') {
+    return compareDates(a.value, b.value);
+  }
+  throw new XPathDynamicError(
+    within === undefined ? 'XPTY0004' : 'FORG0006',
+    `${within ?? 'A comparison'} cannot compare ${a.type} ${JSON.stringify(stringOf(a))} with ${b.type} ${JSON.stringify(stringOf(b))}.`,
+  );
 }
 
 /**
