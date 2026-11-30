@@ -183,11 +183,11 @@ function evaluate(expr: Expr, focus: Focus): Sequence {
     }
     case 'arithmetic': {
       // As Saxon: the left operand checked and cast first, the right one only when it is needed.
-      const left = arithmeticOperand(single(expr.left, focus), expr.operator);
+      const left = arithmeticOperand(single(expr.left, focus, 4), expr.operator);
       if (left === undefined) {
         return [];
       }
-      const right = arithmeticOperand(single(expr.right, focus), expr.operator);
+      const right = arithmeticOperand(single(expr.right, focus, 4), expr.operator);
       return right === undefined ? [] : [arithmetic(expr.operator, left, right)];
     }
     case 'call': {
@@ -197,15 +197,15 @@ function evaluate(expr: Expr, focus: Focus): Sequence {
           case 'all': {
             return evaluate(arg, focus);
           }
+          case 'any': {
+            return single(arg, focus, 4);
+          }
           case 'boolean': {
             // Saxon tests count(X) as exists(X) for boolean(), not for not().
             return [boolean(booleanValue(arg, focus, expr.fn.name === 'boolean'))];
           }
           case 'first': {
             return firstItem(arg, focus);
-          }
-          case 'item': {
-            return single(arg, focus, false);
           }
           default: {
             return single(arg, focus);
@@ -234,7 +234,7 @@ function evaluate(expr: Expr, focus: Focus): Sequence {
       return [expr.value];
     }
     case 'negate': {
-      const operand = atomizeOne(single(expr.operand, focus), `Unary ${expr.minus ? '-' : '+'}`);
+      const operand = atomizeOne(single(expr.operand, focus, 4), `Unary ${expr.minus ? '-' : '+'}`);
       return operand === undefined ? [] : [negate(operand, expr.minus)];
     }
     case 'quantified': {
@@ -246,11 +246,11 @@ function evaluate(expr: Expr, focus: Focus): Sequence {
       if (isEmptySequence(expr.left) || isEmptySequence(expr.right)) {
         return [];
       }
-      const left = atomizeOne(single(expr.left, focus), 'A value comparison');
+      const left = atomizeOne(single(expr.left, focus, 4), 'A value comparison');
       if (left === undefined) {
         return [];
       }
-      const right = atomizeOne(single(expr.right, focus), 'A value comparison');
+      const right = atomizeOne(single(expr.right, focus, 4), 'A value comparison');
       return right === undefined ? [] : [boolean(valueComparison(expr.operator, left, right))];
     }
     case 'variable': {
@@ -342,30 +342,22 @@ function retyped(error: unknown, expr: Extract<Expr, { kind: 'call' }>): unknown
 const ROUNDING: ReadonlySet<string> = new Set(['abs', 'ceiling', 'floor', 'round']);
 
 /**
- * The value of an operand that takes one item, read as Saxon reads it: the first two items at
- * most, enough to reject a sequence of several (`XPTY0004`) before a later item raises an error.
- * When the operand is atomized and may hold nodes (other than a sequence expression, whose items
- * Saxon atomizes one by one), Saxon describes a sequence of several in its error by reading it
- * again from the start, up to four items, so an error in one of those wins.
+ * The value of an operand that takes one item, read as far as Saxon's answers show it reads (the
+ * conformance table's cases with an error in the second, third or fifth item): its first two
+ * items, enough to reject a sequence of several (`XPTY0004`) before a later item raises an error.
+ * An operand that may select nodes, other than a sequence constructor, reads up to four where its
+ * value is atomized and cast or compared: an operator's operand, and the argument of a constructor
+ * function, `concat()` or `number()`. An error in its third or fourth item then wins.
  *
  * @param expr - The operand.
  * @param focus - The focus.
- * @param atomized - Whether the operand is atomized (`false` for `string()` and the name
- *   functions, which take a node or item as it is).
- * @returns Its first two items, or fewer.
+ * @param most - How many items an operand that may select nodes reads: 2, or 4.
+ * @returns Its first items, at most `most`.
  */
-function single(expr: Expr, focus: Focus, atomized = true): Sequence {
-  const items = take(iterate(expr, focus), 2);
+function single(expr: Expr, focus: Focus, most: 2 | 4 = 2): Sequence {
   const kind = valueKind(expr);
-  if (
-    items.length === 2 &&
-    atomized &&
-    expr.kind !== 'sequence' &&
-    (kind === 'nodes' || kind === 'unknown')
-  ) {
-    take(iterate(expr, focus), 4);
-  }
-  return items;
+  const nodes = expr.kind !== 'sequence' && (kind === 'nodes' || kind === 'unknown');
+  return take(iterate(expr, focus), nodes ? most : 2);
 }
 
 /**
@@ -874,35 +866,45 @@ function* nodes(items: Iterable<Item>): Generator<UblNode> {
 }
 
 /**
- * Merges two node sequences in document order, each node once, as Saxon merges them: each side
- * holds its next node, read ahead (the left side first), and a side whose next node the other
- * side already holds reads on past it. The side the first node is taken from reads its next node
- * before the node is returned.
+ * Merges two node sequences in document order, each node once, reading them as far as Saxon's
+ * answers show (the conformance table's unions read by position): each side's first node is read
+ * at the start, the left side's first; a side that reads the node the other side holds reads on
+ * past it at once; and the side a node comes from reads its next node before the node is given.
  *
  * @param left - The first operand's nodes, in document order.
  * @param right - The second operand's nodes, in document order.
  * @yields {UblNode} The nodes of either, in document order.
  */
 function* union(left: Iterator<UblNode>, right: Iterator<UblNode>): Generator<UblNode> {
-  const held: { readonly node: UblNode; readonly side: Iterator<UblNode> }[] = [];
-  const advance = (side: Iterator<UblNode>, after?: UblNode): void => {
-    for (let next = side.next(); next.done !== true; next = side.next()) {
-      if (next.value !== after && !held.some((entry) => entry.node === next.value)) {
-        held.push({ node: next.value, side });
-        return;
-      }
-    }
-  };
-  advance(left);
-  advance(right);
+  let a = nextNode(left);
+  let b = nextNode(right, a);
   for (;;) {
-    const [first, second] = held;
-    if (first === undefined) {
+    if (a !== undefined && (b === undefined || a.order < b.order)) {
+      const taken = a;
+      a = nextNode(left, b);
+      yield taken;
+    } else if (b === undefined) {
       return;
+    } else {
+      const taken = b;
+      b = nextNode(right, a);
+      yield taken;
     }
-    const taken = second !== undefined && second.node.order < first.node.order ? second : first;
-    held.splice(held.indexOf(taken), 1);
-    advance(taken.side, taken.node);
-    yield taken.node;
   }
+}
+
+/**
+ * The next node of one side of a union.
+ *
+ * @param side - The side's nodes.
+ * @param held - The node the other side holds, which this side reads past.
+ * @returns The node, or `undefined` when the side has no more.
+ */
+function nextNode(side: Iterator<UblNode>, held?: UblNode): UblNode | undefined {
+  for (let next = side.next(); next.done !== true; next = side.next()) {
+    if (next.value !== held) {
+      return next.value;
+    }
+  }
+  return undefined;
 }

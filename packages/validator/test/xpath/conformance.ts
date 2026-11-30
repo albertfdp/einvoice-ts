@@ -2222,6 +2222,51 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
     'element /Invoice[1]/cbc:ID[1]',
     LATE,
   ),
+  c(
+    '(cac:InvoiceLine[2] | cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5])[1]',
+    'error FORG0001',
+    LATE,
+  ),
+
+  // An operand of one item reads two items; one that selects nodes reads up to four as an
+  // operator's operand and as the argument of a constructor function, concat() or number().
+  c('abs(cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5]/cbc:ID)', 'error XPTY0004', LATE),
+  c(
+    'upper-case(cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5]/cbc:ID)',
+    'error XPTY0004',
+    LATE,
+  ),
+  c(
+    'substring("abc", cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5]/cbc:ID)',
+    'error XPTY0004',
+    LATE,
+  ),
+  c(
+    'string(cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5]/cbc:ID)',
+    'error XPTY0004',
+    LATE,
+  ),
+  c(
+    '(cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5]/cbc:ID, 1) + 1',
+    'error XPTY0004',
+    LATE,
+  ),
+  c(
+    'concat(cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5]/cbc:ID, "x")',
+    'error FORG0001',
+    LATE,
+  ),
+  c(
+    'number(cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5]/cbc:ID)',
+    'error FORG0001',
+    LATE,
+  ),
+  c(
+    'xs:decimal(cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5]/cbc:ID)',
+    'error FORG0001',
+    LATE,
+  ),
+  c('cac:InvoiceLine[xs:decimal(cbc:LineExtensionAmount) > 5]/cbc:ID + 1', 'error FORG0001', LATE),
 
   // A path through ancestor:: or ..: Saxon counts .. as possibly several nodes and sorts the
   // steps after it that leave the subtree, which reads them whole.

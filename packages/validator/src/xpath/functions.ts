@@ -93,12 +93,12 @@ export interface XPathFunction {
   /**
    * How much of its arguments the function reads: `all` of a sequence (`count()`, `sum()`);
    * `first`, its first item (`exists()`); `boolean`, its effective boolean value (`boolean()`,
-   * `not()`); `item`, one item as it is (`string()`, `name()`). The evaluator then evaluates no
-   * more, and passes that item, or that boolean as an `xs:boolean`. Absent, each argument is one
-   * atomic value. For one item, the evaluator reads no more than Saxon does to reject a sequence
-   * of several.
+   * `not()`). The evaluator then evaluates no more, and passes that item, or that boolean as an
+   * `xs:boolean`. Absent, each argument is one item, and the evaluator reads no more of it than
+   * Saxon does to reject a sequence of several: two items, or up to four of nodes for `any`, an
+   * argument of any atomic type that is cast (`concat()`, `number()`, the constructor functions).
    */
-  readonly reads?: 'all' | 'boolean' | 'first' | 'item';
+  readonly reads?: 'all' | 'any' | 'boolean' | 'first';
   /** What it returns, which the compiler checks an arithmetic operand against. */
   readonly returns: Returns;
 }
@@ -130,9 +130,14 @@ export const FUNCTIONS: ReadonlyMap<string, XPathFunction> = new Map(
       'boolean',
     ),
     fn('ceiling', 1, 1, 'optional', (args) => numeric(argument(args, 0), 'ceiling')),
-    fn('concat', 2, Infinity, 'string', (args) => [
-      string(args.map((arg) => optionalString(arg, 'concat()', true)).join('')),
-    ]),
+    fn(
+      'concat',
+      2,
+      Infinity,
+      'string',
+      (args) => [string(args.map((arg) => optionalString(arg, 'concat()', true)).join(''))],
+      'any',
+    ),
     fn('contains', 2, 2, 'boolean', (args) => [
       boolean(
         stringArgument(args, 0, 'contains()').includes(stringArgument(args, 1, 'contains()')),
@@ -176,17 +181,10 @@ export const FUNCTIONS: ReadonlyMap<string, XPathFunction> = new Map(
       return [boolean(false)];
     }),
     fn('last', 0, 0, 'number', (_args, context) => [integer(context.size)]),
-    fn(
-      'local-name',
-      0,
-      1,
-      'string',
-      (args, context) => {
-        const node = nodeArgument(args, context, 'local-name()');
-        return [string(node === undefined ? '' : nodeName(node, 'local'))];
-      },
-      'item',
-    ),
+    fn('local-name', 0, 1, 'string', (args, context) => {
+      const node = nodeArgument(args, context, 'local-name()');
+      return [string(node === undefined ? '' : nodeName(node, 'local'))];
+    }),
     fn('matches', 2, 2, 'boolean', (args) => [
       boolean(
         xpathRegex(requiredString(argument(args, 1), 'matches()')).test(
@@ -194,33 +192,19 @@ export const FUNCTIONS: ReadonlyMap<string, XPathFunction> = new Map(
         ),
       ),
     ]),
-    fn(
-      'name',
-      0,
-      1,
-      'string',
-      (args, context) => {
-        const node = nodeArgument(args, context, 'name()');
-        return [string(node === undefined ? '' : nodeName(node, 'name'))];
-      },
-      'item',
-    ),
-    fn(
-      'namespace-uri',
-      0,
-      1,
-      'uri',
-      (args, context) => {
-        const node = nodeArgument(args, context, 'namespace-uri()');
-        return [
-          {
-            type: 'xs:anyURI',
-            value: node?.kind === 'element' || node?.kind === 'attribute' ? node.namespace : '',
-          },
-        ];
-      },
-      'item',
-    ),
+    fn('name', 0, 1, 'string', (args, context) => {
+      const node = nodeArgument(args, context, 'name()');
+      return [string(node === undefined ? '' : nodeName(node, 'name'))];
+    }),
+    fn('namespace-uri', 0, 1, 'uri', (args, context) => {
+      const node = nodeArgument(args, context, 'namespace-uri()');
+      return [
+        {
+          type: 'xs:anyURI',
+          value: node?.kind === 'element' || node?.kind === 'attribute' ? node.namespace : '',
+        },
+      ];
+    }),
     fn('normalize-space', 0, 1, 'string', (args, context) => [
       string(
         stringArgumentOrContext(args, context, 'normalize-space()')
@@ -236,10 +220,20 @@ export const FUNCTIONS: ReadonlyMap<string, XPathFunction> = new Map(
       (args) => [boolean(!effectiveBooleanValue(argument(args, 0)))],
       'boolean',
     ),
-    fn('number', 0, 1, 'number', (args, context) => {
-      const value = atomizeOne(args.length === 0 ? [context.item] : argument(args, 0), 'number()');
-      return [{ type: 'xs:double', value: value === undefined ? Number.NaN : toNumber(value) }];
-    }),
+    fn(
+      'number',
+      0,
+      1,
+      'number',
+      (args, context) => {
+        const value = atomizeOne(
+          args.length === 0 ? [context.item] : argument(args, 0),
+          'number()',
+        );
+        return [{ type: 'xs:double', value: value === undefined ? Number.NaN : toNumber(value) }];
+      },
+      'any',
+    ),
     fn('position', 0, 0, 'number', (_args, context) => [integer(context.position)]),
     fn('round', 1, 1, 'optional', (args) => numeric(argument(args, 0), 'round')),
     fn('starts-with', 2, 2, 'boolean', (args) => [
@@ -249,21 +243,14 @@ export const FUNCTIONS: ReadonlyMap<string, XPathFunction> = new Map(
         ),
       ),
     ]),
-    fn(
-      'string',
-      0,
-      1,
-      'string',
-      (args, context) => {
-        const value = args.length === 0 ? [context.item] : argument(args, 0);
-        const [item, extra] = value;
-        if (extra !== undefined) {
-          throw tooMany('string()', value.length);
-        }
-        return [string(item === undefined ? '' : itemString(item))];
-      },
-      'item',
-    ),
+    fn('string', 0, 1, 'string', (args, context) => {
+      const value = args.length === 0 ? [context.item] : argument(args, 0);
+      const [item, extra] = value;
+      if (extra !== undefined) {
+        throw tooMany('string()', value.length);
+      }
+      return [string(item === undefined ? '' : itemString(item))];
+    }),
     fn('string-length', 0, 1, 'number', (args, context) => [
       integer(Array.from(stringArgumentOrContext(args, context, 'string-length()')).length),
     ]),
@@ -419,6 +406,7 @@ function constructor(
         return atomic === undefined ? [] : [cast(atomic)];
       },
       name,
+      reads: 'any',
       returns: 'optional',
     },
     key: `Q{${XS_NAMESPACE}}${type}`,
