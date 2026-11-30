@@ -117,7 +117,8 @@ element or attribute missing), `EINV-XML-UNKNOWN-ATTRIBUTE`, `EINV-XML-MIXED-CON
 `EINV-XSD-LEXICAL`. It reports no Peppol BIS diagnostic, and every element UBL 2.1 defines is in
 the view. Each issue's `xpath` is written as the OIOUBL Schematron writes a location
 (`/Invoice[1]/cac:InvoiceLine[2]/cbc:ID[1]`). XML that is not namespace-well-formed (an undeclared
-prefix, a prefix declared empty) throws `XmlSyntaxError`, as the official pipeline cannot read it.
+prefix, a prefix declared empty, a colon in a processing instruction's target) throws
+`XmlSyntaxError`, as the official pipeline cannot read it.
 
 An extension's content is read as the schema's lax processing reads it: an element the grammar
 declares is checked wherever it stands in the content, an element with an `xsi:type` is checked as
