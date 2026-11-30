@@ -1850,6 +1850,8 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
   c('cbc:Note[(1, 2)]', 'error FORG0006', LINES),
   c("cbc:Note[('a', 'b')]", 'error FORG0006', LINES),
   c('cbc:Note[(1, 2)]', 'error FORG0006', LINES_TEST),
+  c("cbc:Note[(string(), 'x')]", 'error FORG0006', LINES),
+  c('cbc:Note[(string-length(), cbc:Nothing, 1)]', 'error FORG0006', LINES_TEST),
   c('cbc:Note[(cbc:Nothing, 1)]', 'xs:boolean true', LINES_TEST),
   c(
     'cac:InvoiceLine/(cbc:ID | ../cbc:Note)',

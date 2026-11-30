@@ -150,6 +150,8 @@ describe('evaluateXPath', () => {
       'error XPST0008',
     ]);
     expect(describeResult(evaluateXPath(two, { item: root }))).toEqual(['error XPST0008']);
+    const ranged = compileXPath('some $x in 1 satisfies $x = $two', {}, ['two']);
+    expect(describeResult(evaluateXPath(ranged, { item: root }))).toEqual(['error XPST0008']);
   });
 
   it('evaluates a variable as a path step for every node, in order', () => {
