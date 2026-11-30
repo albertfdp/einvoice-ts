@@ -1,4 +1,5 @@
 import type {
+  DroppedAttribute,
   DroppedElement,
   DroppedRoot,
   ModelPath,
@@ -48,6 +49,18 @@ function dropped(
  */
 function at(parentPath: ModelPath, element: DroppedElement): DroppedRoot {
   return { ...element, parentPath };
+}
+
+/**
+ * An attribute the parser did not put in the model, as it records it.
+ *
+ * @param path - The model path of the element that carries it.
+ * @param name - Its name.
+ * @param value - Its value.
+ * @returns The record.
+ */
+function attribute(path: ModelPath, name: string, value: string): DroppedAttribute {
+  return { name, path, value, xpath: `/ubl:Invoice/${path.join('/')}/@${name}` };
 }
 
 /** The `cac:TaxTotal` an OIOUBL line or charge states, as the parser records it. */
@@ -283,6 +296,92 @@ describe('readUbl', () => {
 
     expect(read).toThrow(RangeError);
     expect(read).toThrow('/ubl:Invoice/cac:InvoiceLine[4]/cac:TaxTotal');
+  });
+
+  it('puts each attribute the model has no place for on its leaf, where UBL gives the term that attribute', () => {
+    const company = ['accountingSupplierParty', 'party', 'partyTaxScheme', 0, 'companyId'];
+    const view = readUbl({
+      document: invoice({
+        accountingSupplierParty: {
+          party: { partyTaxScheme: [{ companyId: 'DK16356706', taxScheme: { id: 'VAT' } }] },
+        },
+        invoiceTypeCode: '380',
+        paymentMeans: [{ paymentId: '71', paymentMeansCode: { name: 'FIK', value: '93' } }],
+      }),
+      dropped: [
+        at(
+          ['paymentMeans', 0],
+          dropped('cbc:PaymentID', {
+            attributes: { schemeAgencyID: '320', schemeID: 'paymentid' },
+            text: '73',
+          }),
+        ),
+      ],
+      droppedAttributes: [
+        attribute(['invoiceTypeCode'], 'listID', 'invoicetypecode'),
+        attribute(['invoiceTypeCode'], 'currencyID', 'DKK'),
+        attribute(company, 'schemeID', 'DK:SE'),
+        attribute(['paymentMeans', 0, 'paymentId'], 'schemeAgencyID', '320'),
+        attribute(['paymentMeans', 0, 'paymentId'], 'schemeID', 'paymentid'),
+        attribute(['paymentMeans', 0, 'paymentMeansCode'], 'listID', 'UNCL4461'),
+      ],
+    });
+
+    expect(view.invoiceTypeCode).toEqual({ listId: 'invoicetypecode', value: '380' });
+    expect(view.accountingSupplierParty?.party?.partyTaxScheme?.[0]?.companyId).toEqual({
+      schemeId: 'DK:SE',
+      value: 'DK16356706',
+    });
+    expect(view.paymentMeans?.[0]?.paymentId).toEqual([
+      { schemeAgencyId: '320', schemeId: 'paymentid', value: '71' },
+      { schemeAgencyId: '320', schemeId: 'paymentid', value: '73' },
+    ]);
+    expect(view.paymentMeans?.[0]?.paymentMeansCode).toEqual({
+      listId: 'UNCL4461',
+      name: 'FIK',
+      value: '93',
+    });
+  });
+
+  it('leaves out an attribute of the document element, of an aggregate, of a text leaf or of a leaf with no value', () => {
+    const view = readUbl({
+      document: invoice({
+        accountingSupplierParty: {},
+        issueDate: '2026-11-01',
+        taxTotal: [{ taxAmount: { currencyId: 'DKK' } }],
+      }),
+      dropped: [],
+      droppedAttributes: [
+        attribute([], 'version', '2.1'),
+        attribute(['accountingSupplierParty'], 'schemeID', 's'),
+        attribute(['issueDate'], 'format', 'YYYY-MM-DD'),
+        attribute(['taxTotal', 0, 'taxAmount'], 'currencyCodeListVersionID', '2001'),
+      ],
+    });
+
+    expect(view).toEqual({
+      accountingSupplierParty: {},
+      issueDate: '2026-11-01',
+      kind: 'Invoice',
+      taxTotal: [{}],
+    });
+  });
+
+  it('throws when a dropped attribute belongs to no element of the document', () => {
+    const read = () =>
+      readUbl({
+        document: invoice({ id: 'A1' }),
+        dropped: [],
+        droppedAttributes: [
+          {
+            ...attribute(['buyerReference'], 'schemeID', 's'),
+            xpath: '/ubl:Invoice/cbc:BuyerReference/@schemeID',
+          },
+        ],
+      });
+
+    expect(read).toThrow(RangeError);
+    expect(read).toThrow('/ubl:Invoice/cbc:BuyerReference/@schemeID');
   });
 
   it('reads a document that was built, with no dropped elements', () => {

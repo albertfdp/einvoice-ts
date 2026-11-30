@@ -20,6 +20,7 @@
  */
 import type {
   DocumentKind,
+  DroppedAttribute,
   DroppedElement,
   DroppedRoot,
   Issue,
@@ -98,6 +99,8 @@ interface MapperState {
   readonly diagnostics: Issue[];
   /** Every outermost element the model does not hold, with its content, in document order. */
   readonly dropped: DroppedRoot[];
+  /** Every attribute in no namespace of a mapped element the model does not hold, in document order. */
+  readonly droppedAttributes: DroppedAttribute[];
   /** Which document is being parsed. */
   readonly kind: DocumentKind;
   /** Offset to line and column of the source text. */
@@ -739,6 +742,7 @@ function countAttribute(
 /**
  * Maps the attributes of a mapped element onto the object built for it, after checking them
  * against the rules; an attribute neither declared nor named by a rule is reported as unknown.
+ * One in no namespace that is not declared is kept in `droppedAttributes`.
  *
  * @param context - Where the walk is.
  * @param state - The walk's state.
@@ -767,6 +771,13 @@ function mapAttributes(
     }
     if (attribute.declared !== undefined) {
       target[attribute.declared.prop] = value;
+    } else if (attribute.namespace === '') {
+      state.droppedAttributes.push({
+        name: attribute.local,
+        path: attribute.path,
+        value,
+        xpath: attribute.xpath,
+      });
     }
   }
 }
@@ -1271,11 +1282,12 @@ function reportMixedContent(context: ElementContext, state: MapperState, text: X
  * @param kind - Which document it is.
  * @param locate - Offset to line and column of the source text.
  * @returns The model, with its `kind` discriminant, every structural diagnostic, every
- *   outermost element the model does not hold, with its content, and every element the walk
- *   visited, parent first, as the XPath index records it.
+ *   outermost element the model does not hold, with its content, every attribute of a mapped
+ *   element it does not hold, and every element the walk visited, parent first, as the XPath index
+ *   records it.
  * @example
  * ```ts
- * const { diagnostics, document, dropped, starts } = mapDocument(
+ * const { diagnostics, document, dropped, droppedAttributes, starts } = mapDocument(
  *   root,
  *   scope,
  *   'Invoice',
@@ -1292,12 +1304,14 @@ export function mapDocument(
   diagnostics: Issue[];
   document: Record<string, unknown>;
   dropped: DroppedRoot[];
+  droppedAttributes: DroppedAttribute[];
   starts: ElementStart[];
 } {
   const state: MapperState = {
     childOrder: new WeakMap(),
     diagnostics: [],
     dropped: [],
+    droppedAttributes: [],
     kind,
     locate,
     starts: [],
@@ -1324,6 +1338,7 @@ export function mapDocument(
     diagnostics: state.diagnostics,
     document: { kind, ...value },
     dropped: state.dropped,
+    droppedAttributes: state.droppedAttributes,
     starts: state.starts,
   };
 }

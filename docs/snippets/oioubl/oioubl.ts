@@ -17,7 +17,7 @@ const terms = ubl.paymentTerms?.map((paymentTerms) => paymentTerms.note?.[0]);
 
 // #region attributes
 const vatNumber = ubl.accountingSupplierParty?.party?.partyTaxScheme?.[0]?.companyId;
-// { value: 'DK16356706' }, without a schemeId
+// { value: 'DK16356706', schemeId: 'DK:SE' }
 const reported = parsed.diagnostics.some((issue) => issue.id === 'UBL-CR-652'); // true
 // #endregion attributes
 

@@ -30,6 +30,13 @@ ok; // no diagnostic is fatal
 other one. The model is always returned, however wrong the document is, so that one parse plus one
 validation report every problem at once.
 
+What the model has no place for is returned next to it. `dropped` holds every element the Peppol
+syntax does not use there, with its content, for `validate()` to check as the Schematron does.
+`droppedAttributes` holds every attribute in no namespace it does not declare on an element the
+model holds, such as OIOUBL's `schemeID="DK:SE"` on `cbc:CompanyID`, with the model path of that
+element; the validator does not read it. `readUbl()` from `@einvoice-ts/core/ubl` reads the
+document whole from all three.
+
 Three things are thrown rather than reported, because they are about the call and not about the
 document's contents:
 
