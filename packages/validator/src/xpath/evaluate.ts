@@ -10,7 +10,7 @@ import type { AtomicValue, Item, Sequence } from './values';
 
 import { axisNodes, documentOrder, isReverseAxis, matchesNodeTest, rootOf } from './axes';
 import { XPathDynamicError } from './errors';
-import { arithmetic, generalComparison, negate } from './operators';
+import { arithmetic, arithmeticOperand, generalComparison, negate } from './operators';
 import {
   atomize,
   atomizeOne,
@@ -148,11 +148,13 @@ function evaluate(expr: Expr, focus: Focus): Sequence {
       return [boolean(logical(expr.kind, expr.left, expr.right, focus))];
     }
     case 'arithmetic': {
-      const left = atomizeOne(evaluate(expr.left, focus), `Operator ${expr.operator}`);
-      const right = atomizeOne(evaluate(expr.right, focus), `Operator ${expr.operator}`);
-      return left === undefined || right === undefined
-        ? []
-        : [arithmetic(expr.operator, left, right)];
+      // As Saxon: the left operand checked and cast first, the right one only when it is needed.
+      const left = arithmeticOperand(evaluate(expr.left, focus), expr.operator);
+      if (left === undefined) {
+        return [];
+      }
+      const right = arithmeticOperand(evaluate(expr.right, focus), expr.operator);
+      return right === undefined ? [] : [arithmetic(expr.operator, left, right)];
     }
     case 'call': {
       const args = expr.args.map((arg) => evaluate(arg, focus));

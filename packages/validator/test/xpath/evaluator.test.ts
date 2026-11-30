@@ -10,7 +10,13 @@ import { parseTree } from '../../../parser/src/tree.ts';
 import { XPathDynamicError, XPathStaticError } from '../../src/xpath/errors.ts';
 import { evaluateBoolean, evaluateXPath } from '../../src/xpath/evaluate.ts';
 import { compileXPath } from '../../src/xpath/syntax.ts';
-import { decimalToString, toBoolean, toDecimal, toDouble } from '../../src/xpath/values.ts';
+import {
+  decimalToString,
+  doubleToString,
+  toBoolean,
+  toDecimal,
+  toDouble,
+} from '../../src/xpath/values.ts';
 import { NAMESPACES } from './conformance.ts';
 import { describeResult } from './describe.ts';
 
@@ -125,18 +131,27 @@ describe('evaluateXPath', () => {
   it('reads variables, by name as written', () => {
     const one = { ok: true, value: [{ type: 'xs:integer', value: Decimal.ONE }] } as const;
     const variable = (name: string): typeof one | undefined => (name === 'p:one' ? one : undefined);
+    const declared = ['p:one', 'two'];
     expect(
-      describeResult(evaluateXPath(compileXPath('$p:one + 1', {}), { item: root, variable })),
+      describeResult(
+        evaluateXPath(compileXPath('$p:one + 1', {}, declared), { item: root, variable }),
+      ),
     ).toEqual(['xs:integer 2']);
     expect(
-      describeResult(evaluateXPath(compileXPath('$ p:one', {}), { item: root, variable })),
+      describeResult(
+        evaluateXPath(compileXPath('$ p:one', {}, declared), { item: root, variable }),
+      ),
     ).toEqual(['xs:integer 1']);
-    expect(
-      describeResult(evaluateXPath(compileXPath('$two', {}), { item: root, variable })),
-    ).toEqual(['error XPST0008']);
-    expect(describeResult(evaluateXPath(compileXPath('$two', {}), { item: root }))).toEqual([
+  });
+
+  it('rejects a variable not in scope when it compiles, and one without a value when evaluated', () => {
+    expect(staticError('$p:one').code).toBe('XPST0008');
+    expect(staticError('true() or $two').offset).toBe(10);
+    const two = compileXPath('$two', {}, ['two']);
+    expect(describeResult(evaluateXPath(two, { item: root, variable: () => undefined }))).toEqual([
       'error XPST0008',
     ]);
+    expect(describeResult(evaluateXPath(two, { item: root }))).toEqual(['error XPST0008']);
   });
 
   it('starts a path from a variable', () => {
@@ -146,14 +161,17 @@ describe('evaluateXPath', () => {
     });
     expect(
       describeResult(
-        evaluateXPath(compileXPath('$doc/cbc:Note[2]', NAMESPACES), { item: root, variable }),
+        evaluateXPath(compileXPath('$doc/cbc:Note[2]', NAMESPACES, ['doc']), {
+          item: root,
+          variable,
+        }),
       ),
     ).toEqual(['element /Invoice[1]/cbc:Note[2]']);
   });
 
   it('raises the error a variable evaluated to', () => {
     const failure = new XPathDynamicError('FORG0001', 'Cannot cast.');
-    const result = evaluateXPath(compileXPath('$broken = 1', {}), {
+    const result = evaluateXPath(compileXPath('$broken = 1', {}, ['broken']), {
       item: root,
       variable: () => ({ error: failure, ok: false }),
     });
@@ -215,6 +233,30 @@ describe('evaluateBoolean', () => {
     expect(result.ok ? undefined : result.error.code).toBe('FORG0006');
     const cast = evaluateBoolean(compileXPath('cbc:ID = 1', NAMESPACES), { item: tree.root });
     expect(cast.ok ? undefined : cast.error.code).toBe('FORG0001');
+  });
+});
+
+describe('substring', () => {
+  it('keeps the rest of the string where Saxon fails with an internal error', () => {
+    // Saxon-HE 12.10 cuts the end 2^31 + 1 to 32 bits, before the start, and throws a Java
+    // StringIndexOutOfBoundsException.
+    expect(
+      describeResult(
+        evaluateXPath(compileXPath("substring('12345', 2, xs:double('INF'))", NAMESPACES), {
+          item: tree.root,
+        }),
+      ),
+    ).toEqual(['xs:string 2345']);
+  });
+});
+
+describe('doubleToString', () => {
+  it('writes a subnormal double as Java 19 and later write it', () => {
+    // Java 17 and 18 write some of these otherwise, so the oracle's table has only 5e-324, which
+    // Saxon writes as a constant.
+    expect(doubleToString(4.9e-322)).toBe('4.9E-322');
+    expect(doubleToString(1e-323)).toBe('9.9E-324');
+    expect(doubleToString(-1e-310)).toBe('-1.0E-310');
   });
 });
 

@@ -17,7 +17,15 @@
  * const code: XPathStaticErrorCode = 'XPST0017';
  * ```
  */
-export type XPathStaticErrorCode = 'FODF1310' | 'FORX0002' | 'XPST0003' | 'XPST0017' | 'XPST0081';
+export type XPathStaticErrorCode =
+  | 'FODF1310'
+  | 'FORG0006'
+  | 'FORX0002'
+  | 'XPST0003'
+  | 'XPST0008'
+  | 'XPST0017'
+  | 'XPST0081'
+  | 'XPTY0004';
 
 /**
  * The code of a dynamic error.

@@ -1,6 +1,6 @@
 import { Decimal } from '@einvoice-ts/core';
 
-import type { XPathFunction } from './functions';
+import type { Returns, XPathFunction } from './functions';
 import type { ArithmeticOperator, ComparisonOperator } from './operators';
 /**
  * Compiling XPath text into the expression tree the evaluator runs.
@@ -9,8 +9,15 @@ import type { ArithmeticOperator, ComparisonOperator } from './operators';
  * axis but `namespace`, predicates, `or`, `and`, general comparisons, `+`, `-`, `*`, `div`, `mod`,
  * unary minus, `|`), plus sequence expressions (`('B', 'M')`, `()`), any primary expression as a
  * path step (`cac:TaxSubtotal/xs:decimal(cbc:TaxAmount)`, `/*\/(cac:InvoiceLine | cac:CreditNoteLine)`),
- * a predicate on a literal, and comments. Names are resolved here, against the namespaces the
- * caller declares: an element name, a function name and its number of arguments.
+ * a predicate on a literal, and comments. Names are resolved here, against the namespaces and
+ * variables the caller declares: an element name, a function name and its number of arguments, a
+ * variable reference.
+ *
+ * Saxon also rejects some expressions at compile time that would fail when evaluated, and the
+ * compiler does too where an operand could otherwise decide around the error: an undeclared
+ * variable (`XPST0008`), an arithmetic operand that is a string, a boolean or several items by
+ * its form (`XPTY0004`), and an `and` or `or` operand or a predicate that is a sequence of several
+ * literals (`FORG0006`).
  *
  * Everything else is a static error that names what it found: `for`, `some`, `every`, `if`,
  * `let`, `instance of`, `cast`, `castable`, `treat`, `to`, `idiv`, the value and node comparisons,
@@ -206,22 +213,52 @@ const NCNAME = /^[\p{L}_][\p{L}\p{N}\p{Mn}\p{Mc}_.\u00B7\u203F\u2040-]*/u;
 /** A numeric literal. */
 const NUMBER = /^(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?/u;
 
+/** A character that starts a name, which may not follow a numeric literal (`5div 2`). */
+const NAME_START = /^[\p{L}_]$/u;
+
+/** What the compiler knows of a function's value, by what the function returns. */
+const RETURNED: Readonly<Record<Returns, StaticType>> = {
+  boolean: { fewest: 1, type: 'xs:boolean' },
+  item: { fewest: 1 },
+  number: { fewest: 1 },
+  optional: { fewest: 0 },
+  string: { fewest: 1, type: 'xs:string' },
+  uri: { fewest: 1, type: 'xs:anyURI' },
+};
+
 /**
- * Compiles an XPath expression.
+ * What the compiler knows of a value before it is computed: the fewest items it has, and the
+ * type of its items when that is one no arithmetic operator takes.
+ */
+interface StaticType {
+  /** The fewest items the value can have. */
+  readonly fewest: number;
+  /** The type of every item, when it is a string, a boolean or an `xs:anyURI`. */
+  readonly type?: 'xs:anyURI' | 'xs:boolean' | 'xs:string';
+}
+
+/**
+ * Compiles an expression.
  *
  * @param source - The expression.
  * @param namespaces - The prefixes it may use.
+ * @param variables - The variables in scope, by name as written (without `$`); none by default.
  * @returns The expression tree.
  * @throws {XPathStaticError} `XPST0003` for a syntax error or a construct outside the subset,
  *   `XPST0017` for an unknown function or a wrong number of arguments, `XPST0081` for an unbound
- *   prefix.
+ *   prefix, `XPST0008` for a variable not in scope, and the type errors Saxon reports when it
+ *   compiles (`XPTY0004`, `FORG0006`).
  * @example
  * ```ts
  * const expr = compileXPath('cbc:ID = current()/cbc:ID', { cbc: NS.cbc });
  * ```
  */
-export function compileXPath(source: string, namespaces: Namespaces): Expr {
-  return new Parser(source, namespaces).parse();
+export function compileXPath(
+  source: string,
+  namespaces: Namespaces,
+  variables: readonly string[] = [],
+): Expr {
+  return new Parser(source, namespaces, new Set(variables)).parse();
 }
 
 /** A recursive descent parser over the tokens of one expression. */
@@ -238,15 +275,20 @@ class Parser {
   /** The tokens of the expression, ending with an `end` token. */
   readonly #tokens: readonly Token[];
 
+  /** The variables in scope. */
+  readonly #variables: ReadonlySet<string>;
+
   /**
    * Tokenizes an expression.
    *
    * @param source - The expression.
    * @param namespaces - The prefixes it may use.
+   * @param variables - The variables in scope.
    */
-  constructor(source: string, namespaces: Namespaces) {
+  constructor(source: string, namespaces: Namespaces, variables: ReadonlySet<string>) {
     this.#source = source;
     this.#namespaces = namespaces;
+    this.#variables = variables;
     this.#tokens = tokenize(source);
   }
 
@@ -306,7 +348,7 @@ class Parser {
         return left;
       }
       this.#position += 1;
-      left = { kind: 'arithmetic', left, operator: token.value, right: this.#multiplicative() };
+      left = this.#arithmetic(left, token.value, this.#multiplicative(), token);
     }
   }
 
@@ -317,10 +359,32 @@ class Parser {
    */
   #and(): Expr {
     let left = this.#comparison();
-    while (this.#acceptKeyword('and')) {
-      left = { kind: 'and', left, right: this.#comparison() };
+    for (let token = this.#peek(); this.#acceptKeyword('and'); token = this.#peek()) {
+      left = {
+        kind: 'and',
+        left: this.#condition(left, token),
+        right: this.#condition(this.#comparison(), token),
+      };
     }
     return left;
+  }
+
+  /**
+   * An arithmetic expression, its operands checked as Saxon checks them when it compiles.
+   *
+   * @param left - The left operand.
+   * @param operator - The operator.
+   * @param right - The right operand.
+   * @param token - The operator's token, for the error offset.
+   * @returns The expression.
+   */
+  #arithmetic(left: Expr, operator: ArithmeticOperator, right: Expr, token: Token): Expr {
+    return {
+      kind: 'arithmetic',
+      left: this.#operand(left, token),
+      operator,
+      right: this.#operand(right, token),
+    };
   }
 
   /**
@@ -423,6 +487,27 @@ class Parser {
       throw this.#syntax(after, 'a comparison cannot be the operand of another comparison');
     }
     return { kind: 'comparison', left, operator: token.value as ComparisonOperator, right };
+  }
+
+  /**
+   * An expression whose effective boolean value is taken (an `and` or `or` operand, a
+   * predicate), checked as Saxon checks it when it compiles: a sequence of several literals has
+   * none.
+   *
+   * @param expr - The expression.
+   * @param token - The operator or bracket, for the error offset.
+   * @returns The expression.
+   * @throws {XPathStaticError} `FORG0006` for a sequence of several literals.
+   */
+  #condition(expr: Expr, token: Token): Expr {
+    if (expr.kind === 'sequence' && expr.items.length > 1 && expr.items.every(isConstant)) {
+      throw new XPathStaticError(
+        'FORG0006',
+        `A sequence of ${String(expr.items.length)} literals has no effective boolean value.`,
+        token.offset,
+      );
+    }
+    return expr;
   }
 
   /**
@@ -543,7 +628,7 @@ class Parser {
         return left;
       }
       this.#position += 1;
-      left = { kind: 'arithmetic', left, operator, right: this.#union() };
+      left = this.#arithmetic(left, operator, this.#union(), token);
     }
   }
 
@@ -581,10 +666,40 @@ class Parser {
    *
    * @returns The expression.
    */
+  /**
+   * An operand of an arithmetic operator or a sign, checked as Saxon checks it when it compiles:
+   * one that is a string, a boolean, an `xs:anyURI` or several items by its form cannot be one.
+   *
+   * @param operand - The operand.
+   * @param token - The operator, for the error message and offset.
+   * @returns The operand.
+   * @throws {XPathStaticError} `XPTY0004` when it cannot be an operand.
+   */
+  #operand(operand: Expr, token: Token): Expr {
+    const { fewest, type } = staticType(operand);
+    if (fewest > 1 || type !== undefined) {
+      throw new XPathStaticError(
+        'XPTY0004',
+        `The ${token.value} operator takes at most one number, not ${type ?? `a sequence of ${String(fewest)} or more`}.`,
+        token.offset,
+      );
+    }
+    return operand;
+  }
+
+  /**
+   * OrExpr ::= AndExpr ("or" AndExpr)*
+   *
+   * @returns The expression.
+   */
   #or(): Expr {
     let left = this.#and();
-    while (this.#acceptKeyword('or')) {
-      left = { kind: 'or', left, right: this.#and() };
+    for (let token = this.#peek(); this.#acceptKeyword('or'); token = this.#peek()) {
+      left = {
+        kind: 'or',
+        left: this.#condition(left, token),
+        right: this.#condition(this.#and(), token),
+      };
     }
     return left;
   }
@@ -632,8 +747,8 @@ class Parser {
    */
   #predicates(): Expr[] {
     const predicates: Expr[] = [];
-    while (this.#accept('[')) {
-      predicates.push(this.#expr());
+    for (let token = this.#peek(); this.#accept('['); token = this.#peek()) {
+      predicates.push(this.#condition(this.#expr(), token));
       this.#expect(']');
     }
     return predicates;
@@ -663,6 +778,13 @@ class Parser {
           throw this.#unexpected(name);
         }
         this.#position += 1;
+        if (!this.#variables.has(name.value)) {
+          throw new XPathStaticError(
+            'XPST0008',
+            `The variable $${name.value} is not declared.`,
+            token.offset,
+          );
+        }
         return { kind: 'variable', name: name.value };
       }
       case '(': {
@@ -786,7 +908,11 @@ class Parser {
     const token = this.#peek();
     if (token.type === 'symbol' && (token.value === '-' || token.value === '+')) {
       this.#position += 1;
-      return { kind: 'negate', minus: token.value === '-', operand: this.#unary() };
+      return {
+        kind: 'negate',
+        minus: token.value === '-',
+        operand: this.#operand(this.#unary(), token),
+      };
     }
     const expr = this.#path();
     const after = this.#peek();
@@ -862,6 +988,71 @@ const END: Token = { offset: 0, type: 'end', value: '' };
 function splitName(name: string): [string | undefined, string] {
   const colon = name.indexOf(':');
   return colon === -1 ? [undefined, name] : [name.slice(0, colon), name.slice(colon + 1)];
+}
+
+/**
+ * What the compiler knows of an expression's value.
+ *
+ * @param expr - The expression.
+ * @returns The fewest items it has, and their type when that is a string, a boolean or an
+ *   `xs:anyURI`.
+ */
+function staticType(expr: Expr): StaticType {
+  switch (expr.kind) {
+    case 'and':
+    case 'comparison':
+    case 'or': {
+      return RETURNED.boolean;
+    }
+    case 'call': {
+      return RETURNED[expr.fn.returns];
+    }
+    case 'context': {
+      return RETURNED.item;
+    }
+    case 'filter': {
+      const { type } = staticType(expr.base);
+      return type === undefined ? RETURNED.optional : { fewest: 0, type };
+    }
+    case 'literal': {
+      return expr.value.type === 'xs:string' ? RETURNED.string : RETURNED.number;
+    }
+    case 'sequence': {
+      const items = expr.items.map(staticType);
+      const type = items[0]?.type;
+      const fewest = items.reduce((sum, item) => sum + item.fewest, 0);
+      return type !== undefined && items.every((item) => item.type === type)
+        ? { fewest, type }
+        : { fewest };
+    }
+    default: {
+      return RETURNED.optional;
+    }
+  }
+}
+
+/**
+ * Whether an expression is a literal as Saxon sees one when it compiles: a string or number, a
+ * signed number, `true()` or `false()`.
+ *
+ * @param expr - The expression.
+ * @returns `true` for a literal.
+ */
+function isConstant(expr: Expr): boolean {
+  switch (expr.kind) {
+    case 'call': {
+      return expr.args.length === 0 && (expr.fn.name === 'true' || expr.fn.name === 'false');
+    }
+    case 'literal': {
+      return true;
+    }
+    case 'negate': {
+      return isConstant(expr.operand);
+    }
+    default: {
+      return false;
+    }
+  }
 }
 
 /**
@@ -946,6 +1137,9 @@ function tokenize(source: string): Token[] {
     if (number !== undefined) {
       tokens.push({ offset, type: 'number', value: number });
       offset += number.length;
+      if (NAME_START.test(source.charAt(offset))) {
+        throw fail('A numeric literal runs into a name');
+      }
       continue;
     }
     const name = NCNAME.exec(rest)?.[0];

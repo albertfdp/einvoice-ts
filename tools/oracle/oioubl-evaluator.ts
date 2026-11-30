@@ -165,10 +165,15 @@ export function extractOioublRules(xsl: string): OioublRules {
 export function runOioublRules(rules: OioublRules, xml: string): OioublRun {
   const tree = parseTree(xml);
   const compiled = new Map<string, Expr>();
+  // Every variable the stylesheet declares is in scope: Saxon compiled it, so it refers to none
+  // that is not.
+  const variables = [...rules.globals, ...rules.patterns.flat().flatMap((rule) => rule.lets)].map(
+    (definition) => definition.name,
+  );
   const compile = (source: string): Expr => {
     let expr = compiled.get(source);
     if (expr === undefined) {
-      expr = compileXPath(source, rules.namespaces);
+      expr = compileXPath(source, rules.namespaces, variables);
       compiled.set(source, expr);
     }
     return expr;

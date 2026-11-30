@@ -17,17 +17,25 @@ import type { NumericValue } from './values';
 import { XPathDynamicError } from './errors';
 
 /**
- * A parsed picture string.
+ * A parsed picture string: how it formats a positive number (and zero), and a negative one.
  *
  * @example
  * ```ts
- * parsePicture('#,##0.00').minimumFraction; // 2
+ * parsePicture('#,##0.00').positive.minimumFraction; // 2
  * ```
  */
 export interface Picture {
+  /** The negative sub-picture, or the positive one with a minus sign when there is none. */
+  readonly negative: SubPicture;
+  /** The positive sub-picture. */
+  readonly positive: SubPicture;
+}
+
+/** What a sub-picture says about the digits and what it puts around them. */
+interface SubPicture {
   /** Integer-part grouping positions, counted from the decimal point, ascending. */
   readonly grouping: readonly number[];
-  /** The grouping interval when the positions are regular (N, 2N, 3N...), which then repeats. */
+  /** The grouping interval when the grouping is regular, which then repeats. */
   readonly groupingInterval: number | undefined;
   /** Maximum digits after the decimal point. */
   readonly maximumFraction: number;
@@ -35,14 +43,6 @@ export interface Picture {
   readonly minimumFraction: number;
   /** Minimum digits before the decimal point. */
   readonly minimumInteger: number;
-  /** The negative sub-picture's prefix, suffix and multiplier. */
-  readonly negative: Affixes;
-  /** The positive sub-picture's prefix, suffix and multiplier. */
-  readonly positive: Affixes;
-}
-
-/** What a sub-picture puts around the digits. */
-interface Affixes {
   /** 100 for a percent sign, 1000 for a per-mille sign, 1 otherwise. */
   readonly multiplier: number;
   /** The passive characters before the digits. */
@@ -51,8 +51,14 @@ interface Affixes {
   readonly suffix: string;
 }
 
-/** What the mantissa of a sub-picture says about the digits. */
-type Digits = Omit<Picture, 'negative' | 'positive'>;
+/** Where the parser of a sub-picture is: the parts, in the order they come. */
+const PREFIX = 0;
+const OPTIONAL_INTEGER = 1;
+const INTEGER = 2;
+const FRACTION = 3;
+const OPTIONAL_FRACTION = 4;
+const EXPONENT = 5;
+const SUFFIX = 6;
 
 /** The characters of the default decimal format. */
 const DECIMAL_SEPARATOR = '.';
@@ -71,7 +77,7 @@ const EXPONENT_SEPARATOR = 'e';
  * @throws {XPathDynamicError} `FODF1310` when the picture is invalid or outside the subset.
  * @example
  * ```ts
- * parsePicture('#0.00').minimumInteger; // 1
+ * parsePicture('#0.00').positive.minimumInteger; // 1
  * ```
  */
 export function parsePicture(picture: string): Picture {
@@ -83,9 +89,9 @@ export function parsePicture(picture: string): Picture {
   const positive = subPicture(positivePart, picture);
   const negative =
     negativePart === undefined
-      ? { ...positive.affixes, prefix: `-${positive.affixes.prefix}` }
-      : subPicture(negativePart, picture).affixes;
-  return { ...positive.digits, negative, positive: positive.affixes };
+      ? { ...positive, prefix: `-${positive.prefix}` }
+      : subPicture(negativePart, picture);
+  return { negative, positive };
 }
 
 /**
@@ -108,123 +114,149 @@ export function formatNumber(value: NumericValue | undefined, picture: Picture):
     value.type === 'xs:double'
       ? value.value < 0 || Object.is(value.value, -0)
       : value.value.sign() < 0;
-  const { multiplier, prefix, suffix } = negative ? picture.negative : picture.positive;
+  const sub = negative ? picture.negative : picture.positive;
   let magnitude: Decimal;
   if (value.type === 'xs:double') {
-    const scaled = Math.abs(value.value) * multiplier;
+    const scaled = Math.abs(value.value) * sub.multiplier;
     if (!Number.isFinite(scaled)) {
-      return `${prefix}Infinity${suffix}`;
+      return `${sub.prefix}Infinity${sub.suffix}`;
     }
     magnitude = Decimal.from(scaled);
   } else {
-    magnitude = value.value.abs().mul(Decimal.from(multiplier));
+    magnitude = value.value.abs().mul(Decimal.from(sub.multiplier));
   }
-  const rounded = roundHalfEven(magnitude, picture.maximumFraction);
+  const rounded = roundHalfEven(magnitude, sub.maximumFraction);
   let fraction = rounded.fraction;
-  while (fraction.length > picture.minimumFraction && fraction.endsWith('0')) {
+  while (fraction.length > sub.minimumFraction && fraction.endsWith('0')) {
     fraction = fraction.slice(0, -1);
   }
-  const integer = group(
-    rounded.integer.replace(/^0+/u, '').padStart(picture.minimumInteger, '0'),
-    picture,
-  );
-  return `${prefix}${integer}${fraction === '' ? '' : `${DECIMAL_SEPARATOR}${fraction}`}${suffix}`;
+  const integer = group(rounded.integer.replace(/^0+/u, '').padStart(sub.minimumInteger, '0'), sub);
+  return `${sub.prefix}${integer}${fraction === '' ? '' : `${DECIMAL_SEPARATOR}${fraction}`}${sub.suffix}`;
 }
 
 /**
- * Parses one sub-picture: its prefix and suffix, and what its mantissa says about the digits.
+ * Parses one sub-picture, character by character, as Saxon does: the prefix, the integer part
+ * (optional digit signs, then digits), the fractional part (digits, then optional digit signs),
+ * the exponent part and the suffix. An exponent separator with no digit after it is dropped, or
+ * goes to the suffix with the passive character after it; one followed by digits makes an
+ * exponent picture, which is outside the subset, as is grouping in the fractional part.
  *
  * @param text - The sub-picture.
  * @param picture - The whole picture, for error messages.
- * @returns The affixes and the digit rules.
+ * @returns The sub-picture's analysis.
  * @throws {XPathDynamicError} `FODF1310` when the sub-picture is invalid or outside the subset.
  */
-function subPicture(text: string, picture: string): { affixes: Affixes; digits: Digits } {
+function subPicture(text: string, picture: string): SubPicture {
   const chars = Array.from(text);
-  const mantissaChar = (char: string | undefined): boolean =>
-    char !== undefined &&
-    (isDigit(char) ||
-      char === OPTIONAL_DIGIT ||
-      char === DECIMAL_SEPARATOR ||
-      char === GROUPING_SEPARATOR);
-  const first = chars.findIndex(mantissaChar);
-  const last = chars.findLastIndex(mantissaChar);
   if (!chars.some((char) => isDigit(char) || char === OPTIONAL_DIGIT)) {
     throw invalid(picture, 'a sub-picture has no digit sign');
   }
-  const mantissa = chars.slice(first, last + 1);
-  const passive = mantissa.find((char) => !mantissaChar(char));
-  if (passive !== undefined) {
-    throw invalid(
-      picture,
-      passive === EXPONENT_SEPARATOR
-        ? 'exponent pictures are outside the subset'
-        : `the passive character ${JSON.stringify(passive)} is inside the digits`,
-    );
-  }
-  const affixChars = [...chars.slice(0, first), ...chars.slice(last + 1)];
-  const percents = affixChars.filter((char) => char === PERCENT || char === PER_MILLE);
-  if (percents.length > 1) {
-    throw invalid(picture, 'a sub-picture has more than one percent or per-mille sign');
-  }
-  const affixes: Affixes = {
-    multiplier: percents[0] === undefined ? 1 : percents[0] === PERCENT ? 100 : 1000,
-    prefix: chars.slice(0, first).join(''),
-    suffix: chars.slice(last + 1).join(''),
-  };
-  return { affixes, digits: mantissaDigits(mantissa.join(''), picture) };
-}
-
-/**
- * Analyses the mantissa of a sub-picture.
- *
- * @param mantissa - The digit signs, separators and grouping separators.
- * @param picture - The whole picture, for error messages.
- * @returns The digit rules.
- * @throws {XPathDynamicError} `FODF1310` when the mantissa is invalid or outside the subset.
- */
-function mantissaDigits(mantissa: string, picture: string): Digits {
-  const [integerPart = '', fractionPart, extra] = mantissa.split(DECIMAL_SEPARATOR);
-  if (extra !== undefined) {
-    throw invalid(picture, 'a sub-picture has more than one decimal separator');
-  }
-  if (
-    mantissa.includes(`${GROUPING_SEPARATOR}${GROUPING_SEPARATOR}`) ||
-    integerPart.endsWith(GROUPING_SEPARATOR) ||
-    fractionPart?.startsWith(GROUPING_SEPARATOR) === true
-  ) {
-    throw invalid(picture, 'a grouping separator is next to another or to the decimal point');
-  }
-  if (fractionPart?.includes(GROUPING_SEPARATOR) === true) {
-    throw invalid(picture, 'grouping in the fractional part is outside the subset');
-  }
-  if (/\d.*#/u.test(integerPart)) {
-    throw invalid(picture, 'an optional digit sign follows a digit in the integer part');
-  }
-  if (fractionPart !== undefined && /#.*\d/u.test(fractionPart)) {
-    throw invalid(picture, 'a digit follows an optional digit sign in the fractional part');
-  }
-  const integerDigits = integerPart.replaceAll(GROUPING_SEPARATOR, '');
-  const grouping: number[] = [];
-  let digitsToTheRight = 0;
-  for (const char of Array.from(integerPart).reverse()) {
-    if (char === GROUPING_SEPARATOR) {
-      grouping.push(digitsToTheRight);
+  let part: number = PREFIX;
+  let prefix = '';
+  let suffix = '';
+  let minimumInteger = 0;
+  let maximumInteger = 0;
+  let minimumFraction = 0;
+  let maximumFraction = 0;
+  let exponentDigits = 0;
+  let exponent = false;
+  let point = false;
+  let multiplier = 1;
+  const integerGroups: number[] = [];
+  let fractionGroups = 0;
+  // After the exponent separator, a passive character ends the digits, and in the suffix an
+  // active character is out of place.
+  const misplaced = (char: string): XPathDynamicError =>
+    invalid(picture, `the active character ${JSON.stringify(char)} is in the suffix`);
+  for (const char of chars) {
+    if (char === PERCENT || char === PER_MILLE) {
+      if (multiplier !== 1) {
+        throw invalid(picture, 'a sub-picture has more than one percent or per-mille sign');
+      }
+      multiplier = char === PERCENT ? 100 : 1000;
+      if (part === PREFIX) {
+        prefix += char;
+      } else {
+        if (exponent && part !== SUFFIX) {
+          throw invalid(
+            picture,
+            'a sub-picture has both an exponent and a percent or per-mille sign',
+          );
+        }
+        part = SUFFIX;
+        suffix += char;
+      }
+    } else if (char === OPTIONAL_DIGIT) {
+      if (part <= OPTIONAL_INTEGER) {
+        part = OPTIONAL_INTEGER;
+        maximumInteger += 1;
+      } else if (part === FRACTION || part === OPTIONAL_FRACTION) {
+        part = OPTIONAL_FRACTION;
+        maximumFraction += 1;
+      } else {
+        throw part === INTEGER
+          ? invalid(picture, 'an optional digit sign follows a digit in the integer part')
+          : misplaced(char);
+      }
+    } else if (isDigit(char)) {
+      if (part <= INTEGER) {
+        part = INTEGER;
+        minimumInteger += 1;
+        maximumInteger += 1;
+      } else if (part === FRACTION) {
+        minimumFraction += 1;
+        maximumFraction += 1;
+      } else if (part === EXPONENT) {
+        exponentDigits += 1;
+      } else {
+        throw part === OPTIONAL_FRACTION
+          ? invalid(picture, 'a digit follows an optional digit sign in the fractional part')
+          : misplaced(char);
+      }
+    } else if (char === DECIMAL_SEPARATOR) {
+      if (point || part > INTEGER) {
+        throw invalid(picture, 'a decimal separator is out of place');
+      }
+      part = FRACTION;
+      point = true;
+    } else if (char === GROUPING_SEPARATOR) {
+      if (part <= INTEGER) {
+        if (integerGroups.includes(maximumInteger)) {
+          throw invalid(picture, 'a grouping separator is next to another');
+        }
+        integerGroups.push(maximumInteger);
+      } else if (part === FRACTION || part === OPTIONAL_FRACTION) {
+        if (maximumFraction === 0 || fractionGroups === maximumFraction) {
+          throw invalid(picture, 'a grouping separator is next to another or to the decimal point');
+        }
+        fractionGroups = maximumFraction;
+      } else {
+        throw misplaced(char);
+      }
+    } else if (char === EXPONENT_SEPARATOR && part !== SUFFIX && part !== PREFIX) {
+      if (part === EXPONENT) {
+        // A second exponent separator ends the exponent part, and is the suffix's first character.
+        part = SUFFIX;
+        suffix += char;
+      } else {
+        part = EXPONENT;
+        exponent = true;
+      }
+    } else if (part === PREFIX) {
+      prefix += char;
     } else {
-      digitsToTheRight += 1;
+      // A passive character right after an exponent separator makes the separator passive too.
+      suffix += part === EXPONENT && exponentDigits === 0 ? `${EXPONENT_SEPARATOR}${char}` : char;
+      part = SUFFIX;
     }
   }
-  const interval = grouping[0];
-  const regular =
-    interval !== undefined &&
-    grouping.every((position, index) => position === interval * (index + 1));
-  const fraction = fractionPart ?? '';
-  let minimumInteger = Array.from(integerDigits).filter(isDigit).length;
-  let minimumFraction = Array.from(fraction).filter(isDigit).length;
-  const maximumFraction = fraction.length;
-  if (minimumInteger === 0 && fractionPart === undefined) {
-    minimumInteger = 1;
+  if (exponentDigits > 0) {
+    throw invalid(picture, 'exponent pictures are outside the subset');
   }
+  if (fractionGroups > 0) {
+    throw invalid(picture, 'grouping in the fractional part is outside the subset');
+  }
+  // A mantissa without a digit sign leaves all of them in the exponent, rejected above.
   if (minimumInteger === 0 && maximumFraction === 0) {
     minimumInteger = 1;
   }
@@ -232,22 +264,54 @@ function mantissaDigits(mantissa: string, picture: string): Digits {
     minimumFraction = 1;
   }
   return {
-    grouping,
-    groupingInterval: regular ? interval : undefined,
+    ...grouping(integerGroups, maximumInteger, picture),
     maximumFraction,
     minimumFraction,
     minimumInteger,
+    multiplier,
+    prefix,
+    suffix,
   };
+}
+
+/**
+ * The integer part's grouping, as Saxon reads it. The positions count from the decimal point.
+ * The grouping is regular, and repeats, when every separator is at a multiple of the first one's
+ * position and the picture has no room for another separator at the next multiple.
+ *
+ * @param groups - How many integer digit signs precede each grouping separator.
+ * @param digits - How many integer digit signs the sub-picture has.
+ * @param picture - The whole picture, for error messages.
+ * @returns The positions, and the interval when the grouping is regular.
+ * @throws {XPathDynamicError} `FODF1310` when a separator ends the integer part.
+ */
+function grouping(
+  groups: readonly number[],
+  digits: number,
+  picture: string,
+): Pick<SubPicture, 'grouping' | 'groupingInterval'> {
+  const positions = groups.map((before) => digits - before).reverse();
+  const [interval, ...rest] = positions;
+  if (interval === undefined) {
+    return { grouping: [], groupingInterval: undefined };
+  }
+  if (interval === 0) {
+    throw invalid(picture, 'a grouping separator ends the integer part');
+  }
+  const regular =
+    rest.every((position, index) => position === interval * (index + 2)) &&
+    digits - Math.max(...positions) <= interval;
+  return { grouping: positions, groupingInterval: regular ? interval : undefined };
 }
 
 /**
  * Inserts the grouping separators into the integer digits.
  *
  * @param digits - The integer digits.
- * @param picture - The picture's grouping positions.
+ * @param picture - The sub-picture's grouping positions.
  * @returns The grouped digits.
  */
-function group(digits: string, picture: Picture): string {
+function group(digits: string, picture: SubPicture): string {
   const { grouping, groupingInterval } = picture;
   if (grouping.length === 0) {
     return digits;
