@@ -36,7 +36,7 @@ import {
   readsSize,
   valueKind,
 } from './analysis';
-import { axisNodes, documentOrder, isReverseAxis, matchesNodeTest, rootOf } from './axes';
+import { documentOrder, isReverseAxis, rootOf, selectNodes } from './axes';
 import { XPathDynamicError } from './errors';
 import {
   arithmetic,
@@ -744,9 +744,7 @@ function* stepItems(
       );
     }
     if (step.kind === 'axis') {
-      const selected = axisNodes(step.axis, item).filter((node) =>
-        matchesNodeTest(step.test, node, step.axis),
-      );
+      const selected = selectNodes(step.axis, step.test, item);
       const kept = filtered(selected, step.predicates, focus);
       yield* !unordered && isReverseAxis(step.axis) ? [...kept].reverse() : kept;
     } else {

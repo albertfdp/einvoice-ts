@@ -48,7 +48,40 @@ describe('validate() from einvoice-ts/oioubl', () => {
   });
 });
 
+/**
+ * The invoice example with lines added after its second, 50.00 each, and its totals made to
+ * agree: valid OIOUBL 2.1.
+ *
+ * @param count - How many lines the invoice has.
+ * @returns The invoice.
+ */
+function withLines(count: number): string {
+  const start = INVOICE.indexOf('<cac:InvoiceLine>', INVOICE.indexOf('<cac:InvoiceLine>') + 1);
+  const end = INVOICE.lastIndexOf('</cac:InvoiceLine>') + '</cac:InvoiceLine>'.length;
+  const line = INVOICE.slice(start, end);
+  const lines = Array.from({ length: count - 1 }, (_value, index) =>
+    line
+      .replace('<cbc:ID>2</cbc:ID>', `<cbc:ID>${String(index + 2)}</cbc:ID>`)
+      .replace('<cbc:LineID>2</cbc:LineID>', `<cbc:LineID>${String(index + 2)}</cbc:LineID>`),
+  );
+  const net = 5000 + 50 * (count - 1);
+  const amount = (value: number): string => `currencyID="DKK">${value.toFixed(2)}<`;
+  return `${INVOICE.slice(0, start)}${lines.join('')}</Invoice>`
+    .replaceAll('currencyID="DKK">6312.50<', amount(net * 1.25))
+    .replaceAll('currencyID="DKK">1262.50<', amount(net * 0.25))
+    .replaceAll('currencyID="DKK">5050.00<', amount(net));
+}
+
 describe('validate() on large and hostile values', () => {
+  it('validates an invoice of 1,000 lines in time in proportion to its rules and nodes', () => {
+    const xml = withLines(1000);
+    const start = performance.now();
+    const result = validate(xml);
+
+    expect(performance.now() - start).toBeLessThan(4000);
+    expect(result.issues).toEqual([]);
+  });
+
   /**
    * The invoice example with an attachment.
    *

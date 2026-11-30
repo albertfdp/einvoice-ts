@@ -125,12 +125,20 @@ export function runRuleTable<Document extends string>(
     return check;
   };
   const globals = scope(table.globals, tree.document, undefined, compile);
-  const visited = [tree.document, ...walk(tree.root)];
+  const visited = walk(tree);
   const findings: TableFinding[] = [];
   let checks = 0;
   for (const pattern of table.patterns) {
-    const owner = new Map<UblNode, TableRule>();
+    // The first rule of the pattern each node matches, by its position: a rule whose context is
+    // a path of element names is matched from the node up, and any other selects its nodes.
+    const owner = new Map<UblNode, number>();
+    const named = new Map<string, { readonly at: number; readonly path: NamePath }[]>();
     for (const [at, rule] of pattern.entries()) {
+      const path = namePath(compile(rule.context));
+      if (path !== undefined) {
+        named.set(path.last, [...(named.get(path.last) ?? []), { at, path: path.names }]);
+        continue;
+      }
       const select = rule.context.startsWith('/') ? rule.context : `//(${rule.context})`;
       const matched = evaluateXPath(compile(select), { item: tree.document, variable: globals });
       if (!matched.ok) {
@@ -146,18 +154,24 @@ export function runRuleTable<Document extends string>(
       }
       for (const node of matched.value.filter(isNode)) {
         if (!owner.has(node)) {
-          owner.set(node, rule);
+          owner.set(node, at);
         }
       }
     }
     for (const node of visited) {
-      const rule = owner.get(node);
+      let at = owner.get(node) ?? pattern.length;
+      const candidates = node.kind === 'element' ? named.get(node.local) : undefined;
+      const match = candidates?.find(
+        (candidate) => candidate.at < at && matchesPath(node, candidate.path),
+      );
+      at = match?.at ?? at;
+      const rule = pattern[at];
       if (rule === undefined) {
         continue;
       }
       const context = { item: node, variable: scope(rule.lets, node, globals, compile) };
       for (const pooled of rule.checks) {
-        const check = checkOf(rule, pattern.indexOf(rule), pooled);
+        const check = checkOf(rule, at, pooled);
         checks += 1;
         const fired = fires(check, context, compile);
         if (!fired.ok) {
@@ -376,15 +390,76 @@ function text(
 }
 
 /**
- * The elements and attributes of a subtree, in document order: what the skeleton visits.
+ * The nodes the skeleton visits, in document order: the document node, then every element and
+ * its attributes.
  *
- * @param element - The subtree's root.
- * @returns The element, its attributes, then its descendants'.
+ * @param tree - The document.
+ * @returns The nodes.
  */
-function walk(element: UblElement): UblNode[] {
-  return [
-    element,
-    ...element.attributes,
-    ...element.children.flatMap((child) => (child.kind === 'element' ? walk(child) : [])),
-  ];
+function walk(tree: UblTree): UblNode[] {
+  const nodes: UblNode[] = [tree.document];
+  const pending: UblElement[] = [tree.root];
+  for (let element = pending.pop(); element !== undefined; element = pending.pop()) {
+    nodes.push(element, ...element.attributes);
+    for (let at = element.children.length - 1; at >= 0; at -= 1) {
+      const child = element.children[at];
+      if (child?.kind === 'element') {
+        pending.push(child);
+      }
+    }
+  }
+  return nodes;
+}
+
+/** The names of a path of element names on the child axis, the last step first. */
+type NamePath = readonly { readonly local: string; readonly namespace: string }[];
+
+/**
+ * The names of a rule context that is a path of element names on the child axis
+ * (`cac:InvoiceLine/cbc:ID`), which XSLT matches at an element whose own name and whose
+ * ancestors' names are the path's, read from the element up.
+ *
+ * @param context - The compiled context.
+ * @returns The local name of the last step, and the names, the last step first; `undefined` for
+ *   any other context.
+ */
+function namePath(context: Expr): undefined | { readonly last: string; readonly names: NamePath } {
+  if (context.kind !== 'path' || context.start !== 'context' || context.steps.length === 0) {
+    return undefined;
+  }
+  const names: { local: string; namespace: string }[] = [];
+  let last = '';
+  for (const step of context.steps) {
+    if (
+      step.kind !== 'axis' ||
+      step.axis !== 'child' ||
+      step.predicates.length > 0 ||
+      step.test.kind !== 'name' ||
+      step.test.local === undefined ||
+      step.test.namespace === undefined
+    ) {
+      return undefined;
+    }
+    names.unshift({ local: step.test.local, namespace: step.test.namespace });
+    last = step.test.local;
+  }
+  return { last, names };
+}
+
+/**
+ * Whether a node is matched by a path of element names.
+ *
+ * @param start - The node.
+ * @param path - The names, the last step first.
+ * @returns `true` when the node is an element, and it and its ancestors bear the path's names.
+ */
+function matchesPath(start: UblNode, path: NamePath): boolean {
+  let node: UblNode = start;
+  for (const { local, namespace } of path) {
+    if (node.kind !== 'element' || node.local !== local || node.namespace !== namespace) {
+      return false;
+    }
+    node = node.parent;
+  }
+  return true;
 }

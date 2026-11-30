@@ -96,6 +96,56 @@ describe('runRuleTable', () => {
     expect(run(tables, '<a><b x="1"/><b/></a>')).toEqual(['F-X001 first', 'F-X002 second']);
   });
 
+  it('matches a path of element names from the node up, by the first rule that matches', () => {
+    /**
+     * A table of one pattern, a report per rule context naming the rule.
+     *
+     * @param contexts - The rules' contexts, in priority order.
+     * @returns The tables.
+     */
+    const rules = (...contexts: string[]): RuleTables<'Invoice'> => ({
+      checks: contexts.map((context) => ({
+        ...REPORT,
+        id: context,
+        message: ['at ', { select: 'name()' }],
+      })),
+      documents: {
+        Invoice: {
+          globals: [],
+          namespaces: { p: 'urn:p' },
+          patterns: [contexts.map((context, at) => ({ checks: [at], context, lets: [] }))],
+          unapplied: [],
+        },
+      },
+      ruleset: 'test@1',
+    });
+    const xml = '<a xmlns:p="urn:p"><b><c/></b><p:b><c/></p:b><c/><b x="1"/></a>';
+
+    expect(run(rules('b/c', 'c'), xml)).toEqual(['b/c at c', 'c at c', 'c at c']);
+    expect(run(rules('p:b/c', 'a/c'), xml)).toEqual(['p:b/c at c', 'a/c at c']);
+    expect(run(rules('x/a', 'a'), xml)).toEqual(['a at a']);
+    // A rule matched by selecting its nodes keeps its priority over a later path of names.
+    expect(run(rules('b[@x]', 'b'), xml)).toEqual(['b at b', 'b[@x] at b']);
+    expect(run(rules('b', 'b[@x]'), xml)).toEqual(['b at b', 'b at b']);
+    expect(run(rules('*', 'c'), xml).length).toBe(7);
+    // Any other context selects its nodes.
+    expect(run(rules('*:c', 'p:*', 'a | b'), xml)).toEqual([
+      'a | b at a',
+      'a | b at b',
+      '*:c at c',
+      'p:* at p:b',
+      '*:c at c',
+      '*:c at c',
+      'a | b at b',
+    ]);
+    expect(run(rules('/a', 'b/(c)', 'b/self::b'), xml)).toEqual([
+      '/a at a',
+      'b/self::b at b',
+      'b/(c) at c',
+      'b/self::b at b',
+    ]);
+  });
+
   it('reports the dynamic error a message value raises, and still the failure', () => {
     expect(run(table('a', REPORT), '<a>x</a>')).toEqual(['F-X001 Value', 'F-X001 FORG0001']);
   });
