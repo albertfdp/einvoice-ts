@@ -249,6 +249,152 @@ describe('parse', () => {
     expect(() => parse('<Invoice>')).toThrow(XmlSyntaxError);
   });
 
+  it.each([
+    ['an undeclared prefix on an element', '<y:Foo/>', 'The prefix y of y:Foo is not declared.'],
+    [
+      'an undeclared prefix on an attribute',
+      '<cbc:Note y:a="1">n</cbc:Note>',
+      'The prefix y of y:a is not declared.',
+    ],
+    [
+      'the xmlns prefix on an element',
+      '<xmlns:Foo/>',
+      'The prefix xmlns of xmlns:Foo is not declared.',
+    ],
+    [
+      'a prefix declared empty',
+      '<cbc:Note xmlns:z="">n</cbc:Note>',
+      'xmlns:z declares the prefix z with no namespace.',
+    ],
+    [
+      'the xml prefix bound elsewhere',
+      '<cbc:Note xmlns:xml="urn:x">n</cbc:Note>',
+      'xmlns:xml binds the prefix xml to another namespace than its own.',
+    ],
+    [
+      'another prefix bound to the xml namespace',
+      '<cbc:Note xmlns:z="http://www.w3.org/XML/1998/namespace">n</cbc:Note>',
+      'xmlns:z binds the namespace of the prefix xml to another prefix.',
+    ],
+    [
+      'the default namespace bound to the xml namespace',
+      '<cbc:Note xmlns="http://www.w3.org/XML/1998/namespace">n</cbc:Note>',
+      'xmlns binds the namespace of the prefix xml to another prefix.',
+    ],
+    [
+      'the xmlns prefix declared',
+      '<cbc:Note xmlns:xmlns="urn:x">n</cbc:Note>',
+      'xmlns:xmlns declares the prefix xmlns, which is reserved.',
+    ],
+    [
+      'a prefix bound to the xmlns namespace',
+      '<cbc:Note xmlns:z="http://www.w3.org/2000/xmlns/">n</cbc:Note>',
+      'xmlns:z binds the namespace reserved for xmlns.',
+    ],
+    [
+      'two attributes of one expanded name',
+      '<cbc:Note xmlns:a="urn:a" xmlns:b="urn:a" a:x="1" b:x="2">n</cbc:Note>',
+      'b:x is a second attribute {urn:a}x of cbc:Note.',
+    ],
+    ['a name with two colons', '<a:b:c xmlns:a="urn:a"/>', 'a:b:c is not a qualified name.'],
+    ['a name with an empty prefix', '<:c/>', ':c is not a qualified name.'],
+    ['a name with an empty local part', '<a: xmlns:a="urn:a"/>', 'a: is not a qualified name.'],
+    [
+      'a local part starting with a digit',
+      '<a:1b xmlns:a="urn:a"/>',
+      'a:1b is not a qualified name.',
+    ],
+    [
+      'an attribute name with an empty prefix',
+      '<cbc:Note :a="1">n</cbc:Note>',
+      ':a is not a qualified name.',
+    ],
+    [
+      'a declaration with two colons',
+      '<cbc:Note xmlns:a:b="urn:a">n</cbc:Note>',
+      'xmlns:a:b is not a qualified name.',
+    ],
+    [
+      'a declaration of an empty prefix',
+      '<cbc:Note xmlns:="urn:a">n</cbc:Note>',
+      'xmlns: is not a qualified name.',
+    ],
+    ['an undeclared prefix inside an extension', '', 'The prefix y of y:Bar is not declared.'],
+  ])('throws on XML that is not namespace-well-formed: %s', (_what, element, message) => {
+    const xml =
+      element === ''
+        ? readSpecFile('oioubl', 'Eksempelfiler/OIOUBL_Invoice_UBLExtensions_v2p2.xml').replace(
+            /<ext:ExtensionContent>/u,
+            '<ext:ExtensionContent><x:Foo xmlns:x="urn:x"><y:Bar/></x:Foo>',
+          )
+        : INVOICE.replace('<cbc:ID>A00095678</cbc:ID>', `<cbc:ID>A00095678</cbc:ID>${element}`);
+
+    expect(() => parse(xml)).toThrow(XmlSyntaxError);
+    expect(() => parse(xml)).toThrow(message);
+  });
+
+  it('places a namespace error at its element, as the parser places a syntax error', () => {
+    const xml = INVOICE.replace('<cbc:ID>A00095678</cbc:ID>', '<cbc:ID>A00095678</cbc:ID><y:Foo/>');
+    const offset = xml.indexOf('<y:Foo/>');
+    const line = xml.slice(0, offset).split('\n').length;
+    const column = offset - xml.lastIndexOf('\n', offset - 1);
+
+    expect(() => parse(xml)).toThrow(
+      expect.objectContaining({
+        code: 'EINV-XML-SYNTAX',
+        column,
+        excerpt: expect.stringContaining('<y:Foo/>') as string,
+        line,
+        message: `The prefix y of y:Foo is not declared. (line ${String(line)}, column ${String(column)})`,
+      }) as Error,
+    );
+  });
+
+  it('places a namespace error on the last line', () => {
+    expect(() => parse(`<Invoice xmlns="${NS.invoice}" xmlns:z=""/>`)).toThrow(
+      expect.objectContaining({
+        column: 1,
+        excerpt: `<Invoice xmlns="${NS.invoice}" xmlns:z=""/>`,
+        line: 1,
+      }) as Error,
+    );
+  });
+
+  it('reads the namespace declarations XML allows', () => {
+    const xml = INVOICE.replace(
+      '<cbc:ID>A00095678</cbc:ID>',
+      '<cbc:ID xmlns:xml="http://www.w3.org/XML/1998/namespace" xmlns:a="urn:a" xmlns:b="urn:a" a:x="1" x="2">A00095678</cbc:ID>',
+    );
+
+    expect(parse(xml).issues.map((issue) => `${issue.id} ${issue.xpath}`)).toEqual([
+      'EINV-XML-UNKNOWN-ATTRIBUTE /Invoice[1]/cbc:ID[1]/@a:x',
+      'EINV-XML-UNKNOWN-ATTRIBUTE /Invoice[1]/cbc:ID[1]/@x',
+    ]);
+  });
+
+  it('does not check what the signature schemas declare in an extension, the documented gap', () => {
+    const ds = 'xmlns:ds="http://www.w3.org/2000/09/xmldsig#"';
+    const sig =
+      'xmlns:sig="urn:oasis:names:specification:ubl:schema:xsd:CommonSignatureComponents-2"';
+    const contents = [
+      `<ds:Signature ${ds}/>`,
+      `<x:Foo xmlns:x="urn:x" ${ds}><ds:Signature><ds:Bogus/></ds:Signature></x:Foo>`,
+      `<sig:UBLDocumentSignatures ${sig}><x:y xmlns:x="urn:x"/></sig:UBLDocumentSignatures>`,
+    ];
+
+    expect(
+      contents.map(
+        (content) =>
+          parse(
+            INVOICE.replace(
+              '<cbc:UBLVersionID>',
+              `<ext:UBLExtensions xmlns:ext="urn:oasis:names:specification:ubl:schema:xsd:CommonExtensionComponents-2"><ext:UBLExtension><ext:ExtensionContent>${content}</ext:ExtensionContent></ext:UBLExtension></ext:UBLExtensions><cbc:UBLVersionID>`,
+            ),
+          ).issues,
+      ),
+    ).toEqual([[], [], []]);
+  });
+
   it('throws on a document element that is not a UBL Invoice or CreditNote', () => {
     expect(() => parse(`<Order xmlns="${NS.invoice}"/>`)).toThrow(UnsupportedDocumentError);
     expect(() => parse('<Invoice xmlns="urn:x"/>')).toThrow(UnsupportedDocumentError);

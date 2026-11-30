@@ -8,6 +8,9 @@
  *   2.1 structure step of `@einvoice-ts/parser/oioubl`, which checks a document against it.
  * - `packages/core/src/ubl/ubl.types.generated.ts`: the view types, a property a list exactly where
  *   the grammar says the element repeats.
+ * - `packages/parser/src/oioubl/schema-set.generated.ts`: what the structure step needs of the rest
+ *   of the schema set to read an extension's content: the target namespace of every module, and
+ *   the global elements the signature schemas declare.
  *
  * The run fails when the Peppol structure stops sitting inside UBL 2.1
  * ({@link requirePeppolWithinUbl}). The reader walks the model with the UBL grammar alone, which
@@ -19,7 +22,7 @@ import { parseXml, XmlElement } from '@rgrove/parse-xml';
 import type { Generator } from '../lib/codegen.ts';
 
 import { formatGenerated, writeGenerated } from '../lib/codegen.ts';
-import { readSpecFile, specProvenance } from '../lib/spec-files.ts';
+import { listSpecFiles, readSpecFile, specProvenance } from '../lib/spec-files.ts';
 import { loadStructureDocuments } from './lib/spec-sources.ts';
 import { propertyName } from './lib/structure-ir.ts';
 
@@ -28,6 +31,12 @@ export const GRAMMAR_FILE = 'packages/core/src/ubl/grammar.generated.ts';
 
 /** Repository-relative path of the generated view types. */
 export const TYPES_FILE = 'packages/core/src/ubl/ubl.types.generated.ts';
+
+/** Repository-relative path of the generated schema set the parser's structure step reads. */
+export const SCHEMA_SET_FILE = 'packages/parser/src/oioubl/schema-set.generated.ts';
+
+/** The modules of the signature schemas UBL 2.1 imports for `sig:UBLDocumentSignatures`. */
+const SIGNATURE_MODULE = /(?:Signature|xmldsig|XAdES)[^/]*\.xsd$/u;
 
 const GENERATOR = 'scripts/codegen/generate-ubl.ts';
 
@@ -776,12 +785,108 @@ export function renderTypes(xsd: UblXsd, provenance: string): string {
 }
 
 /**
+ * What the structure step needs of the schema set beyond the grammar: the target namespace of
+ * every module, and the global elements of each signature schema.
+ *
+ * @example
+ * ```ts
+ * const set: UblSchemaSet = { namespaces: ['urn:x'], signatures: [{ elements: ['Signature'], namespace: 'urn:x' }] };
+ * ```
+ */
+export interface UblSchemaSet {
+  /** The target namespaces, each once, in the order of the modules' paths. */
+  readonly namespaces: readonly string[];
+  /** The global elements of each signature schema, sorted, in the order of the modules' paths. */
+  readonly signatures: readonly {
+    readonly elements: readonly string[];
+    readonly namespace: string;
+  }[];
+}
+
+/**
+ * Reads the schema set: every module's target namespace, and the global elements of the
+ * signature schemas (`sig`, `sac`, `sbc`, XML Signature and XAdES).
+ *
+ * @param read - Reads a file of the `ubl-2.1` source.
+ * @param paths - The modules.
+ * @returns The namespaces and the signature schemas' elements.
+ * @throws {Error} When a module is not a schema, or has no target namespace.
+ * @example
+ * ```ts
+ * readSchemaSet((path) => readSpecFile('ubl-2.1', path), listSpecFiles('ubl-2.1', '**\/*.xsd'));
+ * ```
+ */
+export function readSchemaSet(
+  read: (path: string) => string,
+  paths: readonly string[],
+): UblSchemaSet {
+  const namespaces: string[] = [];
+  const signatures: { elements: string[]; namespace: string }[] = [];
+  const local = (name: string): string => name.slice(name.indexOf(':') + 1);
+  for (const path of [...paths].sort()) {
+    const { root } = parseXml(read(path));
+    if (root === null || local(root.name) !== 'schema') {
+      throw new Error(`${path} is not an XML schema.`);
+    }
+    const namespace = root.attributes['targetNamespace'];
+    if (namespace === undefined) {
+      throw new Error(`${path} has no target namespace.`);
+    }
+    if (!namespaces.includes(namespace)) {
+      namespaces.push(namespace);
+    }
+    if (SIGNATURE_MODULE.test(path)) {
+      const elements = elementsOf(root).flatMap((child) => {
+        const { name } = child.attributes;
+        return local(child.name) === 'element' && name !== undefined ? [name] : [];
+      });
+      signatures.push({ elements: elements.sort(), namespace });
+    }
+  }
+  return { namespaces, signatures };
+}
+
+/**
+ * Renders the schema set module of the parser.
+ *
+ * @param set - The schema set.
+ * @param provenance - `<origin>@<revision> (<version>)` of the schemas.
+ * @returns The module source, before oxfmt.
+ * @example
+ * ```ts
+ * renderSchemaSet(readSchemaSet(read, paths), specProvenance('ubl-2.1'));
+ * ```
+ */
+export function renderSchemaSet(set: UblSchemaSet, provenance: string): string {
+  return [
+    `// AUTO-GENERATED from ${provenance} by ${GENERATOR} — do not edit.`,
+    '// The pinned UBL 2.1 schema set beyond the grammar, as the UBL 2.1 structure step of',
+    "// @einvoice-ts/parser/oioubl reads an extension's content against it.",
+    '',
+    '/** The target namespace of every module of the schema set: a type resolves only in one of them. */',
+    `export const SCHEMA_NAMESPACES: readonly string[] = ${JSON.stringify(set.namespaces)};`,
+    '',
+    '/**',
+    ' * The global elements of the signature schemas UBL 2.1 imports, by namespace, separated by',
+    ' * spaces: what an extension may hold that the structure step does not check.',
+    ' */',
+    'export const SIGNATURE_ELEMENTS: Readonly<Record<string, string>> = {',
+    ...set.signatures.map(
+      ({ elements, namespace }) =>
+        `  ${JSON.stringify(namespace)}: ${JSON.stringify(elements.join(' '))},`,
+    ),
+    '};',
+    '',
+  ].join('\n');
+}
+
+/**
  * The UBL generator, as `scripts/codegen.ts` runs it. Its files sit next to the hand-written
  * reader, so it lists them rather than the directory.
  */
 export const generateUbl: Generator = {
   name: 'ubl',
-  outputs: [GRAMMAR_FILE, TYPES_FILE],
+  outputs: [GRAMMAR_FILE, TYPES_FILE, SCHEMA_SET_FILE],
 
   /** @inheritDoc */
   async run() {
@@ -799,6 +904,14 @@ export const generateUbl: Generator = {
       TYPES_FILE,
       await formatGenerated(TYPES_FILE, renderTypes(xsd, provenance)),
     );
-    return [GRAMMAR_FILE, TYPES_FILE];
+    const set = readSchemaSet(
+      (path) => readSpecFile('ubl-2.1', path),
+      listSpecFiles('ubl-2.1', '**/*.xsd'),
+    );
+    await writeGenerated(
+      SCHEMA_SET_FILE,
+      await formatGenerated(SCHEMA_SET_FILE, renderSchemaSet(set, provenance)),
+    );
+    return [GRAMMAR_FILE, TYPES_FILE, SCHEMA_SET_FILE];
   },
 };

@@ -4,12 +4,15 @@ import type { PeppolElement, UblXsd, UblXsdChild } from './generate-ubl.ts';
 
 import { childrenOf } from '../../packages/core/src/ubl/grammar.ts';
 import { formatGenerated } from '../lib/codegen.ts';
-import { readSpecFile } from '../lib/spec-files.ts';
+import { listSpecFiles, readSpecFile } from '../lib/spec-files.ts';
 import {
+  readSchemaSet,
   readUblXsd,
   renderGrammar,
+  renderSchemaSet,
   renderTypes,
   requirePeppolWithinUbl,
+  SCHEMA_SET_FILE,
   TYPES_FILE,
 } from './generate-ubl.ts';
 import { loadStructureDocuments } from './lib/spec-sources.ts';
@@ -476,6 +479,61 @@ describe('renderTypes', () => {
     );
     expect(source).toContain(
       'export interface UblAmount {\n  /** The value, as written. */\n  value: string;\n  /** Attribute `currencyID`. */\n  currencyId?: string;',
+    );
+  });
+});
+
+describe('readSchemaSet', () => {
+  const set = readSchemaSet(
+    (path) => readSpecFile('ubl-2.1', path),
+    listSpecFiles('ubl-2.1', '**/*.xsd'),
+  );
+
+  it('reads the target namespace of every pinned module', () => {
+    expect(set.namespaces).toEqual(
+      expect.arrayContaining([
+        'urn:oasis:names:specification:ubl:schema:xsd:Invoice-2',
+        'urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2',
+        'urn:oasis:names:specification:ubl:schema:xsd:UnqualifiedDataTypes-2',
+        'urn:un:unece:uncefact:data:specification:CoreComponentTypeSchemaModule:2',
+        'http://www.w3.org/2000/09/xmldsig#',
+        'http://uri.etsi.org/01903/v1.3.2#',
+      ]),
+    );
+    expect(new Set(set.namespaces).size).toBe(set.namespaces.length);
+  });
+
+  it('reads the global elements the signature schemas declare, by namespace', () => {
+    const elements = new Map(
+      set.signatures.map(({ elements: names, namespace }) => [namespace, names]),
+    );
+
+    expect(
+      elements.get('urn:oasis:names:specification:ubl:schema:xsd:CommonSignatureComponents-2'),
+    ).toEqual(['UBLDocumentSignatures']);
+    expect(
+      elements.get('urn:oasis:names:specification:ubl:schema:xsd:SignatureAggregateComponents-2'),
+    ).toEqual(['SignatureInformation']);
+    expect(elements.get('http://www.w3.org/2000/09/xmldsig#')).toEqual(
+      expect.arrayContaining(['Signature', 'SignedInfo', 'KeyInfo', 'X509Data']),
+    );
+    expect(elements.get('http://uri.etsi.org/01903/v1.3.2#')).toEqual(
+      expect.arrayContaining(['QualifyingProperties', 'SignedProperties']),
+    );
+    expect([...elements.keys()]).toHaveLength(6);
+  });
+
+  it('renders a module the parser reads, behind the AUTO-GENERATED header', async () => {
+    const source = await formatGenerated(SCHEMA_SET_FILE, renderSchemaSet(set, 'x'));
+
+    expect(source).toMatch(/^\/\/ AUTO-GENERATED from x by scripts\/codegen\/generate-ubl\.ts/u);
+    expect(source).toContain("'http://www.w3.org/2000/09/xmldsig#':");
+  });
+
+  it('fails on a module that is not a schema, or has no target namespace', () => {
+    expect(() => readSchemaSet(() => '<x/>', ['a.xsd'])).toThrow('a.xsd is not an XML schema.');
+    expect(() => readSchemaSet(() => `<xsd:schema ${XSD}/>`, ['a.xsd'])).toThrow(
+      'a.xsd has no target namespace.',
     );
   });
 });

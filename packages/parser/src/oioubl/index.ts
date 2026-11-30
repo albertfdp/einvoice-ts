@@ -81,7 +81,7 @@ export function parse(xml: string): UblParseResult {
     throw new UnsupportedDocumentError({ namespace: root.namespace, rootName: root.local });
   }
   const locate = createLocator(source);
-  const { document, issues, paths } = readStructure(root, kind, locate);
+  const { document, issues, paths } = readStructure(tree, kind, locate);
   const place = (node: UblNode): UblPlace => {
     const element =
       node.kind === 'element'

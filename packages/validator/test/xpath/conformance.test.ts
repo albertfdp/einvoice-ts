@@ -16,7 +16,7 @@ import { describeResult } from './describe.ts';
 
 const trees = Object.fromEntries(
   Object.entries(DOCUMENTS).map(([name, xml]) => [name, parseTree(xml)]),
-) as Record<keyof typeof DOCUMENTS, UblTree>;
+) as Record<keyof typeof DOCUMENTS, ReturnType<typeof parseTree>>;
 
 /**
  * Runs a case through the evaluator.

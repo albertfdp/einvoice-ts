@@ -12,30 +12,48 @@
  * - `EINV-XML-CARDINALITY`: an element past the one occurrence UBL 2.1 allows, a required element
  *   or attribute that is missing, and an `ext:ExtensionContent` without its one element;
  * - `EINV-XML-UNKNOWN-ATTRIBUTE`: an attribute UBL 2.1 does not give the element (an aggregate
- *   has none, and any element may carry only `xsi:schemaLocation` and
- *   `xsi:noNamespaceSchemaLocation` besides its own);
- * - `EINV-XML-MIXED-CONTENT`: text other than whitespace where only elements may be;
+ *   has none, and any element may carry only `xsi:schemaLocation`, `xsi:noNamespaceSchemaLocation`
+ *   and an `xsi:type` naming its own type besides its own), and an `xsi:type` that names no type;
+ * - `EINV-XML-MIXED-CONTENT`: text other than whitespace, or a CDATA section, where only elements
+ *   may be;
  * - `EINV-XSD-LEXICAL`: a leaf's value or an attribute's value outside the lexical space of its
  *   XSD type.
  *
  * Every issue is fatal, as every XSD error is. The walk does not stop at the first one, as
  * xmllint does: it reports each element it meets, so a document's problems come at once. It does
- * not enter an element UBL 2.1 does not define where it stands. The content of an extension
- * (`ext:ExtensionContent`) is checked as the schema's `processContents="lax"` says where the
- * grammar declares its element (a `cac:` or `cbc:` one), and otherwise not: the signature schemas
- * UBL 2.1 imports for `sig:UBLDocumentSignatures` are not part of the grammar.
+ * not enter an element UBL 2.1 does not define where it stands.
+ *
+ * The content of an extension (`ext:ExtensionContent`) is read as the schema's
+ * `processContents="lax"` reads it, wherever an element stands in it:
+ *
+ * - an element the grammar declares (a `cac:`, `cbc:` or `ext:` element an invoice or a credit
+ *   note can hold, and the `Invoice` and `CreditNote` document elements) is checked as it is
+ *   outside an extension;
+ * - an element the signature schemas UBL 2.1 imports declare (`sig:UBLDocumentSignatures`,
+ *   `sac:SignatureInformation`, `ds:Signature` and the other XML Signature and XAdES elements) is
+ *   not checked, with all it holds: the signature schemas are not part of the grammar;
+ * - an element with an `xsi:type` is checked as the type it names when the grammar has that type
+ *   or it is an XSD built-in type; one that names no type of the schemas is reported; one naming
+ *   a type the grammar lacks (a data type, a signature type, a type of the common libraries no
+ *   invoice uses) is not checked;
+ * - any other element is not checked itself, as it has no declaration, but its children are, by
+ *   these same rules. That includes a `cac:` or `cbc:` element of the common libraries that
+ *   neither an invoice nor a credit note holds, which the grammar does not declare.
  */
 import type { Issue, ModelPath } from '@einvoice-ts/core';
 
-import { createIssue } from '@einvoice-ts/core';
+import { createIssue, NS } from '@einvoice-ts/core';
 import { childrenOf } from '@einvoice-ts/core/ubl';
 
 import type { UblElement, UblNode } from '../../../core/src/tree';
 import type { UblParticle, UblTerm, UblTypeName } from '../../../core/src/ubl/grammar';
 import type { Locator } from '../locations';
+import type { NamespaceScope } from '../namespaces';
+import type { ParsedTree } from '../tree';
 
 import { EXT_NAMESPACE, qualify, XSI_NAMESPACE } from '../namespaces';
 import { inLexicalSpace } from './lexical';
+import { SCHEMA_NAMESPACES, SIGNATURE_ELEMENTS } from './schema-set.generated';
 
 /** The ids of the structure step's issues. */
 const CODES = {
@@ -50,17 +68,51 @@ const CODES = {
 /** The attributes of the XML Schema instance namespace an element may carry without declaring them. */
 const XSI_ALLOWED = new Set(['noNamespaceSchemaLocation', 'schemaLocation']);
 
+/** Namespace URI of the XSD built-in types. */
+const XSD_NAMESPACE = 'http://www.w3.org/2001/XMLSchema';
+
+/** The built-in types of XML Schema 1.0 with simple content, which an `xsi:type` may name. */
+const SIMPLE_TYPES = new Set(
+  [
+    'anySimpleType string normalizedString token language Name NCName ID IDREF IDREFS ENTITY',
+    'ENTITIES NMTOKEN NMTOKENS boolean decimal integer nonPositiveInteger negativeInteger long',
+    'int short byte nonNegativeInteger unsignedLong unsignedInt unsignedShort unsignedByte',
+    'positiveInteger float double duration dateTime time date gYearMonth gYear gMonthDay gDay',
+    'gMonth hexBinary base64Binary anyURI QName NOTATION',
+  ]
+    .join(' ')
+    .split(' '),
+);
+
+/** The document elements, the only elements of their namespaces, each of a type of its name. */
+const DOCUMENTS = [
+  { namespace: NS.invoice, type: 'Invoice' },
+  { namespace: NS.creditNote, type: 'CreditNote' },
+] as const;
+
 /** Text other than XML whitespace. */
 const CONTENT = /[^\t\n\r ]/;
 
-/** What the walk of one document accumulates. */
+/** A type name, by namespace and local name: `{cbc}IDType`. */
+interface TypeName {
+  /** Its local name. */
+  readonly local: string;
+  /** Its namespace URI. */
+  readonly namespace: string;
+}
+
+/** What the walk of one document accumulates, and what it reads besides the tree. */
 interface Walk {
+  /** The elements that hold a CDATA section. */
+  readonly cdata: ReadonlySet<UblElement>;
   /** The issues, in document order. */
   readonly issues: Issue[];
   /** Offset to line and column of the source text. */
   readonly locate: Locator;
   /** The model path of every element the walk visits. */
   readonly paths: Map<UblElement, ModelPath>;
+  /** The namespace declarations in scope on each element. */
+  readonly scopes: ReadonlyMap<UblElement, NamespaceScope>;
 }
 
 /**
@@ -68,7 +120,7 @@ interface Walk {
  *
  * @example
  * ```ts
- * const { document, issues } = readStructure(tree.root, 'Invoice', createLocator(xml));
+ * const { document, issues } = readStructure(parseTree(xml), 'Invoice', createLocator(xml));
  * ```
  */
 export interface StructureReading {
@@ -83,23 +135,25 @@ export interface StructureReading {
 /**
  * Checks a document's tree against the UBL 2.1 grammar and reads it into the view.
  *
- * @param root - The document element, an `Invoice` or a `CreditNote` in its UBL namespace.
+ * @param tree - The document, its document element an `Invoice` or a `CreditNote` in its UBL
+ *   namespace.
  * @param kind - Which one it is.
  * @param locate - Offset to line and column of the source text.
  * @returns The view, the issues and the model paths.
  * @example
  * ```ts
- * const { root } = parseTree(xml);
- * readStructure(root, 'Invoice', createLocator(xml)).issues; // [] for a valid UBL 2.1 invoice
+ * readStructure(parseTree(xml), 'Invoice', createLocator(xml)).issues; // [] for a valid UBL 2.1 invoice
  * ```
  */
 export function readStructure(
-  root: UblElement,
+  tree: ParsedTree,
   kind: 'CreditNote' | 'Invoice',
   locate: Locator,
 ): StructureReading {
-  const walk: Walk = { issues: [], locate, paths: new Map([[root, []]]) };
-  const document = readAggregate(root, { type: kind }, [], true, walk);
+  const { cdata, root, scopes } = tree;
+  const walk: Walk = { cdata, issues: [], locate, paths: new Map([[root, []]]), scopes };
+  const type = { local: `${kind}Type`, namespace: root.namespace };
+  const document = readAggregate(root, { type: kind }, type, [], true, walk);
   return { document, issues: walk.issues, paths: walk.paths };
 }
 
@@ -212,6 +266,20 @@ function emit(walk: Walk, report: Report): void {
 }
 
 /**
+ * The type UBL 2.1 declares a particle's element with: an aggregate's type, or the type of a
+ * leaf's own name (`cbc:ID` is of `cbc:IDType`), in the element's namespace.
+ *
+ * @param particle - The particle.
+ * @returns The type's name.
+ */
+function typeOf(particle: UblParticle): TypeName {
+  return {
+    local: `${particle.kind === 'aggregate' ? particle.type : particle.local}Type`,
+    namespace: particle.namespace,
+  };
+}
+
+/**
  * Reads an aggregate, checking its attributes, its text and its children against its type.
  *
  * @param element - The aggregate.
@@ -219,6 +287,7 @@ function emit(walk: Walk, report: Report): void {
  *   children, for `ext:ExtensionContent`.
  * @param of.type - The type.
  * @param of.wildcard - The namespaces, `##other`; absent for a type with children.
+ * @param type - The name of its type, which an `xsi:type` on it may name.
  * @param path - Its model path.
  * @param inView - Whether the view holds it; its content shares its path when not.
  * @param walk - The walk.
@@ -227,19 +296,19 @@ function emit(walk: Walk, report: Report): void {
 function readAggregate(
   element: UblElement,
   of: { readonly type: UblTypeName; readonly wildcard?: string },
+  type: TypeName,
   path: ModelPath,
   inView: boolean,
   walk: Walk,
 ): Record<string, unknown> {
-  const { type } = of;
   const name = qualified(element);
-  checkAttributes(element, undefined, path, walk);
+  checkAttributes(element, undefined, type, path, walk);
   checkText(element, name, path, walk);
   if (of.wildcard !== undefined) {
     readWildcard(element, name, path, walk);
     return {};
   }
-  const particles = childrenOf(type);
+  const particles = childrenOf(of.type);
   const values = new Map<UblParticle, unknown[]>();
   const counts = new Map<UblParticle, number>();
   // The furthest child in schema order so far, which a child before it in the schema follows.
@@ -340,14 +409,14 @@ function readParticle(
   walk: Walk,
 ): unknown {
   return particle.kind === 'aggregate'
-    ? readAggregate(element, particle, path, inView, walk)
-    : readLeaf(element, particle, path, walk);
+    ? readAggregate(element, particle, typeOf(particle), path, inView, walk)
+    : readLeaf(element, particle, typeOf(particle), path, walk);
 }
 
 /**
  * Reads the content of a type that holds one element of another namespace,
  * `ext:ExtensionContent`: it must hold exactly one, in a namespace other than `ext:` and not in
- * none, which is checked further only where the grammar declares it (`processContents="lax"`).
+ * none, which is read as `processContents="lax"` reads it ({@link readLax}).
  *
  * @param element - The element.
  * @param name - Its qualified name.
@@ -381,10 +450,7 @@ function readWildcard(element: UblElement, name: string, path: ModelPath, walk: 
       path,
     });
   } else {
-    const particle = declaredElement(first);
-    if (particle !== undefined) {
-      readParticle(first, particle, path, false, walk);
-    }
+    readLax(first, path, walk);
   }
   for (const extra of children.slice(1)) {
     emit(walk, {
@@ -397,33 +463,232 @@ function readWildcard(element: UblElement, name: string, path: ModelPath, walk: 
   }
 }
 
-/** Every element the grammar declares, by namespace URI and local name. */
-let declared: Map<string, UblParticle> | undefined;
-
 /**
- * The particle the grammar declares an element as, wherever it stands: UBL declares each `cac:`
- * and `cbc:` element once, globally, with one type.
+ * Reads an element of an extension's content as `processContents="lax"` reads it: an element of
+ * the signature schemas is not checked, with all it holds; one the grammar declares is checked as
+ * it is anywhere; one with an `xsi:type` is checked as that type; any other is not checked, but
+ * its children are, by these same rules.
  *
  * @param element - The element.
- * @returns Its particle, or `undefined` for an element the grammar does not declare.
+ * @param path - The model path of the extension, which its content shares.
+ * @param walk - The walk.
  */
-function declaredElement(element: UblElement): UblParticle | undefined {
+function readLax(element: UblElement, path: ModelPath, walk: Walk): void {
+  walk.paths.set(element, path);
+  if (signatureElements().get(element.namespace)?.has(element.local) === true) {
+    return;
+  }
+  const document = DOCUMENTS.find(
+    (candidate) => candidate.namespace === element.namespace && candidate.type === element.local,
+  );
+  if (document !== undefined) {
+    const type = { local: `${document.type}Type`, namespace: document.namespace };
+    readAggregate(element, document, type, path, false, walk);
+    return;
+  }
+  const particle = grammar().elements.get(`${element.namespace} ${element.local}`);
+  if (particle !== undefined) {
+    readParticle(element, particle, path, false, walk);
+    return;
+  }
+  const typed = element.attributes.find(
+    (attribute) => attribute.namespace === XSI_NAMESPACE && attribute.local === 'type',
+  );
+  if (typed === undefined) {
+    readLaxChildren(element, path, walk);
+    return;
+  }
+  const name = resolveQName(walk.scopes.get(element), typed.value);
+  const type = name === undefined ? undefined : typeNamed(name);
+  if (name === undefined || type === undefined) {
+    emit(walk, {
+      data: { attribute: typed.name, element: qualified(element), value: typed.value },
+      id: CODES.unknownAttribute,
+      message: `Attribute ${typed.name} of ${qualified(element)} names \`${typed.value}\`, which is not a type of the UBL 2.1 schemas.`,
+      node: typed,
+      path,
+      xpath: `${stylesheetLocation(element)}/@${typed.name}`,
+    });
+    return;
+  }
+  switch (type.kind) {
+    case 'aggregate': {
+      readAggregate(element, type.of, name, path, false, walk);
+      break;
+    }
+    case 'any': {
+      readLaxChildren(element, path, walk);
+      break;
+    }
+    case 'leaf': {
+      readLeaf(element, type.particle, name, path, walk);
+      break;
+    }
+    case 'simple': {
+      checkAttributes(element, undefined, name, path, walk);
+      readText(element, qualified(element), path, walk, (text) => {
+        if (!inLexicalSpace(name.local, text)) {
+          emit(walk, lexical(element, qualified(element), name.local, text, path));
+        }
+      });
+      break;
+    }
+    case 'unchecked': {
+      break;
+    }
+  }
+}
+
+/**
+ * Reads the element children of an element of an extension's content, as {@link readLax} reads
+ * each.
+ *
+ * @param element - The element.
+ * @param path - The model path of the extension.
+ * @param walk - The walk.
+ */
+function readLaxChildren(element: UblElement, path: ModelPath, walk: Walk): void {
+  for (const child of element.children) {
+    if (child.kind === 'element') {
+      readLax(child, path, walk);
+    }
+  }
+}
+
+/**
+ * The expanded name a QName written in a value stands for, resolved as xmllint resolves an
+ * `xsi:type`: the prefix against the declarations in scope, no prefix against the default
+ * namespace, and whitespace around it not stripped.
+ *
+ * @param scope - The declarations in scope on the element that carries the value.
+ * @param value - The value.
+ * @returns The name, or `undefined` when the value is not a QName or its prefix is not declared.
+ */
+function resolveQName(scope: NamespaceScope | undefined, value: string): TypeName | undefined {
+  const colon = value.indexOf(':');
+  const prefix = colon === -1 ? '' : value.slice(0, colon);
+  const local = value.slice(colon + 1);
+  const namespace = scope?.get(prefix) ?? (prefix === '' ? '' : undefined);
+  return namespace === undefined || !/^[\p{L}_][\p{L}\p{N}_.\-·]*$/u.test(local)
+    ? undefined
+    : { local, namespace };
+}
+
+/** What an `xsi:type` makes of an element of an extension's content. */
+type Typed =
+  | {
+      /** `xs:anyType`: any attributes, any content, read laxly. */
+      readonly kind: 'any';
+    }
+  | {
+      /** A leaf type of the grammar: the element is read as the leaf whose type it is. */
+      readonly kind: 'leaf';
+      /** The leaf. */
+      readonly particle: Exclude<UblParticle, { readonly kind: 'aggregate' }>;
+    }
+  | {
+      /** An aggregate type of the grammar, or a document's type. */
+      readonly kind: 'aggregate';
+      /** The type. */
+      readonly of: { readonly type: UblTypeName; readonly wildcard?: string };
+    }
+  | {
+      /** An XSD built-in simple type: text only, in its lexical space where the step knows it. */
+      readonly kind: 'simple';
+    }
+  | {
+      /** A type of the schema set the grammar does not have: the element is not checked. */
+      readonly kind: 'unchecked';
+    };
+
+/**
+ * What a type named by an `xsi:type` makes of an element.
+ *
+ * @param name - The type's name.
+ * @returns How the element is read; `undefined` for a name that is no type of the schemas.
+ */
+function typeNamed(name: TypeName): Typed | undefined {
+  const { local, namespace } = name;
+  if (namespace === XSD_NAMESPACE) {
+    if (local === 'anyType') {
+      return { kind: 'any' };
+    }
+    return SIMPLE_TYPES.has(local) ? { kind: 'simple' } : undefined;
+  }
+  const known = grammar().types.get(`${namespace} ${local}`);
+  if (known !== undefined) {
+    return known;
+  }
+  const document = DOCUMENTS.find((candidate) => candidate.namespace === namespace);
+  if (document !== undefined) {
+    return local === `${document.type}Type`
+      ? { kind: 'aggregate', of: { type: document.type } }
+      : undefined;
+  }
+  return SCHEMA_NAMESPACES.includes(namespace) ? { kind: 'unchecked' } : undefined;
+}
+
+/** The elements and types the grammar declares, by namespace URI and local name, once read. */
+let declared:
+  | undefined
+  | {
+      readonly elements: ReadonlyMap<string, UblParticle>;
+      readonly types: ReadonlyMap<string, Typed>;
+    };
+
+/**
+ * The elements the grammar declares and their types: UBL declares each `cac:`, `cbc:` and `ext:`
+ * element once, globally, with one type, which an `xsi:type` names as `cac:PartyType`.
+ *
+ * @returns The elements and the types, keyed `namespace local`.
+ */
+function grammar(): {
+  readonly elements: ReadonlyMap<string, UblParticle>;
+  readonly types: ReadonlyMap<string, Typed>;
+} {
   if (declared === undefined) {
-    declared = new Map();
-    const types: UblTypeName[] = ['Invoice', 'CreditNote'];
-    for (const type of types) {
+    const elements = new Map<string, UblParticle>();
+    const types = new Map<string, Typed>();
+    const reached: UblTypeName[] = ['Invoice', 'CreditNote'];
+    for (const type of reached) {
       for (const particle of childrenOf(type)) {
         const key = `${particle.namespace} ${particle.local}`;
-        if (!declared.has(key)) {
-          declared.set(key, particle);
-          if (particle.kind === 'aggregate' && !types.includes(particle.type)) {
-            types.push(particle.type);
+        if (!elements.has(key)) {
+          elements.set(key, particle);
+          const { local, namespace } = typeOf(particle);
+          types.set(
+            `${namespace} ${local}`,
+            particle.kind === 'aggregate'
+              ? { kind: 'aggregate', of: particle }
+              : { kind: 'leaf', particle },
+          );
+          if (particle.kind === 'aggregate' && !reached.includes(particle.type)) {
+            reached.push(particle.type);
           }
         }
       }
     }
+    declared = { elements, types };
   }
-  return declared.get(`${element.namespace} ${element.local}`);
+  return declared;
+}
+
+/** The global elements of the signature schemas, by namespace, once read. */
+let signatures: ReadonlyMap<string, ReadonlySet<string>> | undefined;
+
+/**
+ * The global elements of the signature schemas UBL 2.1 imports, by namespace.
+ *
+ * @returns Their local names, by namespace URI.
+ */
+function signatureElements(): ReadonlyMap<string, ReadonlySet<string>> {
+  signatures ??= new Map(
+    Object.entries(SIGNATURE_ELEMENTS).map(([namespace, names]) => [
+      namespace,
+      new Set(names.split(' ')),
+    ]),
+  );
+  return signatures;
 }
 
 /**
@@ -432,6 +697,7 @@ function declaredElement(element: UblElement): UblParticle | undefined {
  *
  * @param element - The leaf.
  * @param particle - Its particle.
+ * @param type - The name of its type, which an `xsi:type` on it may name.
  * @param path - Its model path.
  * @param walk - The walk.
  * @returns Its text, or `{ value, ...attributes }` for a valued term.
@@ -439,29 +705,17 @@ function declaredElement(element: UblElement): UblParticle | undefined {
 function readLeaf(
   element: UblElement,
   particle: Exclude<UblParticle, { readonly kind: 'aggregate' }>,
+  type: TypeName,
   path: ModelPath,
   walk: Walk,
 ): unknown {
   const { term } = particle;
-  const attributes = checkAttributes(element, term, path, walk);
-  let text = '';
-  for (const child of element.children) {
-    if (child.kind === 'text') {
-      text += child.value;
-    } else if (child.kind === 'element') {
-      walk.paths.set(child, path);
-      emit(walk, {
-        data: { element: qualified(child), parent: particle.name },
-        id: CODES.unknownElement,
-        message: `Element ${qualified(child)} is not part of UBL 2.1 in ${particle.name}, which holds text only.`,
-        node: child,
-        path,
-      });
+  const attributes = checkAttributes(element, term, type, path, walk);
+  const text = readText(element, particle.name, path, walk, (value) => {
+    if (!inLexicalSpace(term.value, value)) {
+      emit(walk, lexical(element, particle.name, term.value, value, path));
     }
-  }
-  if (!inLexicalSpace(term.value, text)) {
-    emit(walk, lexical(element, particle.name, term.value, text, path));
-  }
+  });
   if (particle.kind === 'text') {
     return text;
   }
@@ -474,6 +728,43 @@ function readLeaf(
       }),
     ),
   };
+}
+
+/**
+ * Reads the text of an element of simple content, reporting every element it holds, and checks
+ * the text.
+ *
+ * @param element - The element.
+ * @param name - What the messages name it.
+ * @param path - Its model path.
+ * @param walk - The walk.
+ * @param check - Checks the text.
+ * @returns The text.
+ */
+function readText(
+  element: UblElement,
+  name: string,
+  path: ModelPath,
+  walk: Walk,
+  check: (text: string) => void,
+): string {
+  let text = '';
+  for (const child of element.children) {
+    if (child.kind === 'text') {
+      text += child.value;
+    } else if (child.kind === 'element') {
+      walk.paths.set(child, path);
+      emit(walk, {
+        data: { element: qualified(child), parent: name },
+        id: CODES.unknownElement,
+        message: `Element ${qualified(child)} is not part of UBL 2.1 in ${name}, which holds text only.`,
+        node: child,
+        path,
+      });
+    }
+  }
+  check(text);
+  return text;
 }
 
 /**
@@ -507,10 +798,12 @@ function lexical(
 /**
  * Checks an element's attributes: each one its term gives it (none for an aggregate), in the
  * lexical space of its type, every required one present, and otherwise only
- * `xsi:schemaLocation` and `xsi:noNamespaceSchemaLocation`.
+ * `xsi:schemaLocation`, `xsi:noNamespaceSchemaLocation` and an `xsi:type` that names the element's
+ * own type.
  *
  * @param element - The element.
  * @param term - Its term; `undefined` for an aggregate.
+ * @param type - The name of its type.
  * @param path - Its model path.
  * @param walk - The walk.
  * @returns The values of the attributes its term gives it, by name.
@@ -518,6 +811,7 @@ function lexical(
 function checkAttributes(
   element: UblElement,
   term: UblTerm | undefined,
+  type: TypeName,
   path: ModelPath,
   walk: Walk,
 ): Map<string, string> {
@@ -536,7 +830,7 @@ function checkAttributes(
           lexical(attribute, `${name}/@${attribute.name}`, declaration.type, attribute.value, path),
         );
       }
-    } else if (attribute.namespace !== XSI_NAMESPACE || !XSI_ALLOWED.has(attribute.local)) {
+    } else if (!allowedXsi(element, attribute, type, walk)) {
       emit(walk, {
         data: { attribute: attribute.name, element: name },
         id: CODES.unknownAttribute,
@@ -562,7 +856,38 @@ function checkAttributes(
 }
 
 /**
- * Reports the first text other than whitespace an element of element-only content holds.
+ * Whether an attribute is one of the XML Schema instance namespace an element may carry without
+ * declaring it: `xsi:schemaLocation`, `xsi:noNamespaceSchemaLocation`, or an `xsi:type` that names
+ * the type the element is checked as, which no other type of UBL 2.1 derives from.
+ *
+ * @param element - The element.
+ * @param attribute - The attribute.
+ * @param attribute.local - Its local name.
+ * @param attribute.namespace - Its namespace URI.
+ * @param attribute.value - Its value.
+ * @param type - The name of the element's type.
+ * @param walk - The walk.
+ * @returns `true` when the element may carry it.
+ */
+function allowedXsi(
+  element: UblElement,
+  attribute: { readonly local: string; readonly namespace: string; readonly value: string },
+  type: TypeName,
+  walk: Walk,
+): boolean {
+  if (attribute.namespace !== XSI_NAMESPACE) {
+    return false;
+  }
+  if (attribute.local !== 'type') {
+    return XSI_ALLOWED.has(attribute.local);
+  }
+  const named = resolveQName(walk.scopes.get(element), attribute.value);
+  return named?.namespace === type.namespace && named.local === type.local;
+}
+
+/**
+ * Reports the first text other than whitespace an element of element-only content holds, or a
+ * CDATA section it holds, which XML Schema counts as text even when it is whitespace or empty.
  *
  * @param element - The element.
  * @param name - Its qualified name.
@@ -571,12 +896,12 @@ function checkAttributes(
  */
 function checkText(element: UblElement, name: string, path: ModelPath, walk: Walk): void {
   const text = element.children.find((child) => child.kind === 'text' && CONTENT.test(child.value));
-  if (text !== undefined) {
+  if (text !== undefined || walk.cdata.has(element)) {
     emit(walk, {
       data: { element: name },
       id: CODES.mixedContent,
       message: `Element ${name} must not carry text of its own.`,
-      node: text,
+      node: text ?? element,
       path,
     });
   }

@@ -1,8 +1,3 @@
-import type { XmlNode } from '@rgrove/parse-xml';
-
-import { XmlSyntaxError } from '@einvoice-ts/core';
-import { XmlComment, XmlElement, XmlProcessingInstruction, XmlText } from '@rgrove/parse-xml';
-
 /**
  * Building the `UblTree` the XPath evaluator reads: the document as an XSLT processor sees it,
  * with names resolved against the namespace declarations in scope and every node numbered in
@@ -10,56 +5,152 @@ import { XmlComment, XmlElement, XmlProcessingInstruction, XmlText } from '@rgro
  *
  * Internal, next to what `parse()` builds: nothing here is exported from the package index.
  */
+import type { XmlNode } from '@rgrove/parse-xml';
+
+import { XmlSyntaxError } from '@einvoice-ts/core';
+import {
+  XmlCdata,
+  XmlComment,
+  XmlElement,
+  XmlProcessingInstruction,
+  XmlText,
+} from '@rgrove/parse-xml';
+
 import type {
-  UblAttribute,
   UblChildNode,
   UblDocumentNode,
   UblElement,
+  UblText,
   UblTree,
 } from '../../core/src/tree';
 import type { NamespaceScope } from './namespaces';
 
+import { createLocator } from './locations';
 import {
   childScope,
   isNamespaceDeclaration,
   resolveAttribute,
   resolveElement,
   ROOT_SCOPE,
+  XML_NAMESPACE,
 } from './namespaces';
 import { readXml, withoutBom } from './xml';
+
+/** Namespace URI the `xmlns` prefix stands for, which no declaration may bind. */
+const XMLNS_NAMESPACE = 'http://www.w3.org/2000/xmlns/';
 
 /** A node under construction: the tree's readonly shapes, writable while the walk fills them. */
 type Writable<T> = { -readonly [K in keyof T]: T[K] extends readonly (infer U)[] ? U[] : T[K] };
 
 /**
+ * A parsed document with what the XPath data model leaves out and the UBL 2.1 structure step
+ * reads: the elements that hold a CDATA section, and the namespace declarations in scope on each
+ * element.
+ *
+ * @example
+ * ```ts
+ * const { cdata, root, scopes } = parseTree(xml);
+ * scopes.get(root)?.get('cbc'); // 'urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2'
+ * ```
+ */
+export interface ParsedTree extends UblTree {
+  /**
+   * The elements that hold a CDATA section among their children, even an empty one: XML Schema
+   * counts it as text where only elements may be, which the text nodes no longer show.
+   */
+  readonly cdata: ReadonlySet<UblElement>;
+  /** The namespace declarations in scope on each element, which resolve a QName in a value. */
+  readonly scopes: ReadonlyMap<UblElement, NamespaceScope>;
+}
+
+/**
  * Parses XML text into the tree the XPath evaluator reads.
  *
  * Every element and attribute keeps its name as written (`name()` returns it, and the official
- * Schematron's locations use it) next to its namespace URI and local name. An unbound prefix
- * leaves its element in no namespace, as `parse()` reads it. Namespace declarations are not
- * attributes. Text nodes keep whitespace and merge CDATA sections; comments and processing
- * instructions are nodes. Offsets count UTF-16 code units of the text after its byte order mark,
- * as the parser's locations do. A document type declaration is dropped, so a document with an
- * internal DTD subset is outside what the tree models: its attribute defaults are not applied.
+ * Schematron's locations use it) next to its namespace URI and local name. Namespace declarations
+ * are not attributes. Text nodes keep whitespace and merge CDATA sections, and none is empty;
+ * comments and processing instructions are nodes. Offsets count UTF-16 code units of the text after
+ * its byte order mark, as the parser's locations do. A document type declaration is dropped, so a
+ * document with an internal DTD subset is outside what the tree models: its attribute defaults are
+ * not applied.
+ *
+ * The document must be namespace-well-formed, as the official pipeline's parsers require (xmllint
+ * reports a namespace error, Saxon refuses to read it): every name a qualified name, every prefix
+ * declared, no prefix declared with an empty namespace, `xml` and `xmlns` and their namespaces
+ * bound only as XML Namespaces allows, and no two attributes of an element with one expanded name.
  *
  * @param xml - The document, as text.
- * @returns The document node and the document element.
- * @throws {XmlSyntaxError} When the text is not well-formed XML, has no document element, or its
- *   elements nest deeper than 1,000 levels.
+ * @returns The document node, the document element, and what the structure step reads besides.
+ * @throws {XmlSyntaxError} When the text is not well-formed XML, not namespace-well-formed, has no
+ *   document element, or its elements nest deeper than 1,000 levels.
  * @example
  * ```ts
  * const { root } = parseTree('<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"/>');
  * root.local; // 'Invoice'
  * ```
  */
-export function parseTree(xml: string): UblTree {
-  const parsed = readXml(withoutBom(xml), { preserveComments: true });
+export function parseTree(xml: string): ParsedTree {
+  const source = withoutBom(xml);
+  const parsed = readXml(source, { preserveCdata: true, preserveComments: true });
+  const cdata = new Set<UblElement>();
+  const scopes = new Map<UblElement, NamespaceScope>();
   let order = 0;
   const document: Writable<UblDocumentNode> = {
     children: [],
     kind: 'document',
     order: order++,
     parent: undefined,
+  };
+
+  /**
+   * The error for a namespace constraint a node breaks.
+   *
+   * @param problem - What is wrong.
+   * @param offset - Where the node starts.
+   * @returns The error, placed as the parser places a syntax error.
+   */
+  const namespaceError = (problem: string, offset: number): XmlSyntaxError => {
+    const { column, line } = createLocator(source)(offset);
+    const start = source.lastIndexOf('\n', offset - 1) + 1;
+    const end = source.indexOf('\n', offset);
+    const excerpt = source.slice(Math.max(start, offset - 60), end === -1 ? undefined : end);
+    return new XmlSyntaxError(`${problem} (line ${String(line)}, column ${String(column)})`, {
+      column,
+      excerpt: excerpt.slice(0, 120),
+      line,
+    });
+  };
+
+  const children = (
+    nodes: readonly XmlNode[],
+    parent: UblDocumentNode | UblElement,
+    scope: NamespaceScope,
+  ): UblChildNode[] => {
+    const result: UblChildNode[] = [];
+    let text: undefined | Writable<UblText>;
+    for (const node of nodes) {
+      if (node instanceof XmlText) {
+        if (node instanceof XmlCdata && parent.kind === 'element') {
+          cdata.add(parent);
+        }
+        // Text and CDATA sections next to each other are one text node, as XPath sees them.
+        text ??= { end: node.end, kind: 'text', order, parent, start: node.start, value: '' };
+        text.value += node.text;
+        text.end = node.end;
+        continue;
+      }
+      if (text !== undefined && text.value !== '') {
+        order += 1;
+        result.push(text);
+      }
+      text = undefined;
+      result.push(child(node, parent, scope));
+    }
+    if (text !== undefined && text.value !== '') {
+      order += 1;
+      result.push(text);
+    }
+    return result;
   };
 
   const child = (
@@ -71,9 +162,6 @@ export function parseTree(xml: string): UblTree {
       return element(node, parent, scope);
     }
     const base = { end: node.end, order: order++, parent, start: node.start };
-    if (node instanceof XmlText) {
-      return { ...base, kind: 'text', value: node.text };
-    }
     if (node instanceof XmlComment) {
       return { ...base, kind: 'comment', value: node.content };
     }
@@ -90,7 +178,24 @@ export function parseTree(xml: string): UblTree {
     parent: UblDocumentNode | UblElement,
     outer: NamespaceScope,
   ): UblElement => {
+    const problem = declarationProblem(node.attributes);
+    if (problem !== undefined) {
+      throw namespaceError(problem, node.start);
+    }
     const scope = childScope(outer, node.attributes);
+    const unbound = (name: string): string | undefined => {
+      if (!isQName(name)) {
+        return `${name} is not a qualified name.`;
+      }
+      const prefix = prefixOf(name);
+      return prefix === '' || scope.has(prefix)
+        ? undefined
+        : `The prefix ${prefix} of ${name} is not declared.`;
+    };
+    const elementProblem = unbound(node.name);
+    if (elementProblem !== undefined) {
+      throw namespaceError(elementProblem, node.start);
+    }
     const { local, namespace } = resolveElement(scope, node.name);
     const result: Writable<UblElement> = {
       attributes: [],
@@ -105,31 +210,105 @@ export function parseTree(xml: string): UblTree {
       prefix: prefixOf(node.name),
       start: node.start,
     };
+    scopes.set(result, scope);
+    const expanded = new Set<string>();
     for (const [name, value] of Object.entries(node.attributes)) {
-      if (!isNamespaceDeclaration(name)) {
-        const attribute: UblAttribute = {
-          kind: 'attribute',
-          ...resolveAttribute(scope, name),
-          name,
-          order: order++,
-          parent: result,
-          prefix: prefixOf(name),
-          value,
-        };
-        result.attributes.push(attribute);
+      if (isNamespaceDeclaration(name)) {
+        continue;
       }
+      const attributeProblem = unbound(name);
+      if (attributeProblem !== undefined) {
+        throw namespaceError(attributeProblem, node.start);
+      }
+      const resolved = resolveAttribute(scope, name);
+      const key = `{${resolved.namespace}}${resolved.local}`;
+      if (expanded.has(key)) {
+        throw namespaceError(`${name} is a second attribute ${key} of ${node.name}.`, node.start);
+      }
+      expanded.add(key);
+      result.attributes.push({
+        kind: 'attribute',
+        ...resolved,
+        name,
+        order: order++,
+        parent: result,
+        prefix: prefixOf(name),
+        value,
+      });
     }
-    result.children.push(...node.children.map((inner) => child(inner, result, scope)));
+    result.children.push(...children(node.children, result, scope));
     return result;
   };
 
-  document.children.push(...parsed.children.map((node) => child(node, document, ROOT_SCOPE)));
+  document.children.push(...children(parsed.children, document, ROOT_SCOPE));
   const root = document.children.find((node): node is UblElement => node.kind === 'element');
   /* v8 ignore next 3 -- @preserve: parse-xml rejects a document without a document element. */
   if (root === undefined) {
     throw new XmlSyntaxError('No document element.', { column: 1, excerpt: '', line: 1 });
   }
-  return { document, root };
+  return { cdata, document, root, scopes };
+}
+
+/**
+ * What is wrong with the namespace declarations of an element, as XML Namespaces 1.0 constrains
+ * them: a declaration's name must be a qualified name; `xmlns` and its namespace cannot be bound;
+ * `xml` can be bound only to its own namespace, and that namespace to no other prefix; and a
+ * prefix cannot be declared with an empty namespace.
+ *
+ * @param attributes - The element's attributes, declarations included.
+ * @returns The first problem, or `undefined` when there is none.
+ */
+function declarationProblem(attributes: Readonly<Record<string, string>>): string | undefined {
+  for (const [name, value] of Object.entries(attributes)) {
+    if (!isNamespaceDeclaration(name)) {
+      continue;
+    }
+    const prefix = name === 'xmlns' ? '' : name.slice('xmlns:'.length);
+    if (!isQName(name)) {
+      return `${name} is not a qualified name.`;
+    }
+    if (prefix === 'xmlns') {
+      return `${name} declares the prefix xmlns, which is reserved.`;
+    }
+    if (value === XMLNS_NAMESPACE) {
+      return `${name} binds the namespace reserved for xmlns.`;
+    }
+    if (prefix === 'xml' ? value !== XML_NAMESPACE : value === XML_NAMESPACE) {
+      return prefix === 'xml'
+        ? `${name} binds the prefix xml to another namespace than its own.`
+        : `${name} binds the namespace of the prefix xml to another prefix.`;
+    }
+    if (prefix !== '' && value === '') {
+      return `${name} declares the prefix ${prefix} with no namespace.`;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Whether a name that XML takes is also a qualified name: no colon, or one colon between a prefix
+ * and a local part that starts as a name starts (not with a digit, `-`, `.`, `·` or a combining
+ * character, which a name may hold only after its first character).
+ *
+ * @param name - The name, as written.
+ * @returns `true` for a qualified name.
+ */
+function isQName(name: string): boolean {
+  const colon = name.indexOf(':');
+  if (colon === -1) {
+    return true;
+  }
+  const first = name.charCodeAt(colon + 1);
+  // The characters a name may hold, but not start with: `-`, `.`, digits, `·`, combining marks.
+  const nameOnly =
+    first === 0x2d ||
+    first === 0x2e ||
+    (first >= 0x30 && first <= 0x39) ||
+    first === 0xb7 ||
+    (first >= 0x300 && first <= 0x36f) ||
+    first === 0x203f ||
+    first === 0x2040;
+  return colon > 0 && colon < name.length - 1 && !name.includes(':', colon + 1) && !nameOnly;
 }
 
 /**

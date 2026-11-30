@@ -407,14 +407,11 @@ function authority(value: string, start: number): number {
  * themselves anywhere, those it does not use, percent-encoded octets, and the given delimiters.
  *
  * @param value - The value.
- * @param at - Where the part starts; `-1` reads nothing.
+ * @param at - Where the part starts.
  * @param delimiters - The delimiters the part may hold, of `:@/?[]`.
  * @returns Where the part ends; `-1` when it holds a `%` that does not start an octet.
  */
 function run(value: string, at: number, delimiters: string): number {
-  if (at === -1) {
-    return -1;
-  }
   let end = at;
   for (; end < value.length; end += 1) {
     const char = value.charAt(end);

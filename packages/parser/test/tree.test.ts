@@ -84,13 +84,40 @@ describe('parseTree', () => {
     ]);
   });
 
-  it('puts an element with an unbound prefix, or without a default namespace, in no namespace', () => {
-    const { root } = parseTree('<a><x:b/></a>');
+  it('puts an element without a default namespace in no namespace, and refuses an unbound prefix', () => {
+    const { root } = parseTree('<a><b xmlns=""/></a>');
     expect([root.namespace, elements(root)[0]?.namespace, elements(root)[0]?.local]).toEqual([
       '',
       '',
       'b',
     ]);
+    expect(() => parseTree('<a><x:b/></a>')).toThrow(XmlSyntaxError);
+  });
+
+  it('takes a local name that starts as a name starts, and refuses one that starts with a combining mark', () => {
+    expect(parseTree('<a:Ωb xmlns:a="urn:a"/>').root.local).toBe('Ωb');
+    expect(() => parseTree('<a:\u0301b xmlns:a="urn:a"/>')).toThrow(
+      'a:\u0301b is not a qualified name.',
+    );
+  });
+
+  it('merges text and CDATA sections into one text node, drops an empty one, and keeps which elements hold CDATA', () => {
+    const tree = parseTree('<a><b>x<![CDATA[y]]>z</b><c><![CDATA[]]></c><d>t</d></a>');
+    const [b, c, d] = elements(tree.root);
+
+    expect(
+      b?.children.map((child) => [child.kind, child.kind === 'text' ? child.value : '']),
+    ).toEqual([['text', 'xyz']]);
+    expect(b?.children[0]).toMatchObject({ end: '<a><b>x<![CDATA[y]]>z'.length, start: 6 });
+    expect(c?.children).toEqual([]);
+    expect([b, c, d].map((element) => element !== undefined && tree.cdata.has(element))).toEqual([
+      true,
+      true,
+      false,
+    ]);
+    expect(walk(tree.document).map((node) => node.order)).toEqual(
+      walk(tree.document).map((_node, index) => index),
+    );
   });
 
   it('keeps text, whitespace, CDATA, comments and processing instructions', () => {

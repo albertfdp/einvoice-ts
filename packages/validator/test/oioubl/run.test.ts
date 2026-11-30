@@ -138,6 +138,15 @@ describe('runRuleTable', () => {
       '*:c at c',
       'a | b at b',
     ]);
+    expect(run(rules('b[@x]', '*'), xml)).toEqual([
+      '* at a',
+      '* at b',
+      '* at c',
+      '* at p:b',
+      '* at c',
+      '* at c',
+      'b[@x] at b',
+    ]);
     expect(run(rules('/a', 'b/(c)', 'b/self::b'), xml)).toEqual([
       '/a at a',
       'b/self::b at b',

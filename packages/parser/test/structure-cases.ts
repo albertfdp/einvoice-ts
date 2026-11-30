@@ -60,6 +60,8 @@ export interface StructureCase {
   readonly xml: string;
 }
 
+const X = 'xmlns:x="urn:x"';
+const XSD = 'xmlns:xsd="http://www.w3.org/2001/XMLSchema"';
 const LINE = '/Invoice[1]/cac:InvoiceLine[1]';
 const TOTAL = '/Invoice[1]/cac:LegalMonetaryTotal[1]';
 const CONTENT = '/Invoice[1]/ext:UBLExtensions[1]/ext:UBLExtension[1]/ext:ExtensionContent[1]';
@@ -237,5 +239,142 @@ export const STRUCTURE_CASES: readonly StructureCase[] = [
     issues: [`EINV-XML-UNKNOWN-ATTRIBUTE ${CONTENT}/@a`, `EINV-XML-MIXED-CONTENT ${CONTENT}`],
     name: 'an extension with an attribute and text of its own',
     xml: invoice({ before: extension('x<x:Foo xmlns:x="urn:x"/>', ' a="1"') }),
+  },
+  {
+    issues: [`EINV-XSD-LEXICAL ${CONTENT}/x:Foo[1]/cbc:IssueDate[1]`],
+    name: 'an element of another namespace wrapping a cbc element with a value UBL 2.1 rejects',
+    xml: invoice({
+      before: extension(`<x:Foo ${X}><cbc:IssueDate>not a date</cbc:IssueDate></x:Foo>`),
+    }),
+  },
+  {
+    issues: [
+      `EINV-XML-CARDINALITY ${CONTENT}/x:Foo[1]/x:Bar[1]/cac:InvoiceLine[1]`,
+      `EINV-XML-CARDINALITY ${CONTENT}/x:Foo[1]/x:Bar[1]/cac:InvoiceLine[1]`,
+      `EINV-XML-CARDINALITY ${CONTENT}/x:Foo[1]/x:Bar[1]/cac:InvoiceLine[1]`,
+    ],
+    name: 'a cac element two foreign elements deep in an extension, without its required children',
+    xml: invoice({ before: extension(`<x:Foo ${X}><x:Bar><cac:InvoiceLine/></x:Bar></x:Foo>`) }),
+  },
+  {
+    issues: Array.from({ length: 6 }, () => `EINV-XML-CARDINALITY ${CONTENT}/Invoice[1]`),
+    name: 'an extension holding an empty invoice',
+    xml: invoice({ before: extension('<Invoice/>') }),
+  },
+  {
+    issues: [`EINV-XML-CARDINALITY ${CONTENT}/x:Foo[1]/ext:UBLExtensions[1]`],
+    name: 'a foreign element in an extension holding an empty ext:UBLExtensions',
+    xml: invoice({ before: extension(`<x:Foo ${X}><ext:UBLExtensions/></x:Foo>`) }),
+  },
+  {
+    issues: [],
+    name: 'a foreign element in an extension holding text, a valid cbc element and an extension content',
+    xml: invoice({
+      before: extension(
+        `<x:Foo ${X}>text<cbc:Note>n</cbc:Note>more<ext:ExtensionContent><x:a/></ext:ExtensionContent></x:Foo>`,
+      ),
+    }),
+  },
+  {
+    issues: [`EINV-XML-CARDINALITY ${CONTENT}/sig:SignatureInformation[1]/cbc:Amount[1]`],
+    name: 'an element of a signature namespace the signature schemas do not declare, wrapping a cbc element',
+    xml: invoice({
+      before: extension(
+        '<sig:SignatureInformation xmlns:sig="urn:oasis:names:specification:ubl:schema:xsd:CommonSignatureComponents-2"><cbc:Amount>1</cbc:Amount></sig:SignatureInformation>',
+      ),
+    }),
+  },
+  {
+    issues: [],
+    name: 'xsi:type naming the type UBL 2.1 gives the element',
+    xml: invoice({
+      after: '<cac:AccountingSupplierParty xsi:type="cac:SupplierPartyType"/>',
+      attributes: 'xsi:type="InvoiceType"',
+      head: '<cbc:UUID xsi:type="cbc:UUIDType">1</cbc:UUID>',
+      tail: REST.replace('<cac:AccountingSupplierParty/>', ''),
+    }),
+  },
+  {
+    issues: [
+      '/Invoice[1]/cbc:Note[1]/@xsi:type',
+      '/Invoice[1]/cbc:Note[2]/@xsi:type',
+      '/Invoice[1]/cac:AccountingSupplierParty[1]/@xsi:type',
+    ].map((xpath) => `EINV-XML-UNKNOWN-ATTRIBUTE ${xpath}`),
+    name: 'xsi:type naming another type than the one UBL 2.1 gives the element',
+    xml: invoice({
+      after:
+        '<cbc:Note xsi:type="cbc:IDType">n</cbc:Note><cbc:Note xsi:type="q:NoteType">n</cbc:Note><cac:AccountingSupplierParty xsi:type="cac:PartyType"/>',
+      tail: REST.replace('<cac:AccountingSupplierParty/>', ''),
+    }),
+  },
+  {
+    issues: [],
+    name: 'xsi:type in an extension naming types the element then holds',
+    xml: invoice({
+      before: extension(
+        `<x:Foo ${X} ${XSD}><x:a xsi:type="cbc:IDType">a</x:a><x:b xsi:type="cac:PartyType"/><x:c xsi:type="xsd:string">c</x:c><x:d xsi:type="xsd:anyType"><x:e/>t</x:d><x:f xsi:type="xsd:decimal"> 1.5 </x:f><x:g xmlns:udt="urn:oasis:names:specification:ubl:schema:xsd:UnqualifiedDataTypes-2" xsi:type="udt:IdentifierType">g</x:g></x:Foo>`,
+      ),
+    }),
+  },
+  {
+    issues: [
+      `EINV-XML-UNKNOWN-ELEMENT ${CONTENT}/x:Foo[1]/x:a[1]/x:y[1]`,
+      `EINV-XML-CARDINALITY ${CONTENT}/x:Foo[1]/x:b[1]`,
+      `EINV-XML-UNKNOWN-ELEMENT ${CONTENT}/x:Foo[1]/x:c[1]/cbc:Bogus[1]`,
+      `EINV-XSD-LEXICAL ${CONTENT}/x:Foo[1]/x:d[1]`,
+      ...Array.from({ length: 6 }, () => `EINV-XML-CARDINALITY ${CONTENT}/x:Foo[1]/x:e[1]`),
+    ],
+    name: 'xsi:type in an extension naming types the element does not hold',
+    xml: invoice({
+      before: extension(
+        `<x:Foo ${X} ${XSD}><x:a xsi:type="cbc:IDType"><x:y/></x:a><x:b xsi:type="cbc:AmountType">1</x:b><x:c xsi:type="cac:PartyType"><cbc:Bogus/></x:c><x:d xsi:type="xsd:date">x</x:d><x:e xsi:type="InvoiceType"/></x:Foo>`,
+      ),
+    }),
+  },
+  {
+    issues: ['a', 'b', 'c', 'd', 'e', 'f'].map(
+      (name) => `EINV-XML-UNKNOWN-ATTRIBUTE ${CONTENT}/x:Foo[1]/x:${name}[1]/@xsi:type`,
+    ),
+    name: 'xsi:type in an extension naming no type',
+    xml: invoice({
+      before: extension(
+        `<x:Foo ${X} ${XSD}><x:a xsi:type="Bogus"/><x:b xsi:type="q:IDType"/><x:c xsi:type=" cbc:IDType "/><x:d xsi:type="x:IDType"/><x:e xsi:type="xsd:bogus"/><x:f xsi:type="cbc:1D"/></x:Foo>`,
+      ),
+    }),
+  },
+  {
+    issues: [
+      `EINV-XML-UNKNOWN-ATTRIBUTE ${CONTENT.replace('/Invoice[1]', '/ubl:Invoice[1]')}/x:Foo[1]/@xsi:type`,
+    ],
+    name: 'xsi:type in an extension naming a type in no namespace',
+    xml: invoice({ before: extension(`<x:Foo ${X} xsi:type="IDType"/>`) })
+      .replace(
+        '<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"',
+        '<ubl:Invoice xmlns:ubl="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"',
+      )
+      .replace('</Invoice>', '</ubl:Invoice>'),
+  },
+  {
+    issues: [
+      '/Invoice[1]',
+      CONTENT,
+      '/Invoice[1]/cac:AccountingSupplierParty[1]',
+      '/Invoice[1]/cac:AccountingCustomerParty[1]',
+    ].map((xpath) => `EINV-XML-MIXED-CONTENT ${xpath}`),
+    name: 'CDATA sections where only elements may be, even empty or whitespace',
+    xml: invoice({
+      after:
+        '<cac:AccountingSupplierParty><![CDATA[ ]]></cac:AccountingSupplierParty><cac:AccountingCustomerParty><![CDATA[]]></cac:AccountingCustomerParty>',
+      before: `<![CDATA[\n]]>${extension(`<![CDATA[ ]]><x:Foo ${X}/>`)}`,
+      tail: REST.replace('<cac:AccountingSupplierParty/><cac:AccountingCustomerParty/>', ''),
+    }),
+  },
+  {
+    issues: [],
+    name: 'a CDATA section in a value, and whitespace written as a character reference between elements',
+    xml: invoice({
+      after: '<cbc:Note><![CDATA[ a ]]>b<![CDATA[]]></cbc:Note>',
+      head: '&#32;&#10;',
+    }),
   },
 ];
