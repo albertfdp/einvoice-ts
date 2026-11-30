@@ -56,13 +56,14 @@ const RULE_ID = /^\s*\[([^\]\s]+)\]/u;
  *
  * @param description - The text of the assert's `<Description>`.
  * @returns The id and `fatal` or `warning`.
- * @throws {Error} When the message does not start with a bracketed id. The error does not quote
- *   the message, which is OIOUBL text and would reach a public CI log (#92).
+ * @throws {Error} When the message does not start with a bracketed id.
  */
 export function oioublRuleId(description: string): Pick<FailedAssert, 'flag' | 'id'> {
   const id = RULE_ID.exec(description)?.[1];
   if (id === undefined) {
-    throw new Error('OIOUBL failed assert without a rule id.');
+    throw new Error(
+      `OIOUBL failed assert without a rule id: ${JSON.stringify(description.trim().slice(0, 80))}.`,
+    );
   }
   return { flag: id.startsWith('W-') ? 'warning' : 'fatal', id };
 }

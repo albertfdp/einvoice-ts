@@ -53,7 +53,6 @@ describe('runOioublRules', () => {
     'passes every check on %s',
     (_name, example) => {
       const result = run(example.xml);
-      // Ids and locations only: a failure must not print the messages, which are OIOUBL text.
       expect({
         asserts: result.asserts.map(({ id, location }) => `${id} ${location}`),
         errors: result.errors.map(({ code, id }) => `${id} ${code}`),
@@ -121,11 +120,10 @@ describe('runOioublRules', () => {
     const payable = failures.find(
       (entry) => entry.document === 'payable amount off by one' && entry.id === 'F-INV133',
     );
-    // Booleans, so that a failure prints no message, which is OIOUBL text.
-    expect(payable?.message.includes('6313.50')).toBe(true);
-    expect(payable?.message.includes('6312.50')).toBe(true);
+    expect(payable?.message).toContain('6313.50');
+    expect(payable?.message).toContain('6312.50');
     const group = failures.find((entry) => entry.id === 'W-LIB223');
-    expect(group?.message.includes('da')).toBe(true);
+    expect(group?.message).toContain('da');
   });
 
   describe('over a made-up table', () => {

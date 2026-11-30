@@ -6,9 +6,7 @@
   (`packageManager`) and selected automatically.
 - `pnpm install` installs dependencies and the git hooks (lefthook).
 - `pnpm spec:fetch` downloads the pinned specification artefacts into `spec/vendor/`; the generators
-  and most tests need them. It then writes the generated files that are never committed (the
-  OIOUBL rule table, whose licence is open, #92), which `pnpm typecheck`, `pnpm lint` and the tests
-  need; `pnpm codegen --uncommitted` rewrites only them.
+  and most tests need them.
 
 ## Commands
 

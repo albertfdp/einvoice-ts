@@ -7,7 +7,6 @@
  * report (`coverage/coverage-summary.json`) and fails when it counted no lines or lists fewer files
  * than the library has source files under the coverage `include`.
  */
-import { UNCOMMITTED_GENERATED_FILES } from './generated-paths.ts';
 
 /** The counters of one file, or of the whole report, in a `json-summary` report. */
 interface CoverageCounters {
@@ -16,9 +15,8 @@ interface CoverageCounters {
 
 /**
  * Whether a `/`-separated repository path is a library source file the coverage gate measures:
- * `packages/<name>/src/**\/*.ts`, without the declaration files, the type tests, the generated
- * type-only modules and the generated files that are never committed, which `vitest.config.ts`
- * excludes.
+ * `packages/<name>/src/**\/*.ts`, without the declaration files, the type tests and the generated
+ * type-only modules that `vitest.config.ts` excludes.
  *
  * @param path - Path relative to the repository root, `/`-separated.
  * @returns `true` for files the coverage report must list.
@@ -33,8 +31,7 @@ export function isCoveredSourceFile(path: string): boolean {
     /^packages\/[^/]+\/src\/.+\.ts$/.test(path) &&
     !path.endsWith('.d.ts') &&
     !path.endsWith('.test-d.ts') &&
-    !path.endsWith('.types.generated.ts') &&
-    !UNCOMMITTED_GENERATED_FILES.includes(path)
+    !path.endsWith('.types.generated.ts')
   );
 }
 
