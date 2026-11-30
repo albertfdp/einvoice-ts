@@ -376,7 +376,7 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
   c('(1, 2) = (2, 3)', 'xs:boolean true'),
   c('(1, 2) != (1, 2)', 'xs:boolean true'),
   c('() = ()', 'xs:boolean false'),
-  c("/doc:Invoice/cbc:Note[2] < '\u{1D11E}'", 'xs:boolean true', PREFIXED),
+  c("/doc:Invoice/child::cbc:Note[2] < '\u{1D11E}'", 'xs:boolean true', PREFIXED),
   c("'\uFFFD' < '\u{1D11E}'", 'xs:boolean true'),
   // An untyped value against a number, as Saxon compares them: as doubles in the order of Java's
   // Double.compare (a negative zero below zero, NaN above every number), an integer of up to 15
@@ -606,10 +606,12 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
       context: '/*/cac:TaxTotal/cac:TaxSubtotal[2]',
     },
   ),
-  c('count(preceding-sibling::*[name(.) = name(current())]) + 1', 'xs:integer 2', {
-    context: '/*/cbc:Note[2]',
+  c('count(following-sibling::*[local-name() = local-name(current())])', 'xs:integer 1', {
+    context: '/*/cbc:Note[1]',
   }),
-  c("concat(name(parent::*), '/', name())", 'xs:string Invoice/cbc:ID', { context: '/*/cbc:ID' }),
+  c("concat(local-name(..), ' > ', name(.))", 'xs:string Invoice > cbc:ID', {
+    context: '/*/cbc:ID',
+  }),
 
   // String functions.
   c('string()', 'xs:string   first   note  ', { context: '/*/cbc:Note[1]' }),
@@ -742,8 +744,8 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
   c('round(1.005 * 100) div 100', 'xs:decimal 1.01'),
   c('round(1.005e0 * 100) div 100', 'xs:double 1'),
   c(
-    'round((xs:decimal(../cbc:TaxableAmount) * xs:decimal(cbc:Percent) div 100) * 100) div 100',
-    'xs:decimal 25.13',
+    'round(xs:decimal(cbc:Percent) * xs:decimal(../cbc:TaxableAmount) div 10) div 10',
+    'xs:decimal 25.1',
     { context: '/*/cac:TaxTotal/cac:TaxSubtotal[1]/cac:TaxCategory' },
   ),
   c('floor(-1.5)', 'xs:decimal -2'),
@@ -759,7 +761,7 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
   c('abs(cbc:InvoicedQuantity)', 'xs:double 0.5', LINE(3)),
   c("abs(xs:int('-5'))", 'xs:integer 5'),
   c(
-    'abs(xs:decimal(cbc:TaxAmount) - sum(cac:TaxSubtotal/xs:decimal(cbc:TaxAmount)))',
+    'abs(sum(cac:TaxSubtotal/cbc:TaxAmount/xs:decimal(.)) - xs:decimal(cbc:TaxAmount))',
     'xs:decimal 0.005',
     { context: '/*/cac:TaxTotal' },
   ),
@@ -817,7 +819,7 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
   c('xs:int(cbc:InvoicedQuantity)', 'xs:int 2', LINE(1)),
   c('xs:int(3) + 1', 'xs:integer 4'),
   c(
-    'count(cbc:Note) > 1 and not(xs:int(count(cbc:Note) = xs:int(count(cbc:Note/@languageID))))',
+    '2 <= count(cbc:Note) and not(xs:int(xs:int(count(cbc:Note/@languageID)) = count(cbc:Note)))',
     'xs:boolean true',
   ),
 
@@ -865,9 +867,9 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
     context: '/*/cac:AllowanceCharge[2]',
   }),
   c("format-number(sum(cac:AllowanceCharge/cbc:Amount), '#0.00')", 'xs:string 12.50'),
-  c("format-number(cbc:LineExtensionAmount, '#.00')", 'error FORG0001', LINE(1)),
-  c("format-number(cbc:LineExtensionAmount, '#.00')", 'xs:string 1.00', LINE(2)),
-  c("format-number(xs:decimal(cbc:LineExtensionAmount), '#.00')", 'xs:string 1.00', LINE(2)),
+  c("format-number(cbc:LineExtensionAmount, '#,##0.00')", 'error FORG0001', LINE(1)),
+  c("format-number(cbc:LineExtensionAmount, '#,##0.00')", 'xs:string 1.00', LINE(2)),
+  c("format-number(xs:decimal(cbc:LineExtensionAmount), '#,##0.00')", 'xs:string 1.00', LINE(2)),
   c("format-number('1', '0')", 'error XPTY0004'),
   c("format-number(12, '#,')", 'error FODF1310'),
   c("format-number(12, '#.,##')", 'error FODF1310'),
@@ -911,7 +913,7 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
   c("matches('abc', '[^\\d]+')", 'xs:boolean true'),
   c("matches('123', '[^\\d]+')", 'xs:boolean false'),
   c("matches('\u0661\u0662\u0663', '[^\\d]+')", 'xs:boolean false'),
-  c("matches(/doc:Invoice/cbc:Note[1], '^\\d+$')", 'xs:boolean true', PREFIXED),
+  c("matches(/doc:Invoice/child::cbc:Note[1], '^\\d+$')", 'xs:boolean true', PREFIXED),
   c("matches('1a', '^\\d')", 'xs:boolean true'),
   c("matches('a1', '^\\d')", 'xs:boolean false'),
   c("matches('a1', '\\D\\d')", 'xs:boolean true'),
