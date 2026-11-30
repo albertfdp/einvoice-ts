@@ -50,7 +50,8 @@ See `apps/demo/README.md`.
   `pnpm spec:fetch` first); `:check` asserts regeneration is byte-stable
 - `pnpm test:oracle` / `pnpm test:mutation` - Schematron oracle parity and its mutation suite
   (`tools/oracle`; needs Java 17+, and says why it did not run without it); `pnpm test:oracle -u`
-  refreshes `tools/oracle/parity-summary.json`, then run `pnpm codegen`
+  refreshes `tools/oracle/parity-summary.json` and `tools/oracle/saxon-unicode.json`, then run
+  `pnpm codegen`
 - `pnpm changeset` - add a changeset; `pnpm changeset status` - what would be released
 
 CI is the full gate. Every PR runs `lint` (oxlint, oxfmt, commitlint, `codegen:check`),

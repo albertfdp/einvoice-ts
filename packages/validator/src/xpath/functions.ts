@@ -1,7 +1,8 @@
 /**
  * The function library of the subset: XPath 1.0's core functions (all but `id()`), XSLT's
- * `current()` and `format-number()`, and the XPath 2.0 functions the OIOUBL 2.1 Schematron calls:
- * `xs:decimal()`, `xs:double()`, `xs:int()`, `exists()`, `abs()`, `matches()` and `ends-with()`.
+ * `current()` and `format-number()`, the XPath 2.0 functions the OIOUBL 2.1 Schematron calls
+ * (`xs:decimal()`, `xs:double()`, `xs:int()`, `exists()`, `abs()`, `matches()` and
+ * `ends-with()`), and those the CEN Schematron adds: `upper-case()` and `xs:date()`.
  *
  * Arguments are converted the XPath 2.0 way, without XPath 1.0 compatibility: a string parameter
  * accepts a string or an untyped value and rejects a number (`XPTY0004`), a numeric parameter
@@ -29,6 +30,7 @@ import {
   parseDouble,
   string,
   stringOf,
+  toDate,
   toDecimal,
   toDouble,
   toInteger,
@@ -88,6 +90,15 @@ export interface XPathFunction {
   readonly call: (args: readonly Sequence[], context: FunctionContext) => Sequence;
   /** The name it is written with, for messages. */
   readonly name: string;
+  /**
+   * How much of its arguments the function reads: `all` of a sequence (`count()`, `sum()`);
+   * `first`, its first item (`exists()`); `boolean`, its effective boolean value (`boolean()`,
+   * `not()`). The evaluator then evaluates no more, and passes that item, or that boolean as an
+   * `xs:boolean`. Absent, each argument is one item, and the evaluator reads no more of it than
+   * Saxon does to reject a sequence of several: two items, or up to four of nodes for `any`, an
+   * argument of any atomic type that is cast (`concat()`, `number()`, the constructor functions).
+   */
+  readonly reads?: 'all' | 'any' | 'boolean' | 'first';
   /** What it returns, which the compiler checks an arithmetic operand against. */
   readonly returns: Returns;
 }
@@ -110,24 +121,36 @@ const pictures = new Map<string, ReturnType<typeof parsePicture>>();
 export const FUNCTIONS: ReadonlyMap<string, XPathFunction> = new Map(
   [
     fn('abs', 1, 1, 'optional', (args) => numeric(argument(args, 0), 'abs')),
-    fn('boolean', 1, 1, 'boolean', (args) => [boolean(effectiveBooleanValue(argument(args, 0)))]),
+    fn(
+      'boolean',
+      1,
+      1,
+      'boolean',
+      (args) => [boolean(effectiveBooleanValue(argument(args, 0)))],
+      'boolean',
+    ),
     fn('ceiling', 1, 1, 'optional', (args) => numeric(argument(args, 0), 'ceiling')),
-    fn('concat', 2, Infinity, 'string', (args) => [
-      string(args.map((arg) => optionalString(arg, 'concat()', true)).join('')),
-    ]),
+    fn(
+      'concat',
+      2,
+      Infinity,
+      'string',
+      (args) => [string(args.map((arg) => optionalString(arg, 'concat()', true)).join(''))],
+      'any',
+    ),
     fn('contains', 2, 2, 'boolean', (args) => [
       boolean(
         stringArgument(args, 0, 'contains()').includes(stringArgument(args, 1, 'contains()')),
       ),
     ]),
-    fn('count', 1, 1, 'number', (args) => [integer(argument(args, 0).length)]),
+    fn('count', 1, 1, 'number', (args) => [integer(argument(args, 0).length)], 'all'),
     fn('current', 0, 0, 'item', (_args, context) => [context.current]),
     fn('ends-with', 2, 2, 'boolean', (args) => [
       boolean(
         stringArgument(args, 0, 'ends-with()').endsWith(stringArgument(args, 1, 'ends-with()')),
       ),
     ]),
-    fn('exists', 1, 1, 'boolean', (args) => [boolean(argument(args, 0).length > 0)]),
+    fn('exists', 1, 1, 'boolean', (args) => [boolean(argument(args, 0).length > 0)], 'first'),
     fn('false', 0, 0, 'boolean', () => [boolean(false)]),
     fn('floor', 1, 1, 'optional', (args) => numeric(argument(args, 0), 'floor')),
     fn('format-number', 2, 2, 'string', (args) => {
@@ -189,11 +212,28 @@ export const FUNCTIONS: ReadonlyMap<string, XPathFunction> = new Map(
           .replace(/^ | $/gu, ''),
       ),
     ]),
-    fn('not', 1, 1, 'boolean', (args) => [boolean(!effectiveBooleanValue(argument(args, 0)))]),
-    fn('number', 0, 1, 'number', (args, context) => {
-      const value = atomizeOne(args.length === 0 ? [context.item] : argument(args, 0), 'number()');
-      return [{ type: 'xs:double', value: value === undefined ? Number.NaN : toNumber(value) }];
-    }),
+    fn(
+      'not',
+      1,
+      1,
+      'boolean',
+      (args) => [boolean(!effectiveBooleanValue(argument(args, 0)))],
+      'boolean',
+    ),
+    fn(
+      'number',
+      0,
+      1,
+      'number',
+      (args, context) => {
+        const value = atomizeOne(
+          args.length === 0 ? [context.item] : argument(args, 0),
+          'number()',
+        );
+        return [{ type: 'xs:double', value: value === undefined ? Number.NaN : toNumber(value) }];
+      },
+      'any',
+    ),
     fn('position', 0, 0, 'number', (_args, context) => [integer(context.position)]),
     fn('round', 1, 1, 'optional', (args) => numeric(argument(args, 0), 'round')),
     fn('starts-with', 2, 2, 'boolean', (args) => [
@@ -232,25 +272,32 @@ export const FUNCTIONS: ReadonlyMap<string, XPathFunction> = new Map(
       const index = text.indexOf(stringArgument(args, 1, 'substring-before()'));
       return [string(index === -1 ? '' : text.slice(0, index))];
     }),
-    fn('sum', 1, 1, 'item', (args) => {
-      const values = atomize(argument(args, 0));
-      let total: NumericValue = { type: 'xs:integer', value: Decimal.ZERO };
-      for (const [index, item] of values.entries()) {
-        let addend: NumericValue;
-        if (item.type === 'xs:untypedAtomic') {
-          addend = { type: 'xs:double', value: toDouble(item) };
-        } else if (isNumeric(item)) {
-          addend = item;
-        } else {
-          throw new XPathDynamicError(
-            'FORG0006',
-            `sum() cannot add ${item.type} ${JSON.stringify(stringOf(item))}.`,
-          );
+    fn(
+      'sum',
+      1,
+      1,
+      'item',
+      (args) => {
+        const values = atomize(argument(args, 0));
+        let total: NumericValue = { type: 'xs:integer', value: Decimal.ZERO };
+        for (const [index, item] of values.entries()) {
+          let addend: NumericValue;
+          if (item.type === 'xs:untypedAtomic') {
+            addend = { type: 'xs:double', value: toDouble(item) };
+          } else if (isNumeric(item)) {
+            addend = item;
+          } else {
+            throw new XPathDynamicError(
+              'FORG0006',
+              `sum() cannot add ${item.type} ${JSON.stringify(stringOf(item))}.`,
+            );
+          }
+          total = index === 0 ? addend : arithmetic('+', total, addend);
         }
-        total = index === 0 ? addend : arithmetic('+', total, addend);
-      }
-      return [total];
-    }),
+        return [total];
+      },
+      'all',
+    ),
     fn('translate', 3, 3, 'string', (args) => {
       const map = Array.from(requiredString(argument(args, 1), 'translate()'));
       const replacements = Array.from(requiredString(argument(args, 2), 'translate()'));
@@ -266,6 +313,16 @@ export const FUNCTIONS: ReadonlyMap<string, XPathFunction> = new Map(
       ];
     }),
     fn('true', 0, 0, 'boolean', () => [boolean(true)]),
+    // The runtime's full case mapping: 'ß' becomes 'SS'. Saxon's own tables are of about
+    // Unicode 6 and the runtime's of its version, so the two differ on some 450 characters (the
+    // Georgian letters, which Saxon leaves, and those assigned since). They agree wherever either
+    // result is ASCII (ASCII letters, 'ß', 'ı', 'ſ' and the ligatures from U+FB00 to U+FB06, as
+    // the oracle's tools check against Saxon on every character), so an upper-cased value
+    // compared with ASCII text, as the CEN Schematron compares tax scheme ids, is Saxon's answer.
+    fn('upper-case', 1, 1, 'string', (args) => [
+      string(stringArgument(args, 0, 'upper-case()').toUpperCase()),
+    ]),
+    constructor('date', (value) => ({ type: 'xs:date', value: toDate(value) })),
     constructor('decimal', (value) => ({ type: 'xs:decimal', value: toDecimal(value) })),
     constructor('double', (value) => ({ type: 'xs:double', value: toDouble(value) })),
     constructor('int', (value) => ({ type: 'xs:int', value: toInteger(value, 'xs:int') })),
@@ -308,6 +365,7 @@ function stringArgument(args: readonly Sequence[], index: number, what: string):
  * @param max - The most arguments it takes.
  * @param returns - What it returns.
  * @param call - Its implementation.
+ * @param reads - How much of its argument it reads, when not all of it.
  * @returns The library entry.
  */
 function fn(
@@ -316,8 +374,15 @@ function fn(
   max: number,
   returns: Returns,
   call: XPathFunction['call'],
+  reads?: XPathFunction['reads'],
 ): { fn: XPathFunction; key: string } {
-  return { fn: { arity: [min, max], call, name, returns }, key: `Q{${FN_NAMESPACE}}${name}` };
+  return {
+    fn:
+      reads === undefined
+        ? { arity: [min, max], call, name, returns }
+        : { arity: [min, max], call, name, reads, returns },
+    key: `Q{${FN_NAMESPACE}}${name}`,
+  };
 }
 
 /**
@@ -341,6 +406,7 @@ function constructor(
         return atomic === undefined ? [] : [cast(atomic)];
       },
       name,
+      reads: 'any',
       returns: 'optional',
     },
     key: `Q{${XS_NAMESPACE}}${type}`,
@@ -646,7 +712,8 @@ function itemString(item: Item): string {
 }
 
 /**
- * The number `number()` reads from an atomic value: NaN when a string is not a number.
+ * The number `number()` reads from an atomic value: NaN when a string is not a number, and for a
+ * date, which does not cast to a number.
  *
  * @param value - The value.
  * @returns The double.
@@ -655,7 +722,7 @@ function toNumber(value: AtomicValue): number {
   if (isStringLike(value) || value.type === 'xs:untypedAtomic') {
     return parseDouble(value.value) ?? Number.NaN;
   }
-  return toDouble(value);
+  return value.type === 'xs:date' ? Number.NaN : toDouble(value);
 }
 
 /**

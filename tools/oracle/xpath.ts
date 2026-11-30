@@ -5,7 +5,8 @@ import { parseXml, XmlElement } from '@rgrove/parse-xml';
  *
  * Every case becomes a small XSLT 3.0 stylesheet of its own: it selects the context node, evaluates
  * the expression there (so `current()` is the context node), and writes each item of the result
- * the way the table does, or the code of the error it raised. A driver stylesheet runs all of them
+ * the way the table does, or, for a test case, its effective boolean value as an `xsl:when` takes
+ * it, or the code of the error it raised. A driver stylesheet runs all of them
  * in one JVM through `fn:transform()`, catching the static error a case's stylesheet may not
  * compile with (Saxon reports a type error such as `'a' + 1` at compile time) as well as the
  * dynamic error it raises.
@@ -24,6 +25,11 @@ export interface XPathCase {
   readonly context: string;
   /** The name of the case's document. */
   readonly document: string;
+  /**
+   * Whether the expression is evaluated as a test (an `xsl:when`, as the compiled Schematron
+   * evaluates an assert), giving its effective boolean value, rather than for its items.
+   */
+  readonly test?: boolean;
   /** The expression. */
   readonly xpath: string;
 }
@@ -42,7 +48,7 @@ const DESCRIBE = `
   </xsl:function>
   <xsl:function name="t:type" as="xs:string">
     <xsl:param name="value" as="xs:anyAtomicType"/>
-    <xsl:sequence select="if ($value instance of xs:untypedAtomic) then 'xs:untypedAtomic' else if ($value instance of xs:string) then 'xs:string' else if ($value instance of xs:anyURI) then 'xs:anyURI' else if ($value instance of xs:boolean) then 'xs:boolean' else if ($value instance of xs:int) then 'xs:int' else if ($value instance of xs:integer) then 'xs:integer' else if ($value instance of xs:decimal) then 'xs:decimal' else if ($value instance of xs:double) then 'xs:double' else 'other'"/>
+    <xsl:sequence select="if ($value instance of xs:untypedAtomic) then 'xs:untypedAtomic' else if ($value instance of xs:string) then 'xs:string' else if ($value instance of xs:anyURI) then 'xs:anyURI' else if ($value instance of xs:boolean) then 'xs:boolean' else if ($value instance of xs:int) then 'xs:int' else if ($value instance of xs:integer) then 'xs:integer' else if ($value instance of xs:decimal) then 'xs:decimal' else if ($value instance of xs:double) then 'xs:double' else if ($value instance of xs:date) then 'xs:date' else 'other'"/>
   </xsl:function>
   <xsl:function name="t:kind" as="xs:string">
     <xsl:param name="node" as="node()"/>
@@ -113,7 +119,11 @@ export function caseStylesheet(
     <r>
       <xsl:for-each select="${attribute(entry.context)}">
         <xsl:try>
-          <xsl:for-each select="${attribute(entry.xpath)}"><i><xsl:value-of select="t:describe(.)"/></i></xsl:for-each>
+          ${
+            entry.test === true
+              ? `<xsl:choose><xsl:when test="${attribute(entry.xpath)}"><i>xs:boolean true</i></xsl:when><xsl:otherwise><i>xs:boolean false</i></xsl:otherwise></xsl:choose>`
+              : `<xsl:for-each select="${attribute(entry.xpath)}"><i><xsl:value-of select="t:describe(.)"/></i></xsl:for-each>`
+          }
           <xsl:catch><i><xsl:value-of select="'error ' || local-name-from-QName($err:code)"/></i></xsl:catch>
         </xsl:try>
       </xsl:for-each>

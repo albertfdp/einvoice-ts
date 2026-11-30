@@ -61,7 +61,8 @@ describe('runOioublRules', () => {
     },
   );
 
-  it('fails the checks each edit breaks, where Saxon fails them', () => {
+  // Each edited document through the whole table: about 5 s under coverage on CI.
+  it('fails the checks each edit breaks, where Saxon fails them', { timeout: 30_000 }, () => {
     const results = Object.fromEntries(
       oioublEditedDocuments().map((document) => {
         const result = run(document.xml);
@@ -111,7 +112,7 @@ describe('runOioublRules', () => {
     });
   });
 
-  it('fills in the values of each failed check’s message', () => {
+  it('fills in the values of each failed check’s message', { timeout: 30_000 }, () => {
     const failures = oioublEditedDocuments().flatMap((document) =>
       run(document.xml).asserts.map((entry) => ({ document: document.name, ...entry })),
     );

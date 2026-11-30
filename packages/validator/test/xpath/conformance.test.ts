@@ -2,13 +2,14 @@ import { describe, expect, it } from 'vitest';
 
 /**
  * The evaluator on the conformance table: every case gives the value Saxon gives it (the oracle
- * checks the table against Saxon, `tools/oracle/xpath-conformance.test.ts`).
+ * checks the table against Saxon, `tools/oracle/xpath-conformance.test.ts`), but a known
+ * difference, which gives the evaluator's stated value.
  */
 import type { UblTree } from '../../../core/src/tree.ts';
 
 import { parseTree } from '../../../parser/src/tree.ts';
 import { XPathStaticError } from '../../src/xpath/errors.ts';
-import { evaluateXPath } from '../../src/xpath/evaluate.ts';
+import { evaluateBoolean, evaluateXPath } from '../../src/xpath/evaluate.ts';
 import { compileXPath } from '../../src/xpath/syntax.ts';
 import { CONFORMANCE, DOCUMENTS, NAMESPACES } from './conformance.ts';
 import { describeResult } from './describe.ts';
@@ -23,9 +24,10 @@ const trees = Object.fromEntries(
  * @param xpath - The expression.
  * @param tree - The document.
  * @param context - An expression selecting the context node.
+ * @param test - Whether the expression is evaluated as a test.
  * @returns The result as the table writes it.
  */
-function run(xpath: string, tree: UblTree, context: string): string[] {
+function run(xpath: string, tree: UblTree, context: string, test: boolean): string[] {
   const focus = evaluateXPath(compileXPath(context, NAMESPACES), { item: tree.document });
   if (!focus.ok || focus.value.length !== 1 || focus.value[0] === undefined) {
     throw new Error(`The context ${context} does not select one node.`);
@@ -40,22 +42,49 @@ function run(xpath: string, tree: UblTree, context: string): string[] {
     }
     throw error;
   }
+  if (test) {
+    const result = evaluateBoolean(expr, { current: item, item });
+    return [result.ok ? `xs:boolean ${String(result.value)}` : `error ${result.error.code}`];
+  }
   return describeResult(evaluateXPath(expr, { current: item, item }));
 }
 
 describe('the XPath conformance table', () => {
   it('has distinct cases', () => {
     const keys = CONFORMANCE.map(
-      ({ context, document, xpath }) => `${document} ${context} ${xpath}`,
+      ({ context, document, test, xpath }) =>
+        `${document} ${context} ${xpath}${test === true ? ' (test)' : ''}`,
     );
     expect(new Set(keys).size).toBe(keys.length);
   });
 
   it.each(
     CONFORMANCE.map(
-      (entry) => [`${entry.xpath} (${entry.document} ${entry.context})`, entry] as const,
+      (entry) =>
+        [
+          `${entry.xpath} (${entry.document} ${entry.context}${entry.test === true ? ', test' : ''})`,
+          entry,
+        ] as const,
     ),
-  )('%s', (_name, entry) => {
-    expect(run(entry.xpath, trees[entry.document], entry.context)).toEqual(entry.expected);
+  )(
+    '%s',
+    (_name, entry) => {
+      expect(run(entry.xpath, trees[entry.document], entry.context, entry.test === true)).toEqual(
+        entry.evaluator ?? entry.expected,
+      );
+    },
+    // A pattern that reaches Saxon's backtracking limit takes 10,000,000 steps.
+    60_000,
+  );
+
+  it('says why each known difference differs, and it differs', () => {
+    const differences = CONFORMANCE.filter(
+      (entry) => entry.evaluator !== undefined || entry.difference !== undefined,
+    );
+    expect(differences.length).toBeGreaterThan(0);
+    for (const entry of differences) {
+      expect(entry.difference).toMatch(/\S/u);
+      expect(entry.evaluator).not.toEqual(entry.expected);
+    }
   });
 });

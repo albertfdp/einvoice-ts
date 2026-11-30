@@ -3,16 +3,26 @@
  * and on pull requests labelled `oracle-full`): deterministic mutations of the official Peppol
  * examples (`mutate.ts`), compared with the XSD and the Schematron like the parity corpus. Every
  * difference must be a known difference, and the verdicts must agree unless one allows otherwise;
- * unlike the parity test, a known difference need not occur here.
+ * unlike the parity test, a known difference need not occur here. The shadow run of the CEN
+ * Schematron through the XPath evaluator (`cen-shadow.ts`) must agree with Saxon on every mutation,
+ * as on the parity corpus.
  *
  * Reports that it did not run without a usable Java runtime, unless `ORACLE_REQUIRE_JAVA=1`.
  */
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 
+import type { ShadowRun } from './cen-shadow.ts';
 import type { Corpus } from './corpus.ts';
 import type { Classification, ParityDocument } from './parity.ts';
 
+import { cenTable } from './cen-evaluator.ts';
+import {
+  formatShadowDisagreement,
+  shadowDocuments,
+  shadowRun,
+  writeShadowReport,
+} from './cen-shadow.ts';
 import { prepareOracle } from './compile.ts';
 import { detectJava } from './java.ts';
 import { KNOWN_ORACLE_DIFFERENCES } from './known-oracle-differences.ts';
@@ -47,6 +57,7 @@ describe('Schematron oracle mutation suite', () => {
     let corpus: Corpus;
     let documents: ParityDocument[];
     let classification: Classification;
+    let shadow: ShadowRun;
 
     beforeAll(async () => {
       const oracle = await prepareOracle(java.found ? java.java : 'java');
@@ -59,6 +70,8 @@ describe('Schematron oracle mutation suite', () => {
         documents,
         known: KNOWN_ORACLE_DIFFERENCES,
       });
+      shadow = shadowRun(cenTable(), shadowDocuments(documents));
+      writeShadowReport(join(CACHE_DIR, 'reports', 'cen-evaluator-mutation.json'), shadow);
     });
 
     it('mutates the official examples into about 2,000 distinct documents', () => {
@@ -74,6 +87,11 @@ describe('Schematron oracle mutation suite', () => {
       expect(
         unallowedMismatches(verdictMismatches(documents, classification)).map(formatMismatch),
       ).toEqual([]);
+    });
+
+    it('runs the CEN Schematron through the XPath evaluator as Saxon does on every mutation', () => {
+      expect(shadow.documents).toBe(documents.length);
+      expect(shadow.disagreements.map(formatShadowDisagreement)).toEqual([]);
     });
   });
 });

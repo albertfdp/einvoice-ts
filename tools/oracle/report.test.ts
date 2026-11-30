@@ -40,6 +40,7 @@ const document = (
   name,
   oracle: new Map(oracle),
   ours: new Map([['EINV-XML-ORDER', 2], ...oracle]),
+  outcomes: [],
   part: 'probe',
   verdicts,
   xml: '<Invoice/>',

@@ -9,6 +9,7 @@ export default defineProject({
       'oioubl-evaluator-parity.test.ts',
       'oioubl-examples.test.ts',
       'parity.test.ts',
+      'saxon-unicode.test.ts',
       'xpath-conformance.test.ts',
     ],
     include: ['*.test.ts'],

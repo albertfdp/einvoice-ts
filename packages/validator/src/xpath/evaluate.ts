@@ -1,20 +1,50 @@
 /**
  * Evaluating a compiled expression over the tree, with the semantics Saxon gives an untyped
  * document: paths in document order, positional and boolean predicates, `and` and `or` from left
- * to right, and dynamic errors (`FORG0001` for a cast that fails, `XPTY0004` for a type error)
- * returned as typed results rather than thrown.
+ * to right, `some` and `every` over their bindings in order, and dynamic errors (`FORG0001` for a
+ * cast that fails, `XPTY0004` for a type error) returned as typed results rather than thrown.
+ *
+ * Items are evaluated as Saxon pulls them: a test, `exists()`, a predicate, `[1]`, a general
+ * comparison or a quantifier stops at the item that decides it, so an error in a later item is
+ * never raised, where Saxon does not raise it either.
+ *
+ * A date without a timezone is in UTC, where Saxon takes the machine's timezone: the evaluator's
+ * answer is the one Saxon gives on a machine in UTC.
  *
  * The tree is the document without its document type declaration, so a document with an internal
  * DTD subset is outside what the evaluator models: Saxon applies the subset's attribute defaults,
  * which the tree does not have.
  */
 import type { UblNode } from '../../../core/src/tree';
+import type { PlannedStep } from './analysis';
+import type { ComparisonOperator } from './operators';
 import type { Expr, Step } from './syntax';
 import type { AtomicValue, Item, Sequence } from './values';
 
+import {
+  atMostOne,
+  isEmptySequence,
+  isNumericType,
+  isOrdered,
+  isPositional,
+  keepsNothing,
+  mergedUnion,
+  pathPlan,
+  positionAt,
+  positionLimit,
+  readsSize,
+  valueKind,
+} from './analysis';
 import { axisNodes, documentOrder, isReverseAxis, matchesNodeTest, rootOf } from './axes';
 import { XPathDynamicError } from './errors';
-import { arithmetic, arithmeticOperand, generalComparison, negate } from './operators';
+import {
+  arithmetic,
+  arithmeticOperand,
+  extremeOf,
+  generalComparison,
+  negate,
+  valueComparison,
+} from './operators';
 import {
   atomize,
   atomizeOne,
@@ -100,7 +130,7 @@ export function evaluateXPath(expr: Expr, context: XPathContext): XPathResult<Se
  * ```
  */
 export function evaluateBoolean(expr: Expr, context: XPathContext): XPathResult<boolean> {
-  return attempt(() => effectiveBooleanValue(evaluate(expr, focusOf(context))));
+  return attempt(() => booleanValue(expr, focusOf(context)));
 }
 
 /**
@@ -138,7 +168,7 @@ function focusOf(context: XPathContext): Focus {
 }
 
 /**
- * Evaluates an expression in a focus.
+ * Evaluates an expression in a focus, to every item of its value.
  *
  * @param expr - The expression.
  * @param focus - The focus.
@@ -153,55 +183,75 @@ function evaluate(expr: Expr, focus: Focus): Sequence {
     }
     case 'arithmetic': {
       // As Saxon: the left operand checked and cast first, the right one only when it is needed.
-      const left = arithmeticOperand(evaluate(expr.left, focus), expr.operator);
+      const left = arithmeticOperand(single(expr.left, focus, 4), expr.operator);
       if (left === undefined) {
         return [];
       }
-      const right = arithmeticOperand(evaluate(expr.right, focus), expr.operator);
+      const right = arithmeticOperand(single(expr.right, focus, 4), expr.operator);
       return right === undefined ? [] : [arithmetic(expr.operator, left, right)];
     }
     case 'call': {
-      const args = expr.args.map((arg) => evaluate(arg, focus));
-      return expr.fn.call(args, focus);
+      const { reads } = expr.fn;
+      const args = expr.args.map((arg): Sequence => {
+        switch (reads) {
+          case 'all': {
+            return evaluate(arg, focus);
+          }
+          case 'any': {
+            return single(arg, focus, 4);
+          }
+          case 'boolean': {
+            // Saxon tests count(X) as exists(X) for boolean(), not for not().
+            return [boolean(booleanValue(arg, focus, expr.fn.name === 'boolean'))];
+          }
+          case 'first': {
+            return firstItem(arg, focus);
+          }
+          default: {
+            return single(arg, focus);
+          }
+        }
+      });
+      try {
+        return expr.fn.call(args, focus);
+      } catch (error) {
+        throw retyped(error, expr);
+      }
     }
     case 'comparison': {
-      return [
-        boolean(
-          generalComparison(
-            expr.operator,
-            atomize(evaluate(expr.left, focus)),
-            atomize(evaluate(expr.right, focus)),
-          ),
-        ),
-      ];
+      return [boolean(comparison(expr, focus))];
     }
     case 'context': {
       return [focus.item];
     }
-    case 'filter': {
-      return expr.predicates.reduce<Sequence>(
-        (items, predicate) => filter(items, predicate, focus),
-        evaluate(expr.base, focus),
-      );
+    case 'filter':
+    case 'path':
+    case 'sequence':
+    case 'union': {
+      return [...iterate(expr, focus)];
     }
     case 'literal': {
       return [expr.value];
     }
     case 'negate': {
-      const operand = atomizeOne(evaluate(expr.operand, focus), `Unary ${expr.minus ? '-' : '+'}`);
+      const operand = atomizeOne(single(expr.operand, focus, 4), `Unary ${expr.minus ? '-' : '+'}`);
       return operand === undefined ? [] : [negate(operand, expr.minus)];
     }
-    case 'path': {
-      return path(expr.start, expr.steps, focus);
+    case 'quantified': {
+      return [boolean(quantified(expr, 0, focus))];
     }
-    case 'sequence': {
-      return expr.items.flatMap((item) => evaluate(item, focus));
-    }
-    case 'union': {
-      return documentOrder([
-        ...nodes(evaluate(expr.left, focus), 'union'),
-        ...nodes(evaluate(expr.right, focus), 'union'),
-      ]);
+    case 'value-comparison': {
+      // As in Saxon: `()` on either side folds to the empty sequence, and an empty left operand
+      // leaves the right one unevaluated.
+      if (isEmptySequence(expr.left) || isEmptySequence(expr.right)) {
+        return [];
+      }
+      const left = atomizeOne(single(expr.left, focus, 4), 'A value comparison');
+      if (left === undefined) {
+        return [];
+      }
+      const right = atomizeOne(single(expr.right, focus, 4), 'A value comparison');
+      return right === undefined ? [] : [boolean(valueComparison(expr.operator, left, right))];
     }
     case 'variable': {
       const value = focus.variable?.(expr.name);
@@ -214,6 +264,192 @@ function evaluate(expr: Expr, focus: Focus): Sequence {
       return value.value;
     }
   }
+}
+
+/**
+ * How a consumer reads nodes: in document order (`false`), or in any order and with repeats, as
+ * a test, `exists()` and `not()` read them (`true`), or as an operand of a comparison, a
+ * quantifier's binding or a predicate reads them (`operand`). Saxon drops the document sorts for
+ * the last two, and for operands it does so before it merges unions (see {@link mergedUnion}), so
+ * that an operand reads a union's left side first.
+ */
+type Reading = 'operand' | boolean;
+
+/**
+ * The items of an expression's value, each evaluated when its consumer pulls it, as Saxon pulls
+ * them: a sequence, filter, path or union stops where its consumer stops, so an error in an item
+ * after the one that decides is never raised. Any other expression is evaluated whole.
+ *
+ * A consumer that ignores the order and the repetition of nodes (see {@link Reading}) asks for
+ * them `unordered`: paths and unions then give their nodes as they come, without the document
+ * sort that would evaluate them all, as Saxon drops that sort.
+ *
+ * @param expr - The expression.
+ * @param focus - The focus.
+ * @param unordered - How the consumer reads nodes.
+ * @returns The items, in order.
+ */
+function iterate(expr: Expr, focus: Focus, unordered: Reading = false): Iterable<Item> {
+  switch (expr.kind) {
+    case 'filter': {
+      // A predicate that selects by position needs the items in order.
+      const base = deferred(expr.base, focus, !expr.predicates.some(isPositional) && unordered);
+      return filtered(base, expr.predicates, focus);
+    }
+    case 'path': {
+      return path(expr.start, expr.steps, focus, unordered);
+    }
+    case 'sequence': {
+      return concatenated(expr.items, focus, unordered);
+    }
+    case 'union': {
+      // Saxon reads `a | b` and `x/a | x/b` as one path, in document order, but for an operand.
+      const merged = unordered === 'operand' ? undefined : mergedUnion(expr);
+      if (merged !== undefined) {
+        return iterate(merged, focus, unordered);
+      }
+      return unordered === false
+        ? union(ordered(expr.left, focus), ordered(expr.right, focus))
+        : concatenated([expr.left, expr.right], focus, unordered, nodes);
+    }
+    default: {
+      return evaluate(expr, focus);
+    }
+  }
+}
+
+/**
+ * The error a function call raises, as Saxon reports it: `round()`, `floor()`, `ceiling()` and
+ * `abs()` of one item Saxon knows is one (`bad[1]`, `.`) fail to cast an untyped value with
+ * `XPTY0004`, not `FORG0001`.
+ *
+ * @param error - The error the call raised.
+ * @param expr - The call.
+ * @returns The error to raise.
+ */
+function retyped(error: unknown, expr: Extract<Expr, { kind: 'call' }>): unknown {
+  const [arg] = expr.args;
+  return error instanceof XPathDynamicError &&
+    error.code === 'FORG0001' &&
+    ROUNDING.has(expr.fn.name) &&
+    arg !== undefined &&
+    atMostOne(arg)
+    ? new XPathDynamicError('XPTY0004', error.message)
+    : error;
+}
+
+/** The numeric functions whose argument Saxon converts as one item when it knows it is one. */
+const ROUNDING: ReadonlySet<string> = new Set(['abs', 'ceiling', 'floor', 'round']);
+
+/**
+ * The value of an operand that takes one item, read as far as Saxon's answers show it reads (the
+ * conformance table's cases with an error in the second, third or fifth item): its first two
+ * items, enough to reject a sequence of several (`XPTY0004`) before a later item raises an error.
+ * An operand that may select nodes, other than a sequence constructor, reads up to four where its
+ * value is atomized and cast or compared: an operator's operand, and the argument of a constructor
+ * function, `concat()` or `number()`. An error in its third or fourth item then wins.
+ *
+ * @param expr - The operand.
+ * @param focus - The focus.
+ * @param most - How many items an operand that may select nodes reads: 2, or 4.
+ * @returns Its first items, at most `most`.
+ */
+function single(expr: Expr, focus: Focus, most: 2 | 4 = 2): Sequence {
+  const kind = valueKind(expr);
+  const nodes = expr.kind !== 'sequence' && (kind === 'nodes' || kind === 'unknown');
+  return take(iterate(expr, focus), nodes ? most : 2);
+}
+
+/**
+ * The first items of a sequence.
+ *
+ * @param items - The items.
+ * @param count - How many to read at most.
+ * @returns The items read.
+ */
+function take(items: Iterable<Item>, count: number): Item[] {
+  const taken: Item[] = [];
+  for (const item of items) {
+    taken.push(item);
+    if (taken.length === count) {
+      break;
+    }
+  }
+  return taken;
+}
+
+/**
+ * The items of an expression, evaluated only once the first is pulled.
+ *
+ * @param expr - The expression.
+ * @param focus - The focus.
+ * @param unordered - Whether the consumer ignores the order of nodes.
+ * @yields {Item} Its items, in order.
+ */
+function* deferred(expr: Expr, focus: Focus, unordered: Reading): Generator<Item> {
+  yield* iterate(expr, focus, unordered);
+}
+
+/**
+ * The items of several expressions, one after the other.
+ *
+ * @param items - The expressions.
+ * @param focus - The focus.
+ * @param unordered - Whether the consumer ignores the order of nodes.
+ * @param check - Checks each expression's items (the union operator takes nodes only).
+ * @yields {Item} Their items, in order.
+ */
+function* concatenated(
+  items: readonly Expr[],
+  focus: Focus,
+  unordered: Reading,
+  check: (items: Iterable<Item>) => Iterable<Item> = (all) => all,
+): Generator<Item> {
+  for (const item of items) {
+    yield* check(iterate(item, focus, unordered));
+  }
+}
+
+/**
+ * The first item of an expression's value, which is all `exists()` reads.
+ *
+ * @param expr - The expression.
+ * @param focus - The focus.
+ * @returns The first item, or the empty sequence.
+ */
+function firstItem(expr: Expr, focus: Focus): Sequence {
+  for (const item of iterate(expr, focus, true)) {
+    return [item];
+  }
+  return [];
+}
+
+/**
+ * The effective boolean value of an expression, reading as few items as Saxon does: none past a
+ * first node, and a second only to reject a sequence that starts with an atomic value. `count(X)`
+ * is tested as `exists(X)`, as Saxon rewrites it, but as the argument of `not()`.
+ *
+ * @param expr - The expression.
+ * @param focus - The focus.
+ * @param counts - Whether `count(X)` is tested as `exists(X)`.
+ * @returns The boolean.
+ * @throws {XPathDynamicError} `FORG0006` for several items starting with an atomic value.
+ */
+function booleanValue(expr: Expr, focus: Focus, counts = true): boolean {
+  if (counts && expr.kind === 'call' && expr.fn.name === 'count') {
+    // Saxon tests count(X) as exists(X).
+    return expr.args.some((arg) => firstItem(arg, focus).length > 0);
+  }
+  const items = iterate(expr, focus, true)[Symbol.iterator]();
+  const first = items.next();
+  if (first.done === true) {
+    return false;
+  }
+  if (isNode(first.value)) {
+    return true;
+  }
+  const second = items.next();
+  return effectiveBooleanValue(second.done === true ? [first.value] : [first.value, second.value]);
 }
 
 /**
@@ -233,32 +469,194 @@ function logical(operator: 'and' | 'or', left: Expr, right: Expr, focus: Focus):
   const decisive = operator === 'or';
   let first: boolean;
   try {
-    first = effectiveBooleanValue(evaluate(left, focus));
+    first = booleanValue(left, focus);
   } catch (error) {
-    if (
-      error instanceof XPathDynamicError &&
-      effectiveBooleanValue(evaluate(right, focus)) === decisive
-    ) {
+    if (error instanceof XPathDynamicError && booleanValue(right, focus) === decisive) {
       return decisive;
     }
     throw error;
   }
-  return first === decisive ? decisive : effectiveBooleanValue(evaluate(right, focus));
+  return first === decisive ? decisive : booleanValue(right, focus);
 }
 
 /**
- * Evaluates a path: its start, then each step from every item the previous step selected.
+ * Evaluates a general comparison the way Saxon does, which decides what is evaluated at all:
+ *
+ * - `()` on either side folds the comparison to false (see {@link isEmptySequence});
+ * - `<`, `<=`, `>` or `>=` between two operands that may hold several items, one of them numeric
+ *   (see {@link isNumericType}), compares `min()` of one with `max()` of the other, which reads
+ *   both whole (see {@link extremes});
+ * - an operand known to hold at most one item (see {@link atMostOne}) is evaluated first, the
+ *   left one when both are, and an empty one makes the comparison false;
+ * - the other operand's values are then read one by one against it;
+ * - two operands that may hold several items are read in turn, a value of each, every new value
+ *   compared with the other side's values read so far.
+ *
+ * The first pair that compares true decides, so nothing after it is evaluated.
+ *
+ * @param expr - The comparison.
+ * @param focus - The focus.
+ * @returns Whether some pair compares true.
+ * @throws {XPathDynamicError} When an operand raises an error, or a pair cannot be compared,
+ *   before a pair compares true.
+ */
+function comparison(expr: Extract<Expr, { kind: 'comparison' }>, focus: Focus): boolean {
+  const { left, operator, right } = expr;
+  if (isEmptySequence(left) || isEmptySequence(right)) {
+    return false;
+  }
+  const holds = (a: AtomicValue, b: AtomicValue): boolean => generalComparison(operator, [a], [b]);
+  if (
+    operator !== '=' &&
+    operator !== '!=' &&
+    !atMostOne(left) &&
+    !atMostOne(right) &&
+    (isNumericType(left) || isNumericType(right))
+  ) {
+    return extremes(operator, left, right, focus);
+  }
+  if (atMostOne(left) || atMostOne(right)) {
+    const single = atMostOne(left) ? left : right;
+    const [value] = atomize(evaluate(single, focus));
+    if (value === undefined) {
+      return false;
+    }
+    const others = iterate(single === left ? right : left, focus, 'operand');
+    for (const other of atomized(others)) {
+      if (single === left ? holds(value, other) : holds(other, value)) {
+        return true;
+      }
+    }
+    return false;
+  }
+  const sides = [
+    atomized(iterate(left, focus, 'operand')),
+    atomized(iterate(right, focus, 'operand')),
+  ] as const;
+  const seen: [AtomicValue[], AtomicValue[]] = [[], []];
+  const done = [false, false];
+  for (;;) {
+    for (const side of [0, 1] as const) {
+      if (done[side] === true) {
+        continue;
+      }
+      const next = sides[side].next();
+      if (next.done === true) {
+        if (done[1 - side] === true) {
+          return false;
+        }
+        done[side] = true;
+        continue;
+      }
+      const other = seen[side === 0 ? 1 : 0];
+      if (
+        other.some((value) => (side === 0 ? holds(next.value, value) : holds(value, next.value)))
+      ) {
+        return true;
+      }
+      seen[side].push(next.value);
+    }
+  }
+}
+
+/**
+ * Compares two sequences as Saxon rewrites `A < B` when it knows one of them is numeric:
+ * `min(A) lt max(B)` (`max(A) gt min(B)` for `>` and `>=`). Each side is read whole, its untyped
+ * values cast to doubles and its NaNs left out; an empty left side (or one of NaNs only) makes the
+ * comparison false without reading the right one. The two values then compare as a value
+ * comparison does, so a negative zero equals zero.
+ *
+ * @param operator - `<`, `<=`, `>` or `>=`.
+ * @param left - The left operand.
+ * @param right - The right operand.
+ * @param focus - The focus.
+ * @returns Whether the comparison holds.
+ * @throws {XPathDynamicError} `FORG0001` when an untyped value is not a number, `FORG0006` when a
+ *   side mixes values that do not compare, `XPTY0004` when the two values do not compare.
+ */
+function extremes(operator: ComparisonOperator, left: Expr, right: Expr, focus: Focus): boolean {
+  const below = operator === '<' || operator === '<=';
+  const a = extremeOf(atomized(iterate(left, focus, 'operand')), below ? 'min' : 'max');
+  if (a === undefined) {
+    return false;
+  }
+  const b = extremeOf(atomized(iterate(right, focus, 'operand')), below ? 'max' : 'min');
+  return b !== undefined && valueComparison(operator, a, b);
+}
+
+/**
+ * The atomic values of items, each atomized when it is pulled.
+ *
+ * @param items - The items.
+ * @yields {AtomicValue} Their values, in order.
+ */
+function* atomized(items: Iterable<Item>): Generator<AtomicValue> {
+  for (const item of items) {
+    yield* atomize([item]);
+  }
+}
+
+/**
+ * Evaluates a quantified expression from one of its bindings on, the way Saxon does: each
+ * binding's items in order, and the first item that decides the result (true for `some`, false
+ * for `every`) stops the evaluation, so an error after it is never raised.
+ *
+ * @param expr - The expression.
+ * @param index - The binding to iterate; past the last, the `satisfies` test is evaluated.
+ * @param focus - The focus, with the earlier bindings' variables.
+ * @returns Whether the quantifier holds.
+ * @throws {XPathDynamicError} When a binding or the test raises an error before the result is
+ *   decided.
+ */
+function quantified(
+  expr: Extract<Expr, { kind: 'quantified' }>,
+  index: number,
+  focus: Focus,
+): boolean {
+  const binding = expr.bindings[index];
+  if (binding === undefined) {
+    return booleanValue(expr.satisfies, focus);
+  }
+  const decisive = expr.quantifier === 'some';
+  const outer = focus.variable;
+  for (const item of iterate(binding.sequence, focus, 'operand')) {
+    const value = { ok: true, value: [item] } as const;
+    const variable = (name: string): ReturnType<NonNullable<Focus['variable']>> =>
+      name === binding.name ? value : outer?.(name);
+    if (quantified(expr, index + 1, { ...focus, variable }) === decisive) {
+      return decisive;
+    }
+  }
+  return !decisive;
+}
+
+/**
+ * Evaluates a path: its start, then each step from every item the previous step selected. A step
+ * is read lazily wherever Saxon knows its nodes come in document order as they are read (see
+ * {@link naturallySorted}: from one node, the steps that select atomic values, the attribute
+ * steps from nodes in order, the steps within the subtree of nodes none of which contains
+ * another); any other step is evaluated for every node and sorted, which reads it whole, as
+ * Saxon sorts it. The steps are Saxon's (see {@link planned}).
  *
  * @param start - Where the path starts.
  * @param steps - The steps.
  * @param focus - The focus of the path expression.
- * @returns The items the last step selected: nodes in document order, or atomic values in order.
+ * @param unordered - Whether the consumer ignores the order of nodes: then every step whose items
+ *   are known to be nodes or atomic values is read lazily, the nodes left unsorted, as Saxon drops
+ *   the sorts and reversals it would otherwise make.
+ * @yields {Item} The items the last step selected: nodes in document order, or atomic values in
+ *   order.
  * @throws {XPathDynamicError} `XPTY0020` when the path starts from an atomic context item,
  *   `XPTY0019` when a step follows atomic values, `XPTY0018` when the last step mixes nodes and
  *   atomic values.
  */
-function path(start: 'context' | 'root' | Expr, steps: readonly Step[], focus: Focus): Sequence {
-  let items: Sequence;
+function* path(
+  start: 'context' | 'root' | Expr,
+  steps: readonly Step[],
+  focus: Focus,
+  unordered: Reading,
+): Generator<Item> {
+  let items: Iterable<Item>;
   if (start === 'context' || start === 'root') {
     if (!isNode(focus.item)) {
       throw new XPathDynamicError(
@@ -268,51 +666,43 @@ function path(start: 'context' | 'root' | Expr, steps: readonly Step[], focus: F
     }
     items = [start === 'root' ? rootOf(focus.item) : focus.item];
   } else {
-    items = evaluate(start, focus);
+    items = iterate(start, focus, unordered);
   }
-  for (const step of steps) {
-    items = applyStep(step, items, focus);
+  for (const step of pathPlan(start, steps)) {
+    items = applyStep(step, items, focus, unordered);
   }
-  return items;
+  yield* items;
 }
 
 /**
- * Applies a step to every item of a sequence.
+ * Applies a step to the items the previous step selected: lazily when Saxon reads it in order
+ * (or the consumer ignores the order), otherwise to every item at once, with the nodes sorted.
  *
- * @param step - The step.
+ * @param planned - The step, as the path's plan reads it.
  * @param items - What the previous step selected.
  * @param focus - The focus of the path expression, for `current()` and the variables.
- * @returns The selected items.
+ * @param unordered - Whether the consumer ignores the order of nodes.
+ * @returns What the step selects.
  * @throws {XPathDynamicError} `XPTY0019` when an item is atomic, `XPTY0018` when the results mix
  *   nodes and atomic values.
  */
-function applyStep(step: Step, items: Sequence, focus: Focus): Sequence {
-  const results: Item[] = [];
-  for (const [index, item] of items.entries()) {
-    if (!isNode(item)) {
-      throw new XPathDynamicError(
-        'XPTY0019',
-        `A path step cannot follow the atomic value ${item.type}.`,
-      );
-    }
-    if (step.kind === 'axis') {
-      let selected: Sequence = axisNodes(step.axis, item).filter((node) =>
-        matchesNodeTest(step.test, node, step.axis),
-      );
-      for (const predicate of step.predicates) {
-        selected = filter(selected, predicate, focus);
-      }
-      results.push(...selected);
-    } else {
-      results.push(
-        ...evaluate(step.expression, { ...focus, item, position: index + 1, size: items.length }),
-      );
-    }
+function applyStep(
+  planned: PlannedStep,
+  items: Iterable<Item>,
+  focus: Focus,
+  unordered: Reading,
+): Iterable<Item> {
+  const { shape, sorts, step } = planned;
+  // A step that reads last() reads every item first, to know their number.
+  const input = step.kind === 'expression' && readsSize(step.expression) ? [...items] : items;
+  const size = Array.isArray(input) ? input.length : Number.NaN;
+  if (!sorts || (shape.kind === 'nodes' && unordered !== false)) {
+    return stepItems(step, input, size, focus, unordered);
   }
+  const all = [...input];
+  const results = [...stepItems(step, all, all.length, focus, false)];
   if (results.every(isNode)) {
-    return step.kind === 'axis' && items.length === 1 && !isReverseAxis(step.axis)
-      ? results
-      : documentOrder(results);
+    return documentOrder(results);
   }
   if (results.some(isNode)) {
     throw new XPathDynamicError(
@@ -324,42 +714,197 @@ function applyStep(step: Step, items: Sequence, focus: Focus): Sequence {
 }
 
 /**
- * Filters a sequence by a predicate: a number keeps the item at that position, anything else
- * keeps the items whose predicate has a true effective boolean value.
+ * What a step selects from each item in turn. A reverse axis gives its nodes from each item in
+ * document order, as Saxon reverses them, unless the consumer ignores the order.
  *
- * @param items - The sequence, in the order positions count.
- * @param predicate - The predicate.
- * @param focus - The outer focus, for `current()` and the variables.
- * @returns The items kept, in order.
+ * @param step - The step.
+ * @param items - What the previous step selected.
+ * @param size - How many items there are, for `last()` in an expression step; NaN when the step
+ *   does not read it.
+ * @param focus - The focus of the path expression.
+ * @param unordered - Whether the consumer ignores the order of nodes.
+ * @yields {Item} The items the step selects from each item, in order.
+ * @throws {XPathDynamicError} `XPTY0019` when an item is atomic.
  */
-function filter(items: Sequence, predicate: Expr, focus: Focus): Sequence {
-  return items.filter((item, index) => {
-    const position = index + 1;
-    const value = evaluate(predicate, { ...focus, item, position, size: items.length });
-    const [first] = value;
-    if (value.length === 1 && first !== undefined && !isNode(first) && isNumeric(first)) {
-      return toDouble(first) === position;
+function* stepItems(
+  step: Step,
+  items: Iterable<Item>,
+  size: number,
+  focus: Focus,
+  unordered: Reading,
+): Generator<Item> {
+  let position = 0;
+  for (const item of items) {
+    position += 1;
+    if (!isNode(item)) {
+      throw new XPathDynamicError(
+        'XPTY0019',
+        `A path step cannot follow the atomic value ${item.type}.`,
+      );
     }
-    return effectiveBooleanValue(value);
-  });
+    if (step.kind === 'axis') {
+      const selected = axisNodes(step.axis, item).filter((node) =>
+        matchesNodeTest(step.test, node, step.axis),
+      );
+      const kept = filtered(selected, step.predicates, focus);
+      yield* !unordered && isReverseAxis(step.axis) ? [...kept].reverse() : kept;
+    } else {
+      yield* iterate(step.expression, { ...focus, item, position, size }, unordered);
+    }
+  }
 }
 
 /**
- * The operand of a node-set operator, which must hold nodes only.
+ * Filters items by predicates, one predicate after the other and each item when it is pulled. A
+ * predicate that reads `last()` reads every item first. A predicate that keeps one position (a
+ * number, `position() = 2`) keeps that item and reads no further, one that keeps the positions up
+ * to one (`position() < 3`) reads no further than that, and one that keeps nothing by its form
+ * (`false()`, `0`) reads nothing, as Saxon rewrites them.
  *
- * @param items - The operand's value.
- * @param operator - The operator, for the error message.
+ * @param items - The items, in the order positions count.
+ * @param predicates - The predicates.
+ * @param focus - The outer focus, for `current()` and the variables.
+ * @returns The items kept, in order.
+ */
+function filtered(
+  items: Iterable<Item>,
+  predicates: readonly Expr[],
+  focus: Focus,
+): Iterable<Item> {
+  if (predicates.some(keepsNothing)) {
+    return [];
+  }
+  return predicates.reduce((kept, predicate) => filter(kept, predicate, focus), items);
+}
+
+/**
+ * Filters items by one predicate: a number keeps the item at that position, anything else keeps
+ * the items whose predicate has a true effective boolean value.
+ *
+ * @param items - The items, in the order positions count.
+ * @param predicate - The predicate.
+ * @param focus - The outer focus, for `current()` and the variables.
+ * @yields {Item} The items kept, in order.
+ */
+function* filter(items: Iterable<Item>, predicate: Expr, focus: Focus): Generator<Item> {
+  const at = positionAt(predicate);
+  const last = at ?? positionLimit(predicate);
+  if (last !== undefined && last < 1) {
+    return;
+  }
+  const all = readsSize(predicate) ? [...items] : undefined;
+  const size = all?.length ?? Number.NaN;
+  let position = 0;
+  for (const item of all ?? items) {
+    position += 1;
+    if (at === undefined ? holds(predicate, { ...focus, item, position, size }) : position === at) {
+      yield item;
+    }
+    if (position === last) {
+      return;
+    }
+  }
+}
+
+/**
+ * Whether a predicate keeps its context item: a single number when it equals the position, any
+ * other value by its effective boolean value, reading as few items as Saxon does.
+ *
+ * @param predicate - The predicate.
+ * @param focus - The focus of the item it tests.
+ * @returns Whether the item is kept.
+ * @throws {XPathDynamicError} `FORG0006` for several items starting with an atomic value.
+ */
+function holds(predicate: Expr, focus: Focus): boolean {
+  const items = iterate(predicate, focus, 'operand')[Symbol.iterator]();
+  const first = items.next();
+  if (first.done === true) {
+    return false;
+  }
+  if (isNode(first.value)) {
+    return true;
+  }
+  const second = items.next();
+  if (second.done !== true) {
+    return effectiveBooleanValue([first.value, second.value]);
+  }
+  return isNumeric(first.value)
+    ? toDouble(first.value) === focus.position
+    : effectiveBooleanValue([first.value]);
+}
+
+/**
+ * The nodes of a union operand in document order: read lazily when the operand gives them in
+ * that order, sorted otherwise.
+ *
+ * @param expr - The operand.
+ * @param focus - The focus.
  * @returns The nodes.
  * @throws {XPathDynamicError} `XPTY0004` when an item is atomic.
  */
-function nodes(items: Sequence, operator: string): UblNode[] {
-  const selected = items.filter(isNode);
-  const atomic = items.find((item): item is AtomicValue => !isNode(item));
-  if (atomic !== undefined) {
-    throw new XPathDynamicError(
-      'XPTY0004',
-      `The ${operator} operator takes nodes, not ${atomic.type}.`,
-    );
+function ordered(expr: Expr, focus: Focus): Iterator<UblNode> {
+  if (isOrdered(expr)) {
+    return nodes(iterate(expr, focus));
   }
-  return selected;
+  return documentOrder(nodes(evaluate(expr, focus)))[Symbol.iterator]();
+}
+
+/**
+ * The items of a node-set operand, which must be nodes.
+ *
+ * @param items - The operand's items.
+ * @yields {UblNode} The nodes, in order.
+ * @throws {XPathDynamicError} `XPTY0004` when an item is atomic.
+ */
+function* nodes(items: Iterable<Item>): Generator<UblNode> {
+  for (const item of items) {
+    if (!isNode(item)) {
+      throw new XPathDynamicError('XPTY0004', `The union operator takes nodes, not ${item.type}.`);
+    }
+    yield item;
+  }
+}
+
+/**
+ * Merges two node sequences in document order, each node once, reading them as far as Saxon's
+ * answers show (the conformance table's unions read by position): each side's first node is read
+ * at the start, the left side's first; a side that reads the node the other side holds reads on
+ * past it at once; and the side a node comes from reads its next node before the node is given.
+ *
+ * @param left - The first operand's nodes, in document order.
+ * @param right - The second operand's nodes, in document order.
+ * @yields {UblNode} The nodes of either, in document order.
+ */
+function* union(left: Iterator<UblNode>, right: Iterator<UblNode>): Generator<UblNode> {
+  let a = nextNode(left);
+  let b = nextNode(right, a);
+  for (;;) {
+    if (a !== undefined && (b === undefined || a.order < b.order)) {
+      const taken = a;
+      a = nextNode(left, b);
+      yield taken;
+    } else if (b === undefined) {
+      return;
+    } else {
+      const taken = b;
+      b = nextNode(right, a);
+      yield taken;
+    }
+  }
+}
+
+/**
+ * The next node of one side of a union.
+ *
+ * @param side - The side's nodes.
+ * @param held - The node the other side holds, which this side reads past.
+ * @returns The node, or `undefined` when the side has no more.
+ */
+function nextNode(side: Iterator<UblNode>, held?: UblNode): UblNode | undefined {
+  for (let next = side.next(); next.done !== true; next = side.next()) {
+    if (next.value !== held) {
+      return next.value;
+    }
+  }
+  return undefined;
 }

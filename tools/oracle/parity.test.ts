@@ -5,6 +5,10 @@
  * difference must be a known difference, every known difference must still occur, the verdicts
  * must agree except where a known difference allows it, and `parity-summary.json` must be current.
  *
+ * Over the same corpus and Saxon's same reports, the shadow run (`cen-shadow.ts`): the CEN
+ * Schematron, compiled at test time into a rule table and run by the validator's XPath evaluator,
+ * must fail exactly what Saxon fails, where Saxon fails it, and stop where Saxon stops.
+ *
  * Without a usable Java runtime (17 or later; the macOS `/usr/bin/java` stub does not count) the
  * suite reports that it did not run, with the reason, unless `ORACLE_REQUIRE_JAVA=1`, as in CI,
  * makes that a failure.
@@ -13,10 +17,18 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, inject, it } from 'vitest';
 
+import type { ShadowRun } from './cen-shadow.ts';
 import type { Corpus } from './corpus.ts';
 import type { Classification, ParityDocument } from './parity.ts';
 
 import { formatFile } from '../../scripts/lib/format.ts';
+import { cenTable } from './cen-evaluator.ts';
+import {
+  formatShadowDisagreement,
+  shadowDocuments,
+  shadowRun,
+  writeShadowReport,
+} from './cen-shadow.ts';
 import { prepareOracle } from './compile.ts';
 import { fixtureCorpus, officialCorpus } from './corpus.ts';
 import { detectJava } from './java.ts';
@@ -66,6 +78,7 @@ describe('Schematron oracle parity', () => {
     let corpus: Corpus;
     let documents: ParityDocument[];
     let classification: Classification;
+    let shadow: ShadowRun;
 
     beforeAll(async () => {
       const oracle = await prepareOracle(java.found ? java.java : 'java');
@@ -82,6 +95,8 @@ describe('Schematron oracle parity', () => {
         documents,
         known: KNOWN_ORACLE_DIFFERENCES,
       });
+      shadow = shadowRun(cenTable(), shadowDocuments(documents));
+      writeShadowReport(join(CACHE_DIR, 'reports', 'cen-evaluator.json'), shadow);
     });
 
     it('compares every invoice and credit note of the corpus, and says why it leaves the rest out', () => {
@@ -129,6 +144,17 @@ describe('Schematron oracle parity', () => {
           )
           .map((document) => document.name),
       ).toEqual([]);
+    });
+
+    describe('the XPath evaluator on the CEN Schematron, against Saxon', () => {
+      it('runs the rule table over every document of the corpus', () => {
+        expect(shadow.documents).toBe(documents.length);
+        expect(shadow.rules.length).toBeGreaterThan(600);
+      });
+
+      it('fails what Saxon fails, where it fails it, and stops where Saxon stops', () => {
+        expect(shadow.disagreements.map(formatShadowDisagreement)).toEqual([]);
+      });
     });
 
     it('keeps parity-summary.json current', async () => {

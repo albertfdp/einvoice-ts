@@ -13,6 +13,7 @@ import { generateOioublRules } from './generate-oioubl-rules.ts';
 import { generateRuleCoverage } from './generate-rule-coverage.ts';
 import { structureGenerators } from './generate-structure.ts';
 import { generateUbl } from './generate-ubl.ts';
+import { generateUnicode } from './generate-unicode.ts';
 import { schematronGenerators } from './schematron.ts';
 
 /** The generators, in run order. */
@@ -21,6 +22,7 @@ export const generators: readonly Generator[] = [
   ...schematronGenerators,
   generateOioublRules,
   ...structureGenerators,
+  generateUnicode,
   generateUbl,
   generateRuleCoverage,
   generateDocs,

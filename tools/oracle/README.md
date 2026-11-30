@@ -16,7 +16,7 @@ It needs a real Java runtime, version 17 or later (CI uses Temurin 21; Java 26 w
 
 ```sh
 pnpm test:oracle      # parity over the official corpus, the fixtures and the probes
-pnpm test:oracle -u   # the same, rewriting parity-summary.json when it is stale
+pnpm test:oracle -u   # the same, rewriting parity-summary.json and saxon-unicode.json when stale
 pnpm test:mutation    # the mutation suite (nightly in CI, or a PR labelled oracle-full)
 ```
 
@@ -75,24 +75,49 @@ they break. The OIOUBL rules of the library and their parity with this Schematro
 ## The XPath evaluator
 
 The validator's internal XPath 2.0-subset evaluator (`packages/validator/src/xpath`, not exported)
-is what will run the official Schematron as data. Two suites of `pnpm test:oracle` hold it to
+is what will run the official Schematron as data. Four suites of `pnpm test:oracle` hold it to
 Saxon:
 
 - `xpath-conformance.test.ts` runs every case of the evaluator's conformance table
   (`packages/validator/test/xpath/conformance.ts`) through Saxon-HE, one small stylesheet per
   case, all in one JVM through `fn:transform()` (`xpath.ts`), and expects the value the table
-  states. The validator's tests run the same table through the evaluator.
+  states: a case's items, or, for a test case, its effective boolean value as the test of an
+  `xsl:when`, which is how the compiled Schematron evaluates an assert and where Saxon stops at
+  the item that decides. The validator's tests run the same table through the evaluator.
 - `oioubl-evaluator-parity.test.ts` runs the OIOUBL 2.1 rule table through the evaluator with
   `oioubl-evaluator.ts`, and compares the failed asserts and their locations with Saxon's on every
   example and every edit of `oioubl-edits.ts`. The table is what `pnpm codegen` reads from the
   compiled stylesheets (`scripts/codegen/generate-oioubl-rules.ts`), written to
   `packages/validator/src/generated/oioubl.rules.generated.ts`. `oioubl-evaluator.test.ts` checks
   the same without Java, in `pnpm test`, and fails when that file is stale.
+- The shadow run of the CEN Schematron, in `parity.test.ts`: `cen-evaluator.ts` compiles the
+  pinned `CEN-EN16931-UBL.sch` into a rule table at test time (in memory only; nothing is written
+  or published) and runs it through the evaluator with the semantics of the stylesheet SchXslt2
+  compiles. `cen-shadow.ts` compares the result with Saxon's report of the same document, which
+  the parity run already has: per document and rule id, the same failed asserts with the same
+  flags at the same `fn:path()` locations, and where Saxon stops with a dynamic error, an error
+  with the same code. Every disagreement fails the test and is listed in
+  `.cache/reports/cen-evaluator.{json,md}` with both sides' findings, beside per-rule counts.
+  The mutation suite runs the same comparison over its mutations (`cen-evaluator-mutation.*`).
+  `cen-evaluator.test.ts` and `cen-shadow.test.ts` check the table and the comparison without
+  Java, in `pnpm test`.
+- `saxon-unicode.test.ts` asks the pinned Saxon for its own character tables (`saxon-unicode.ts`):
+  the characters of each Unicode general category the pinned Schematrons' regular expressions
+  reach, and the characters outside ASCII its `upper-case()` maps to ASCII. Saxon's tables are of
+  about Unicode 6, a JavaScript runtime's of its own version. The answers are committed as
+  `saxon-unicode.json`, the test fails when the file is stale, and `pnpm test:oracle -u` rewrites
+  it; `pnpm codegen` then writes the evaluator's tables (`unicode.generated.ts`) from it, and
+  fails when a pinned Schematron (the CEN, Peppol or OIOUBL one) reaches a category the file has
+  no table for, or has a regular expression outside the evaluator's subset.
+  `saxon-unicode-tables.test.ts` checks, without Java, that the evaluator's `upper-case()` gives
+  Saxon's result on every character whose result is ASCII.
 
 `pnpm exec tsx tools/oracle/oioubl-evaluator.ts [<file.xml>...]` prints what the evaluator finds
 on the official examples, or on the given files, with each failed check's message. It refuses a
 document with an internal DTD subset: the evaluator's tree drops it, while Saxon applies its
 attribute defaults.
+`pnpm exec tsx tools/oracle/cen-evaluator.ts <file.xml>...` prints what the evaluator finds with
+the CEN Schematron.
 
 `pnpm exec tsx tools/oracle/oioubl-mutants.ts [values|dupgarbage|structure|attributes ...]` is the
 same comparison, through the generated table, on mutants (`oioubl-mutants.ts`): 22,456 edits of

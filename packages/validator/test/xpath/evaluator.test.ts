@@ -13,6 +13,8 @@ import { compileXPath } from '../../src/xpath/syntax.ts';
 import {
   decimalToString,
   doubleToString,
+  effectiveBooleanValue,
+  string,
   toBoolean,
   toDecimal,
   toDouble,
@@ -45,8 +47,6 @@ function staticError(xpath: string): XPathStaticError {
 describe('compileXPath outside the subset', () => {
   it.each([
     ['for $x in cbc:Note return $x', 'The for expression'],
-    ['some $x in cbc:Note satisfies $x', 'The some expression'],
-    ['every $x in cbc:Note satisfies $x', 'The every expression'],
     ['let $x := 1 return $x', 'The let expression'],
     ["if (cbc:ID) then 'a' else 'b'", 'The if expression'],
     ['switch (1) case 1 return 2 default return 3', 'The switch expression'],
@@ -60,8 +60,6 @@ describe('compileXPath outside the subset', () => {
     ['cbc:ID treat as item()', 'The treat operator'],
     ['1 to 3', 'The to operator'],
     ['5 idiv 2', 'The idiv operator'],
-    ['1 eq 1', 'The eq operator'],
-    ['-1 ne 1', 'The ne operator'],
     ['cbc:ID is cbc:ID', 'The is operator'],
     ['cbc:ID << cbc:Note', 'The << operator'],
     ['cbc:ID >> cbc:Note', 'The >> operator'],
@@ -80,10 +78,10 @@ describe('compileXPath outside the subset', () => {
   });
 
   it('rejects a function outside the library by name', () => {
-    const error = staticError("upper-case('a')");
+    const error = staticError("lower-case('A')");
     expect([error.code, error.message]).toEqual([
       'XPST0017',
-      'The function upper-case() is outside the XPath subset this evaluator implements.',
+      'The function lower-case() is outside the XPath subset this evaluator implements.',
     ]);
   });
 
@@ -115,11 +113,11 @@ describe('compileXPath outside the subset', () => {
     expect(staticError("format-number(1, '#.#,#')").message).toContain(
       'grouping in the fractional part is outside the subset',
     );
-    for (const pattern of ['\\i', '\\C', '\\p{IsBasicLatin}', '[a-z-[aeiou]]', '[\\S]', '[\\w]']) {
+    for (const pattern of ['\\i', '\\C', '\\p{IsBasicLatin}', '[\\c]']) {
       expect(staticError(`matches('a', '${pattern}')`).code).toBe('FORX0002');
     }
-    expect(staticError("matches('a', '[\\S]')").message).toContain(
-      'the escape \\S is outside the subset',
+    expect(staticError("matches('a', '[\\i]')").message).toContain(
+      'the escape \\i is outside the subset',
     );
     expect(staticError("matches('a', 'a\\')").message).toContain('Invalid regular expression');
   });
@@ -152,6 +150,20 @@ describe('evaluateXPath', () => {
       'error XPST0008',
     ]);
     expect(describeResult(evaluateXPath(two, { item: root }))).toEqual(['error XPST0008']);
+    const ranged = compileXPath('some $x in 1 satisfies $x = $two', {}, ['two']);
+    expect(describeResult(evaluateXPath(ranged, { item: root }))).toEqual(['error XPST0008']);
+  });
+
+  it('evaluates a variable as a path step for every node, in order', () => {
+    const variable = (): { ok: true; value: readonly [{ type: 'xs:string'; value: string }] } => ({
+      ok: true,
+      value: [{ type: 'xs:string', value: 'v' }],
+    });
+    expect(
+      describeResult(
+        evaluateXPath(compileXPath('cbc:Note/$v', NAMESPACES, ['v']), { item: root, variable }),
+      ),
+    ).toEqual(['xs:string v', 'xs:string v']);
   });
 
   it('starts a path from a variable', () => {
@@ -233,6 +245,14 @@ describe('evaluateBoolean', () => {
     expect(result.ok ? undefined : result.error.code).toBe('FORG0006');
     const cast = evaluateBoolean(compileXPath('cbc:ID = 1', NAMESPACES), { item: tree.root });
     expect(cast.ok ? undefined : cast.error.code).toBe('FORG0001');
+  });
+});
+
+describe('effective boolean values no expression reaches', () => {
+  it('is false for the empty sequence and true for one starting with a node', () => {
+    // The evaluator stops before both, reading no more than Saxon does.
+    expect(effectiveBooleanValue([])).toBe(false);
+    expect(effectiveBooleanValue([tree.root, string('a')])).toBe(true);
   });
 });
 

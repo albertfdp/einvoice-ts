@@ -1,7 +1,7 @@
 /**
- * XPath's operators on atomic values: arithmetic with numeric type promotion, and the general
- * comparisons (`=`, `!=`, `<`, `<=`, `>`, `>=`), with the conversions XPath 2.0 applies to
- * `xs:untypedAtomic` operands.
+ * XPath's operators on atomic values: arithmetic with numeric type promotion, the general
+ * comparisons (`=`, `!=`, `<`, `<=`, `>`, `>=`) and the value comparisons (`eq`, `ne`, `lt`,
+ * `le`, `gt`, `ge`), with the conversions XPath 2.0 applies to `xs:untypedAtomic` operands.
  *
  * Arithmetic follows the operand types: two integers give an integer (and a decimal for most
  * `div`s), an integer or decimal gives an exact decimal, anything with a double gives a double. An
@@ -19,12 +19,14 @@ import {
   atomizeOne,
   ceiling,
   collapse,
+  compareDates,
   compareStrings,
   floor,
   isNumeric,
   isStringLike,
   stringOf,
   toBoolean,
+  toDate,
   toDouble,
   truncate,
 } from './values';
@@ -151,7 +153,8 @@ export function arithmetic(
 
 /**
  * Negates a value (`-x`) or applies unary plus (`+x`), which casts an untyped value to a double.
- * Both make an `xs:int` an `xs:integer`, as Saxon does.
+ * Both make an `xs:int` an `xs:integer`, as Saxon does. Saxon adds `0e0` for the unary plus of a
+ * double, so a negative zero becomes zero.
  *
  * @param value - The operand.
  * @param minus - `true` for `-`, `false` for `+`.
@@ -166,7 +169,7 @@ export function arithmetic(
 export function negate(value: AtomicValue, minus: boolean): AtomicValue {
   const operand = numericOperand(value, minus ? 'unary -' : 'unary +');
   if (operand.type === 'xs:double') {
-    return { type: 'xs:double', value: minus ? -operand.value : operand.value };
+    return { type: 'xs:double', value: minus ? -operand.value : operand.value + 0 };
   }
   return {
     type: operand.type === 'xs:decimal' ? 'xs:decimal' : 'xs:integer',
@@ -219,8 +222,9 @@ export function numericFunction(
  * Whether a general comparison holds: whether some pair of the two sequences' atomic values
  * compares true, trying the pairs in order and failing at the first pair that cannot be compared.
  *
- * An untyped value is cast to the other value's type: to `xs:double` against a number, to
- * `xs:boolean` against a boolean, to `xs:string` against a string or another untyped value.
+ * An untyped value is cast to the other value's type: to `xs:double` against a number (ordered
+ * as Saxon orders it, see {@link untypedNumberComparison}), to `xs:boolean` against a boolean, to
+ * `xs:date` against a date, to `xs:string` against a string or another untyped value.
  *
  * @param operator - The operator.
  * @param left - The left operand's atomic values.
@@ -249,7 +253,32 @@ export function generalComparison(
 }
 
 /**
- * Compares two atomic values after the untyped conversions.
+ * Whether a value comparison holds. Each operand is one atomic value; an untyped one is compared
+ * as an `xs:string`, whatever the other operand's type.
+ *
+ * @param operator - The operator, as the general comparison of the same meaning (`=` for `eq`).
+ * @param left - The left value.
+ * @param right - The right value.
+ * @returns Whether the comparison holds.
+ * @throws {XPathDynamicError} `XPTY0004` when the types cannot be compared (a string and a
+ *   number).
+ * @example
+ * ```ts
+ * valueComparison('=', integer(1), { type: 'xs:double', value: 1 }); // true
+ * ```
+ */
+export function valueComparison(
+  operator: ComparisonOperator,
+  left: AtomicValue,
+  right: AtomicValue,
+): boolean {
+  const asString = (value: AtomicValue): AtomicValue =>
+    value.type === 'xs:untypedAtomic' ? { type: 'xs:string', value: value.value } : value;
+  return compareAtomic(operator, asString(left), asString(right));
+}
+
+/**
+ * Compares two atomic values after the untyped conversions of a general comparison.
  *
  * @param operator - The operator.
  * @param left - The left value.
@@ -265,20 +294,87 @@ function comparePair(operator: ComparisonOperator, left: AtomicValue, right: Ato
   }
   const a = left.type === 'xs:untypedAtomic' ? castLike(left.value, right) : left;
   const b = right.type === 'xs:untypedAtomic' ? castLike(right.value, a) : right;
-  let order: number;
-  if (isNumeric(a) && isNumeric(b)) {
-    order = compareNumbers(a, b);
-  } else if (isStringLike(a) && isStringLike(b)) {
-    order = compareStrings(a.value, b.value);
-  } else if (a.type === 'xs:boolean' && b.type === 'xs:boolean') {
-    order = Number(a.value) - Number(b.value);
-  } else {
-    throw new XPathDynamicError(
-      'XPTY0004',
-      `Cannot compare ${a.type} ${JSON.stringify(stringOf(a))} with ${b.type} ${JSON.stringify(stringOf(b))}.`,
-    );
+  return compareAtomic(operator, a, b);
+}
+
+/**
+ * The least or greatest of atomic values, as `min()` and `max()` find it in the comparison Saxon
+ * makes of `A < B` when one side is numeric: an untyped value is cast to `xs:double` and NaN is
+ * left out.
+ *
+ * @param values - The values.
+ * @param which - `min` or `max`.
+ * @returns The least or greatest value; `undefined` when there is none but NaN.
+ * @throws {XPathDynamicError} `FORG0001` when an untyped value is not a number, `FORG0006` when two
+ *   values do not compare.
+ * @example
+ * ```ts
+ * extremeOf([integer(2), { type: 'xs:untypedAtomic', value: '5' }], 'max'); // xs:double 5
+ * ```
+ */
+export function extremeOf(
+  values: Iterable<AtomicValue>,
+  which: 'max' | 'min',
+): AtomicValue | undefined {
+  let extreme: AtomicValue | undefined;
+  for (const value of values) {
+    const item: AtomicValue =
+      value.type === 'xs:untypedAtomic' ? { type: 'xs:double', value: toDouble(value) } : value;
+    if (item.type === 'xs:double' && Number.isNaN(item.value)) {
+      continue;
+    }
+    if (extreme === undefined) {
+      extreme = item;
+      continue;
+    }
+    const order = atomicOrder(item, extreme, `${which}()`);
+    if (which === 'max' ? order > 0 : order < 0) {
+      extreme = item;
+    }
   }
-  return holds(operator, order);
+  return extreme;
+}
+
+/**
+ * Compares two atomic values of comparable types.
+ *
+ * @param operator - The operator.
+ * @param a - The left value.
+ * @param b - The right value.
+ * @returns Whether the comparison holds.
+ * @throws {XPathDynamicError} `XPTY0004` when the types cannot be compared.
+ */
+function compareAtomic(operator: ComparisonOperator, a: AtomicValue, b: AtomicValue): boolean {
+  return holds(operator, atomicOrder(a, b));
+}
+
+/**
+ * Orders two atomic values of comparable types.
+ *
+ * @param a - The first value.
+ * @param b - The second value.
+ * @param within - The function comparing them, which raises `FORG0006` rather than `XPTY0004`
+ *   for values that do not compare.
+ * @returns Negative, zero or positive; NaN when a double is NaN.
+ * @throws {XPathDynamicError} When the types cannot be compared.
+ */
+function atomicOrder(a: AtomicValue, b: AtomicValue, within?: string): number {
+  if (isNumeric(a) && isNumeric(b)) {
+    return compareNumbers(a, b);
+  }
+  if (isStringLike(a) && isStringLike(b)) {
+    return compareStrings(a.value, b.value);
+  }
+  if (a.type === 'xs:boolean' && b.type === 'xs:boolean') {
+    return Number(a.value) - Number(b.value);
+  }
+  if (a.type === 'xs:date' && b.type === 'xs:date') {
+    return compareDates(a.value, b.value);
+  }
+  throw new XPathDynamicError(
+    within === undefined ? 'XPTY0004' : 'FORG0006',
+    `${within ?? 'A comparison'} cannot compare ${a.type} ${JSON.stringify(stringOf(a))} with ${b.type} ${JSON.stringify(stringOf(b))}.`,
+  );
 }
 
 /**
@@ -371,12 +467,21 @@ function javaCompare(a: number, b: number): -1 | 0 | 1 {
  *
  * @param text - The untyped value.
  * @param other - The value it is compared with.
- * @returns A boolean against a boolean, a string otherwise.
+ * @returns A boolean against a boolean, a date against a date, a string otherwise.
  */
 function castLike(text: string, other: AtomicValue): AtomicValue {
-  return other.type === 'xs:boolean'
-    ? { type: 'xs:boolean', value: toBoolean({ type: 'xs:untypedAtomic', value: text }) }
-    : { type: 'xs:string', value: text };
+  const untyped: AtomicValue = { type: 'xs:untypedAtomic', value: text };
+  switch (other.type) {
+    case 'xs:boolean': {
+      return { type: 'xs:boolean', value: toBoolean(untyped) };
+    }
+    case 'xs:date': {
+      return { type: 'xs:date', value: toDate(untyped) };
+    }
+    default: {
+      return { type: 'xs:string', value: text };
+    }
+  }
 }
 
 /**

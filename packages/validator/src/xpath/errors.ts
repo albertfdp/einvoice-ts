@@ -31,11 +31,14 @@ export type XPathStaticErrorCode =
  * The code of a dynamic error.
  *
  * `FOAR0001` division by zero, `FOCA0002` a cast of NaN or infinity to an integer or decimal,
- * `FODF1310` an invalid `format-number()` picture, `FORG0001` a value that cannot be cast,
+ * `FODF1310` an invalid `format-number()` picture, `FODT0001` a year an `xs:date` cannot hold,
+ * `FORG0001` a value that cannot be cast,
  * `FORG0006` an argument of the wrong type (the effective boolean value of several atomic values,
- * the sum of strings), `FORX0002` an invalid regular expression, `XPST0008` an unbound variable,
- * `XPTY0004` a type error, `XPTY0018` a path whose last step mixes nodes and atomic values,
- * `XPTY0019` a path step after atomic values, `XPTY0020` an axis step from an atomic value.
+ * the sum of strings), `FORX0002` an invalid regular expression or one outside the subset,
+ * `XPST0008` an unbound variable, `XPTY0004` a type error, `XPTY0018` a path whose last step
+ * mixes nodes and atomic values, `XPTY0019` a path step after atomic values, `XPTY0020` an axis
+ * step from an atomic value, and `XXXX9999`, Saxon's code when a regular expression exceeds its
+ * backtracking limit, for one that runs out of the engine's stack on a value.
  *
  * @example
  * ```ts
@@ -46,6 +49,7 @@ export type XPathDynamicErrorCode =
   | 'FOAR0001'
   | 'FOCA0002'
   | 'FODF1310'
+  | 'FODT0001'
   | 'FORG0001'
   | 'FORG0006'
   | 'FORX0002'
@@ -53,7 +57,8 @@ export type XPathDynamicErrorCode =
   | 'XPTY0004'
   | 'XPTY0018'
   | 'XPTY0019'
-  | 'XPTY0020';
+  | 'XPTY0020'
+  | 'XXXX9999';
 
 /**
  * An expression the evaluator cannot compile: not valid XPath, or a construct outside the subset,

@@ -680,7 +680,7 @@ describe('selfCheck', () => {
 
   it.each([
     ['the context', rule('M1', 't:a[', 10, ''), 'the context of rule 1.1'],
-    ['a global', '<xsl:variable name="g" select="upper-case(1)"/>', 'the global $g'],
+    ['a global', '<xsl:variable name="g" select="lower-case(1)"/>', 'the global $g'],
     [
       'a variable',
       rule('M1', 't:a', 10, '<xsl:variable name="v" select="for $x in 1 return $x"/>'),
@@ -713,7 +713,7 @@ describe('selfCheck', () => {
     ],
     [
       'a message value',
-      rule('M1', 't:a', 10, assert('1', '[F-X001] <xsl:value-of select="upper-case(.)"/>')),
+      rule('M1', 't:a', 10, assert('1', '[F-X001] <xsl:value-of select="lower-case(.)"/>')),
       'F-X001 of rule 1.1 (F-X001)',
     ],
     [
@@ -770,11 +770,11 @@ describe('selfCheck', () => {
   });
 
   it('names the construct the evaluator lacks', () => {
-    const rules = oneRule(assert('upper-case(t:b) = 1', '[F-X001] One'));
+    const rules = oneRule(assert('lower-case(t:b) = 1', '[F-X001] One'));
     expect(() => {
       selfCheck(rules, 'test.xsl');
     }).toThrow(
-      'test.xsl: F-X001 of rule 1.1 (F-X001) does not compile: The function upper-case() is outside the XPath subset this evaluator implements. (XPST0017)',
+      'test.xsl: F-X001 of rule 1.1 (F-X001) does not compile: The function lower-case() is outside the XPath subset this evaluator implements. (XPST0017)',
     );
   });
 });

@@ -47,7 +47,11 @@ describe('the XPath conformance table through Saxon', () => {
     it.each(
       CONFORMANCE.map(
         (entry, index) =>
-          [`${entry.xpath} (${entry.document} ${entry.context})`, entry, index] as const,
+          [
+            `${entry.xpath} (${entry.document} ${entry.context}${entry.test === true ? ', test' : ''})`,
+            entry,
+            index,
+          ] as const,
       ),
     )('%s', (_name, entry, index) => {
       expect(results[index]).toEqual(entry.expected);
