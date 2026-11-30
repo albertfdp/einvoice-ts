@@ -332,6 +332,15 @@ export const STRUCTURE_CASES: readonly StructureCase[] = [
     }),
   },
   {
+    issues: [`EINV-XSD-LEXICAL ${CONTENT}/x:Foo[1]/x:c[1]`],
+    name: 'xsi:type in an extension naming xs:QName, its prefix resolved where the value stands',
+    xml: invoice({
+      before: extension(
+        `<x:Foo ${X} ${XSD}><x:a xmlns:p="urn:p" xsi:type="xsd:QName">p:a</x:a><x:b xsi:type="xsd:QName"> x:b </x:b><x:c xsi:type="xsd:QName">q:c</x:c></x:Foo>`,
+      ),
+    }),
+  },
+  {
     issues: ['a', 'b', 'c', 'd', 'e', 'f'].map(
       (name) => `EINV-XML-UNKNOWN-ATTRIBUTE ${CONTENT}/x:Foo[1]/x:${name}[1]/@xsi:type`,
     ),

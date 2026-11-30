@@ -33,9 +33,12 @@
  *   `sac:SignatureInformation`, `ds:Signature` and the other XML Signature and XAdES elements) is
  *   not checked, with all it holds: the signature schemas are not part of the grammar;
  * - an element with an `xsi:type` is checked as the type it names when the grammar has that type
- *   or it is an XSD built-in type; one that names no type of the schemas is reported; one naming
- *   a type the grammar lacks (a data type, a signature type, a type of the common libraries no
- *   invoice uses) is not checked;
+ *   or it is a built-in type of XML Schema 1.0, whose lexical space is checked as xmllint checks
+ *   it (a `QName`'s prefix against the declarations in scope; `ENTITY` and `NOTATION` take no
+ *   value; an `ID` need not be unique, nor an `IDREF` match one); one that names no type of the
+ *   schemas is reported; one naming a type of the schemas the grammar lacks (a data type such as
+ *   `udt:AmountType`, a signature type, a type of the common libraries no invoice uses) is not
+ *   checked, with its content;
  * - any other element is not checked itself, as it has no declaration, but its children are, by
  *   these same rules. That includes a `cac:` or `cbc:` element of the common libraries that
  *   neither an invoice nor a credit note holds, which the grammar does not declare.
@@ -669,7 +672,7 @@ function readLax(element: UblElement, path: PathLink, walk: Walk): void {
     case 'simple': {
       checkAttributes(element, undefined, name, path, walk);
       readText(element, qualified(element), path, walk, (text) => {
-        if (!inLexicalSpace(name.local, text)) {
+        if (!inLexicalSpace(name.local, text, walk.scopes.get(element))) {
           emit(walk, lexical(element, qualified(element), name.local, text, path));
         }
       });
@@ -735,7 +738,7 @@ type Typed =
       readonly of: { readonly type: UblTypeName; readonly wildcard?: string };
     }
   | {
-      /** An XSD built-in simple type: text only, in its lexical space where the step knows it. */
+      /** An XSD built-in simple type: text only, in its lexical space. */
       readonly kind: 'simple';
     }
   | {
