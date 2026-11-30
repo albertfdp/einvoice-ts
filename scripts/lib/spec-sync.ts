@@ -14,8 +14,11 @@ import { dirname } from 'node:path';
 
 import type { FetchSpecOptions, TreeEntry } from './spec-fetch.ts';
 import type {
+  ArchiveDriftRef,
   DriftRef,
+  GitHubRefType,
   GitHubSpecLockSource,
+  GitLabArchiveSpecLockSource,
   HttpSpecLockSource,
   SpecLock,
   SpecLockFile,
@@ -24,17 +27,21 @@ import type {
 } from './spec-lock.ts';
 
 import {
+  archiveVersion,
   collectSchemaLocations,
   deriveCenVersion,
   derivePeppolVersion,
   isRetryableStatus,
   requestHeaders,
   resolveRelativePath,
+  selectArchiveEntries,
+  selectLatestArchive,
   selectLatestRelease,
   selectTreePaths,
   sha256Hex,
 } from './spec-fetch.ts';
 import { describeFileDiff, diffLockFiles, SPEC_VENDOR_DIR } from './spec-lock.ts';
+import { readZipEntries } from './zip.ts';
 
 /** How many downloads run at the same time. */
 const CONCURRENCY = 12;
@@ -44,6 +51,12 @@ const ATTEMPTS = 3;
 
 /** Base delay between retries, multiplied by the attempt number. */
 const RETRY_DELAY_MS = 500;
+
+/**
+ * Page size of a GitLab repository tree listing. A release directory never holds this many files,
+ * so a full page means the listing may be cut short and the drift check refuses it.
+ */
+const TREE_PAGE_SIZE = 100;
 
 /** A response the server refused. Carries the status so the retry policy can look at it. */
 export class HttpError extends Error {
@@ -235,11 +248,124 @@ async function mapConcurrently<In, Out>(
  * @param path - Source-relative path of the file.
  * @returns The absolute download URL.
  */
-function fileUrl(source: SpecLockSource, path: string): string {
+function fileUrl(source: GitHubSpecLockSource | HttpSpecLockSource, path: string): string {
   const encoded = path.split('/').map(encodeURIComponent).join('/');
   return source.kind === 'github'
     ? `https://raw.githubusercontent.com/${source.repo}/${source.commit}/${encoded}`
     : `${source.baseUrl}${encoded}`;
+}
+
+/**
+ * The GitLab REST API base of a project.
+ *
+ * @param source - The lock entry.
+ * @returns The project's API URL.
+ */
+function gitlabApi(source: GitLabArchiveSpecLockSource): string {
+  return `${source.host}/api/v4/projects/${encodeURIComponent(source.project)}`;
+}
+
+/**
+ * URL a release archive is downloaded from: the repository file at a commit, through the API.
+ *
+ * @param source - The lock entry.
+ * @param path - Path of the archive in the repository.
+ * @param commit - The commit to read it at.
+ * @returns The absolute download URL.
+ */
+function archiveUrl(source: GitLabArchiveSpecLockSource, path: string, commit: string): string {
+  return `${gitlabApi(source)}/repository/files/${encodeURIComponent(path)}/raw?ref=${commit}`;
+}
+
+/**
+ * The command that re-pins a source, for the messages that tell the operator what to do.
+ *
+ * @param name - Name of the spec source.
+ * @param source - Its lock entry.
+ * @returns The command line.
+ */
+function repinCommand(name: SpecSource, source: SpecLockSource): string {
+  return source.kind === 'gitlab-archive'
+    ? `pnpm spec:fetch --update --source ${name} --ref <commit> --ref-type commit --archive <path>`
+    : `pnpm spec:fetch --update --source ${name} --ref <ref>`;
+}
+
+/**
+ * The error for bytes that do not hash to what the lock records.
+ *
+ * @param what - What was downloaded, e.g. `peppol-bis/structure/codelist/eas.xml`.
+ * @param expected - The sha256 the lock records.
+ * @param actual - The sha256 of the bytes.
+ * @param origin - Where the bytes came from.
+ * @param repin - The command that re-pins the source.
+ * @returns The error to throw.
+ */
+function mismatch(
+  what: string,
+  expected: string,
+  actual: string,
+  origin: string,
+  repin: string,
+): Error {
+  return new Error(
+    [
+      `sha256 mismatch for ${what}`,
+      `  expected ${expected} (spec/spec.lock.json)`,
+      `  actual   ${actual} (${origin})`,
+      '',
+      'The lock is the source of truth. If the artefact legitimately changed upstream, re-pin',
+      `with \`${repin}\` and review the diff.`,
+    ].join('\n'),
+  );
+}
+
+/**
+ * How {@link verifySpec} gets the bytes of one artefact of a source: a download per file for
+ * GitHub and HTTP sources, and for an archive source the entry of its release archive, which is
+ * downloaded at most once and checked against its own sha256 before any entry is read.
+ *
+ * @param io - The effects to use.
+ * @param name - Name of the spec source.
+ * @param source - Its lock entry.
+ * @returns Reads one artefact: its bytes and where they came from.
+ */
+function artefactReader(
+  io: SpecIo,
+  name: SpecSource,
+  source: SpecLockSource,
+): (path: string) => Promise<{ bytes: Uint8Array; origin: string }> {
+  if (source.kind !== 'gitlab-archive') {
+    return async (path) => {
+      const url = fileUrl(source, path);
+      return { bytes: await io.download(url), origin: url };
+    };
+  }
+
+  const url = archiveUrl(source, source.archive.path, source.commit);
+  let entries: Promise<Map<string, () => Uint8Array>> | undefined;
+  const openArchive = async (): Promise<Map<string, () => Uint8Array>> => {
+    const zip = await io.download(url);
+    const sha256 = sha256Hex(zip);
+    if (sha256 !== source.archive.sha256) {
+      throw mismatch(
+        `the ${name} archive ${source.archive.path}`,
+        source.archive.sha256,
+        sha256,
+        url,
+        repinCommand(name, source),
+      );
+    }
+    return new Map(readZipEntries(zip).map((entry) => [entry.name, entry.read]));
+  };
+
+  return async (path) => {
+    entries ??= openArchive();
+    const read = (await entries).get(path);
+    if (read === undefined) {
+      throw new Error(`The ${name} archive ${source.archive.path} has no entry \`${path}\`.`);
+    }
+    return { bytes: read(), origin: `${source.archive.path} (${url})` };
+  };
 }
 
 /**
@@ -265,6 +391,7 @@ export async function verifySpec(
 
   for (const name of options.sources) {
     const source = lock.sources[name];
+    const read = artefactReader(io, name, source);
     let kept = 0;
 
     await mapConcurrently(source.files, async (file) => {
@@ -274,26 +401,21 @@ export async function verifySpec(
         return;
       }
 
-      const url = fileUrl(source, file.path);
-      const bytes = await io.download(url);
+      const { bytes, origin } = await read(file.path);
       const sha256 = sha256Hex(bytes);
       if (sha256 !== file.sha256) {
-        throw new Error(
-          [
-            `sha256 mismatch for ${name}/${file.path}`,
-            `  expected ${file.sha256} (spec/spec.lock.json)`,
-            `  actual   ${sha256} (${url})`,
-            '',
-            'The lock is the source of truth. If the artefact legitimately changed upstream, re-pin',
-            `with \`pnpm spec:fetch --update --source ${name} --ref <ref>\` and review the diff.`,
-          ].join('\n'),
+        throw mismatch(
+          `${name}/${file.path}`,
+          file.sha256,
+          sha256,
+          origin,
+          repinCommand(name, source),
         );
       }
       await io.writeVendorFile(name, file.path, bytes);
     });
 
-    const pin =
-      source.kind === 'github' ? `${source.repo}@${source.commit.slice(0, 8)}` : source.ref;
+    const pin = describePin(source, 8);
     const downloaded = source.files.length - kept;
     io.log(
       `${name.padEnd(11)} ${source.version.padEnd(8)} ${pin.padEnd(52)} ${String(source.files.length).padStart(4)} files (${String(kept)} cached, ${String(downloaded)} downloaded)`,
@@ -305,14 +427,40 @@ export async function verifySpec(
 }
 
 /**
- * Reads a JSON document from the GitHub API.
+ * What a source is pinned to, for the logs and the report.
+ *
+ * @param source - The lock entry.
+ * @param length - How many characters of a commit SHA to show.
+ * @returns `owner/repo@sha` for GitHub, `project@sha` for GitLab, the release for HTTP.
+ */
+function describePin(source: SpecLockSource, length: number): string {
+  switch (source.kind) {
+    case 'github': {
+      return `${source.repo}@${source.commit.slice(0, length)}`;
+    }
+    case 'gitlab-archive': {
+      return `${source.project}@${source.commit.slice(0, length)}`;
+    }
+    default: {
+      return source.ref;
+    }
+  }
+}
+
+/**
+ * Reads a JSON document from the GitHub or GitLab API.
  *
  * @param io - The effects to use.
  * @param url - Absolute API URL.
+ * @param accept - The media type to ask for.
  * @returns The parsed body.
  */
-async function getJson<T>(io: SpecIo, url: string): Promise<T> {
-  const bytes = await io.download(url, 'application/vnd.github+json');
+async function getJson<T>(
+  io: SpecIo,
+  url: string,
+  accept = 'application/vnd.github+json',
+): Promise<T> {
+  const bytes = await io.download(url, accept);
   return JSON.parse(new TextDecoder().decode(bytes)) as T;
 }
 
@@ -506,6 +654,132 @@ function toLockFiles(files: readonly FetchedFile[]): SpecLockFile[] {
 }
 
 /**
+ * Resolves a GitLab branch, tag or commit to a commit SHA.
+ *
+ * @param io - The effects to use.
+ * @param source - The lock entry.
+ * @param ref - Branch name, tag name or commit SHA.
+ * @param refType - How to interpret `ref`.
+ * @returns The commit SHA.
+ */
+async function resolveGitLabCommit(
+  io: SpecIo,
+  source: GitLabArchiveSpecLockSource,
+  ref: string,
+  refType: GitHubRefType,
+): Promise<string> {
+  if (refType === 'commit') {
+    return ref;
+  }
+  const collection = refType === 'branch' ? 'branches' : 'tags';
+  const resolved = await getJson<{ commit: { id: string } }>(
+    io,
+    `${gitlabApi(source)}/repository/${collection}/${encodeURIComponent(ref)}`,
+    'application/json',
+  );
+  return resolved.commit.id;
+}
+
+/**
+ * Finds the newest release archive in a GitLab directory, the one the drift check compares the
+ * pin against.
+ *
+ * @param io - The effects to use.
+ * @param source - The lock entry.
+ * @param driftRef - Where and how upstream publishes its release archives.
+ * @param commit - The commit to list the directory at.
+ * @returns The archive's path in the repository.
+ * @throws {Error} When the listing may be truncated, or no file matches the pattern, so a renamed
+ *   release scheme fails the nightly run instead of passing it silently.
+ */
+async function resolveLatestArchive(
+  io: SpecIo,
+  source: GitLabArchiveSpecLockSource,
+  driftRef: ArchiveDriftRef,
+  commit: string,
+): Promise<string> {
+  const { directory, pattern } = driftRef;
+  const listing = await getJson<{ name: string; type: string }[]>(
+    io,
+    `${gitlabApi(source)}/repository/tree?path=${encodeURIComponent(directory)}&ref=${commit}&per_page=${String(TREE_PAGE_SIZE)}`,
+    'application/json',
+  );
+  if (listing.length >= TREE_PAGE_SIZE) {
+    throw new Error(
+      `The listing of ${directory} in ${source.project}@${commit} fills a whole page; the drift check would miss releases.`,
+    );
+  }
+  const latest = selectLatestArchive(
+    listing.filter((entry) => entry.type === 'blob').map((entry) => entry.name),
+    pattern,
+  );
+  if (latest === undefined) {
+    throw new Error(
+      `No file in ${directory} of ${source.project} matches the drift pattern \`${pattern}\`; fix \`driftRef\` in spec/spec.lock.json.`,
+    );
+  }
+  return `${directory}/${latest}`;
+}
+
+/**
+ * Re-resolves an archive source: its ref (under `--drift`, the drift branch) to a commit, and its
+ * archive to the pinned one, the one `--archive` names or, under `--drift`, the newest release;
+ * then downloads the archive and reads the entries the source selects.
+ *
+ * @param io - The effects to use.
+ * @param source - Its current lock entry.
+ * @param options - The parsed command line.
+ * @returns The refreshed lock entry and the extracted artefacts.
+ */
+async function resolveArchiveSource(
+  io: SpecIo,
+  source: GitLabArchiveSpecLockSource,
+  options: FetchSpecOptions,
+): Promise<{ files: FetchedFile[]; source: SpecLockSource }> {
+  const drift = options.drift ? source.driftRef : undefined;
+  const ref = drift?.branch ?? options.ref ?? source.ref;
+  const refType = drift === undefined ? (options.refType ?? source.refType) : 'branch';
+  const commit = await resolveGitLabCommit(io, source, ref, refType);
+  const path =
+    options.archive ??
+    (drift === undefined
+      ? source.archive.path
+      : await resolveLatestArchive(io, source, drift, commit));
+
+  const zip = await io.download(archiveUrl(source, path, commit));
+  const entries = readZipEntries(zip);
+  const selected = new Set(
+    selectArchiveEntries(
+      entries.map((entry) => entry.name),
+      source.include,
+      path,
+    ),
+  );
+  const files = entries
+    .filter((entry) => selected.has(entry.name))
+    .map((entry): FetchedFile => {
+      const bytes = entry.read();
+      return { bytes, path: entry.name, sha256: sha256Hex(bytes) };
+    })
+    .sort((a, b) => comparePaths(a.path, b.path));
+  const version =
+    source.driftRef === undefined ? undefined : archiveVersion(path, source.driftRef.pattern);
+
+  return {
+    files,
+    source: {
+      ...source,
+      archive: { path, sha256: sha256Hex(zip) },
+      commit,
+      files: toLockFiles(files),
+      ref,
+      refType,
+      version: version ?? source.version,
+    },
+  };
+}
+
+/**
  * Re-resolves one source against a ref and downloads everything it selects.
  *
  * @param io - The effects to use.
@@ -520,6 +794,14 @@ async function resolveSource(
   source: SpecLockSource,
   options: FetchSpecOptions,
 ): Promise<{ files: FetchedFile[]; source: SpecLockSource }> {
+  if (source.kind === 'gitlab-archive') {
+    return resolveArchiveSource(io, source, options);
+  }
+  if (options.archive !== undefined) {
+    throw new Error(
+      `\`--archive\` re-pins a source that pins a release archive; \`${name}\` does not.`,
+    );
+  }
   if (source.kind === 'http') {
     const files = await collectHttpFiles(io, source);
     return { files, source: { ...source, files: toLockFiles(files) } };
@@ -542,6 +824,33 @@ async function resolveSource(
       version: deriveVersion(name, ref, files) ?? source.version,
     },
   };
+}
+
+/**
+ * The report lines naming an archive source's release archive, with the command that adopts it,
+ * at the commit it was found at, when it is not the pinned one (the newest release a drift check
+ * found).
+ *
+ * @param name - Name of the spec source.
+ * @param before - Its current lock entry.
+ * @param after - Its re-resolved lock entry.
+ * @returns The lines.
+ */
+function describeArchive(
+  name: SpecSource,
+  before: SpecLockSource,
+  after: GitLabArchiveSpecLockSource,
+): string[] {
+  const { path } = after.archive;
+  const pinned = before.kind === 'gitlab-archive' && before.archive.path === path;
+  return [
+    `- archive: \`${path}\``,
+    ...(pinned
+      ? []
+      : [
+          `- re-pin: \`pnpm spec:fetch --update --source ${name} --ref ${after.commit} --ref-type commit --archive ${path}\``,
+        ]),
+  ];
 }
 
 /**
@@ -574,13 +883,14 @@ export async function updateSpec(
 
     const diff = diffLockFiles(before.files, source.files);
     const lines = describeFileDiff(diff);
-    const pin = source.kind === 'github' ? `${source.repo}@${source.commit}` : source.baseUrl;
+    const pin = source.kind === 'http' ? source.baseUrl : describePin(source, 40);
     changed ||= lines.length > 0 || before.version !== source.version;
 
     report.push(
       `### ${name}: ${before.version} -> ${source.version} (ref \`${source.ref}\`)`,
       '',
       `- pin: \`${pin}\``,
+      ...(source.kind === 'gitlab-archive' ? describeArchive(name, before, source) : []),
       `- files: ${String(source.files.length)} (+${String(diff.added.length)} ~${String(diff.changed.length)} -${String(diff.removed.length)})`,
       ...(lines.length === 0 ? ['- no file changed'] : ['', '```diff', ...lines, '```']),
       '',

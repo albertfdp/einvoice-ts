@@ -10,7 +10,7 @@
     "url": "git+https://github.com/albertfdp/einvoice-ts.git"
   },
   "type": "module",
-  "packageManager": "pnpm@12.4.1",
+  "packageManager": "pnpm@12.17.0",
   "engines": {
     "node": ">=22.12.0"
   },

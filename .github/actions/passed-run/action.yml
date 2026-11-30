@@ -1,0 +1,34 @@
+name: Passed run
+description: >-
+  Finds a run from this repository that passed on the tree of the pushed commit, recorded as an
+  artifact named `<prefix>-<tree>`, and outputs its id, or nothing. An API error outputs nothing,
+  so the caller runs everything.
+
+inputs:
+  prefix:
+    description: The artifact name before the tree, for example `ci-passed`.
+    required: true
+outputs:
+  run:
+    description: The id of the run that passed on this tree, or empty.
+    value: ${{ steps.find.outputs.run }}
+
+runs:
+  using: composite
+  steps:
+    - name: Find a run that passed on this tree
+      id: find
+      continue-on-error: true
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PREFIX: ${{ inputs.prefix }}
+      run: |
+        set -euo pipefail
+        tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$GITHUB_SHA" --jq .tree.sha)
+        run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$PREFIX-$tree" --jq \
+          '[.artifacts[] | select(.expired == false and .workflow_run.head_repository_id == ${{ github.repository_id }})][0].workflow_run.id // empty')
+        echo "run=$run" >> "$GITHUB_OUTPUT"
+        if [ -n "$run" ]; then
+          echo "Tree $tree passed in $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run" >> "$GITHUB_STEP_SUMMARY"
+        fi

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { RunProcess } from './saxon.ts';
 
 import { compileSchematron } from './compile.ts';
-import { failureReason, runSchematron } from './run.ts';
+import { failureReason, formatOutcomes, runSchematron } from './run.ts';
 import { saxon } from './saxon.ts';
 
 const runtime = { classpath: 'saxon.jar', java: 'java' };
@@ -124,6 +124,21 @@ describe('runSchematron', () => {
         run: () => ({ status: 2, stderr: 'java.lang.OutOfMemoryError' }),
       }),
     ).toThrow('Saxon wrote no report for document');
+  });
+});
+
+describe('formatOutcomes', () => {
+  it('prints one line per failed assert and per document the Schematron could not evaluate', () => {
+    const outcomes = new Map([
+      ['a.xml', { asserts: [{ flag: 'fatal', id: 'F-INV012', location: '/Invoice[1]' }] }],
+      ['b.xml', { asserts: [] }],
+      ['c.xml', { error: 'Error code: FORG0001' }],
+    ]);
+
+    expect(formatOutcomes('oioubl', outcomes)).toEqual([
+      'a.xml\toioubl\tfatal\tF-INV012\t/Invoice[1]',
+      'c.xml\toioubl\terror\tError code: FORG0001',
+    ]);
   });
 });
 

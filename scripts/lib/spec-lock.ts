@@ -26,10 +26,11 @@ export const SPEC_VENDOR_DIR = `${REPO_ROOT}spec/vendor`;
  * The spec sources, i.e. the directory names under `spec/vendor`.
  *
  * - `en16931` - CEN's EN 16931 validation artefacts (the official test corpus).
+ * - `oioubl` - the Danish Business Authority's OIOUBL 2.1 Schematron release, with its examples.
  * - `peppol-bis` - OpenPEPPOL's Peppol BIS Billing 3.0 (structure, code lists, rules, examples).
  * - `ubl-2.1` - the OASIS UBL 2.1 XML schemas.
  */
-export const SPEC_SOURCES = ['en16931', 'peppol-bis', 'ubl-2.1'] as const;
+export const SPEC_SOURCES = ['en16931', 'oioubl', 'peppol-bis', 'ubl-2.1'] as const;
 
 /** Name of a spec source, i.e. a directory under `spec/vendor`. */
 export type SpecSource = (typeof SPEC_SOURCES)[number];
@@ -54,7 +55,10 @@ interface SpecLockSourceBase {
   readonly version: string;
 }
 
-/** What kind of ref a commit was resolved from; branches and tags may share a name. */
+/**
+ * What kind of ref a commit was resolved from (on GitHub or GitLab); branches and tags may share a
+ * name.
+ */
 export type GitHubRefType = 'branch' | 'commit' | 'tag';
 
 /**
@@ -92,6 +96,59 @@ export interface GitHubSpecLockSource extends SpecLockSourceBase {
   readonly repo: string;
 }
 
+/**
+ * How the nightly drift check finds the newest release archive of a {@link GitLabArchiveSpecLockSource}:
+ * upstream adds each release as a new file to one directory, named after its version.
+ */
+export interface ArchiveDriftRef {
+  /** The branch upstream publishes its releases on, resolved to its newest commit. */
+  readonly branch: string;
+  /** Repository directory the release archives are published in, e.g. `released/oioubl`. */
+  readonly directory: string;
+  /**
+   * Regular expression every release archive's file name matches; its first capture group is the
+   * version, and the highest version wins.
+   */
+  readonly pattern: string;
+}
+
+/** The pinned release archive of a {@link GitLabArchiveSpecLockSource}. */
+export interface SpecLockArchive {
+  /** Path of the archive in the repository, `/`-separated. */
+  readonly path: string;
+  /** Lowercase hex sha256 of the archive's bytes. */
+  readonly sha256: string;
+}
+
+/**
+ * A source whose artefacts are entries of one zip archive committed to a GitLab repository: the
+ * archive is pinned by commit and sha256, and only the entries `include` selects are extracted.
+ */
+export interface GitLabArchiveSpecLockSource extends SpecLockSourceBase {
+  /** The release archive. */
+  readonly archive: SpecLockArchive;
+  /** The pinned commit SHA - the actual pin. */
+  readonly commit: string;
+  /**
+   * How the nightly drift check finds the newest release archive: on the newest commit of a
+   * branch, which lets {@link commit} stay the exact commit the release was published in. Without
+   * it the drift check re-resolves {@link ref} and keeps the pinned archive path.
+   */
+  readonly driftRef?: ArchiveDriftRef;
+  /** The GitLab instance, e.g. `https://git.erst.dk`, without a trailing slash. */
+  readonly host: string;
+  /** Path globs selecting the archive entries to extract. */
+  readonly include: readonly string[];
+  /** Discriminant. */
+  readonly kind: 'gitlab-archive';
+  /** Project path on the GitLab instance, e.g. `openebusiness/common`. */
+  readonly project: string;
+  /** Branch, tag or commit the pin was resolved from - information only. */
+  readonly ref: string;
+  /** How to resolve {@link ref}. */
+  readonly refType: GitHubRefType;
+}
+
 /** A source pinned to an immutable release directory served over HTTP. */
 export interface HttpSpecLockSource extends SpecLockSourceBase {
   /** Absolute URL the file paths are resolved against, with a trailing slash. */
@@ -105,7 +162,10 @@ export interface HttpSpecLockSource extends SpecLockSourceBase {
 }
 
 /** A pinned spec source. */
-export type SpecLockSource = GitHubSpecLockSource | HttpSpecLockSource;
+export type SpecLockSource =
+  | GitHubSpecLockSource
+  | GitLabArchiveSpecLockSource
+  | HttpSpecLockSource;
 
 /** The parsed contents of `spec/spec.lock.json`. */
 export interface SpecLock {

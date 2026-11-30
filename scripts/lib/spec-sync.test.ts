@@ -1,10 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { GitHubSpecLockSource, SpecLock, SpecSource } from './spec-lock.ts';
+import type {
+  GitHubSpecLockSource,
+  GitLabArchiveSpecLockSource,
+  SpecLock,
+  SpecSource,
+} from './spec-lock.ts';
 import type { SpecIo } from './spec-sync.ts';
 
 import { parseFetchArgs, sha256Hex } from './spec-fetch.ts';
 import { createDownloader, updateSpec, verifySpec } from './spec-sync.ts';
+import { buildZip } from './zip-fixture.ts';
 
 const encoder = new TextEncoder();
 
@@ -26,6 +32,24 @@ const hash = (text: string): string => sha256Hex(bytes(text));
 
 const PEPPOL_SCH = '<!-- Last update: 2026 May release 3.0.21. -->';
 
+const OIOUBL_PATTERN = String.raw`^OIOUBL_Schematron_\d{4}-\d{2}-\d{2}_v(\d+\.\d+\.\d+)\.[0-9a-f]+\.zip$`;
+const OIOUBL_ARCHIVE = 'released/oioubl/OIOUBL_Schematron_2026-05-01_v1.17.2.ec0bcd89.zip';
+const OIOUBL_COMMIT = '4'.repeat(40);
+
+/**
+ * A release archive with the two entries the test lock selects and one it does not.
+ *
+ * @param xsl - Contents of the compiled Invoice stylesheet.
+ * @returns The archive's bytes.
+ */
+const oioublZip = (xsl = '<xsl:stylesheet/>'): Uint8Array =>
+  buildZip([
+    { data: '', name: 'Stylesheets/' },
+    { data: xsl, name: 'Stylesheets/OIOUBL_Invoice_Schematron.xsl' },
+    { data: '<Order/>', name: 'Stylesheets/OIOUBL_Order_Schematron.xsl' },
+    { data: '<Invoice/>', name: 'Eksempelfiler/OIOUBL_Invoice_v2p2.xml' },
+  ]);
+
 /**
  * A lock with one or two artefacts per source, small enough to reason about.
  *
@@ -46,6 +70,27 @@ function makeLock(): SpecLock {
         repo: 'ConnectingEurope/eInvoicing-EN16931',
         title: 'CEN',
         version: '1.3.16',
+      },
+      oioubl: {
+        archive: { path: OIOUBL_ARCHIVE, sha256: sha256Hex(oioublZip()) },
+        commit: OIOUBL_COMMIT,
+        driftRef: { branch: 'master', directory: 'released/oioubl', pattern: OIOUBL_PATTERN },
+        files: [
+          { path: 'Eksempelfiler/OIOUBL_Invoice_v2p2.xml', sha256: hash('<Invoice/>') },
+          {
+            path: 'Stylesheets/OIOUBL_Invoice_Schematron.xsl',
+            sha256: hash('<xsl:stylesheet/>'),
+          },
+        ],
+        host: 'https://git.erst.dk',
+        include: ['Eksempelfiler/*.xml', 'Stylesheets/OIOUBL_Invoice_Schematron.xsl'],
+        kind: 'gitlab-archive',
+        license: 'Common Creative License',
+        project: 'openebusiness/common',
+        ref: OIOUBL_COMMIT,
+        refType: 'commit',
+        title: 'OIOUBL 2.1 Schematron',
+        version: '1.17.2',
       },
       'peppol-bis': {
         commit: 'd'.repeat(40),
@@ -88,7 +133,7 @@ function makeLock(): SpecLock {
  * @returns The IO plus the recordings the assertions look at.
  */
 function makeIo(
-  responses: Record<string, string>,
+  responses: Record<string, string | Uint8Array>,
   vendor: Record<string, string> = {},
 ): { io: SpecIo; logs: string[]; urls: string[]; vendor: Map<string, string> } {
   const files = new Map(Object.entries(vendor));
@@ -103,7 +148,7 @@ function makeIo(
         if (body === undefined) {
           throw new Error(`unexpected download: ${url}`);
         }
-        return Promise.resolve(bytes(body));
+        return Promise.resolve(typeof body === 'string' ? bytes(body) : body);
       },
       log(message) {
         logs.push(message);
@@ -167,6 +212,34 @@ function githubSource(lock: SpecLock, name: SpecSource): GitHubSpecLockSource {
   }
   return source;
 }
+
+/**
+ * Narrows a lock entry to the GitLab archive variant.
+ *
+ * @param lock - The lock to look in.
+ * @returns The `oioubl` lock entry.
+ */
+function archiveSource(lock: SpecLock): GitLabArchiveSpecLockSource {
+  const source = lock.sources.oioubl;
+  if (source.kind !== 'gitlab-archive') {
+    throw new Error('oioubl is not an archive source.');
+  }
+  return source;
+}
+
+const GITLAB = 'https://git.erst.dk/api/v4/projects/openebusiness%2Fcommon';
+
+/**
+ * Where the fetcher downloads a release archive from.
+ *
+ * @param path - Path of the archive in the repository.
+ * @param commit - The commit it is read at.
+ * @returns The URL.
+ */
+const archiveUrl = (path: string, commit: string): string =>
+  `${GITLAB}/repository/files/${encodeURIComponent(path)}/raw?ref=${commit}`;
+
+const oioublOnly = parseFetchArgs(['--source', 'oioubl']);
 
 describe('verifySpec', () => {
   it('skips an artefact that is already on disk with the pinned sha256', async () => {
@@ -241,6 +314,100 @@ describe('verifySpec', () => {
 
     expect(logs[0]).toContain('OpenPEPPOL/peppol-bis-invoice-3@dddddddd');
     expect(logs[0]).toContain('2 files (2 cached, 0 downloaded)');
+  });
+
+  it('names an HTTP source by its release in the log', async () => {
+    const { io, logs } = makeIo(
+      {},
+      {
+        'ubl-2.1/common/UBL-CommonBasicComponents-2.1.xsd': '<cbc/>',
+        'ubl-2.1/maindoc/UBL-Invoice-2.1.xsd': '<invoice/>',
+      },
+    );
+
+    await verifySpec(makeLock(), parseFetchArgs(['--source', 'ubl-2.1']), io);
+
+    expect(logs[0]).toMatch(/^ubl-2\.1 +2\.1 +os-UBL-2\.1 /);
+  });
+});
+
+describe('verifySpec on an archive source', () => {
+  const pinnedUrl = archiveUrl(OIOUBL_ARCHIVE, OIOUBL_COMMIT);
+
+  it('downloads the archive once, checks it, and extracts only the missing entries', async () => {
+    const { io, logs, urls, vendor } = makeIo(
+      { [pinnedUrl]: oioublZip() },
+      { 'oioubl/Eksempelfiler/OIOUBL_Invoice_v2p2.xml': 'corrupted' },
+    );
+
+    const [summary] = await verifySpec(makeLock(), oioublOnly, io);
+
+    expect(summary).toEqual({ downloaded: 2, kept: 0, source: 'oioubl' });
+    expect(urls).toEqual([pinnedUrl]);
+    expect(vendor.get('oioubl/Eksempelfiler/OIOUBL_Invoice_v2p2.xml')).toBe('<Invoice/>');
+    expect(vendor.get('oioubl/Stylesheets/OIOUBL_Invoice_Schematron.xsl')).toBe(
+      '<xsl:stylesheet/>',
+    );
+    expect(vendor.has('oioubl/Stylesheets/OIOUBL_Order_Schematron.xsl')).toBe(false);
+    expect(logs[0]).toContain('openebusiness/common@44444444');
+  });
+
+  it('does not download the archive when every entry is already on disk', async () => {
+    const { io, urls } = makeIo(
+      {},
+      {
+        'oioubl/Eksempelfiler/OIOUBL_Invoice_v2p2.xml': '<Invoice/>',
+        'oioubl/Stylesheets/OIOUBL_Invoice_Schematron.xsl': '<xsl:stylesheet/>',
+      },
+    );
+
+    const [summary] = await verifySpec(makeLock(), oioublOnly, io);
+
+    expect(summary).toEqual({ downloaded: 0, kept: 2, source: 'oioubl' });
+    expect(urls).toEqual([]);
+  });
+
+  it('fails hard when the archive does not hash to what the lock pins, before reading it', async () => {
+    const { io, vendor } = makeIo({ [pinnedUrl]: oioublZip('<tampered/>') });
+
+    const failure = verifySpec(makeLock(), oioublOnly, io);
+
+    await expect(failure).rejects.toThrow(
+      `sha256 mismatch for the oioubl archive ${OIOUBL_ARCHIVE}`,
+    );
+    await expect(failure).rejects.toThrow(
+      'pnpm spec:fetch --update --source oioubl --ref <commit> --ref-type commit --archive <path>',
+    );
+    expect(vendor.size).toBe(0);
+  });
+
+  it('fails hard when an extracted entry does not hash to what the lock pins', async () => {
+    const lock = makeLock();
+    const tampered = oioublZip('<tampered/>');
+    const source = archiveSource(lock);
+    const sources = {
+      ...lock.sources,
+      oioubl: { ...source, archive: { ...source.archive, sha256: sha256Hex(tampered) } },
+    };
+    const { io } = makeIo({ [pinnedUrl]: tampered });
+
+    await expect(verifySpec({ ...lock, sources }, oioublOnly, io)).rejects.toThrow(
+      /^sha256 mismatch for oioubl\/Stylesheets\/OIOUBL_Invoice_Schematron\.xsl/,
+    );
+  });
+
+  it('fails when the lock pins an entry the archive does not have', async () => {
+    const lock = makeLock();
+    const source = archiveSource(lock);
+    const sources = {
+      ...lock.sources,
+      oioubl: { ...source, files: [...source.files, { path: 'gone.xml', sha256: '' }] },
+    };
+    const { io } = makeIo({ [pinnedUrl]: oioublZip() });
+
+    await expect(verifySpec({ ...lock, sources }, oioublOnly, io)).rejects.toThrow(
+      `The oioubl archive ${OIOUBL_ARCHIVE} has no entry \`gone.xml\`.`,
+    );
   });
 });
 
@@ -491,6 +658,166 @@ describe('updateSpec', () => {
       'common/UBL-CommonBasicComponents-2.1.xsd',
       'maindoc/UBL-Invoice-2.1.xsd',
     ]);
+  });
+});
+
+describe('updateSpec on an archive source', () => {
+  const newer = 'released/oioubl/OIOUBL_Schematron_2026-11-01_v1.18.0.0123abcd.zip';
+  const master = '6'.repeat(40);
+
+  /**
+   * A GitLab tree listing of the release directory.
+   *
+   * @param names - The file names in it.
+   * @returns The URL-to-body entry for {@link makeIo}.
+   */
+  const listing = (names: readonly string[]): Record<string, string> => ({
+    [`${GITLAB}/repository/tree?path=released%2Foioubl&ref=${master}&per_page=100`]: JSON.stringify(
+      [
+        { name: 'Codelist_documentation', type: 'tree' },
+        ...names.map((name) => ({ name, type: 'blob' })),
+      ],
+    ),
+  });
+
+  const masterBranch = {
+    [`${GITLAB}/repository/branches/master`]: JSON.stringify({ commit: { id: master } }),
+  };
+
+  it('re-reads the pinned archive at the pinned commit and reports no change', async () => {
+    const { io, urls, vendor } = makeIo({
+      [archiveUrl(OIOUBL_ARCHIVE, OIOUBL_COMMIT)]: oioublZip(),
+    });
+
+    const result = await updateSpec(
+      makeLock(),
+      parseFetchArgs(['--update', '--source', 'oioubl']),
+      io,
+    );
+
+    expect(urls).toEqual([archiveUrl(OIOUBL_ARCHIVE, OIOUBL_COMMIT)]);
+    expect(result.changed).toBe(false);
+    expect(result.lock.sources.oioubl).toEqual(makeLock().sources.oioubl);
+    expect(result.report).toContain(`- archive: \`${OIOUBL_ARCHIVE}\``);
+    expect(result.report).not.toContain('- re-pin:');
+    expect(vendor.get('oioubl/Eksempelfiler/OIOUBL_Invoice_v2p2.xml')).toBe('<Invoice/>');
+  });
+
+  it('follows --drift to the newest release archive on the drift branch', async () => {
+    const { io, urls, vendor } = makeIo({
+      ...masterBranch,
+      ...listing([
+        'OIOUBL_Schematron_2026-05-01_v1.17.2.ec0bcd89.zip',
+        'OIOUBL_Schematron_2026-11-01_v1.18.0.0123abcd.zip',
+        'OIOUBL_Schematron_2026-12-01_v1.19.RC.0123abcd.zip',
+        'readme.adoc',
+      ]),
+      [archiveUrl(newer, master)]: oioublZip('<xsl:stylesheet version="1.18"/>'),
+    });
+
+    const result = await updateSpec(
+      makeLock(),
+      parseFetchArgs(['--update', '--drift', '--source', 'oioubl']),
+      io,
+    );
+
+    expect(urls[0]).toBe(`${GITLAB}/repository/branches/master`);
+    expect(result.changed).toBe(true);
+    expect(result.report).toContain('### oioubl: 1.17.2 -> 1.18.0 (ref `master`)');
+    expect(result.report).toContain(`- pin: \`openebusiness/common@${master}\``);
+    expect(result.report).toContain(
+      `- re-pin: \`pnpm spec:fetch --update --source oioubl --ref ${master} --ref-type commit --archive ${newer}\``,
+    );
+    expect(result.report).toContain('~ Stylesheets/OIOUBL_Invoice_Schematron.xsl');
+    expect(archiveSource(result.lock)).toMatchObject({
+      archive: { path: newer },
+      commit: master,
+      ref: 'master',
+      refType: 'branch',
+      version: '1.18.0',
+    });
+    expect(vendor.size).toBe(0);
+  });
+
+  it('fails the drift check when the listing may be cut short or no archive matches', async () => {
+    const full = Array.from({ length: 100 }, (_, index) => `file-${String(index)}.adoc`);
+    const drift = parseFetchArgs(['--update', '--drift', '--source', 'oioubl']);
+
+    await expect(
+      updateSpec(makeLock(), drift, makeIo({ ...masterBranch, ...listing(full) }).io),
+    ).rejects.toThrow('fills a whole page; the drift check would miss releases.');
+    await expect(
+      updateSpec(makeLock(), drift, makeIo({ ...masterBranch, ...listing(['readme.adoc']) }).io),
+    ).rejects.toThrow(
+      `No file in released/oioubl of openebusiness/common matches the drift pattern \`${OIOUBL_PATTERN}\`; fix \`driftRef\` in spec/spec.lock.json.`,
+    );
+  });
+
+  it('re-pins to the archive --archive names, at the commit of the ref it is given', async () => {
+    const tag = '7'.repeat(40);
+    const { io, urls } = makeIo({
+      [`${GITLAB}/repository/tags/v1.18.0`]: JSON.stringify({ commit: { id: tag } }),
+      [archiveUrl(newer, tag)]: oioublZip(),
+    });
+
+    const result = await updateSpec(
+      makeLock(),
+      parseFetchArgs([
+        '--update',
+        '--source',
+        'oioubl',
+        '--archive',
+        newer,
+        '--ref',
+        'v1.18.0',
+        '--ref-type',
+        'tag',
+      ]),
+      io,
+    );
+
+    expect(urls[0]).toBe(`${GITLAB}/repository/tags/v1.18.0`);
+    expect(archiveSource(result.lock)).toMatchObject({
+      archive: { path: newer, sha256: sha256Hex(oioublZip()) },
+      commit: tag,
+      version: '1.18.0',
+    });
+    expect(result.changed).toBe(true);
+  });
+
+  it('keeps the pinned archive and version of a source without a driftRef under --drift', async () => {
+    const lock = makeLock();
+    const { driftRef: _dropped, ...source } = archiveSource(lock);
+    const sources = {
+      ...lock.sources,
+      oioubl: { ...source, ref: 'master', refType: 'branch' as const },
+    };
+    const { io } = makeIo({ ...masterBranch, [archiveUrl(OIOUBL_ARCHIVE, master)]: oioublZip() });
+
+    const result = await updateSpec(
+      { ...lock, sources },
+      parseFetchArgs(['--update', '--drift', '--source', 'oioubl']),
+      io,
+    );
+
+    expect(result.changed).toBe(false);
+    expect(archiveSource(result.lock)).toMatchObject({
+      archive: { path: OIOUBL_ARCHIVE },
+      commit: master,
+      version: '1.17.2',
+    });
+  });
+
+  it('refuses --archive for a source that does not pin an archive', async () => {
+    await expect(
+      updateSpec(
+        makeLock(),
+        parseFetchArgs(['--update', '--source', 'peppol-bis', '--archive', 'a.zip']),
+        makeIo({}).io,
+      ),
+    ).rejects.toThrow(
+      '`--archive` re-pins a source that pins a release archive; `peppol-bis` does not.',
+    );
   });
 });
 
