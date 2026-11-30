@@ -231,7 +231,9 @@ export function modelPath(link: PathLink): ModelPath {
       }
       segments.push(step.prop);
     }
-    path = segments.reverse();
+    // A copy of exactly its length: the list grown by pushing keeps spare room, a third more on a
+    // deep path, and each issue on an element of its own holds its own path.
+    path = segments.reverse().slice();
     modelPaths.set(link, path);
   }
   return path;
