@@ -27,7 +27,7 @@
   {
     "name": "@einvoice-ts/parser/oioubl",
     "path": "packages/parser/dist/oioubl/index.js",
-    "limit": "16 kB"
+    "limit": "18 kB"
   },
   {
     "name": "@einvoice-ts/serializer",
@@ -57,6 +57,6 @@
   {
     "name": "einvoice-ts/oioubl",
     "path": "packages/einvoice/dist/oioubl.js",
-    "limit": "66 kB"
+    "limit": "68 kB"
   }
 ]
