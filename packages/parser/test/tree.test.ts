@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { UblChildNode, UblElement, UblNode } from '../../core/src/tree.ts';
 
 import { readSpecFile } from '../../../scripts/lib/spec-files.ts';
+import { XML_NAMESPACE } from '../src/namespaces.ts';
 import { parseTree } from '../src/tree.ts';
 
 /**
@@ -116,6 +117,60 @@ describe('parseTree', () => {
       expect(tree.scopes.get(tree.root)?.get('p7')).toBe('urn:p7');
       expect(tree.scopes.get(elements(tree.root)[3]!)?.get('q3')).toBe('urn:q');
       expect(tree.scopes.get(elements(tree.root)[3]!)?.get('q4')).toBeUndefined();
+    },
+  );
+
+  it('keeps the declarations in scope on each element after the walk, as they were there', () => {
+    const tree = parseTree(
+      '<a xmlns="urn:a" xmlns:p="urn:1"><b xmlns:p="urn:2"><c xmlns=""/></b><d/><e xmlns:q="urn:q"/><f/></a>',
+    );
+    const [b, d, e, f] = elements(tree.root);
+    const c = b && elements(b)[0];
+    const scope = (element: UblElement | undefined) =>
+      element && ['', 'p', 'q', 'xml'].map((prefix) => tree.scopes.get(element)?.get(prefix));
+
+    expect([tree.root, b, c, d, e, f].map(scope)).toEqual([
+      ['urn:a', 'urn:1', undefined, XML_NAMESPACE],
+      ['urn:a', 'urn:2', undefined, XML_NAMESPACE],
+      ['', 'urn:2', undefined, XML_NAMESPACE],
+      ['urn:a', 'urn:1', undefined, XML_NAMESPACE],
+      ['urn:a', 'urn:1', 'urn:q', XML_NAMESPACE],
+      ['urn:a', 'urn:1', undefined, XML_NAMESPACE],
+    ]);
+  });
+
+  it(
+    'resolves a prefix declared above 985 declaring elements in time that does not grow with them',
+    { timeout: 60_000 },
+    () => {
+      /**
+       * Elements that use a prefix declared on the document element, under nested elements that
+       * each declare another prefix.
+       *
+       * @param depth - How many declaring elements are nested.
+       * @returns The time `parseTree()` takes, and the tree.
+       */
+      const timed = (depth: number) => {
+        const leaves = '<x:b x:c0="1" x:c1="1" x:c2="1" x:c3="1" x:c4="1"/>'.repeat(20_000);
+        const xml = `<x:r xmlns:x="urn:x">${'<x:a xmlns:p="urn:p">'.repeat(depth)}${leaves}${'</x:a>'.repeat(depth)}</x:r>`;
+        const start = performance.now();
+        const tree = parseTree(xml);
+        return { ms: performance.now() - start, tree };
+      };
+      timed(985);
+      const shallow = timed(1);
+      const deep = timed(985);
+      let inner = deep.tree.root;
+      while (elements(inner)[0]?.local === 'a') {
+        inner = elements(inner)[0]!;
+      }
+      const leaf = elements(inner)[0]!;
+
+      // Walking every declaring ancestor for each name took 24 times as long as at depth 1.
+      expect(deep.ms).toBeLessThan(3 * shallow.ms + 1000);
+      expect([leaf.namespace, leaf.attributes[4]?.namespace]).toEqual(['urn:x', 'urn:x']);
+      expect(deep.tree.scopes.get(leaf)?.get('x')).toBe('urn:x');
+      expect(deep.tree.scopes.get(leaf)?.get('p')).toBe('urn:p');
     },
   );
 

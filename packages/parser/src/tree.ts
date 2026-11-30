@@ -32,10 +32,11 @@ import { readXml, withoutBom } from './xml';
 const XMLNS_NAMESPACE = 'http://www.w3.org/2000/xmlns/';
 
 /**
- * The namespace declarations in scope on an element: its own, over those of its ancestors. Each
- * element keeps only what it declares, so a document whose many elements each declare a prefix,
- * under many declarations of its document element, takes memory and time in proportion to its
- * declarations, not to their product.
+ * The namespace declarations in scope on an element: its own, over those of its ancestors. The
+ * tree keeps each declaration once, with when in the walk it came into scope and went out of it,
+ * so a document whose many elements each declare a prefix, under many declarations of its
+ * document element, takes memory in proportion to its declarations, not to their product, and a
+ * lookup takes time that does not grow with how many ancestors declare something.
  *
  * @example
  * ```ts
@@ -52,9 +53,6 @@ export interface Scope {
    */
   readonly get: (prefix: string) => string | undefined;
 }
-
-/** The declarations in scope outside the document element: the `xml` prefix only. */
-const ROOT: Scope = { get: (prefix) => (prefix === 'xml' ? XML_NAMESPACE : undefined) };
 
 /** A node under construction: the tree's readonly shapes, writable while the walk fills them. */
 type Writable<T> = { -readonly [K in keyof T]: T[K] extends readonly (infer U)[] ? U[] : T[K] };
@@ -111,6 +109,7 @@ export function parseTree(xml: string): ParsedTree {
   const parsed = readXml(source, { preserveCdata: true, preserveComments: true });
   const cdata = new Set<UblElement>();
   const scopes = new Map<UblElement, Scope>();
+  const bindings = createBindings();
   let order = 0;
   const document: Writable<UblDocumentNode> = {
     children: [],
@@ -200,7 +199,9 @@ export function parseTree(xml: string): ParsedTree {
     if (problem !== undefined) {
       throw namespaceError(problem, node.start);
     }
-    const scope = scopeOf(outer, node.attributes);
+    const declared = declarationsOf(node.attributes);
+    const opened = declared === undefined ? undefined : bindings.open(declared);
+    const scope = opened?.scope ?? outer;
     // A name resolved in the element's scope; an unprefixed attribute is in no namespace, not in
     // the default one.
     const resolve = (
@@ -211,7 +212,7 @@ export function parseTree(xml: string): ParsedTree {
         throw namespaceError(`${name} is not a qualified name.`, node.start);
       }
       const prefix = prefixOf(name);
-      const bound = scope.get(prefix);
+      const bound = bindings.get(prefix);
       if (prefix !== '' && bound === undefined) {
         throw namespaceError(`The prefix ${prefix} of ${name} is not declared.`, node.start);
       }
@@ -257,10 +258,11 @@ export function parseTree(xml: string): ParsedTree {
       });
     }
     children(node.children, result, scope, result.children);
+    opened?.close();
     return result;
   };
 
-  children(parsed.children, document, ROOT, document.children);
+  children(parsed.children, document, bindings.root, document.children);
   const root = document.children.find((node): node is UblElement => node.kind === 'element');
   /* v8 ignore next 3 -- @preserve: parse-xml rejects a document without a document element. */
   if (root === undefined) {
@@ -270,14 +272,15 @@ export function parseTree(xml: string): ParsedTree {
 }
 
 /**
- * The scope inside an element: the declarations it makes over those outside it, or the outer
- * scope itself when it makes none.
+ * The namespace declarations an element makes.
  *
- * @param outer - The scope outside the element.
  * @param attributes - The element's attributes, declarations included.
- * @returns The scope inside it.
+ * @returns The URI each prefix is bound to (`''` for the default namespace), or `undefined` when
+ *   the element declares nothing.
  */
-function scopeOf(outer: Scope, attributes: Readonly<Record<string, string>>): Scope {
+function declarationsOf(
+  attributes: Readonly<Record<string, string>>,
+): ReadonlyMap<string, string> | undefined {
   let own: Map<string, string> | undefined;
   for (const [name, value] of Object.entries(attributes)) {
     if (isNamespaceDeclaration(name)) {
@@ -285,11 +288,104 @@ function scopeOf(outer: Scope, attributes: Readonly<Record<string, string>>): Sc
       own.set(name === 'xmlns' ? '' : name.slice('xmlns:'.length), value);
     }
   }
-  if (own === undefined) {
-    return outer;
-  }
-  const declared: ReadonlyMap<string, string> = own;
-  return { get: (prefix) => declared.get(prefix) ?? outer.get(prefix) };
+  return own;
+}
+
+/** The namespace declarations in scope as the walk goes, and on each element once it is over. */
+interface Bindings {
+  /**
+   * The URI a prefix is bound to where the walk is.
+   *
+   * @param prefix - The prefix; `''` for the default namespace.
+   * @returns The URI, or `undefined` when the prefix is not declared.
+   */
+  readonly get: (prefix: string) => string | undefined;
+  /**
+   * Opens the scope of an element the walk enters, with the declarations it makes.
+   *
+   * @param declared - What the element declares.
+   * @returns Its scope, which answers as it does now after the walk has left the element, and
+   *   what closes it as the walk leaves the element, binding each prefix it declared as it was
+   *   outside it.
+   */
+  readonly open: (declared: ReadonlyMap<string, string>) => {
+    readonly close: () => void;
+    readonly scope: Scope;
+  };
+  /** The scope outside the document element: the `xml` prefix only. */
+  readonly root: Scope;
+}
+
+/**
+ * The bindings of a walk. Each prefix has the URI it is bound to now, for the walk's lookups, and
+ * the history of its bindings: the moment each began, by a clock that ticks as an element that
+ * declares something is entered or left, and its URI. An element's scope is the moment it was
+ * entered, and a lookup there finds the binding that held then by a binary search of the prefix's
+ * history, so that neither the scope nor the lookup grows with the declarations above it.
+ *
+ * @returns The bindings, with only `xml` bound.
+ */
+function createBindings(): Bindings {
+  const current = new Map<string, string>([['xml', XML_NAMESPACE]]);
+  const history = new Map<string, { clocks: number[]; uris: (string | undefined)[] }>([
+    ['xml', { clocks: [0], uris: [XML_NAMESPACE] }],
+  ]);
+  let clock = 0;
+  const bind = (prefix: string, uri: string | undefined): void => {
+    const past = history.get(prefix) ?? { clocks: [], uris: [] };
+    history.set(prefix, past);
+    past.clocks.push(clock);
+    past.uris.push(uri);
+    if (uri === undefined) {
+      current.delete(prefix);
+    } else {
+      current.set(prefix, uri);
+    }
+  };
+  const at = (moment: number): Scope => ({
+    get: (prefix) => {
+      const past = history.get(prefix);
+      if (past === undefined) {
+        return undefined;
+      }
+      // The last binding that began at the moment or before it.
+      let low = 0;
+      let high = past.clocks.length;
+      while (low < high) {
+        const middle = (low + high) >>> 1;
+        if (Number(past.clocks[middle]) <= moment) {
+          low = middle + 1;
+        } else {
+          high = middle;
+        }
+      }
+      return past.uris[low - 1];
+    },
+  });
+  return {
+    get: (prefix) => current.get(prefix),
+    open: (declared) => {
+      clock += 1;
+      const before: (string | undefined)[] = [];
+      for (const [prefix, uri] of declared) {
+        before.push(current.get(prefix));
+        bind(prefix, uri);
+      }
+      const scope = at(clock);
+      return {
+        close: () => {
+          clock += 1;
+          let index = 0;
+          for (const prefix of declared.keys()) {
+            bind(prefix, before[index]);
+            index += 1;
+          }
+        },
+        scope,
+      };
+    },
+    root: at(0),
+  };
 }
 
 /**
