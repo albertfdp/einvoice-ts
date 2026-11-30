@@ -3,7 +3,7 @@
  * output declares it (`reads`), and the runner asserts the order (`assertGeneratorOrder`): the
  * rule coverage data reads the rule index and the structural messages, so it runs after the
  * Schematron generators, and the documentation pages, which read the coverage data, run after it.
- * The OIOUBL rule table reads only the spec, and its output stays out of git.
+ * The OIOUBL rule table reads only the spec.
  */
 import type { Generator } from '../lib/codegen.ts';
 

@@ -12,11 +12,6 @@ artifacts/
 spec/vendor/
 tools/oracle/.cache/
 
-# generated from spec artefacts whose licence does not allow committing them yet (#92):
-# `pnpm codegen` writes them, and scripts/lib/generated-paths.ts lists them. The trailing `*`
-# also ignores an editor's backup or any other copy named after them, anywhere.
-oioubl.rules.generated.ts*
-
 # generated docs
 docs/api/
 docs/.vitepress/cache/
@@ -28,8 +23,3 @@ docs/.vitepress/dist/
 # OS / editor noise
 .DS_Store
 *.log
-*~
-*.bak
-*.orig
-*.rej
-*.swp

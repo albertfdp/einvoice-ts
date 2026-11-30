@@ -11,10 +11,6 @@
  * recognised, or the generator fails naming it and its rule. A self-check then fails the run
  * unless there is one check per `<Error>` site of each stylesheet and every XPath compiles with
  * the validator's evaluator.
- *
- * The table is never committed. The OIOUBL Schematron's licence is open (#92) and this repository
- * is public, so the file is gitignored like `spec/vendor`: `pnpm codegen` writes it, and CI's setup
- * runs `pnpm codegen --uncommitted` after fetching the spec.
  */
 import { parseXml, XmlElement, XmlText } from '@rgrove/parse-xml';
 import { brotliCompressSync, constants } from 'node:zlib';
@@ -33,7 +29,7 @@ import type { Generator } from '../lib/codegen.ts';
 import { XPathStaticError } from '../../packages/validator/src/xpath/errors.ts';
 import { compileXPath } from '../../packages/validator/src/xpath/syntax.ts';
 import { formatGenerated, writeGenerated } from '../lib/codegen.ts';
-import { NEVER_COMMIT_MARK, OIOUBL_RULES_PATH } from '../lib/generated-paths.ts';
+import { OIOUBL_RULES_PATH } from '../lib/generated-paths.ts';
 import { readSpecFile, SPEC_VERSIONS, specProvenance } from '../lib/spec-files.ts';
 import { OIOUBL_NOTICE } from './lib/notices.ts';
 import { compareRuleIds } from './lib/sch.ts';
@@ -607,7 +603,6 @@ function readError(
   const lead = first instanceof XmlText ? first.text : '';
   const id = RULE_ID.exec(lead.trim())?.[1];
   if (description === undefined || id === undefined) {
-    // The message is OIOUBL text, so the error names the rule and never quotes it.
     return fail('a message without a bracketed rule id');
   }
   if (!/^(?:F-|W-|OIOUBL-Common-GP)/u.test(id)) {
@@ -751,10 +746,7 @@ export function selfCheck(rules: StylesheetRules, file: string): void {
         if (!(error instanceof XPathStaticError)) {
           throw error;
         }
-        // A syntax error quotes the whole expression, which is OIOUBL text: the run's output goes
-        // to public CI logs, so the error says where and why, never what.
-        const reason = error.message.replaceAll(JSON.stringify(source), 'the expression');
-        throw new Error(`${file}: ${where} does not compile: ${reason} (${error.code})`, {
+        throw new Error(`${file}: ${where} does not compile: ${error.message} (${error.code})`, {
           cause: error,
         });
       }
@@ -763,7 +755,7 @@ export function selfCheck(rules: StylesheetRules, file: string): void {
   for (const global of rules.globals) {
     compile(`the global $${global.name}`, expressions(global));
   }
-  // A rule is named by its place and first check, never by its context, which is OIOUBL text.
+  // A rule is named by its place and first check.
   const places = [
     ...rules.patterns.flatMap((pattern, index) =>
       pattern.map((rule, position) => ({
@@ -891,8 +883,7 @@ export function oioublRuleTables(): RuleTables<OioublDocumentType> {
 }
 
 /**
- * Renders `oioubl.rules.generated.ts`, marked with `NEVER_COMMIT_MARK` in its header and on its
- * last line, so a copy is recognised by its content whatever its name.
+ * Renders `oioubl.rules.generated.ts`.
  *
  * @param tables - The tables.
  * @param header - Where they come from.
@@ -912,13 +903,12 @@ export function renderOioublRules(
     `// AUTO-GENERATED from ${header.provenance} by ${GENERATOR} — do not edit.`,
     `// Source: ${header.sources}.`,
     `// ${OIOUBL_NOTICE}`,
-    `// ${NEVER_COMMIT_MARK}: the pre-commit guard rejects any file holding this mark.`,
     '',
     "import type { RuleTables } from '../rule-table';",
     '',
     '/**',
     ' * The OIOUBL 2.1 rules of the pinned release, read from its compiled Schematron stylesheets:',
-    ' * one table per document type, over one pool of checks. Never committed or published.',
+    ' * one table per document type, over one pool of checks.',
     ' *',
     ' * @example',
     ' * ```ts',
@@ -926,8 +916,6 @@ export function renderOioublRules(
     ' * ```',
     ' */',
     `export const OIOUBL_RULES: RuleTables<'CreditNote' | 'Invoice'> = ${JSON.stringify(tables)};`,
-    '',
-    `// ${NEVER_COMMIT_MARK}`,
     '',
   ].join('\n');
 }
@@ -1012,13 +1000,10 @@ function kB(bytes: number): string {
   return (bytes / 1000).toFixed(2);
 }
 
-/**
- * The OIOUBL rule-table generator, as `scripts/codegen.ts` runs it. Its output stays out of git.
- */
+/** The OIOUBL rule-table generator, as `scripts/codegen.ts` runs it. */
 export const generateOioublRules: Generator = {
   name: 'oioubl-rules',
   outputs: [OIOUBL_RULES_PATH],
-  uncommitted: true,
 
   /** @inheritDoc */
   async run() {
