@@ -1,0 +1,178 @@
+import { NS, XmlSyntaxError } from '@einvoice-ts/core';
+import { describe, expect, it } from 'vitest';
+
+import type { UblChild, UblElement, UblNode } from '../../core/src/tree.ts';
+
+import { readSpecFile } from '../../../scripts/lib/spec-files.ts';
+import { parseTree } from '../src/tree.ts';
+
+/**
+ * The element children of a node.
+ *
+ * @param node - An element or the document node.
+ * @param node.children - Its child nodes.
+ * @returns Its child elements.
+ */
+const elements = (node: { readonly children: readonly UblChild[] }): UblElement[] =>
+  node.children.filter((child): child is UblElement => child.kind === 'element');
+
+/**
+ * Every node of a tree in the order a pre-order walk meets it: a node, then its attributes, then
+ * its children.
+ *
+ * @param node - Where to start.
+ * @returns The nodes.
+ */
+function walk(node: UblNode): UblNode[] {
+  if (node.kind === 'document') {
+    return [node, ...node.children.flatMap(walk)];
+  }
+  if (node.kind === 'element') {
+    return [node, ...node.attributes, ...node.children.flatMap(walk)];
+  }
+  return [node];
+}
+
+describe('parseTree', () => {
+  it('resolves element and attribute names, keeping them as written', () => {
+    const { document, root } = parseTree(
+      `<Invoice xmlns="${NS.invoice}" xmlns:n1="${NS.cbc}" xml:lang="da"><n1:ID n1:schemeID="x" schemeAgencyID="9">A</n1:ID></Invoice>`,
+    );
+    expect(document.children).toEqual([root]);
+    expect(root).toMatchObject({
+      local: 'Invoice',
+      name: 'Invoice',
+      namespace: NS.invoice,
+      parent: document,
+      prefix: '',
+    });
+    expect(root.attributes).toEqual([
+      expect.objectContaining({
+        local: 'lang',
+        name: 'xml:lang',
+        namespace: 'http://www.w3.org/XML/1998/namespace',
+        prefix: 'xml',
+        value: 'da',
+      }),
+    ]);
+    const [id] = elements(root);
+    expect(id).toMatchObject({ local: 'ID', name: 'n1:ID', namespace: NS.cbc, prefix: 'n1' });
+    expect(
+      id?.attributes.map(({ local, name, namespace, prefix }) => ({
+        local,
+        name,
+        namespace,
+        prefix,
+      })),
+    ).toEqual([
+      { local: 'schemeID', name: 'n1:schemeID', namespace: NS.cbc, prefix: 'n1' },
+      { local: 'schemeAgencyID', name: 'schemeAgencyID', namespace: '', prefix: '' },
+    ]);
+    expect(id?.attributes[0]?.parent).toBe(id);
+  });
+
+  it('scopes namespace declarations to the element that makes them', () => {
+    const { root } = parseTree(
+      '<a xmlns="urn:a"><b xmlns="urn:b"><c/></b><d/><p:e xmlns:p="urn:p"/></a>',
+    );
+    const [b, d, e] = elements(root);
+    expect([b?.namespace, b && elements(b)[0]?.namespace, d?.namespace, e?.namespace]).toEqual([
+      'urn:b',
+      'urn:b',
+      'urn:a',
+      'urn:p',
+    ]);
+  });
+
+  it('puts an element with an unbound prefix, or without a default namespace, in no namespace', () => {
+    const { root } = parseTree('<a><x:b/></a>');
+    expect([root.namespace, elements(root)[0]?.namespace, elements(root)[0]?.local]).toEqual([
+      '',
+      '',
+      'b',
+    ]);
+  });
+
+  it('keeps text, whitespace, CDATA, comments and processing instructions', () => {
+    const { document, root } = parseTree(
+      '<?pi before?><!--c0--><a>\n  x &amp; <![CDATA[<y>]]><!--c1--><?t data?><b/>\n</a>',
+    );
+    expect(document.children.map((child) => child.kind)).toEqual([
+      'processing-instruction',
+      'comment',
+      'element',
+    ]);
+    expect(
+      root.children.map((child) => (child.kind === 'element' ? child.name : child.value)),
+    ).toEqual(['\n  x & <y>', 'c1', 'data', 'b', '\n']);
+    expect(root.children[2]).toMatchObject({ kind: 'processing-instruction', name: 't' });
+  });
+
+  it('numbers every node in document order: element, attributes, children', () => {
+    const tree = parseTree('<a x="1" y="2"><b z="3">t</b><!--c--><d/></a>');
+    const nodes = walk(tree.document);
+    expect(nodes.map((node) => node.order)).toEqual(nodes.map((_node, index) => index));
+    expect(nodes.map((node) => node.kind)).toEqual([
+      'document',
+      'element',
+      'attribute',
+      'attribute',
+      'element',
+      'attribute',
+      'text',
+      'comment',
+      'element',
+    ]);
+  });
+
+  it('links every node to its parent', () => {
+    const tree = parseTree('<a x="1"><b>t<!--c--><?p?></b></a>');
+    const [document, ...nodes] = walk(tree.document);
+    expect(document).toMatchObject({ kind: 'document', parent: undefined });
+    const linked = nodes.map((node) => {
+      const siblings: readonly UblNode[] =
+        node.kind === 'attribute'
+          ? node.parent.attributes
+          : node.kind === 'document'
+            ? []
+            : node.parent.children;
+      return siblings.includes(node);
+    });
+    expect(linked).toEqual([true, true, true, true, true, true]);
+  });
+
+  it('records the source offsets of elements, text, comments and instructions', () => {
+    const xml = '<a>\n <b c="1">text</b><!--x--><?p q?><e/></a>';
+    const { root } = parseTree(xml);
+    const slices = root.children.map((child) => xml.slice(child.start, child.end));
+    expect(slices).toEqual(['\n ', '<b c="1">text</b>', '<!--x-->', '<?p q?>', '<e/>']);
+    expect(xml.slice(root.start, root.end)).toBe(xml);
+  });
+
+  it('counts offsets after a byte order mark, as the parser does', () => {
+    const { root } = parseTree('\uFEFF<a/>');
+    expect(root.start).toBe(0);
+  });
+
+  it('builds a tree of an official example', () => {
+    const xml = readSpecFile('oioubl', 'Eksempelfiler/OIOUBL_Invoice_v2p2.xml');
+    const { root } = parseTree(xml);
+    expect(root).toMatchObject({ local: 'Invoice', namespace: NS.invoice });
+    expect(elements(root).filter((child) => child.local === 'InvoiceLine').length).toBeGreaterThan(
+      0,
+    );
+  });
+
+  it('rejects text that is not well-formed XML', () => {
+    expect(() => parseTree('<a><b></a>')).toThrow(XmlSyntaxError);
+  });
+
+  it('rejects a document without a document element', () => {
+    expect(() => parseTree('<!-- nothing -->')).toThrow(XmlSyntaxError);
+  });
+
+  it('stops at the nesting limit instead of overflowing the stack', () => {
+    expect(() => parseTree(`${'<a>'.repeat(1001)}${'</a>'.repeat(1001)}`)).toThrow(XmlSyntaxError);
+    expect(parseTree(`${'<a>'.repeat(1000)}${'</a>'.repeat(1000)}`).root.local).toBe('a');
+  });
+});
