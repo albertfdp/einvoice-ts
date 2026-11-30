@@ -1,94 +1,63 @@
-import { parseXml, XmlElement, XmlText } from '@rgrove/parse-xml';
 /**
  * The OIOUBL 2.1 Schematron through the XPath evaluator, without Saxon: a dev-time check that the
- * evaluator of `packages/validator/src/xpath` runs the official rules as the compiled stylesheet
- * does.
+ * generated rule table (`packages/validator/src/generated/oioubl.rules.generated.ts`, written by
+ * `pnpm codegen` from the compiled stylesheets the oracle runs through Saxon) runs the official
+ * rules as the compiled stylesheet does.
  *
- * It reads (never runs) the compiled stylesheets the oracle runs through Saxon, takes each rule's
- * context, variables and checks as data, and runs them with the skeleton's semantics: the
- * patterns in stylesheet order; in each, every element and attribute in document order, checked
- * by the highest-priority rule whose context matches it; an assert fails when its test is false,
- * a report when it is true, and the `xsl:for-each-group` check (W-LIB223) when a group has more
- * than one member. Failed checks come back as the oracle reads Saxon's reports, so the two can be
- * compared.
+ * It runs the table with the skeleton's semantics: the patterns in stylesheet order; in each,
+ * every element and attribute in document order, checked by the highest-priority rule whose
+ * context matches it; an assert fails when its test is false, a report when it is true, and the
+ * `xsl:for-each-group` check (W-LIB223) once per group of more than one node. Failed checks come
+ * back as the oracle reads Saxon's reports, with their messages, so the two can be compared.
  *
- * This is a precursor of the rule-table generator (#92), not part of any package. As a command,
- * prints what it finds on the official examples, or on the XML files it is given:
+ * A precursor of the validator's own run of the table (#92), not part of any package. As a
+ * command, prints what it finds on the official examples, or on the XML files it is given:
  * `pnpm exec tsx tools/oracle/oioubl-evaluator.ts [<file.xml>...]`.
  */
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 import type { UblDocument, UblElement, UblNode } from '../../packages/core/src/tree.ts';
+import type {
+  MessagePart,
+  RuleTables,
+  TableCheck,
+  TableVariable,
+} from '../../packages/validator/src/rule-table.ts';
 import type { XPathResult } from '../../packages/validator/src/xpath/evaluate.ts';
 import type { Expr } from '../../packages/validator/src/xpath/syntax.ts';
 import type { Item, Sequence } from '../../packages/validator/src/xpath/values.ts';
+import type { OioublDocumentType } from './oioubl.ts';
 import type { FailedAssert } from './svrl.ts';
 
 import { parseTree } from '../../packages/parser/src/tree.ts';
+import { OIOUBL_RULES } from '../../packages/validator/src/generated/oioubl.rules.generated.ts';
 import { evaluateBoolean, evaluateXPath } from '../../packages/validator/src/xpath/evaluate.ts';
 import { compileXPath } from '../../packages/validator/src/xpath/syntax.ts';
 import { atomize, isNode, stringOf } from '../../packages/validator/src/xpath/values.ts';
-import { readSpecFile } from '../../scripts/lib/spec-files.ts';
-import { OIOUBL_STYLESHEETS, oioublDocumentType, oioublExamples, oioublRuleId } from './oioubl.ts';
+import { oioublDocumentType, oioublExamples } from './oioubl.ts';
 
-/** The XSLT namespace prefix the compiled stylesheets use. */
-const XSL = 'xsl:';
+/** The variables in scope, by name. */
+type Variables = (name: string) => undefined | XPathResult<Sequence>;
 
-/** A variable: an XPath, or a sequence constructor of text, `xsl:value-of` and `xsl:choose`. */
-type Variable =
-  | { readonly content: readonly XmlElement[] | string; readonly name: string }
-  | { readonly name: string; readonly select: string };
-
-/** A check of a rule. */
-interface Check {
-  /** The `xsl:for-each-group` key, for a group check. */
-  readonly groupBy?: string;
-  /** The id, from the message's bracketed prefix. */
-  readonly id: string;
-  /** `assert` fails on false, `report` on true, `group` on a group of more than one. */
-  readonly kind: 'assert' | 'group' | 'report';
-  /** The `xsl:for-each-group` selection, for a group check. */
-  readonly select?: string;
-  /** The test, for an assert or report. */
-  readonly test?: string;
+/** Where an expression is evaluated. */
+interface Context {
+  /** The context item. */
+  readonly item: Item;
+  /** The variables in scope. */
+  readonly variable: Variables;
 }
 
-/** A rule: a context and its checks. */
-interface Rule {
-  /** The checks, in stylesheet order. */
-  readonly checks: readonly Check[];
-  /** The XSLT match pattern. */
-  readonly context: string;
-  /** The variables, in order. */
-  readonly lets: readonly Variable[];
-  /** The template priority; within a pattern, the highest matching rule wins. */
-  readonly priority: number;
-}
-
-/** What the compiled stylesheet of a document type checks. */
-export interface OioublRules {
-  /**
-   * Checks extracted, against `<Error>` sites in the stylesheet (they must be equal), and how many
-   * of them are in a pattern the stylesheet never applies (the Invoice rule outside any pattern).
-   */
-  readonly counts: {
-    readonly checks: number;
-    readonly errorSites: number;
-    readonly unapplied: number;
-  };
-  /** The top-level variables. */
-  readonly globals: readonly Variable[];
-  /** The prefixes the stylesheet declares. */
-  readonly namespaces: Readonly<Record<string, string>>;
-  /** The patterns, in the order the stylesheet runs them, each its rules by priority. */
-  readonly patterns: readonly (readonly Rule[])[];
+/** A failed check, as the oracle reads Saxon's report, with its message. */
+export interface OioublFailure extends FailedAssert {
+  /** The message, its values filled in. */
+  readonly message: string;
 }
 
 /** What running the rules over a document found. */
 export interface OioublRun {
-  /** The failed checks, in report order, as the oracle reads Saxon's report. */
-  readonly asserts: readonly FailedAssert[];
+  /** The failed checks, in report order. */
+  readonly asserts: readonly OioublFailure[];
   /** How many checks were evaluated. */
   readonly checks: number;
   /** The dynamic errors, one per check that raised one (Saxon stops at the first). */
@@ -100,89 +69,40 @@ export interface OioublRun {
 }
 
 /**
- * Extracts the rules of a compiled OIOUBL stylesheet.
+ * Runs the rule table of a document type over a document.
  *
- * @param xsl - The stylesheet.
- * @returns The rules, with the self-check counts.
- * @throws {Error} When the stylesheet has a construct the extraction does not know.
- */
-export function extractOioublRules(xsl: string): OioublRules {
-  const root = parseXml(xsl).root;
-  if (root === null) {
-    throw new Error('Not a stylesheet.');
-  }
-  const namespaces = Object.fromEntries(
-    Object.entries(root.attributes)
-      .filter(([name]) => name.startsWith('xmlns:'))
-      .map(([name, uri]) => [name.slice('xmlns:'.length), uri]),
-  );
-  const templates = elements(root).filter((child) => child.name === `${XSL}template`);
-  const order = templates
-    .filter(
-      (template) =>
-        template.attributes['match'] === '/' && template.attributes['mode'] === undefined,
-    )
-    .flatMap((template) => descendants(template))
-    .filter((child) => child.name === `${XSL}apply-templates`)
-    .map((child) => child.attributes['mode'] ?? '');
-  const rulesByMode = new Map<string, Rule[]>();
-  let checks = 0;
-  let errorSites = 0;
-  for (const template of templates) {
-    const mode = template.attributes['mode'] ?? '';
-    const priority = Number(template.attributes['priority']);
-    if (!/^M\d+$/u.test(mode) || !(priority > 0)) {
-      continue;
-    }
-    errorSites += descendants(template).filter((child) => child.name === 'Error').length;
-    const rule = extractRule(template, priority);
-    checks += rule.checks.length;
-    rulesByMode.set(mode, [...(rulesByMode.get(mode) ?? []), rule]);
-  }
-  const unapplied = [...rulesByMode]
-    .filter(([mode]) => !order.includes(mode))
-    .flatMap(([, rules]) => rules)
-    .reduce((total, rule) => total + rule.checks.length, 0);
-  return {
-    counts: { checks, errorSites, unapplied },
-    globals: elements(root)
-      .filter((child) => child.name === `${XSL}variable`)
-      .map(variable),
-    namespaces,
-    patterns: order.map((mode) =>
-      (rulesByMode.get(mode) ?? []).toSorted((a, b) => b.priority - a.priority),
-    ),
-  };
-}
-
-/**
- * Runs the rules over a document.
- *
- * @param rules - The extracted rules.
+ * @param type - The document type, whose table runs.
  * @param xml - The document.
+ * @param tables - The rule tables; the generated OIOUBL tables by default.
  * @returns The failed checks, the number of checks evaluated and the dynamic errors.
+ * @throws {Error} When a rule's context cannot be evaluated, or refers to a check the table lacks.
  */
-export function runOioublRules(rules: OioublRules, xml: string): OioublRun {
+export function runOioublRules(
+  type: OioublDocumentType,
+  xml: string,
+  tables: RuleTables<OioublDocumentType> = OIOUBL_RULES,
+): OioublRun {
+  const table = tables.documents[type];
   const tree = parseTree(xml);
   const compiled = new Map<string, Expr>();
   const compile = (source: string): Expr => {
     let expr = compiled.get(source);
     if (expr === undefined) {
-      expr = compileXPath(source, rules.namespaces);
+      expr = compileXPath(source, table.namespaces);
       compiled.set(source, expr);
     }
     return expr;
   };
-  const globals = scope(rules.globals, tree.document, undefined, compile);
+  const globals = scope(table.globals, tree.document, undefined, compile);
   const visited = [tree.document, ...walk(tree.root)];
-  const asserts: FailedAssert[] = [];
+  const asserts: OioublFailure[] = [];
   const errors: { code: string; id: string; message: string }[] = [];
   let checks = 0;
-  for (const pattern of rules.patterns) {
-    const owner = new Map<UblNode, Rule>();
+  for (const pattern of table.patterns) {
+    const owner = new Map<UblNode, (typeof pattern)[number]>();
     for (const rule of pattern) {
-      const pattern = rule.context.startsWith('/') ? rule.context : `//(${rule.context})`;
-      const matched = evaluateXPath(compile(pattern), { item: tree.document, variable: globals });
+      const select = rule.context.startsWith('/') ? rule.context : `//(${rule.context})`;
+      const matched = evaluateXPath(compile(select), { item: tree.document, variable: globals });
       if (!matched.ok) {
         throw matched.error;
       }
@@ -197,18 +117,31 @@ export function runOioublRules(rules: OioublRules, xml: string): OioublRun {
       if (rule === undefined) {
         continue;
       }
-      const variable = scope(rule.lets, node, globals, compile);
-      const context = { item: node, variable };
-      for (const check of rule.checks) {
+      const context = { item: node, variable: scope(rule.lets, node, globals, compile) };
+      for (const index of rule.checks) {
+        const check = tables.checks[index];
+        if (check === undefined) {
+          throw new Error(
+            `The rule for ${rule.context} refers to check ${String(index)}, which the table lacks.`,
+          );
+        }
         checks += 1;
         const fired = fires(check, context, compile);
         if (!fired.ok) {
           errors.push({ code: fired.error.code, id: check.id, message: fired.error.message });
-        } else {
-          for (const at of fired.value) {
-            const { flag } = oioublRuleId(`[${check.id}]`);
-            asserts.push({ flag, id: check.id, location: location(at) });
+          continue;
+        }
+        for (const at of fired.value) {
+          const message = text(check.message, { ...context, item: at }, compile);
+          if (!message.ok) {
+            errors.push({ code: message.error.code, id: check.id, message: message.error.message });
           }
+          asserts.push({
+            flag: check.severity,
+            id: check.id,
+            location: location(at),
+            message: message.ok ? message.value : '',
+          });
         }
       }
     }
@@ -221,24 +154,22 @@ export function runOioublRules(rules: OioublRules, xml: string): OioublRun {
  *
  * @param check - The check.
  * @param context - The rule's context node and variables.
- * @param context.item - The context node.
- * @param context.variable - The variables in scope.
  * @param compile - Compiles an expression.
  * @returns The nodes it reports on (none when it holds), or the dynamic error it raised.
  */
 function fires(
-  check: Check,
-  context: { item: UblNode; variable: (name: string) => undefined | XPathResult<Sequence> },
+  check: TableCheck,
+  context: Context & { readonly item: UblNode },
   compile: (source: string) => Expr,
 ): XPathResult<readonly UblNode[]> {
   if (check.kind === 'group') {
-    const items = evaluateXPath(compile(check.select ?? ''), context);
+    const items = evaluateXPath(compile(check.select), context);
     if (!items.ok) {
       return items;
     }
     const groups = new Map<string, UblNode[]>();
     for (const item of items.value.filter(isNode)) {
-      const keys = evaluateXPath(compile(check.groupBy ?? ''), { ...context, item });
+      const keys = evaluateXPath(compile(check.groupBy), { ...context, item });
       if (!keys.ok) {
         return keys;
       }
@@ -251,7 +182,7 @@ function fires(
       .map((group) => group[0]);
     return { ok: true, value: reported.filter((node): node is UblNode => node !== undefined) };
   }
-  const result = evaluateBoolean(compile(check.test ?? ''), context);
+  const result = evaluateBoolean(compile(check.test), context);
   if (!result.ok) {
     return result;
   }
@@ -269,11 +200,11 @@ function fires(
  * @returns The lookup.
  */
 function scope(
-  variables: readonly Variable[],
+  variables: readonly TableVariable[],
   item: UblNode,
-  outer: ((name: string) => undefined | XPathResult<Sequence>) | undefined,
+  outer: undefined | Variables,
   compile: (source: string) => Expr,
-): (name: string) => undefined | XPathResult<Sequence> {
+): Variables {
   const values = new Map<string, XPathResult<Sequence>>();
   const definitions = new Map(variables.map((definition) => [definition.name, definition]));
   const lookup = (name: string): undefined | XPathResult<Sequence> => {
@@ -286,7 +217,7 @@ function scope(
       value =
         'select' in definition
           ? evaluateXPath(compile(definition.select), { item, variable: lookup })
-          : temporaryTree(definition.content, { item, variable: lookup }, compile);
+          : temporaryTree(definition.choose, { item, variable: lookup }, compile);
       values.set(name, value);
     }
     return value;
@@ -295,27 +226,35 @@ function scope(
 }
 
 /**
- * The value of a variable with content: a temporary document holding the text the content
- * produces, as XSLT builds it.
+ * The value of an `xsl:choose` variable: a temporary document holding the text of the first
+ * branch whose test holds, as XSLT builds it.
  *
- * @param content - Literal text, or the content's instructions.
+ * @param branches - The branches.
  * @param context - Where it is evaluated.
- * @param context.item - The context item.
- * @param context.variable - The variables in scope.
  * @param compile - Compiles an expression.
- * @returns The document node, or the dynamic error the content raised.
+ * @returns The document node, or the dynamic error a branch raised.
  */
 function temporaryTree(
-  content: readonly XmlElement[] | string,
-  context: { item: Item; variable: (name: string) => undefined | XPathResult<Sequence> },
+  branches: Extract<TableVariable, { choose: unknown }>['choose'],
+  context: Context,
   compile: (source: string) => Expr,
 ): XPathResult<Sequence> {
-  const text =
-    typeof content === 'string'
-      ? { ok: true as const, value: content }
-      : instructions(content, context, compile);
-  if (!text.ok) {
-    return text;
+  let content: XPathResult<string> = { ok: true, value: '' };
+  for (const branch of branches) {
+    const taken =
+      branch.test === undefined
+        ? { ok: true as const, value: true }
+        : evaluateBoolean(compile(branch.test), context);
+    if (!taken.ok) {
+      return taken;
+    }
+    if (taken.value) {
+      content = text(branch.value, context, compile);
+      break;
+    }
+  }
+  if (!content.ok) {
+    return content;
   }
   const document: { children: UblNode[]; kind: 'document'; order: number; parent: undefined } = {
     children: [],
@@ -323,150 +262,45 @@ function temporaryTree(
     order: 0,
     parent: undefined,
   };
-  if (text.value !== '') {
+  if (content.value !== '') {
     document.children.push({
       end: 0,
       kind: 'text',
       order: 1,
       parent: document as UblDocument,
       start: 0,
-      value: text.value,
+      value: content.value,
     });
   }
   return { ok: true, value: [document as UblDocument] };
 }
 
 /**
- * The text a sequence constructor of `xsl:choose`, `xsl:value-of` and `xsl:text` produces.
+ * The text of message parts: the literal parts, and each value as `xsl:value-of` writes it.
  *
- * @param content - The instructions.
- * @param context - Where they are evaluated.
- * @param context.item - The context item.
- * @param context.variable - The variables in scope.
+ * @param parts - The parts.
+ * @param context - Where the values are evaluated.
  * @param compile - Compiles an expression.
- * @returns The text, or the dynamic error an instruction raised.
+ * @returns The text, or the dynamic error a value raised.
  */
-function instructions(
-  content: readonly XmlElement[],
-  context: { item: Item; variable: (name: string) => undefined | XPathResult<Sequence> },
+function text(
+  parts: readonly MessagePart[],
+  context: Context,
   compile: (source: string) => Expr,
 ): XPathResult<string> {
-  let text = '';
-  for (const instruction of content) {
-    if (instruction.name === `${XSL}value-of`) {
-      const value = evaluateXPath(compile(instruction.attributes['select'] ?? ''), context);
+  let result = '';
+  for (const part of parts) {
+    if (typeof part === 'string') {
+      result += part;
+    } else {
+      const value = evaluateXPath(compile(part.select), context);
       if (!value.ok) {
         return value;
       }
-      text += atomize(value.value).map(stringOf).join(' ');
-    } else if (instruction.name === `${XSL}text`) {
-      text += instruction.text;
-    } else if (instruction.name === `${XSL}choose`) {
-      for (const branch of elements(instruction)) {
-        const test = branch.attributes['test'];
-        const taken =
-          test === undefined
-            ? { ok: true as const, value: true }
-            : evaluateBoolean(compile(test), context);
-        if (!taken.ok) {
-          return taken;
-        }
-        if (taken.value) {
-          const inner = branch.children.some((child) => child instanceof XmlElement)
-            ? instructions(elements(branch), context, compile)
-            : { ok: true as const, value: branch.text };
-          if (!inner.ok) {
-            return inner;
-          }
-          text += inner.value;
-          break;
-        }
-      }
-    } else {
-      throw new Error(`Unsupported <${instruction.name}> in a variable.`);
+      result += atomize(value.value).map(stringOf).join(' ');
     }
   }
-  return { ok: true, value: text };
-}
-
-/**
- * Extracts a rule template.
- *
- * @param template - The `xsl:template`.
- * @param priority - Its priority.
- * @returns The rule.
- * @throws {Error} When the template holds an instruction the extraction does not know.
- */
-function extractRule(template: XmlElement, priority: number): Rule {
-  const lets: Variable[] = [];
-  const checks: Check[] = [];
-  for (const child of elements(template)) {
-    switch (child.name) {
-      case `${XSL}apply-templates`: {
-        break;
-      }
-      case `${XSL}choose`: {
-        const when = elements(child).find((branch) => branch.name === `${XSL}when`);
-        checks.push({ id: checkId(child), kind: 'assert', test: when?.attributes['test'] ?? '' });
-        break;
-      }
-      case `${XSL}for-each-group`: {
-        checks.push({
-          groupBy: child.attributes['group-by'] ?? '',
-          id: checkId(child),
-          kind: 'group',
-          select: child.attributes['select'] ?? '',
-        });
-        break;
-      }
-      case `${XSL}if`: {
-        checks.push({ id: checkId(child), kind: 'report', test: child.attributes['test'] ?? '' });
-        break;
-      }
-      case `${XSL}variable`: {
-        lets.push(variable(child));
-        break;
-      }
-      default: {
-        throw new Error(
-          `Unsupported <${child.name}> in the rule for ${template.attributes['match'] ?? ''}.`,
-        );
-      }
-    }
-  }
-  return { checks, context: template.attributes['match'] ?? '', lets, priority };
-}
-
-/**
- * The id of a check: the bracketed prefix of its `<Error>`'s description.
- *
- * @param element - The instruction holding the `<Error>`.
- * @returns The id.
- * @throws {Error} When there is no `<Error>` or no id.
- */
-function checkId(element: XmlElement): string {
-  const error = descendants(element).find((child) => child.name === 'Error');
-  const description =
-    error === undefined
-      ? undefined
-      : descendants(error).find((child) => child.name === 'Description');
-  return oioublRuleId(description === undefined ? '' : textOf(description)).id;
-}
-
-/**
- * An `xsl:variable`.
- *
- * @param element - The element.
- * @returns The variable.
- */
-function variable(element: XmlElement): Variable {
-  const name = element.attributes['name'] ?? '';
-  const select = element.attributes['select'];
-  if (select !== undefined) {
-    return { name, select };
-  }
-  const content = elements(element);
-  return { content: content.length === 0 ? element.text : content, name };
+  return { ok: true, value: result };
 }
 
 /**
@@ -504,63 +338,12 @@ function walk(element: UblElement): UblNode[] {
   ];
 }
 
-/**
- * The child elements of an element.
- *
- * @param element - The element.
- * @returns Its child elements.
- */
-function elements(element: XmlElement): XmlElement[] {
-  return element.children.filter((child): child is XmlElement => child instanceof XmlElement);
-}
-
-/**
- * The descendant elements of an element, in document order.
- *
- * @param element - The element.
- * @returns Its descendants.
- */
-function descendants(element: XmlElement): XmlElement[] {
-  return elements(element).flatMap((child) => [child, ...descendants(child)]);
-}
-
-/**
- * The text of an element, `xsl:text` included and `xsl:value-of` left out.
- *
- * @param element - The element.
- * @returns The text.
- */
-function textOf(element: XmlElement): string {
-  return element.children
-    .map((child) =>
-      child instanceof XmlText
-        ? child.text
-        : child instanceof XmlElement && child.name === `${XSL}text`
-          ? child.text
-          : '',
-    )
-    .join('');
-}
-
-/**
- * The rules of both document types, from the pinned release.
- *
- * @returns The rules of each type.
- * @throws {Error} When the `oioubl` source has not been fetched.
- */
-export function oioublRules(): Record<keyof typeof OIOUBL_STYLESHEETS, OioublRules> {
-  return {
-    CreditNote: extractOioublRules(readSpecFile('oioubl', OIOUBL_STYLESHEETS.CreditNote)),
-    Invoice: extractOioublRules(readSpecFile('oioubl', OIOUBL_STYLESHEETS.Invoice)),
-  };
-}
-
 /* v8 ignore start -- @preserve: the command-line entry point. */
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const rules = oioublRules();
-  for (const [type, table] of Object.entries(rules)) {
+  for (const [type, table] of Object.entries(OIOUBL_RULES.documents)) {
+    const rules = table.patterns.flat();
     console.log(
-      `${type}: ${String(table.patterns.length)} patterns, ${String(table.patterns.flat().length)} rules, ${String(table.counts.checks)} checks (${String(table.counts.errorSites)} <Error> sites, ${String(table.counts.unapplied)} in a pattern the stylesheet never applies)`,
+      `${type}: ${String(table.patterns.length)} patterns, ${String(rules.length)} rules, ${String(rules.reduce((total, rule) => total + rule.checks.length, 0))} checks, ${String(table.unapplied.length)} rules in a pattern the stylesheet never applies`,
     );
   }
   const files = process.argv.slice(2);
@@ -570,7 +353,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
       : files.map((file) => ({ name: file, xml: readFileSync(file, 'utf8') }));
   for (const document of documents) {
     const started = performance.now();
-    const run = runOioublRules(rules[oioublDocumentType(document.xml)], document.xml);
+    const run = runOioublRules(oioublDocumentType(document.xml), document.xml);
     const fatal = run.asserts.filter((entry) => entry.flag === 'fatal').length;
     console.log(
       `${document.name}: ${String(run.checks)} checks evaluated, ${String(fatal)} fatal, ${String(run.asserts.length - fatal)} warnings, ${String(run.errors.length)} evaluator errors (${(performance.now() - started).toFixed(0)} ms)`,

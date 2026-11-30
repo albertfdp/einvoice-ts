@@ -82,13 +82,15 @@ Saxon:
   (`packages/validator/test/xpath/conformance.ts`) through Saxon-HE, one small stylesheet per
   case, all in one JVM through `fn:transform()` (`xpath.ts`), and expects the value the table
   states. The validator's tests run the same table through the evaluator.
-- `oioubl-evaluator-parity.test.ts` runs the OIOUBL 2.1 checks, extracted from the compiled
-  stylesheets by `oioubl-evaluator.ts`, through the evaluator, and compares the failed asserts and
-  their locations with Saxon's on every example and every edit of `oioubl-edits.ts`.
-  `oioubl-evaluator.test.ts` checks the same without Java, in `pnpm test`.
+- `oioubl-evaluator-parity.test.ts` runs the OIOUBL 2.1 rule table through the evaluator with
+  `oioubl-evaluator.ts`, and compares the failed asserts and their locations with Saxon's on every
+  example and every edit of `oioubl-edits.ts`. The table is what `pnpm codegen` reads from the
+  compiled stylesheets (`scripts/codegen/generate-oioubl-rules.ts`), written to the gitignored
+  `packages/validator/src/generated/oioubl.rules.generated.ts`. `oioubl-evaluator.test.ts` checks
+  the same without Java, in `pnpm test`, and fails when that file is stale.
 
 `pnpm exec tsx tools/oracle/oioubl-evaluator.ts [<file.xml>...]` prints what the evaluator finds
-on the official examples, or on the given files.
+on the official examples, or on the given files, with each failed check's message.
 
 ## What is compared
 
