@@ -88,7 +88,8 @@ Saxon:
   `oioubl-evaluator.test.ts` checks the same without Java, in `pnpm test`.
 
 `pnpm exec tsx tools/oracle/oioubl-evaluator.ts [<file.xml>...]` prints what the evaluator finds
-on the official examples, or on the given files.
+on the official examples, or on the given files. It refuses a document with an internal DTD
+subset: the evaluator's tree drops it, while Saxon applies its attribute defaults.
 
 ## What is compared
 

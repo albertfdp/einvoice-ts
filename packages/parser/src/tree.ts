@@ -33,7 +33,8 @@ type Writable<T> = { -readonly [K in keyof T]: T[K] extends readonly (infer U)[]
  * leaves its element in no namespace, as `parse()` reads it. Namespace declarations are not
  * attributes. Text nodes keep whitespace and merge CDATA sections; comments and processing
  * instructions are nodes. Offsets count UTF-16 code units of the text after its byte order mark,
- * as the parser's locations do.
+ * as the parser's locations do. A document type declaration is dropped, so a document with an
+ * internal DTD subset is outside what the tree models: its attribute defaults are not applied.
  *
  * @param xml - The document, as text.
  * @returns The document node and the document element.

@@ -3,6 +3,10 @@
  * document: paths in document order, positional and boolean predicates, `and` and `or` from left
  * to right, and dynamic errors (`FORG0001` for a cast that fails, `XPTY0004` for a type error)
  * returned as typed results rather than thrown.
+ *
+ * The tree is the document without its document type declaration, so a document with an internal
+ * DTD subset is outside what the evaluator models: Saxon applies the subset's attribute defaults,
+ * which the tree does not have.
  */
 import type { UblNode } from '../../../core/src/tree';
 import type { Expr, Step } from './syntax';

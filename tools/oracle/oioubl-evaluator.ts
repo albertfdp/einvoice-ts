@@ -1,4 +1,4 @@
-import { parseXml, XmlElement, XmlText } from '@rgrove/parse-xml';
+import { parseXml, XmlDocumentType, XmlElement, XmlText } from '@rgrove/parse-xml';
 /**
  * The OIOUBL 2.1 Schematron through the XPath evaluator, without Saxon: a dev-time check that the
  * evaluator of `packages/validator/src/xpath` runs the official rules as the compiled stylesheet
@@ -10,7 +10,8 @@ import { parseXml, XmlElement, XmlText } from '@rgrove/parse-xml';
  * by the highest-priority rule whose context matches it; an assert fails when its test is false,
  * a report when it is true, and the `xsl:for-each-group` check (W-LIB223) when a group has more
  * than one member. Failed checks come back as the oracle reads Saxon's reports, so the two can be
- * compared.
+ * compared. A document with an internal DTD subset is refused rather than run: the tree the
+ * evaluator reads drops it, while Saxon applies its attribute defaults, so the two would differ.
  *
  * This is a precursor of the rule-table generator (#92), not part of any package. As a command,
  * prints what it finds on the official examples, or on the XML files it is given:
@@ -161,8 +162,14 @@ export function extractOioublRules(xsl: string): OioublRules {
  * @param rules - The extracted rules.
  * @param xml - The document.
  * @returns The failed checks, the number of checks evaluated and the dynamic errors.
+ * @throws {Error} When the document has an internal DTD subset, which the tree does not model.
  */
 export function runOioublRules(rules: OioublRules, xml: string): OioublRun {
+  if (hasInternalSubset(xml)) {
+    throw new Error(
+      "The document has an internal DTD subset, which the evaluator's tree does not model: Saxon applies its attribute defaults, the tree drops it.",
+    );
+  }
   const tree = parseTree(xml);
   const compiled = new Map<string, Expr>();
   // Every variable the stylesheet declares is in scope: Saxon compiled it, so it refers to none
@@ -219,6 +226,21 @@ export function runOioublRules(rules: OioublRules, xml: string): OioublRun {
     }
   }
   return { asserts, checks, errors };
+}
+
+/**
+ * Whether a document's type declaration has an internal subset.
+ *
+ * @param xml - The document.
+ * @returns `true` when it declares one, even an empty one.
+ */
+function hasInternalSubset(xml: string): boolean {
+  return (
+    xml.includes('<!DOCTYPE') &&
+    parseXml(xml.replace(/^\uFEFF/u, ''), { preserveDocumentType: true }).children.some(
+      (node) => node instanceof XmlDocumentType && node.internalSubset !== null,
+    )
+  );
 }
 
 /**
