@@ -322,3 +322,19 @@ describe('casts of long values', () => {
     expect(describeResult(result)).toEqual(expected);
   });
 });
+
+describe('children of one name', () => {
+  it('selects 100,000 children of one name in linear time', { timeout: 60_000 }, () => {
+    const many = parseTree(
+      `<Invoice xmlns="${NS.invoice}" xmlns:cbc="${NS.cbc}">${'<cbc:Note>n</cbc:Note>'.repeat(100_000)}<cbc:ID>1</cbc:ID></Invoice>`,
+    );
+    const start = performance.now();
+    const result = evaluateXPath(compileXPath('count(cbc:Note) + count(cbc:ID)', NAMESPACES), {
+      item: many.root,
+    });
+
+    // Copying the list of a name for each child of that name took 8 s here.
+    expect(performance.now() - start).toBeLessThan(3000);
+    expect(describeResult(result)).toEqual(['xs:integer 100001']);
+  });
+});

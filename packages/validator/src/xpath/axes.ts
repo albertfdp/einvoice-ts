@@ -182,7 +182,12 @@ function childrenNamed(element: UblElement, namespace: string, local: string): U
       if (child.kind === 'element') {
         const byLocal = byNamespace.get(child.namespace) ?? new Map<string, UblElement[]>();
         byNamespace.set(child.namespace, byLocal);
-        byLocal.set(child.local, [...(byLocal.get(child.local) ?? []), child]);
+        const same = byLocal.get(child.local);
+        if (same === undefined) {
+          byLocal.set(child.local, [child]);
+        } else {
+          same.push(child);
+        }
       }
     }
     named.set(element, byNamespace);
