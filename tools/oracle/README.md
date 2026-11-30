@@ -16,7 +16,7 @@ It needs a real Java runtime, version 17 or later (CI uses Temurin 21; Java 26 w
 
 ```sh
 pnpm test:oracle      # parity over the official corpus, the fixtures and the probes
-pnpm test:oracle -u   # the same, rewriting parity-summary.json when it is stale
+pnpm test:oracle -u   # the same, rewriting parity-summary.json and saxon-unicode.json when stale
 pnpm test:mutation    # the mutation suite (nightly in CI, or a PR labelled oracle-full)
 ```
 
@@ -75,7 +75,7 @@ they break. The OIOUBL rules of the library and their parity with this Schematro
 ## The XPath evaluator
 
 The validator's internal XPath 2.0-subset evaluator (`packages/validator/src/xpath`, not exported)
-is what will run the official Schematron as data. Three suites of `pnpm test:oracle` hold it to
+is what will run the official Schematron as data. Four suites of `pnpm test:oracle` hold it to
 Saxon:
 
 - `xpath-conformance.test.ts` runs every case of the evaluator's conformance table
@@ -99,6 +99,15 @@ Saxon:
   The mutation suite runs the same comparison over its mutations (`cen-evaluator-mutation.*`).
   `cen-evaluator.test.ts` and `cen-shadow.test.ts` check the table and the comparison without
   Java, in `pnpm test`.
+- `saxon-unicode.test.ts` asks the pinned Saxon for its own character tables (`saxon-unicode.ts`):
+  the characters of each Unicode general category the pinned Schematrons' regular expressions
+  reach, and the characters outside ASCII its `upper-case()` maps to ASCII. Saxon's tables are of
+  about Unicode 6, a JavaScript runtime's of its own version. The answers are committed as
+  `saxon-unicode.json`, the test fails when the file is stale, and `pnpm test:oracle -u` rewrites
+  it; `pnpm codegen` then writes the evaluator's tables (`unicode.generated.ts`) from it, and
+  fails when a pinned Schematron reaches a category the file has no table for.
+  `saxon-unicode-tables.test.ts` checks, without Java, that the evaluator's `upper-case()` gives
+  Saxon's result on every character whose result is ASCII.
 
 `pnpm exec tsx tools/oracle/oioubl-evaluator.ts [<file.xml>...]` prints what the evaluator finds
 on the official examples, or on the given files. It refuses a document with an internal DTD

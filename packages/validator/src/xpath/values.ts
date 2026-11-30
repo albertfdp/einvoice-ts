@@ -7,7 +7,9 @@ import { Decimal } from '@einvoice-ts/core';
  *
  * `xs:decimal` and `xs:integer` are exact (`Decimal`); `xs:double` is a binary float, as in
  * Saxon. `xs:date` compares by the instant its day starts; a date without a timezone takes UTC as
- * the implicit timezone (Saxon takes the machine's), and date arithmetic, which yields durations,
+ * the implicit timezone. Saxon takes the machine's, so the evaluator's answer is the one Saxon
+ * gives on a machine in UTC (as in CI), and comparing a date without a timezone with one that has
+ * one can give another answer elsewhere. Date arithmetic, which yields durations,
  * is outside the subset. Where XPath leaves a conversion to the implementation, the rule here is
  * the one Saxon applies, which the conformance table checks.
  */

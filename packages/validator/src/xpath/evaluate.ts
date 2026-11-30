@@ -8,6 +8,9 @@
  * comparison or a quantifier stops at the item that decides it, so an error in a later item is
  * never raised, where Saxon does not raise it either.
  *
+ * A date without a timezone is in UTC, where Saxon takes the machine's timezone: the evaluator's
+ * answer is the one Saxon gives on a machine in UTC.
+ *
  * The tree is the document without its document type declaration, so a document with an internal
  * DTD subset is outside what the evaluator models: Saxon applies the subset's attribute defaults,
  * which the tree does not have.
