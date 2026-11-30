@@ -10,6 +10,14 @@
  * `xsl:for-each-group` check (W-LIB223) once per group of more than one node. Failed checks come
  * back as the oracle reads Saxon's reports, with their messages, so the two can be compared.
  *
+ * A message is the text Saxon writes for it with the stylesheet's own whitespace collapsed: each
+ * run of whitespace the stylesheet writes is one space, none at either end of the message, and a
+ * value is written as it is. Saxon writes a value between the line break and indentation of the
+ * text around it, so an empty value leaves one run of the stylesheet's whitespace there, one
+ * space, and a message ending with an empty value ends with no space. That equals
+ * `normalize-space()` of Saxon's text, its `[id]` dropped, unless a value itself holds a run of
+ * whitespace or starts or ends with one, which both keep.
+ *
  * A precursor of the validator's own run of the table (#92), not part of any package. As a
  * command, prints what it finds on the official examples, or on the XML files it is given:
  * `pnpm exec tsx tools/oracle/oioubl-evaluator.ts [<file.xml>...]`.
@@ -132,7 +140,7 @@ export function runOioublRules(
           continue;
         }
         for (const at of fired.value) {
-          const message = text(check.message, { ...context, item: at }, compile);
+          const message = messageText(check.message, { ...context, item: at }, compile);
           if (!message.ok) {
             errors.push({ code: message.error.code, id: check.id, message: message.error.message });
           }
@@ -273,6 +281,44 @@ function temporaryTree(
     });
   }
   return { ok: true, value: [document as UblDocument] };
+}
+
+/**
+ * The text of a check's message, as the module summary says: its literal parts, whose whitespace
+ * the table holds collapsed, and each value as `xsl:value-of` writes it, with a space that only
+ * the stylesheet wrote dropped where it would follow another such space or start or end the
+ * message, which happens around an empty value.
+ *
+ * @param parts - The message parts.
+ * @param context - Where the values are evaluated.
+ * @param compile - Compiles an expression.
+ * @returns The message, or the dynamic error a value raised.
+ */
+function messageText(
+  parts: readonly MessagePart[],
+  context: Context,
+  compile: (source: string) => Expr,
+): XPathResult<string> {
+  let result = '';
+  // Whether the message so far ends with a space a literal part wrote, or is empty.
+  let open = true;
+  for (const part of parts) {
+    let piece: string;
+    if (typeof part === 'string') {
+      piece = open && part.startsWith(' ') ? part.slice(1) : part;
+    } else {
+      const value = text([part], context, compile);
+      if (!value.ok) {
+        return value;
+      }
+      piece = value.value;
+    }
+    result += piece;
+    if (piece !== '') {
+      open = typeof part === 'string' && piece.endsWith(' ');
+    }
+  }
+  return { ok: true, value: open && result.endsWith(' ') ? result.slice(0, -1) : result };
 }
 
 /**

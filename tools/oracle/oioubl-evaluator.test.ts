@@ -152,6 +152,29 @@ describe('runOioublRules', () => {
       );
     });
 
+    it('writes a message as Saxon does, the stylesheet’s whitespace collapsed even around an empty value', () => {
+      const check = {
+        ...report,
+        message: [
+          { select: 'string(@u)' },
+          ' Amount ',
+          { select: 'string(@v)' },
+          ' is not ',
+          { select: 'string(@w)' },
+          ' or ',
+          { select: 'string(@x)' },
+        ],
+      };
+      const message = (xml: string) =>
+        runOioublRules('Invoice', xml, table('a', check)).asserts[0]?.message;
+      expect(message('<a u="0" v="1" w="2" x="3"/>')).toBe('0 Amount 1 is not 2 or 3');
+      // Saxon writes the indentation around an empty value: one run of whitespace, one space.
+      expect(message('<a w="2"/>')).toBe('Amount is not 2 or');
+      expect(message('<a/>')).toBe('Amount is not or');
+      // A value is written as it is, whitespace and all.
+      expect(message('<a v="  1  " w="2" x=" 3"/>')).toBe('Amount   1   is not 2 or  3');
+    });
+
     it('gives an xsl:choose variable the text of the first branch that holds, or none', () => {
       const check = { ...report, message: ['[', { select: 'string($v)' }, ']'] };
       const choose = (test: string) =>
