@@ -46,11 +46,22 @@ XML that is not namespace-well-formed, such as an element with an undeclared pre
 data, so it can be logged as JSON or posted to a worker.
 
 The content of an extension (`ext:UBLExtensions`) is read as the schemas' lax processing reads it:
-a UBL element there is checked wherever it stands, and an `xsi:type` as the type it names. Two
-limits apply. What the signature schemas UBL 2.1 imports declare (`ds:Signature`, XAdES and the
-UBL signature elements) is not checked, with its content, and neither is a `cac:` or `cbc:`
-element that no invoice or credit note holds, beyond its children. A document type declaration is
-dropped, so its attribute defaults do not apply.
+a UBL element there is checked wherever it stands, and an element with an `xsi:type` is checked as
+the type it names when that is a type of the UBL 2.1 grammar or a built-in type of XML Schema. A
+built-in type is checked as xmllint checks it: the integer types within their bounds, `decimal`,
+`float` and `double`; `date`, `time`, `dateTime`, `duration` and the `g` types; `boolean`,
+`base64Binary`, `hexBinary`, `anyURI` and `language`; `Name`, `NCName`, `NMTOKEN`, `ID`, `IDREF`
+and their lists, with the name characters of XML 1.0's fourth edition; and `QName`, whose prefix
+must be declared. As in xmllint, `ENTITY` and `NOTATION` take no value there and `ENTITIES` only an
+empty list, an `ID` need not be unique and an `IDREF` need not match one, and the string types
+take any text.
+
+Three limits apply. What the signature schemas UBL 2.1 imports declare (`ds:Signature`, XAdES and
+the UBL signature elements) is not checked, with its content. An element whose `xsi:type` names a
+type of the schemas that the grammar lacks, such as a data type (`udt:AmountType`), a signature type
+or a type of the common libraries that no invoice uses, is not checked, with its content. Neither is
+a `cac:` or `cbc:` element that no invoice or credit note holds, beyond its children. A document
+type declaration is dropped, so its attribute defaults do not apply.
 
 ## Read an OIOUBL 2.0x document as UBL 2.1
 

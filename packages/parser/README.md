@@ -120,11 +120,23 @@ the view. Each issue's `xpath` is written as the OIOUBL Schematron writes a loca
 prefix, a prefix declared empty) throws `XmlSyntaxError`, as the official pipeline cannot read it.
 
 An extension's content is read as the schema's lax processing reads it: an element the grammar
-declares is checked wherever it stands in the content, an `xsi:type` is checked as the type it
-names, and any other element is passed through to its children. What the signature schemas UBL
-2.1 imports declare (`sig:UBLDocumentSignatures`, `sac:SignatureInformation`, `ds:Signature`,
-XAdES) is not checked, with its content, and neither is a `cac:` or `cbc:` element of the common
-libraries that no invoice or credit note holds, beyond its children.
+declares is checked wherever it stands in the content, an element with an `xsi:type` is checked as
+the type it names when the grammar has that type or it is a built-in type of XML Schema, and any
+other element is passed through to its children. Every built-in type is checked as xmllint checks
+it: the numbers (the integer types within their bounds, `decimal`, `float`, `double`), the dates,
+times and durations (`date`, `time`, `dateTime`, `duration`, the `g` types), `boolean`,
+`base64Binary`, `hexBinary`, `anyURI`, `language`, the names and their lists (`Name`, `NCName`,
+`NMTOKEN`, `ID`, `IDREF`, with the name characters of XML 1.0's fourth edition) and `QName`, whose
+prefix must be declared. As in xmllint, `ENTITY` and `NOTATION` take no value there and `ENTITIES`
+only an empty list, an `ID` need not be unique and an `IDREF` need not match one, and the string
+types take any text.
+
+Three things are not checked: what the signature schemas UBL 2.1 imports declare
+(`sig:UBLDocumentSignatures`, `sac:SignatureInformation`, `ds:Signature`, XAdES), with its content;
+an element whose `xsi:type` names a type of the schemas that the grammar lacks (a data type such as
+`udt:AmountType`, a signature type, a type of the common libraries that no invoice uses), with its
+content; and a `cac:` or `cbc:` element of the common libraries that no invoice or credit note
+holds, beyond its children.
 
 The result is plain data, which JSON and structured cloning keep whole. The tree it was read from
 travels with it, out of sight, for `validateParsed()` of `@einvoice-ts/validator/oioubl`.
