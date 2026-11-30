@@ -11,7 +11,7 @@ site are generated from the pinned specification artefacts by `scripts/codegen/`
 hand: every such file starts with an `AUTO-GENERATED` header.
 
 ```sh
-pnpm spec:fetch       # download the pinned artefacts into spec/vendor
+pnpm spec:fetch       # download the pinned artefacts into spec/vendor, then generate the files never committed
 pnpm codegen          # regenerate
 pnpm codegen:check    # fail when regeneration changes a committed file (CI runs this)
 ```

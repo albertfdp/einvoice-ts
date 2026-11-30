@@ -28,12 +28,9 @@ runs:
         path: spec/vendor
         key: spec-vendor-${{ hashFiles('spec/spec.lock.json') }}
 
-    - name: Fetch spec artefacts
+    # A fetch of every source also generates the files that are never committed: the OIOUBL rule
+    # table reproduces a Schematron this public repository may not redistribute yet (#92), so it
+    # is gitignored like spec/vendor and every job generates it here.
+    - name: Fetch spec artefacts and generate the uncommitted tables
       shell: bash
       run: pnpm spec:fetch
-
-    # The OIOUBL rule table reproduces a Schematron this public repository may not redistribute
-    # yet (#92), so it is gitignored like spec/vendor and every job generates it here.
-    - name: Generate the uncommitted tables
-      shell: bash
-      run: pnpm codegen --uncommitted
