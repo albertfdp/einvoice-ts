@@ -39,8 +39,6 @@ function staticError(xpath: string): XPathStaticError {
 describe('compileXPath outside the subset', () => {
   it.each([
     ['for $x in cbc:Note return $x', 'The for expression'],
-    ['some $x in cbc:Note satisfies $x', 'The some expression'],
-    ['every $x in cbc:Note satisfies $x', 'The every expression'],
     ['let $x := 1 return $x', 'The let expression'],
     ["if (cbc:ID) then 'a' else 'b'", 'The if expression'],
     ['switch (1) case 1 return 2 default return 3', 'The switch expression'],
@@ -54,8 +52,6 @@ describe('compileXPath outside the subset', () => {
     ['cbc:ID treat as item()', 'The treat operator'],
     ['1 to 3', 'The to operator'],
     ['5 idiv 2', 'The idiv operator'],
-    ['1 eq 1', 'The eq operator'],
-    ['-1 ne 1', 'The ne operator'],
     ['cbc:ID is cbc:ID', 'The is operator'],
     ['cbc:ID << cbc:Note', 'The << operator'],
     ['cbc:ID >> cbc:Note', 'The >> operator'],
@@ -74,10 +70,10 @@ describe('compileXPath outside the subset', () => {
   });
 
   it('rejects a function outside the library by name', () => {
-    const error = staticError("upper-case('a')");
+    const error = staticError("lower-case('A')");
     expect([error.code, error.message]).toEqual([
       'XPST0017',
-      'The function upper-case() is outside the XPath subset this evaluator implements.',
+      'The function lower-case() is outside the XPath subset this evaluator implements.',
     ]);
   });
 

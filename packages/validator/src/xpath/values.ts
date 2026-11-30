@@ -6,8 +6,10 @@ import { Decimal } from '@einvoice-ts/core';
  * document (every node atomizes to `xs:untypedAtomic`).
  *
  * `xs:decimal` and `xs:integer` are exact (`Decimal`); `xs:double` is a binary float, as in
- * Saxon. Where XPath leaves a conversion to the implementation, the rule here is the one Saxon
- * applies, which the conformance table checks.
+ * Saxon. `xs:date` compares by the instant its day starts; a date without a timezone takes UTC as
+ * the implicit timezone (Saxon takes the machine's), and date arithmetic, which yields durations,
+ * is outside the subset. Where XPath leaves a conversion to the implementation, the rule here is
+ * the one Saxon applies, which the conformance table checks.
  */
 import type { UblNode } from '../../../core/src/tree';
 
@@ -25,8 +27,29 @@ import { XPathDynamicError } from './errors';
 export type AtomicValue =
   | { readonly type: 'xs:anyURI' | 'xs:string' | 'xs:untypedAtomic'; readonly value: string }
   | { readonly type: 'xs:boolean'; readonly value: boolean }
+  | { readonly type: 'xs:date'; readonly value: XsDate }
   | { readonly type: 'xs:decimal' | 'xs:int' | 'xs:integer'; readonly value: Decimal }
   | { readonly type: 'xs:double'; readonly value: number };
+
+/**
+ * The value of an `xs:date`: a day of the proleptic Gregorian calendar, where year 0 is 1 BCE,
+ * and its timezone.
+ *
+ * @example
+ * ```ts
+ * const date: XsDate = { day: 30, month: 11, timezone: undefined, year: 2026 };
+ * ```
+ */
+export interface XsDate {
+  /** The day of the month, from 1. */
+  readonly day: number;
+  /** The month, from 1. */
+  readonly month: number;
+  /** The timezone's offset from UTC in minutes; `undefined` when the date has none. */
+  readonly timezone: number | undefined;
+  /** The year; zero and negative years count backwards from 1 CE. */
+  readonly year: number;
+}
 
 /**
  * A numeric atomic value.
@@ -69,6 +92,12 @@ const LEXICAL_DOUBLE = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?$/u;
 
 /** The lexical form of an `xs:integer`. */
 const LEXICAL_INTEGER = /^[+-]?\d+$/u;
+
+/**
+ * The lexical form of an `xs:date`: a year of four digits or more (no leading zero past four), a
+ * month, a day and an optional timezone. Saxon takes any minutes up to 59 with an hour of 14.
+ */
+const LEXICAL_DATE = /^(-?)(\d{4}|[1-9]\d{4,})-(\d{2})-(\d{2})(Z|[+-](?:0\d|1[0-4]):[0-5]\d)?$/u;
 
 /** The range of `xs:int`. */
 const INT_MIN = Decimal.from(-2_147_483_648);
@@ -259,6 +288,9 @@ export function stringOf(value: AtomicValue): string {
     case 'xs:boolean': {
       return String(value.value);
     }
+    case 'xs:date': {
+      return dateToString(value.value);
+    }
     case 'xs:decimal': {
       return decimalToString(value.value);
     }
@@ -371,7 +403,7 @@ export function parseDouble(text: string): number | undefined {
  * @param value - The value.
  * @returns The double.
  * @throws {XPathDynamicError} `FORG0001` when a string is not a lexical double, `XPTY0004` for an
- *   `xs:anyURI`.
+ *   `xs:anyURI` or an `xs:date`.
  * @example
  * ```ts
  * toDouble({ type: 'xs:untypedAtomic', value: '1.5' }); // 1.5
@@ -379,7 +411,8 @@ export function parseDouble(text: string): number | undefined {
  */
 export function toDouble(value: AtomicValue): number {
   switch (value.type) {
-    case 'xs:anyURI': {
+    case 'xs:anyURI':
+    case 'xs:date': {
       throw cannotCastType(value.type, 'xs:double');
     }
     case 'xs:boolean': {
@@ -411,7 +444,7 @@ export function toDouble(value: AtomicValue): number {
  * @param value - The value.
  * @returns The decimal.
  * @throws {XPathDynamicError} `FORG0001` when a string is not a lexical decimal, `FOCA0002` when a
- *   double is NaN or infinite, `XPTY0004` for an `xs:anyURI`.
+ *   double is NaN or infinite, `XPTY0004` for an `xs:anyURI` or an `xs:date`.
  * @example
  * ```ts
  * toDecimal({ type: 'xs:untypedAtomic', value: ' 1.50 ' }).toString(); // '1.50'
@@ -419,7 +452,8 @@ export function toDouble(value: AtomicValue): number {
  */
 export function toDecimal(value: AtomicValue): Decimal {
   switch (value.type) {
-    case 'xs:anyURI': {
+    case 'xs:anyURI':
+    case 'xs:date': {
       throw cannotCastType(value.type, 'xs:decimal');
     }
     case 'xs:boolean': {
@@ -451,7 +485,8 @@ export function toDecimal(value: AtomicValue): Decimal {
  * @param type - The target type; `xs:int` also checks the 32-bit range.
  * @returns The integral decimal.
  * @throws {XPathDynamicError} `FORG0001` when a string is not a lexical integer or the value is
- *   outside the range of `xs:int`, `FOCA0002` when a double is NaN or infinite.
+ *   outside the range of `xs:int`, `FOCA0002` when a double is NaN or infinite, `XPTY0004` for an
+ *   `xs:anyURI` or an `xs:date`.
  * @example
  * ```ts
  * toInteger({ type: 'xs:double', value: -1.9 }, 'xs:int').toString(); // '-1'
@@ -489,7 +524,7 @@ export function toInteger(value: AtomicValue, type: 'xs:int' | 'xs:integer'): De
  * @returns The boolean: `true`, `1`, `false` and `0` for a string; non-zero and not NaN for a
  *   number.
  * @throws {XPathDynamicError} `FORG0001` when a string is not a lexical boolean, `XPTY0004` for an
- *   `xs:anyURI`.
+ *   `xs:anyURI` or an `xs:date`.
  * @example
  * ```ts
  * toBoolean({ type: 'xs:untypedAtomic', value: ' 1 ' }); // true
@@ -497,7 +532,8 @@ export function toInteger(value: AtomicValue, type: 'xs:int' | 'xs:integer'): De
  */
 export function toBoolean(value: AtomicValue): boolean {
   switch (value.type) {
-    case 'xs:anyURI': {
+    case 'xs:anyURI':
+    case 'xs:date': {
       throw cannotCastType(value.type, 'xs:boolean');
     }
     case 'xs:boolean': {
@@ -526,12 +562,86 @@ export function toBoolean(value: AtomicValue): boolean {
 }
 
 /**
+ * Casts an atomic value to `xs:date`.
+ *
+ * @param value - The value.
+ * @returns The date.
+ * @throws {XPathDynamicError} `FORG0001` when a string is not a lexical date or names a day the
+ *   month does not have, `XPTY0004` for a value of another type.
+ * @example
+ * ```ts
+ * toDate({ type: 'xs:untypedAtomic', value: ' 2026-11-30Z ' }); // { year: 2026, month: 11, day: 30, timezone: 0 }
+ * ```
+ */
+export function toDate(value: AtomicValue): XsDate {
+  if (value.type === 'xs:date') {
+    return value.value;
+  }
+  if (value.type !== 'xs:string' && value.type !== 'xs:untypedAtomic') {
+    throw cannotCastType(value.type, 'xs:date');
+  }
+  // A string that is not a lexical date leaves every group empty, so month 0, which is rejected.
+  const [, sign, digits = '', month = '', day = '', zone] =
+    LEXICAL_DATE.exec(collapse(value.value)) ?? [];
+  const date: XsDate = {
+    day: Number(day),
+    month: Number(month),
+    timezone: zone === undefined ? undefined : timezoneMinutes(zone),
+    // -0000 is year 0, as Saxon reads it.
+    year: Number(digits) * (sign === '-' && digits !== '0000' ? -1 : 1),
+  };
+  if (date.month < 1 || date.month > 12 || date.day < 1 || date.day > daysIn(date)) {
+    throw cannotCast(value.value, 'xs:date');
+  }
+  return date;
+}
+
+/**
+ * Compares two dates by the instant each starts, a date without a timezone in UTC.
+ *
+ * @param left - The first date.
+ * @param right - The second date.
+ * @returns Negative, zero or positive.
+ * @example
+ * ```ts
+ * compareDates(toDate(string('2026-11-30+01:00')), toDate(string('2026-11-30Z'))); // negative
+ * ```
+ */
+export function compareDates(left: XsDate, right: XsDate): number {
+  return startOf(left) - startOf(right);
+}
+
+/**
+ * The canonical string of a date: the year of at least four digits, the month and day, and the
+ * timezone as `Z` or `+hh:mm`.
+ *
+ * @param date - The date.
+ * @returns `2026-11-30`, `-0001-01-01Z`, `2026-11-30+01:00`.
+ * @example
+ * ```ts
+ * dateToString({ day: 1, month: 2, timezone: 60, year: 2026 }); // '2026-02-01+01:00'
+ * ```
+ */
+export function dateToString(date: XsDate): string {
+  const pad = (number: number, width: number): string => String(number).padStart(width, '0');
+  const year = `${date.year < 0 ? '-' : ''}${pad(Math.abs(date.year), 4)}`;
+  let zone = '';
+  if (date.timezone === 0) {
+    zone = 'Z';
+  } else if (date.timezone !== undefined) {
+    const minutes = Math.abs(date.timezone);
+    zone = `${date.timezone < 0 ? '-' : '+'}${pad(Math.trunc(minutes / 60), 2)}:${pad(minutes % 60, 2)}`;
+  }
+  return `${year}-${pad(date.month, 2)}-${pad(date.day, 2)}${zone}`;
+}
+
+/**
  * The effective boolean value of a sequence, which predicates, `not()`, `and` and `or` take.
  *
  * @param sequence - The sequence.
  * @returns `false` for the empty sequence, `true` when the first item is a node, and for a single
  *   atomic value whether it is `true`, a non-empty string or a number other than zero and NaN.
- * @throws {XPathDynamicError} `FORG0006` for several atomic values.
+ * @throws {XPathDynamicError} `FORG0006` for several atomic values, or an `xs:date`.
  * @example
  * ```ts
  * effectiveBooleanValue([string('')]); // false
@@ -553,6 +663,9 @@ export function effectiveBooleanValue(sequence: Sequence): boolean {
   }
   if (isStringLike(first) || first.type === 'xs:untypedAtomic') {
     return first.value !== '';
+  }
+  if (first.type === 'xs:date') {
+    throw new XPathDynamicError('FORG0006', 'No effective boolean value for an xs:date.');
   }
   return toBoolean(first);
 }
@@ -681,6 +794,55 @@ function codePointOrder(unit: number): number {
     return unit - 0x8_00;
   }
   return unit >= 0xd8_00 ? unit + 0x20_00 : unit;
+}
+
+/**
+ * The number of days in a date's month, with the leap years of the proleptic Gregorian calendar
+ * (year 0 is one).
+ *
+ * @param date - The date.
+ * @returns From 28 to 31.
+ */
+function daysIn(date: Pick<XsDate, 'month' | 'year'>): number {
+  if (date.month === 2) {
+    const leap = date.year % 4 === 0 && (date.year % 100 !== 0 || date.year % 400 === 0);
+    return leap ? 29 : 28;
+  }
+  return [4, 6, 9, 11].includes(date.month) ? 30 : 31;
+}
+
+/**
+ * The instant a date starts, in minutes from 1970-01-01T00:00Z, a date without a timezone in UTC.
+ *
+ * @param date - The date.
+ * @returns The minutes.
+ */
+function startOf(date: XsDate): number {
+  // Days from the civil date (Howard Hinnant's algorithm), with March as the first month so that
+  // the leap day ends the year.
+  const year = date.month <= 2 ? date.year - 1 : date.year;
+  const era = Math.floor(year / 400);
+  const yearOfEra = year - era * 400;
+  const dayOfYear =
+    Math.floor((153 * (date.month + (date.month > 2 ? -3 : 9)) + 2) / 5) + date.day - 1;
+  const dayOfEra =
+    yearOfEra * 365 + Math.floor(yearOfEra / 4) - Math.floor(yearOfEra / 100) + dayOfYear;
+  const days = era * 146_097 + dayOfEra - 719_468;
+  return days * 1440 - (date.timezone ?? 0);
+}
+
+/**
+ * The offset of a lexical timezone.
+ *
+ * @param zone - `Z` or `+hh:mm`.
+ * @returns The offset from UTC in minutes.
+ */
+function timezoneMinutes(zone: string): number {
+  if (zone === 'Z') {
+    return 0;
+  }
+  const minutes = Number(zone.slice(1, 3)) * 60 + Number(zone.slice(4, 6));
+  return zone.startsWith('-') ? -minutes : minutes;
 }
 
 /**

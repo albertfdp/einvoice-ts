@@ -1,8 +1,8 @@
 /**
  * Evaluating a compiled expression over the tree, with the semantics Saxon gives an untyped
  * document: paths in document order, positional and boolean predicates, `and` and `or` from left
- * to right, and dynamic errors (`FORG0001` for a cast that fails, `XPTY0004` for a type error)
- * returned as typed results rather than thrown.
+ * to right, `some` and `every` over their bindings in order, and dynamic errors (`FORG0001` for a
+ * cast that fails, `XPTY0004` for a type error) returned as typed results rather than thrown.
  */
 import type { UblNode } from '../../../core/src/tree';
 import type { Expr, Step } from './syntax';
@@ -10,7 +10,7 @@ import type { AtomicValue, Item, Sequence } from './values';
 
 import { axisNodes, documentOrder, isReverseAxis, matchesNodeTest, rootOf } from './axes';
 import { XPathDynamicError } from './errors';
-import { arithmetic, generalComparison, negate } from './operators';
+import { arithmetic, generalComparison, negate, valueComparison } from './operators';
 import {
   atomize,
   atomizeOne,
@@ -188,6 +188,9 @@ function evaluate(expr: Expr, focus: Focus): Sequence {
     case 'path': {
       return path(expr.start, expr.steps, focus);
     }
+    case 'quantified': {
+      return [boolean(quantified(expr, 0, focus))];
+    }
     case 'sequence': {
       return expr.items.flatMap((item) => evaluate(item, focus));
     }
@@ -196,6 +199,13 @@ function evaluate(expr: Expr, focus: Focus): Sequence {
         ...nodes(evaluate(expr.left, focus), 'union'),
         ...nodes(evaluate(expr.right, focus), 'union'),
       ]);
+    }
+    case 'value-comparison': {
+      const left = atomizeOne(evaluate(expr.left, focus), 'A value comparison');
+      const right = atomizeOne(evaluate(expr.right, focus), 'A value comparison');
+      return left === undefined || right === undefined
+        ? []
+        : [boolean(valueComparison(expr.operator, left, right))];
     }
     case 'variable': {
       const value = focus.variable?.(expr.name);
@@ -238,6 +248,40 @@ function logical(operator: 'and' | 'or', left: Expr, right: Expr, focus: Focus):
     throw error;
   }
   return first === decisive ? decisive : effectiveBooleanValue(evaluate(right, focus));
+}
+
+/**
+ * Evaluates a quantified expression from one of its bindings on, the way Saxon does: each
+ * binding's items in order, and the first item that decides the result (true for `some`, false
+ * for `every`) stops the evaluation, so an error after it is never raised.
+ *
+ * @param expr - The expression.
+ * @param index - The binding to iterate; past the last, the `satisfies` test is evaluated.
+ * @param focus - The focus, with the earlier bindings' variables.
+ * @returns Whether the quantifier holds.
+ * @throws {XPathDynamicError} When a binding or the test raises an error before the result is
+ *   decided.
+ */
+function quantified(
+  expr: Extract<Expr, { kind: 'quantified' }>,
+  index: number,
+  focus: Focus,
+): boolean {
+  const binding = expr.bindings[index];
+  if (binding === undefined) {
+    return effectiveBooleanValue(evaluate(expr.satisfies, focus));
+  }
+  const decisive = expr.quantifier === 'some';
+  const outer = focus.variable;
+  for (const item of evaluate(binding.sequence, focus)) {
+    const value = { ok: true, value: [item] } as const;
+    const variable = (name: string): ReturnType<NonNullable<Focus['variable']>> =>
+      name === binding.name ? value : outer?.(name);
+    if (quantified(expr, index + 1, { ...focus, variable }) === decisive) {
+      return decisive;
+    }
+  }
+  return !decisive;
 }
 
 /**

@@ -1,7 +1,7 @@
 /**
- * XPath's operators on atomic values: arithmetic with numeric type promotion, and the general
- * comparisons (`=`, `!=`, `<`, `<=`, `>`, `>=`), with the conversions XPath 2.0 applies to
- * `xs:untypedAtomic` operands.
+ * XPath's operators on atomic values: arithmetic with numeric type promotion, the general
+ * comparisons (`=`, `!=`, `<`, `<=`, `>`, `>=`) and the value comparisons (`eq`, `ne`, `lt`,
+ * `le`, `gt`, `ge`), with the conversions XPath 2.0 applies to `xs:untypedAtomic` operands.
  *
  * Arithmetic follows the operand types: two integers give an integer (and a decimal for `div`),
  * an integer or decimal gives an exact decimal, anything with a double gives a double. An untyped
@@ -15,12 +15,14 @@ import type { AtomicValue, NumericValue } from './values';
 import { XPathDynamicError } from './errors';
 import {
   ceiling,
+  compareDates,
   compareStrings,
   floor,
   isNumeric,
   isStringLike,
   stringOf,
   toBoolean,
+  toDate,
   toDouble,
   truncate,
 } from './values';
@@ -180,7 +182,8 @@ export function numericFunction(
  * compares true, trying the pairs in order and failing at the first pair that cannot be compared.
  *
  * An untyped value is cast to the other value's type: to `xs:double` against a number, to
- * `xs:boolean` against a boolean, to `xs:string` against a string or another untyped value.
+ * `xs:boolean` against a boolean, to `xs:date` against a date, to `xs:string` against a string or
+ * another untyped value.
  *
  * @param operator - The operator.
  * @param left - The left operand's atomic values.
@@ -209,7 +212,32 @@ export function generalComparison(
 }
 
 /**
- * Compares two atomic values after the untyped conversions.
+ * Whether a value comparison holds. Each operand is one atomic value; an untyped one is compared
+ * as an `xs:string`, whatever the other operand's type.
+ *
+ * @param operator - The operator, as the general comparison of the same meaning (`=` for `eq`).
+ * @param left - The left value.
+ * @param right - The right value.
+ * @returns Whether the comparison holds.
+ * @throws {XPathDynamicError} `XPTY0004` when the types cannot be compared (a string and a
+ *   number).
+ * @example
+ * ```ts
+ * valueComparison('=', integer(1), { type: 'xs:double', value: 1 }); // true
+ * ```
+ */
+export function valueComparison(
+  operator: ComparisonOperator,
+  left: AtomicValue,
+  right: AtomicValue,
+): boolean {
+  const asString = (value: AtomicValue): AtomicValue =>
+    value.type === 'xs:untypedAtomic' ? { type: 'xs:string', value: value.value } : value;
+  return compareAtomic(operator, asString(left), asString(right));
+}
+
+/**
+ * Compares two atomic values after the untyped conversions of a general comparison.
  *
  * @param operator - The operator.
  * @param left - The left value.
@@ -219,6 +247,19 @@ export function generalComparison(
 function comparePair(operator: ComparisonOperator, left: AtomicValue, right: AtomicValue): boolean {
   const a = left.type === 'xs:untypedAtomic' ? castLike(left.value, right) : left;
   const b = right.type === 'xs:untypedAtomic' ? castLike(right.value, a) : right;
+  return compareAtomic(operator, a, b);
+}
+
+/**
+ * Compares two atomic values of comparable types.
+ *
+ * @param operator - The operator.
+ * @param a - The left value.
+ * @param b - The right value.
+ * @returns Whether the comparison holds.
+ * @throws {XPathDynamicError} `XPTY0004` when the types cannot be compared.
+ */
+function compareAtomic(operator: ComparisonOperator, a: AtomicValue, b: AtomicValue): boolean {
   let order: number;
   if (isNumeric(a) && isNumeric(b)) {
     order = compareNumbers(a, b);
@@ -226,12 +267,25 @@ function comparePair(operator: ComparisonOperator, left: AtomicValue, right: Ato
     order = compareStrings(a.value, b.value);
   } else if (a.type === 'xs:boolean' && b.type === 'xs:boolean') {
     order = Number(a.value) - Number(b.value);
+  } else if (a.type === 'xs:date' && b.type === 'xs:date') {
+    order = compareDates(a.value, b.value);
   } else {
     throw new XPathDynamicError(
       'XPTY0004',
       `Cannot compare ${a.type} ${JSON.stringify(stringOf(a))} with ${b.type} ${JSON.stringify(stringOf(b))}.`,
     );
   }
+  return holds(operator, order);
+}
+
+/**
+ * Whether a comparison holds, given how its operands are ordered.
+ *
+ * @param operator - The operator.
+ * @param order - Negative, zero or positive; NaN satisfies only `!=`.
+ * @returns Whether the comparison holds.
+ */
+function holds(operator: ComparisonOperator, order: number): boolean {
   switch (operator) {
     case '!=': {
       return order !== 0;
@@ -259,16 +313,25 @@ function comparePair(operator: ComparisonOperator, left: AtomicValue, right: Ato
  *
  * @param text - The untyped value.
  * @param other - The value it is compared with.
- * @returns A double against a number, a boolean against a boolean, a string otherwise.
+ * @returns A double against a number, a boolean against a boolean, a date against a date, a
+ *   string otherwise.
  */
 function castLike(text: string, other: AtomicValue): AtomicValue {
   const untyped: AtomicValue = { type: 'xs:untypedAtomic', value: text };
   if (isNumeric(other)) {
     return { type: 'xs:double', value: toDouble(untyped) };
   }
-  return other.type === 'xs:boolean'
-    ? { type: 'xs:boolean', value: toBoolean(untyped) }
-    : { type: 'xs:string', value: text };
+  switch (other.type) {
+    case 'xs:boolean': {
+      return { type: 'xs:boolean', value: toBoolean(untyped) };
+    }
+    case 'xs:date': {
+      return { type: 'xs:date', value: toDate(untyped) };
+    }
+    default: {
+      return { type: 'xs:string', value: text };
+    }
+  }
 }
 
 /**

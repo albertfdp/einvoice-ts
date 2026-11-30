@@ -9,13 +9,15 @@ import type { ArithmeticOperator, ComparisonOperator } from './operators';
  * axis but `namespace`, predicates, `or`, `and`, general comparisons, `+`, `-`, `*`, `div`, `mod`,
  * unary minus, `|`), plus sequence expressions (`('B', 'M')`, `()`), any primary expression as a
  * path step (`cac:TaxSubtotal/xs:decimal(cbc:TaxAmount)`, `/*\/(cac:InvoiceLine | cac:CreditNoteLine)`),
- * a predicate on a literal, and comments. Names are resolved here, against the namespaces the
- * caller declares: an element name, a function name and its number of arguments.
+ * a predicate on a literal, comments, and what the CEN Schematron adds: the quantified expressions
+ * (`some` and `every`) and the value comparisons (`eq`, `ne`, `lt`, `le`, `gt`, `ge`). Names are
+ * resolved here, against the namespaces the caller declares: an element name, a function name and
+ * its number of arguments.
  *
- * Everything else is a static error that names what it found: `for`, `some`, `every`, `if`,
- * `let`, `instance of`, `cast`, `castable`, `treat`, `to`, `idiv`, the value and node comparisons,
- * `intersect`, `except`, `union`, `||`, `!`, `=>`, the namespace axis, XPath 2.0 kind tests and
- * every function outside the library.
+ * Everything else is a static error that names what it found: `for`, `if`, `let`,
+ * `instance of`, `cast`, `castable`, `treat`, `to`, `idiv`, the node comparisons, `intersect`,
+ * `except`, `union`, `||`, `!`, `=>`, the namespace axis, XPath 2.0 kind tests and every function
+ * outside the library.
  */
 import type { AtomicValue } from './values';
 
@@ -34,6 +36,13 @@ import { xpathRegex } from './regex';
  * ```
  */
 export type Expr =
+  | {
+      /** The range variables, each bound to every item of its sequence in turn. */
+      readonly bindings: readonly { readonly name: string; readonly sequence: Expr }[];
+      readonly kind: 'quantified';
+      readonly quantifier: 'every' | 'some';
+      readonly satisfies: Expr;
+    }
   | {
       readonly args: readonly Expr[];
       readonly fn: XPathFunction;
@@ -62,6 +71,13 @@ export type Expr =
       /** Where the path starts: the root of the context node, the context item, or a value. */
       readonly start: 'context' | 'root' | Expr;
       readonly steps: readonly Step[];
+    }
+  | {
+      readonly kind: 'value-comparison';
+      readonly left: Expr;
+      /** The general comparison of the same meaning: `=` for `eq`, `<` for `lt`. */
+      readonly operator: ComparisonOperator;
+      readonly right: Expr;
     }
   | { readonly kind: 'variable'; readonly name: string };
 
@@ -148,17 +164,11 @@ const RESERVED_CALLS: ReadonlySet<string> = new Set([
 const UNSUPPORTED_OPERATORS: ReadonlySet<string> = new Set([
   'cast',
   'castable',
-  'eq',
   'except',
-  'ge',
-  'gt',
   'idiv',
   'instance',
   'intersect',
   'is',
-  'le',
-  'lt',
-  'ne',
   'otherwise',
   'to',
   'treat',
@@ -181,6 +191,16 @@ const UNSUPPORTED_SYMBOLS: ReadonlySet<string> = new Set([
 
 /** The general comparison operators. */
 const COMPARISONS: ReadonlySet<string> = new Set(['!=', '<', '<=', '=', '>', '>=']);
+
+/** The value comparison operators, each with the general comparison of the same meaning. */
+const VALUE_COMPARISONS: ReadonlyMap<string, ComparisonOperator> = new Map([
+  ['eq', '='],
+  ['ge', '>='],
+  ['gt', '>'],
+  ['le', '<='],
+  ['lt', '<'],
+  ['ne', '!='],
+]);
 
 /** Symbols of two characters, tried before one-character symbols. */
 const TWO_CHAR_SYMBOLS: ReadonlySet<string> = new Set([
@@ -406,23 +426,30 @@ class Parser {
   }
 
   /**
-   * ComparisonExpr ::= AdditiveExpr (GeneralComp AdditiveExpr)?, which does not chain.
+   * ComparisonExpr ::= AdditiveExpr ((GeneralComp | ValueComp) AdditiveExpr)?, which does not
+   * chain.
    *
    * @returns The expression.
    */
   #comparison(): Expr {
     const left = this.#additive();
     const token = this.#peek();
-    if (token.type !== 'symbol' || !COMPARISONS.has(token.value)) {
+    const value = token.type === 'name' ? VALUE_COMPARISONS.get(token.value) : undefined;
+    if (value === undefined && !isGeneralComparison(token)) {
       return left;
     }
     this.#position += 1;
     const right = this.#additive();
     const after = this.#peek();
-    if (after.type === 'symbol' && COMPARISONS.has(after.value)) {
+    if (
+      isGeneralComparison(after) ||
+      (after.type === 'name' && VALUE_COMPARISONS.has(after.value))
+    ) {
       throw this.#syntax(after, 'a comparison cannot be the operand of another comparison');
     }
-    return { kind: 'comparison', left, operator: token.value as ComparisonOperator, right };
+    return value === undefined
+      ? { kind: 'comparison', left, operator: token.value as ComparisonOperator, right }
+      : { kind: 'value-comparison', left, operator: value, right };
   }
 
   /**
@@ -433,6 +460,17 @@ class Parser {
   #expect(symbol: string): void {
     if (!this.#accept(symbol)) {
       throw this.#syntax(this.#peek(), `expected ${symbol}`);
+    }
+  }
+
+  /**
+   * Consumes a keyword that must come next.
+   *
+   * @param keyword - The keyword.
+   */
+  #expectKeyword(keyword: string): void {
+    if (!this.#acceptKeyword(keyword)) {
+      throw this.#syntax(this.#peek(), `expected ${keyword}`);
     }
   }
 
@@ -454,18 +492,21 @@ class Parser {
   }
 
   /**
-   * ExprSingle ::= OrExpr, rejecting the XPath 2.0 expressions outside the subset.
+   * ExprSingle ::= QuantifiedExpr | OrExpr, rejecting the XPath 2.0 expressions outside the
+   * subset.
    *
    * @returns The expression.
    */
   #exprSingle(): Expr {
     const token = this.#peek();
-    if (
-      token.type === 'name' &&
-      ['every', 'for', 'let', 'some'].includes(token.value) &&
-      this.#peek(1).value === '$'
-    ) {
-      throw this.#unsupported(token, `the ${token.value} expression`);
+    if (token.type === 'name' && this.#peek(1).value === '$') {
+      if (token.value === 'every' || token.value === 'some') {
+        this.#position += 1;
+        return this.#quantified(token.value);
+      }
+      if (token.value === 'for' || token.value === 'let') {
+        throw this.#unsupported(token, `the ${token.value} expression`);
+      }
     }
     return this.#or();
   }
@@ -686,6 +727,29 @@ class Parser {
   }
 
   /**
+   * QuantifiedExpr ::= ("some" | "every") "$" VarName "in" ExprSingle ("," "$" VarName "in"
+   * ExprSingle)* "satisfies" ExprSingle, after the keyword.
+   *
+   * @param quantifier - The keyword.
+   * @returns The expression.
+   */
+  #quantified(quantifier: 'every' | 'some'): Expr {
+    const bindings: { name: string; sequence: Expr }[] = [];
+    do {
+      this.#expect('$');
+      const name = this.#peek();
+      if (name.type !== 'name') {
+        throw this.#unexpected(name);
+      }
+      this.#position += 1;
+      this.#expectKeyword('in');
+      bindings.push({ name: name.value, sequence: this.#exprSingle() });
+    } while (this.#accept(','));
+    this.#expectKeyword('satisfies');
+    return { bindings, kind: 'quantified', quantifier, satisfies: this.#exprSingle() };
+  }
+
+  /**
    * RelativePathExpr ::= StepExpr (("/" | "//") StepExpr)*
    *
    * @returns The steps.
@@ -852,6 +916,16 @@ const DESCENDANT_OR_SELF: Step = {
 
 /** The token past the last. */
 const END: Token = { offset: 0, type: 'end', value: '' };
+
+/**
+ * Whether a token is a general comparison operator.
+ *
+ * @param token - The token.
+ * @returns `true` for `=`, `!=`, `<`, `<=`, `>` and `>=`.
+ */
+function isGeneralComparison(token: Token): boolean {
+  return token.type === 'symbol' && COMPARISONS.has(token.value);
+}
 
 /**
  * Splits a name into its prefix and local part.

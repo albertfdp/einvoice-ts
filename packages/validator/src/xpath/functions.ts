@@ -1,7 +1,8 @@
 /**
  * The function library of the subset: XPath 1.0's core functions (all but `id()`), XSLT's
- * `current()` and `format-number()`, and the XPath 2.0 functions the OIOUBL 2.1 Schematron calls:
- * `xs:decimal()`, `xs:double()`, `xs:int()`, `exists()`, `abs()`, `matches()` and `ends-with()`.
+ * `current()` and `format-number()`, the XPath 2.0 functions the OIOUBL 2.1 Schematron calls
+ * (`xs:decimal()`, `xs:double()`, `xs:int()`, `exists()`, `abs()`, `matches()` and
+ * `ends-with()`), and those the CEN Schematron adds: `upper-case()` and `xs:date()`.
  *
  * Arguments are converted the XPath 2.0 way, without XPath 1.0 compatibility: a string parameter
  * accepts a string or an untyped value and rejects a number (`XPTY0004`), a numeric parameter
@@ -27,6 +28,7 @@ import {
   parseDouble,
   string,
   stringOf,
+  toDate,
   toDecimal,
   toDouble,
   toInteger,
@@ -244,6 +246,11 @@ export const FUNCTIONS: ReadonlyMap<string, XPathFunction> = new Map(
       ];
     }),
     fn('true', 0, 0, () => [boolean(true)]),
+    // Unicode's full case mapping, as Java's toUpperCase() applies it: 'ß' becomes 'SS'.
+    fn('upper-case', 1, 1, (args) => [
+      string(stringArgument(args, 0, 'upper-case()').toUpperCase()),
+    ]),
+    constructor('date', (value) => ({ type: 'xs:date', value: toDate(value) })),
     constructor('decimal', (value) => ({ type: 'xs:decimal', value: toDecimal(value) })),
     constructor('double', (value) => ({ type: 'xs:double', value: toDouble(value) })),
     constructor('int', (value) => ({ type: 'xs:int', value: toInteger(value, 'xs:int') })),
@@ -502,7 +509,8 @@ function itemString(item: Item): string {
 }
 
 /**
- * The number `number()` reads from an atomic value: NaN when a string is not a number.
+ * The number `number()` reads from an atomic value: NaN when a string is not a number, and for a
+ * date, which does not cast to a number.
  *
  * @param value - The value.
  * @returns The double.
@@ -511,7 +519,7 @@ function toNumber(value: AtomicValue): number {
   if (isStringLike(value) || value.type === 'xs:untypedAtomic') {
     return parseDouble(value.value) ?? Number.NaN;
   }
-  return toDouble(value);
+  return value.type === 'xs:date' ? Number.NaN : toDouble(value);
 }
 
 /**

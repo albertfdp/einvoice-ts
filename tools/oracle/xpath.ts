@@ -42,7 +42,7 @@ const DESCRIBE = `
   </xsl:function>
   <xsl:function name="t:type" as="xs:string">
     <xsl:param name="value" as="xs:anyAtomicType"/>
-    <xsl:sequence select="if ($value instance of xs:untypedAtomic) then 'xs:untypedAtomic' else if ($value instance of xs:string) then 'xs:string' else if ($value instance of xs:anyURI) then 'xs:anyURI' else if ($value instance of xs:boolean) then 'xs:boolean' else if ($value instance of xs:int) then 'xs:int' else if ($value instance of xs:integer) then 'xs:integer' else if ($value instance of xs:decimal) then 'xs:decimal' else if ($value instance of xs:double) then 'xs:double' else 'other'"/>
+    <xsl:sequence select="if ($value instance of xs:untypedAtomic) then 'xs:untypedAtomic' else if ($value instance of xs:string) then 'xs:string' else if ($value instance of xs:anyURI) then 'xs:anyURI' else if ($value instance of xs:boolean) then 'xs:boolean' else if ($value instance of xs:int) then 'xs:int' else if ($value instance of xs:integer) then 'xs:integer' else if ($value instance of xs:decimal) then 'xs:decimal' else if ($value instance of xs:double) then 'xs:double' else if ($value instance of xs:date) then 'xs:date' else 'other'"/>
   </xsl:function>
   <xsl:function name="t:kind" as="xs:string">
     <xsl:param name="node" as="node()"/>
