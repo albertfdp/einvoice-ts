@@ -34,10 +34,11 @@ export type XPathStaticErrorCode =
  * `FODF1310` an invalid `format-number()` picture, `FODT0001` a year an `xs:date` cannot hold,
  * `FORG0001` a value that cannot be cast,
  * `FORG0006` an argument of the wrong type (the effective boolean value of several atomic values,
- * the sum of strings), `FORX0002` an invalid regular expression, `XPST0008` an unbound variable,
- * `XPTY0004` a type error, `XPTY0018` a path whose last step mixes nodes and atomic values,
- * `XPTY0019` a path step after atomic values, `XPTY0020` an axis step from an atomic value, and
- * `XXXX9999`, the code Saxon gives a regular expression that exceeds its backtracking limit.
+ * the sum of strings), `FORX0002` an invalid regular expression or one outside the subset,
+ * `XPST0008` an unbound variable, `XPTY0004` a type error, `XPTY0018` a path whose last step
+ * mixes nodes and atomic values, `XPTY0019` a path step after atomic values, `XPTY0020` an axis
+ * step from an atomic value, and `XXXX9999`, Saxon's code when a regular expression exceeds its
+ * backtracking limit, for one that runs out of the engine's stack on a value.
  *
  * @example
  * ```ts

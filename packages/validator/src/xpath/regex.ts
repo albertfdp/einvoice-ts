@@ -1,32 +1,40 @@
 /**
- * XPath regular expressions, matched as Saxon-HE 12 matches them.
+ * XPath regular expressions, compiled to JavaScript ones.
  *
- * XPath's dialect (XML Schema's, plus `^` and `$` anchors, reluctant quantifiers, back-references
- * and non-capturing groups) is read by XPath's grammar into the operations Saxon's regex engine
- * compiles a pattern to, and matched with that engine's strategy, not JavaScript's: each operation
- * offers the positions where it can end, in order, and a sequence backtracks through them. The
- * answers then are Saxon's where its strategy departs from the usual one, which the conformance
- * table pins:
+ * A pattern is read by XPath's grammar (XML Schema's dialect, plus `^` and `$` anchors, reluctant
+ * quantifiers, back-references and non-capturing groups) into a tree, checked, and written out as
+ * the source of a JavaScript `RegExp` in Unicode mode, whose engine matches it. Every character
+ * class is written out as the code point ranges the reader computes: `.` is everything but
+ * carriage return and line feed, `\s` the four XML whitespace characters, and `\d`, `\w` and the
+ * category escapes take Saxon-HE's own characters (of about Unicode 6) from `unicode.generated.ts`
+ * for the categories the pinned Schematrons reach, and the runtime's for any other, which differ
+ * from Saxon's on characters assigned since. The code generator fails when a pinned Schematron
+ * reaches a category without a table.
  *
- * - a repeat of one character or literal followed by `^`, `$` or a character it cannot start
- *   with takes all it can and gives nothing back (`a*^` does not match `a`);
- * - a reluctant repeat of an expression of no fixed length takes one more repetition before none
- *   (`(-\d*)??-[a-z]` does not match `-b`), and of one of fixed length zero takes them until the
- *   backtracking limit, 10,000,000, which raises Saxon's error `XXXX9999`;
- * - a repeat of something of fixed length zero (`(^)*`) is that once, and a quantifier on `^`
- *   or `$` that allows none matches the empty string;
- * - a back-reference reads the last capture of its group, which backtracking does not undo
- *   (`^((a)|b)*\2$` matches `a`), and an unset group matches the empty string.
+ * `matches()` asks only whether a pattern matches somewhere, so a pattern without back-references
+ * is first shortened where that cannot change the answer: what can match the empty string anywhere
+ * is dropped from either end (`.*x.*` is `x`), and a repeat at either end keeps its least count
+ * (`(\d.*){3,}` is `(\d.*){3}`). The engine then does not try every start against every end.
  *
- * `\d`, `\w` and the category escapes take their characters from Saxon's own tables, of about
- * Unicode 6, for the categories the pinned Schematrons reach (see `unicode.generated.ts`); any
- * other category follows the JavaScript runtime's Unicode tables, which differ from Saxon's on
- * characters assigned since. The code generator fails when a pinned Schematron reaches a category
- * without a table.
+ * The subset leaves out what JavaScript's engine answers differently from Saxon-HE 12, as the two
+ * compared on many patterns and strings show, and what can make either take exponential time. Each
+ * is rejected when the pattern is compiled, with `FORX0002`, naming it:
  *
- * Outside the subset, and rejected: flags, the XML name escapes `\i`, `\I`, `\c`, `\C`, and block
- * escapes (`\p{IsBasicLatin}`). What JavaScript has and XPath does not (`\b`, lookarounds,
- * `a`, named groups) is invalid, as in Saxon.
+ * - a quantifier on `^` or `$`;
+ * - a quantifier on what can match the empty string (`(a|)*`, `(a*)+`, `(^)?`);
+ * - `^` where a character can have been matched before it (`a*^`);
+ * - a reluctant quantifier on what has no fixed length (`(-\d*)??`);
+ * - a back-reference to a group inside a repeat (`((a)|b)*\2`);
+ * - a repeat whose repetitions can divide one text in more than one way (`(\d+\.?)+`, `(a|a)*`),
+ *   on which Saxon gives up with `XXXX9999` and JavaScript takes exponential time.
+ *
+ * Where Saxon gives up (`XXXX9999`, after 10,000,000 steps back), the evaluator can answer: it
+ * runs `(a+)+$` as `a+$`. Where JavaScript's engine runs out of its stack (a group repeated
+ * millions of times on one value), the evaluator raises `XXXX9999` too.
+ *
+ * Also outside the subset: flags, the XML name escapes `\i`, `\I`, `\c`, `\C`, and block escapes
+ * (`\p{IsBasicLatin}`). What JavaScript has and XPath does not (`\b`, lookarounds, named groups) is
+ * invalid, as in Saxon.
  */
 import { XPathDynamicError } from './errors';
 import { CATEGORY_RANGES } from './unicode.generated';
@@ -40,66 +48,48 @@ export interface XPathRegex {
 /** A range of code points, first and last. */
 type Range = readonly [number, number];
 
-/** A set of characters: a test, and its ranges where they are known. */
-interface CharClass {
-  /** The ranges, in order and not touching; absent when the set is only tested. */
-  readonly ranges?: readonly Range[];
-  /** Whether a code point is in the set. */
-  readonly test: (code: number) => boolean;
-}
+/** A set of characters: its ranges, in order, neither overlapping nor touching. */
+type CharSet = readonly Range[];
 
-/** What Saxon compiles a pattern to. */
-type Op =
-  | Fixed
-  | { child: Op; readonly group: number; readonly kind: 'capture' }
-  | { readonly branches: [Op, ...Op[]]; readonly kind: 'choice' }
-  | { readonly greedy: boolean; readonly kind: 'repeat'; readonly max: number; min: number; op: Op }
-  | { readonly group: number; readonly kind: 'backref' }
-  | { readonly kind: 'atom'; readonly text: readonly [number, ...number[]] }
-  | { readonly kind: 'bol' | 'end' | 'eol' | 'nothing' }
+/** A part of a pattern, and where it is in the pattern (code point offsets, for messages). */
+type Node = (
   | {
-      readonly kind: 'class';
-      /** Whether Saxon knows the characters, so that it compares the set with another. */
-      readonly known: boolean;
-      readonly set: CharClass;
+      readonly body: Node;
+      readonly greedy: boolean;
+      readonly kind: 'repeat';
+      readonly max: number;
+      readonly min: number;
     }
-  | { readonly kind: 'possessive'; readonly max: number; readonly min: number; op: Op }
-  | { readonly kind: 'sequence'; readonly ops: [Op, Op, ...Op[]] };
+  | { readonly body: Node; readonly group: number; readonly kind: 'backref' }
+  | { readonly body: Node; readonly group: number; readonly kind: 'capture' }
+  | { readonly branches: readonly Node[]; readonly kind: 'choice' }
+  | { readonly items: readonly Node[]; readonly kind: 'sequence' }
+  | { readonly kind: 'bol' | 'eol' }
+  | { readonly kind: 'chars'; readonly set: CharSet }
+) & { readonly end: number; readonly start: number };
 
-/** A repeat of what has one length, greedy (`fixed`) or reluctant. */
-interface Fixed {
-  readonly kind: 'fixed' | 'reluctant';
-  /** The length of each repetition. */
-  readonly length: number;
-  readonly max: number;
-  readonly min: number;
-  op: Op;
-}
+/** A repeat. */
+type Repeat = Extract<Node, { kind: 'repeat' }>;
 
-/** The repeats, which Saxon's optimizer and preconditions treat alike. */
-type Repeat = Extract<Op, { kind: 'possessive' | 'repeat' }> | Fixed;
-
-/** What Saxon writes for an unbounded repeat. */
+/** The most repetitions a quantifier can ask for; an unbounded one asks for these. */
 const MANY = 2_147_483_647;
 
-/** The pops of one sequence's backtracking Saxon allows before it gives up. */
-const BACKTRACKING_LIMIT = 10_000_000;
-
-/** How an operation matches the empty string: anywhere, at the start, at the end, or never. */
-const EMPTY_ANYWHERE = 7;
-const EMPTY_AT_START = 1;
-const EMPTY_AT_END = 2;
-const EMPTY_NEVER = 1024;
+/** The last code point. */
+const LAST = 0x10_ff_ff;
 
 /** The four XML whitespace characters, `\s`. */
-const SPACES = rangesOf([
+const SPACES: CharSet = [
   [9, 10],
   [13, 13],
   [32, 32],
-]);
+];
 
-/** Everything but carriage return and line feed, `.`, which Saxon does not compare. */
-const DOT: CharClass = { test: (code) => code !== 10 && code !== 13 };
+/** Everything but carriage return and line feed, `.`. */
+const DOT: CharSet = [
+  [0, 9],
+  [11, 12],
+  [14, LAST],
+];
 
 /** The general categories XML Schema names in `\p{...}`, by their one-letter group. */
 const GROUPS: ReadonlyMap<string, readonly string[]> = new Map([
@@ -118,14 +108,17 @@ const NAMES: ReadonlySet<string> = new Set([...GROUPS.keys(), ...[...GROUPS.valu
 /** The characters a backslash escapes as themselves. */
 const METACHARACTERS: ReadonlySet<number> = new Set(codePoints('\\|.-^?*+{}()[]$'));
 
-/** The characters that end a run of literal characters. */
-const SPECIALS: ReadonlySet<number> = new Set(codePoints('$()*+.?[]^{|}'));
+/** The most compiled patterns kept; a pattern taken from a document could otherwise fill memory. */
+const CACHE_SIZE = 1000;
+
+/** The most character positions the ambiguity analysis unrolls counted repeats to. */
+const POSITIONS = 500;
 
 /** Compiled patterns, by pattern. */
-const cache = new Map<string, Program>();
+const cache = new Map<string, XPathRegex>();
 
 /** Category sets, by name. */
-const categories = new Map<string, CharClass>();
+const categories = new Map<string, CharSet>();
 
 /**
  * Compiles an XPath regular expression.
@@ -139,36 +132,66 @@ const categories = new Map<string, CharClass>();
  * ```
  */
 export function xpathRegex(pattern: string): XPathRegex {
-  let program = cache.get(pattern);
-  if (program === undefined) {
-    program = new Program(new Parser(pattern).parse());
-    cache.set(pattern, program);
+  let compiled = cache.get(pattern);
+  if (compiled === undefined) {
+    compiled = compile(pattern);
+    if (cache.size === CACHE_SIZE) {
+      cache.clear();
+    }
+    cache.set(pattern, compiled);
   }
-  return program;
+  return compiled;
 }
 
-/** A parsed pattern. */
-interface Parsed {
-  /** Whether it has a back-reference, so that captures are recorded. */
-  readonly backrefs: boolean;
-  /** The number of its capturing groups plus one, as Saxon sizes its capture arrays. */
-  readonly groups: number;
-  /** The operation it compiles to: a sequence that ends with the end of the program. */
-  readonly op: Sequence;
+/**
+ * Compiles a pattern: reads it, checks it, shortens it and writes its JavaScript source.
+ *
+ * @param pattern - The XPath pattern.
+ * @returns The compiled pattern.
+ */
+function compile(pattern: string): XPathRegex {
+  const parser = new Parser(pattern);
+  const parsed = parser.parse();
+  const repeated = new Set<number>();
+  collectRepeated(parsed, false, repeated);
+  const context: Checks = {
+    quote: (node) => `"${parser.text(node)}"`,
+    reject: (reason) => {
+      throw parser.invalid(`${reason}, is outside the subset`);
+    },
+    repeated,
+  };
+  check(parsed, undefined, context);
+  const backrefs = hasBackref(parsed);
+  const run = backrefs ? parsed : shortened(parsed);
+  const ambiguous = ambiguousRepeat(run);
+  if (ambiguous !== undefined) {
+    context.reject(
+      `a repeat whose repetitions can divide one text in more than one way, ${context.quote(ambiguous)}`,
+    );
+  }
+  const regexp = new RegExp(source(run, backrefs), 'u');
+  return {
+    test: (input) => {
+      try {
+        return regexp.test(input);
+      } catch {
+        // The engine's backtracking stack runs out: millions of repetitions of a group on one value.
+        throw new XPathDynamicError(
+          'XXXX9999',
+          `The regular expression ${JSON.stringify(pattern)} runs out of the engine's stack on a value of ${String(input.length)} characters.`,
+        );
+      }
+    },
+  };
 }
 
-/** A sequence of operations. */
-type Sequence = Extract<Op, { kind: 'sequence' }>;
-
-/** Reads a pattern into Saxon's operations, as Saxon's regex compiler does. */
+/** Reads a pattern by XPath's grammar. */
 class Parser {
-  /** Whether the pattern has a back-reference. */
-  #backrefs = false;
+  /** The bodies of the capturing groups closed so far, by number. */
+  readonly #closed = new Map<number, Node>();
 
-  /** The capturing groups closed so far, by number. */
-  readonly #closed = new Set<number>();
-
-  /** The number of the next capturing group (Saxon's count of open parentheses, from 1). */
+  /** The number of the next capturing group (the count of capturing groups opened, plus one). */
   #opened = 1;
 
   /** The pattern, by code point. */
@@ -191,17 +214,40 @@ class Parser {
   }
 
   /**
+   * The error of an invalid pattern.
+   *
+   * @param reason - What is wrong with it.
+   * @returns A `FORX0002` error.
+   */
+  invalid(reason: string): XPathDynamicError {
+    return new XPathDynamicError(
+      'FORX0002',
+      `Invalid regular expression ${JSON.stringify(this.#source)}: ${reason}.`,
+    );
+  }
+
+  /**
    * Reads the whole pattern.
    *
-   * @returns The parse.
+   * @returns Its tree.
    * @throws {XPathDynamicError} `FORX0002` for what XPath's grammar does not allow.
    */
-  parse(): Parsed {
-    const op = this.#expression(true);
+  parse(): Node {
+    const node = this.#choice();
     if (this.#position < this.#pattern.length) {
-      throw this.#invalid('it closes a group it did not open');
+      throw this.invalid('it closes a group it did not open');
     }
-    return { backrefs: this.#backrefs, groups: this.#opened, op };
+    return node;
+  }
+
+  /**
+   * The text of a part of the pattern.
+   *
+   * @param node - The part.
+   * @returns Its text, as written.
+   */
+  text(node: Node): string {
+    return String.fromCodePoint(...this.#pattern.slice(node.start, node.end));
   }
 
   /**
@@ -215,55 +261,26 @@ class Parser {
   }
 
   /**
-   * A run of literal characters, as Saxon collects one: up to a metacharacter, a multi-character
-   * escape, or the character before a quantifier.
-   *
-   * @param first - The run's first character, read.
-   * @returns The atom.
-   */
-  #atom(first: number): Op {
-    const text: [number, ...number[]] = [first];
-    for (let char = this.#at(); char !== -1 && !SPECIALS.has(char); char = this.#at()) {
-      const start = this.#position;
-      let literal = char;
-      if (char === 0x5c) {
-        const escape = this.#escape(false);
-        if (typeof escape !== 'number') {
-          this.#position = start;
-          break;
-        }
-        literal = escape;
-      } else {
-        this.#position += 1;
-      }
-      const next = this.#at();
-      if (next === 0x2a || next === 0x2b || next === 0x3f || next === 0x7b) {
-        this.#position = start;
-        break;
-      }
-      text.push(literal);
-    }
-    return { kind: 'atom', text };
-  }
-  /**
    * A back-reference, after its first digit: as many digits as name a group opened before it, and
    * that group must be closed.
    *
    * @param first - The first digit's value.
+   * @param start - Where its backslash is.
    * @returns The back-reference.
    */
-  #backReference(first: number): Op {
+  #backReference(first: number, start: number): Node {
     let group = first;
     while (isDigit(this.#at()) && group * 10 + this.#at() - 0x30 < this.#opened) {
       group = group * 10 + this.#at() - 0x30;
       this.#position += 1;
     }
-    if (!this.#closed.has(group)) {
-      throw this.#invalid(`the back-reference \\${String(group)} names no group closed before it`);
+    const body = this.#closed.get(group);
+    if (body === undefined) {
+      throw this.invalid(`the back-reference \\${String(group)} names no group closed before it`);
     }
-    this.#backrefs = true;
-    return { group, kind: 'backref' };
+    return { body, end: this.#position, group, kind: 'backref', start };
   }
+
   /**
    * A quantifier in braces, from its `{`: `{n}`, `{n,}` or `{n,m}`.
    *
@@ -278,29 +295,13 @@ class Parser {
       max = this.#at() === 0x7d ? MANY : this.#number();
     }
     if (max < min) {
-      throw this.#invalid('a quantifier allows fewer repetitions than it needs');
+      throw this.invalid('a quantifier allows fewer repetitions than it needs');
     }
     if (this.#at() !== 0x7d) {
-      throw this.#invalid('a quantifier is not closed');
+      throw this.invalid('a quantifier is not closed');
     }
     this.#position += 1;
     return [min, max];
-  }
-
-  /**
-   * A branch: pieces up to a `|`, a `)` or the end.
-   *
-   * @returns The operation; nothing for an empty branch.
-   */
-  #branch(): Op {
-    let op: Op = { kind: 'nothing' };
-    let empty = true;
-    while (this.#position < this.#pattern.length && this.#at() !== 0x7c && this.#at() !== 0x29) {
-      const piece = this.#piece();
-      op = empty ? piece : sequenceOf(op, piece);
-      empty = false;
-    }
-    return op;
   }
 
   /**
@@ -308,26 +309,26 @@ class Parser {
    *
    * @returns Its characters.
    */
-  #characterClass(): CharClass {
+  #characterClass(): CharSet {
     this.#position += 1;
     const negate = this.#at() === 0x5e;
     if (negate) {
       this.#position += 1;
     }
     const first = this.#position;
-    const items: CharClass[] = [];
+    const items: CharSet[] = [];
     // What came before: a character can start a range; after a multi-character escape, a range or
     // at the start, a hyphen is a hyphen; after an unescaped hyphen, another is an error.
     let previous: 'char' | 'hyphen' | 'multi' | undefined;
     let last = -1;
     for (let char = this.#at(); char !== 0x5d; char = this.#at()) {
       if (char === -1) {
-        throw this.#invalid('a character class is not closed');
+        throw this.invalid('a character class is not closed');
       }
       if (char !== 0x2d) {
         const atom = this.#classAtom();
         if (typeof atom === 'number') {
-          items.push(rangesOf([[atom, atom]]));
+          items.push([[atom, atom]]);
           [previous, last] = ['char', atom];
         } else {
           items.push(atom);
@@ -341,35 +342,55 @@ class Parser {
         this.#position += 1;
         const subtracted = this.#characterClass();
         if (this.#at() !== 0x5d) {
-          throw this.#invalid('a class subtraction must end its class');
+          throw this.invalid('a class subtraction must end its class');
         }
         this.#position += 1;
         return difference(negated(union(items), negate), subtracted);
       }
-      if (previous === 'hyphen' || (previous === 'char' && next === 0x2d)) {
-        throw this.#invalid('an unescaped hyphen cannot follow a hyphen or end a range');
+      // A hyphen after a character and before a subtraction (`[a--[a]]`) is a hyphen.
+      const beforeSubtraction = next === 0x2d && this.#at(2) === 0x5b;
+      if (previous === 'hyphen' || (previous === 'char' && next === 0x2d && !beforeSubtraction)) {
+        throw this.invalid('an unescaped hyphen cannot follow a hyphen or end a range');
       }
       this.#position += 1;
-      if (previous !== 'char' || next === 0x5d) {
-        items.push(rangesOf([[0x2d, 0x2d]]));
+      if (previous !== 'char' || next === 0x5d || beforeSubtraction) {
+        items.push([[0x2d, 0x2d]]);
         previous = 'hyphen';
         continue;
       }
       const end = this.#classAtom();
       if (typeof end !== 'number') {
-        throw this.#invalid('a range cannot end with a multi-character escape');
+        throw this.invalid('a range cannot end with a multi-character escape');
       }
       if (end < last) {
-        throw this.#invalid('a range ends before it starts');
+        throw this.invalid('a range ends before it starts');
       }
-      items.splice(-1, 1, rangesOf([[last, end]]));
+      items.splice(-1, 1, [[last, end]]);
       previous = 'multi';
     }
     if (this.#position === first) {
-      throw this.#invalid('a character class is empty');
+      throw this.invalid('a character class is empty');
     }
     this.#position += 1;
     return negated(union(items), negate);
+  }
+
+  /**
+   * Branches separated by `|`, up to a `)` or the end.
+   *
+   * @returns The choice, or its one branch.
+   */
+  #choice(): Node {
+    const start = this.#position;
+    const branches = [this.#sequence()];
+    while (this.#at() === 0x7c) {
+      this.#position += 1;
+      branches.push(this.#sequence());
+    }
+    const [only] = branches;
+    return branches.length === 1 && only !== undefined
+      ? only
+      : { branches, end: this.#position, kind: 'choice', start };
   }
 
   /**
@@ -377,10 +398,10 @@ class Parser {
    *
    * @returns The character's code point, or the escape's characters.
    */
-  #classAtom(): CharClass | number {
+  #classAtom(): CharSet | number {
     const char = this.#at();
     if (char === 0x5b) {
-      throw this.#invalid('an unescaped [ is not allowed in a character class');
+      throw this.invalid('an unescaped [ is not allowed in a character class');
     }
     if (char !== 0x5c) {
       this.#position += 1;
@@ -396,11 +417,12 @@ class Parser {
    * @param inClass - Whether it is inside a character class.
    * @returns The character's code point, its characters, or the back-reference.
    */
-  #escape(inClass: true): CharClass | number;
+  #escape(inClass: true): CharSet | number;
 
-  #escape(inClass: false): CharClass | number | Op;
+  #escape(inClass: false): CharSet | Node | number;
 
-  #escape(inClass: boolean): CharClass | number | Op {
+  #escape(inClass: boolean): CharSet | Node | number {
+    const start = this.#position;
     const char = this.#at(1);
     this.#position += 2;
     switch (char) {
@@ -434,67 +456,40 @@ class Parser {
           return char;
         }
         if (char >= 0x31 && char <= 0x39 && !inClass) {
-          return this.#backReference(char - 0x30);
+          return this.#backReference(char - 0x30, start);
         }
-        throw this.#invalid(this.#unknownEscape(char));
+        throw this.invalid(this.#unknownEscape(char));
       }
     }
   }
 
   /**
-   * An expression: branches separated by `|`, within a group when not the whole pattern.
+   * A group, from its `(`: capturing, or `(?:`, the one form after `(?` XPath has.
    *
-   * @param top - Whether it is the whole pattern, which ends the program.
-   * @returns The operation.
+   * @returns The group: its branches, captured or not.
    */
-  #expression(top: true): Sequence;
-  #expression(top: false): Op;
-  #expression(top: boolean): Op {
+  #group(): Node {
+    const start = this.#position;
     let group: number | undefined;
-    if (!top) {
-      if (this.#at(1) === 0x3f && this.#at(2) === 0x3a) {
-        this.#position += 3;
-      } else if (this.#at(1) === 0x3f) {
-        throw this.#invalid('the only group after (? is (?:');
-      } else {
-        this.#position += 1;
-        group = this.#opened;
-        this.#opened += 1;
-      }
-    }
-    const branches: [Op, ...Op[]] = [this.#branch()];
-    while (this.#at() === 0x7c) {
+    if (this.#at(1) === 0x3f && this.#at(2) === 0x3a) {
+      this.#position += 3;
+    } else if (this.#at(1) === 0x3f) {
+      throw this.invalid('the only group after (? is (?:');
+    } else {
       this.#position += 1;
-      branches.push(this.#branch());
+      group = this.#opened;
+      this.#opened += 1;
     }
-    let op: Op = branches.length === 1 ? branches[0] : { branches, kind: 'choice' };
-    if (top) {
-      return op.kind === 'sequence'
-        ? { kind: 'sequence', ops: [...op.ops, { kind: 'end' }] }
-        : { kind: 'sequence', ops: [op, { kind: 'end' }] };
-    }
+    const body = this.#choice();
     if (this.#at() !== 0x29) {
-      throw this.#invalid('a group is not closed');
+      throw this.invalid('a group is not closed');
     }
     this.#position += 1;
-    if (group !== undefined) {
-      op = { child: op, group, kind: 'capture' };
-      this.#closed.add(group);
+    if (group === undefined) {
+      return { ...body, end: this.#position, start };
     }
-    return op;
-  }
-
-  /**
-   * The error of an invalid pattern.
-   *
-   * @param reason - What is wrong with it.
-   * @returns A `FORX0002` error.
-   */
-  #invalid(reason: string): XPathDynamicError {
-    return new XPathDynamicError(
-      'FORX0002',
-      `Invalid regular expression ${JSON.stringify(this.#source)}: ${reason}.`,
-    );
+    this.#closed.set(group, body);
+    return { body, end: this.#position, group, kind: 'capture', start };
   }
 
   /**
@@ -510,19 +505,20 @@ class Parser {
     }
     const value = Number(digits);
     if (digits === '' || value > MANY) {
-      throw this.#invalid('a quantifier needs a number Saxon can hold');
+      throw this.invalid('a quantifier needs a number up to 2147483647');
     }
     return value;
   }
 
   /**
-   * A piece: a terminal and its quantifier, as Saxon compiles them.
+   * A piece: a terminal and its quantifier.
    *
-   * @returns The operation.
+   * @returns The terminal, or its repeat.
    */
-  #piece(): Op {
-    const terminal = this.#terminal();
-    let quantifier = this.#at();
+  #piece(): Node {
+    const start = this.#position;
+    const body = this.#terminal();
+    const quantifier = this.#at();
     let min: number;
     let max: number;
     switch (quantifier) {
@@ -538,36 +534,14 @@ class Parser {
         break;
       }
       default: {
-        return terminal;
+        return body;
       }
-    }
-    // An anchor repeated maybe never matches the empty string; repeated at least once, it is itself.
-    if (terminal.kind === 'bol' || terminal.kind === 'eol') {
-      if (min === 0) {
-        return { kind: 'nothing' };
-      }
-      quantifier = 0;
-      [min, max] = [1, 1];
-    }
-    // Something that matches the empty string anywhere: ? drops, + and {n,m} become *.
-    if (quantifier !== 0 && emptiness(terminal) === EMPTY_ANYWHERE) {
-      [min, max] = quantifier === 0x3f ? [1, 1] : [0, MANY];
     }
     const greedy = this.#at() !== 0x3f;
     if (!greedy) {
       this.#position += 1;
     }
-    if (max === 0) {
-      return { kind: 'nothing' };
-    }
-    if (min === 1 && max === 1) {
-      return terminal;
-    }
-    const length = matchLength(terminal);
-    if (length === -1) {
-      return { greedy, kind: 'repeat', max, min, op: terminal };
-    }
-    return { kind: greedy ? 'fixed' : 'reluctant', length, max, min, op: terminal };
+    return { body, end: this.#position, greedy, kind: 'repeat', max, min, start };
   }
 
   /**
@@ -575,66 +549,86 @@ class Parser {
    *
    * @returns Its characters.
    */
-  #property(): CharClass {
+  #property(): CharSet {
     const close = this.#pattern.indexOf(0x7d, this.#position);
     const name =
       this.#at() === 0x7b && close !== -1
         ? String.fromCodePoint(...this.#pattern.slice(this.#position + 1, close))
         : undefined;
     if (name?.startsWith('Is') === true) {
-      throw this.#invalid('block escapes are outside the subset');
+      throw this.invalid('block escapes are outside the subset');
     }
     if (name === undefined || !NAMES.has(name)) {
-      throw this.#invalid('\\p names no category of XML Schema');
+      throw this.invalid('\\p names no category of XML Schema');
     }
     this.#position = close + 1;
     return category(name);
   }
 
   /**
-   * A terminal: an anchor, `.`, a class, a group, an escape or a run of literal characters.
+   * A branch: pieces up to a `|`, a `)` or the end.
    *
-   * @returns The operation.
+   * @returns The sequence of pieces, or its one piece.
    */
-  #terminal(): Op {
+  #sequence(): Node {
+    const start = this.#position;
+    const items: Node[] = [];
+    while (this.#position < this.#pattern.length && this.#at() !== 0x7c && this.#at() !== 0x29) {
+      items.push(this.#piece());
+    }
+    const [only] = items;
+    return items.length === 1 && only !== undefined
+      ? only
+      : { end: this.#position, items, kind: 'sequence', start };
+  }
+
+  /**
+   * A terminal: an anchor, `.`, a class, a group, an escape or a character.
+   *
+   * @returns The terminal.
+   */
+  #terminal(): Node {
+    const start = this.#position;
     const char = this.#at();
     switch (char) {
       case 0x24:
       case 0x5e: {
         this.#position += 1;
-        return { kind: char === 0x24 ? 'eol' : 'bol' };
+        return { end: this.#position, kind: char === 0x24 ? 'eol' : 'bol', start };
       }
       case 0x28: {
-        return this.#expression(false);
+        return this.#group();
       }
       case 0x2a:
       case 0x2b:
       case 0x3f:
       case 0x7b: {
-        throw this.#invalid('a quantifier has nothing to repeat');
+        throw this.invalid('a quantifier has nothing to repeat');
       }
       case 0x2e: {
         this.#position += 1;
-        return { kind: 'class', known: false, set: DOT };
+        return { end: this.#position, kind: 'chars', set: DOT, start };
       }
       case 0x5b: {
-        return { kind: 'class', known: true, set: this.#characterClass() };
+        const set = this.#characterClass();
+        return { end: this.#position, kind: 'chars', set, start };
       }
       case 0x5c: {
         const escape = this.#escape(false);
         if (typeof escape === 'number') {
-          // A one-character escape is a literal, which starts a run.
-          return this.#atom(escape);
+          return { end: this.#position, kind: 'chars', set: [[escape, escape]], start };
         }
-        return 'test' in escape ? { kind: 'class', known: true, set: escape } : escape;
+        return 'kind' in escape
+          ? escape
+          : { end: this.#position, kind: 'chars', set: escape, start };
       }
       case 0x5d:
       case 0x7d: {
-        throw this.#invalid(`an unescaped ${String.fromCodePoint(char)} is not allowed here`);
+        throw this.invalid(`an unescaped ${String.fromCodePoint(char)} is not allowed here`);
       }
       default: {
         this.#position += 1;
-        return this.#atom(char);
+        return { end: this.#position, kind: 'chars', set: [[char, char]], start };
       }
     }
   }
@@ -663,26 +657,7 @@ class Parser {
  * @returns Its code points, a surrogate pair as one.
  */
 function codePoints(text: string): number[] {
-  const codes: number[] = [];
-  for (const char of text) {
-    codes.push(
-      char.length === 2
-        ? (char.charCodeAt(0) - 0xd8_00) * 0x4_00 + char.charCodeAt(1) - 0xdc_00 + 0x1_00_00
-        : char.charCodeAt(0),
-    );
-  }
-  return codes;
-}
-
-/**
- * A set, or its complement.
- *
- * @param set - The set.
- * @param negate - Whether to take the complement (`\D`, `\W`, `\P{..}`, `[^..]`).
- * @returns The set or its complement.
- */
-function negated(set: CharClass, negate: boolean): CharClass {
-  return negate ? complement(set) : set;
+  return Array.from(text, (char) => Number(char.codePointAt(0)));
 }
 
 /**
@@ -696,22 +671,14 @@ function isDigit(code: number): boolean {
 }
 
 /**
- * Two operations in sequence, as Saxon joins them: sequences are flattened.
+ * A set, or its complement.
  *
- * @param first - The first.
- * @param second - The second.
- * @returns The sequence.
+ * @param set - The set.
+ * @param negate - Whether to take the complement (`\D`, `\W`, `\P{..}`, `[^..]`).
+ * @returns The set or its complement.
  */
-function sequenceOf(first: Op, second: Op): Op {
-  if (first.kind === 'sequence') {
-    first.ops.push(...(second.kind === 'sequence' ? second.ops : [second]));
-    return first;
-  }
-  if (second.kind === 'sequence') {
-    second.ops.unshift(first);
-    return second;
-  }
-  return { kind: 'sequence', ops: [first, second] };
+function negated(set: CharSet, negate: boolean): CharSet {
+  return negate ? complement(set) : set;
 }
 
 /**
@@ -721,7 +688,7 @@ function sequenceOf(first: Op, second: Op): Op {
  * @param name - A one- or two-letter category name.
  * @returns Its characters.
  */
-function category(name: string): CharClass {
+function category(name: string): CharSet {
   let set = categories.get(name);
   if (set === undefined) {
     const members = GROUPS.get(name);
@@ -729,14 +696,70 @@ function category(name: string): CharClass {
     if (members !== undefined) {
       set = union(members.map(category));
     } else if (table === undefined) {
-      const runtime = new RegExp(`^\\p{${name}}$`, 'u');
-      set = { test: (code) => runtime.test(String.fromCodePoint(code)) };
+      set = runtimeCategory(name);
     } else {
-      set = rangesOf(decodeRanges(table));
+      set = decodeRanges(table);
     }
     categories.set(name, set);
   }
   return set;
+}
+
+/**
+ * The characters of a general category as the runtime's Unicode tables have them, found by running
+ * the runtime's own category escape over every character once.
+ *
+ * @param name - A two-letter category name.
+ * @returns Its characters.
+ */
+function runtimeCategory(name: string): CharSet {
+  const ranges: [number, number][] = [];
+  const runs = new RegExp(`\\p{${name}}+`, 'gu');
+  for (const run of everyCharacter().matchAll(runs)) {
+    const next = codeAt(run.index + run[0].length);
+    // The character before the next one: the surrogates are not in the string.
+    ranges.push([codeAt(run.index), next === 0xe0_00 ? 0xd7_ff : next - 1]);
+  }
+  return ranges;
+}
+
+/** Every character but the surrogates, in order, once built. */
+let characters: string | undefined;
+
+/**
+ * Every character but the surrogates, in order, as one string.
+ *
+ * @returns The string.
+ */
+function everyCharacter(): string {
+  if (characters === undefined) {
+    const chunks: string[] = [];
+    for (let first = 0; first <= LAST; first += 0x10_00) {
+      const codes: number[] = [];
+      for (let code = first; code < first + 0x10_00; code += 1) {
+        if (code < 0xd8_00 || code > 0xdf_ff) {
+          codes.push(code);
+        }
+      }
+      chunks.push(String.fromCodePoint(...codes));
+    }
+    characters = chunks.join('');
+  }
+  return characters;
+}
+
+/**
+ * The code point at an index of {@link everyCharacter}'s string; past the end, one past the last.
+ *
+ * @param index - The index, in UTF-16 code units.
+ * @returns The code point.
+ */
+function codeAt(index: number): number {
+  if (index < 0xd8_00) {
+    return index;
+  }
+  // The surrogates are left out, and each character from U+10000 is two code units.
+  return index < 0xf8_00 ? index + 0x8_00 : 0x1_00_00 + (index - 0xf8_00) / 2;
 }
 
 /**
@@ -764,34 +787,14 @@ export function decodeRanges(table: string): Range[] {
 }
 
 /**
- * A set of known ranges.
- *
- * @param ranges - The ranges, in order and not touching.
- * @returns The set.
- */
-function rangesOf(ranges: readonly Range[]): CharClass {
-  return {
-    ranges,
-    test: (code) => ranges.some(([first, last]) => code >= first && code <= last),
-  };
-}
-
-/**
  * The union of sets.
  *
  * @param sets - The sets.
- * @returns Their union: known ranges when every set's are known.
+ * @returns Their union.
  */
-function union(sets: readonly CharClass[]): CharClass {
-  const ranges: Range[] = [];
-  for (const set of sets) {
-    if (set.ranges === undefined) {
-      return { test: (code) => sets.some((each) => each.test(code)) };
-    }
-    ranges.push(...set.ranges);
-  }
+function union(sets: readonly CharSet[]): CharSet {
   const merged: [number, number][] = [];
-  for (const [first, last] of ranges.toSorted((a, b) => a[0] - b[0])) {
+  for (const [first, last] of sets.flat().toSorted((a, b) => a[0] - b[0])) {
     const top = merged.at(-1);
     if (top !== undefined && first <= top[1] + 1) {
       top[1] = Math.max(top[1], last);
@@ -799,7 +802,7 @@ function union(sets: readonly CharClass[]): CharClass {
       merged.push([first, last]);
     }
   }
-  return rangesOf(merged);
+  return merged;
 }
 
 /**
@@ -809,10 +812,8 @@ function union(sets: readonly CharClass[]): CharClass {
  * @param subtracted - The characters taken out.
  * @returns The difference.
  */
-function difference(set: CharClass, subtracted: CharClass): CharClass {
-  return set.ranges === undefined || subtracted.ranges === undefined
-    ? { test: (code) => set.test(code) && !subtracted.test(code) }
-    : complement(union([complement(set), subtracted]));
+function difference(set: CharSet, subtracted: CharSet): CharSet {
+  return complement(union([complement(set), subtracted]));
 }
 
 /**
@@ -821,1054 +822,654 @@ function difference(set: CharClass, subtracted: CharClass): CharClass {
  * @param set - The set.
  * @returns Every code point not in it.
  */
-function complement(set: CharClass): CharClass {
-  if (set.ranges === undefined) {
-    return { test: (code) => !set.test(code) };
-  }
+function complement(set: CharSet): CharSet {
   const ranges: Range[] = [];
   let next = 0;
-  for (const [first, last] of set.ranges) {
+  for (const [first, last] of set) {
     if (first > next) {
       ranges.push([next, first - 1]);
     }
     next = last + 1;
   }
-  if (next <= 0x10_ff_ff) {
-    ranges.push([next, 0x10_ff_ff]);
+  if (next <= LAST) {
+    ranges.push([next, LAST]);
   }
-  return rangesOf(ranges);
+  return ranges;
+}
+
+/** What the checks of the subset need. */
+interface Checks {
+  /** A part of the pattern, quoted as written. */
+  readonly quote: (node: Node) => string;
+  /** Rejects the pattern. */
+  readonly reject: (reason: string) => never;
+  /** The capturing groups inside a repeat that can match more than once. */
+  readonly repeated: ReadonlySet<number>;
 }
 
 /**
- * Whether two sets have no character in common, as far as their ranges are known (Saxon's own
- * test may know less, but only where the two do share none, so that the answers are the same).
+ * Records the capturing groups inside a repeat that can match more than once, whose captures a
+ * later repetition or a step back can replace.
+ *
+ * @param node - A part of the pattern.
+ * @param inside - Whether the part is inside such a repeat.
+ * @param repeated - The groups found.
+ */
+function collectRepeated(node: Node, inside: boolean, repeated: Set<number>): void {
+  if (node.kind === 'capture' && inside) {
+    repeated.add(node.group);
+  }
+  for (const child of children(node)) {
+    collectRepeated(child, inside || (node.kind === 'repeat' && node.max > 1), repeated);
+  }
+}
+
+/**
+ * The parts directly inside a part (not the group a back-reference repeats).
+ *
+ * @param node - The part.
+ * @returns Its children.
+ */
+function children(node: Node): readonly Node[] {
+  switch (node.kind) {
+    case 'capture':
+    case 'repeat': {
+      return [node.body];
+    }
+    case 'choice': {
+      return node.branches;
+    }
+    case 'sequence': {
+      return node.items;
+    }
+    default: {
+      return [];
+    }
+  }
+}
+
+/**
+ * Checks a part of a pattern against the subset.
+ *
+ * @param node - The part.
+ * @param before - The last part before it that can have matched a character, if any.
+ * @param checks - What the checks need.
+ * @returns The last part before what follows that can have matched a character: this one, or
+ *   one before it.
+ */
+function check(node: Node, before: Node | undefined, checks: Checks): Node | undefined {
+  switch (node.kind) {
+    case 'backref': {
+      if (checks.repeated.has(node.group)) {
+        checks.reject(`a back-reference to a group inside a repeat, ${checks.quote(node)}`);
+      }
+      return lengths(node.body)[1] > 0 ? node : before;
+    }
+    case 'bol': {
+      if (before !== undefined) {
+        checks.reject(`^ after ${checks.quote(before)}, which can match a character`);
+      }
+      return before;
+    }
+    case 'capture': {
+      return check(node.body, before, checks) === before ? before : node;
+    }
+    case 'chars': {
+      return node;
+    }
+    case 'choice': {
+      const after = node.branches.map((branch) => check(branch, before, checks));
+      return after.some((each) => each !== before) ? node : before;
+    }
+    case 'eol': {
+      return before;
+    }
+    case 'repeat': {
+      return checkRepeat(node, before, checks);
+    }
+    case 'sequence': {
+      const after = node.items.reduce((last, item) => check(item, last, checks), before);
+      return after === before ? before : node;
+    }
+  }
+}
+
+/**
+ * Checks a repeat against the subset.
+ *
+ * @param node - The repeat.
+ * @param before - The last part before it that can have matched a character, if any.
+ * @param checks - What the checks need.
+ * @returns The last part, the repeat or one before it, that can have matched a character.
+ */
+function checkRepeat(node: Repeat, before: Node | undefined, checks: Checks): Node | undefined {
+  const { body } = node;
+  if (body.kind === 'bol' || body.kind === 'eol') {
+    checks.reject(`a quantifier on ^ or $, ${checks.quote(node)}`);
+  }
+  const [shortest, longest] = lengths(body);
+  if (shortest === 0) {
+    checks.reject(`a quantifier on what can match the empty string, ${checks.quote(node)}`);
+  }
+  if (!node.greedy && shortest !== longest) {
+    checks.reject(`a reluctant quantifier on what has no fixed length, ${checks.quote(node)}`);
+  }
+  check(body, before, checks);
+  if (node.max > 1) {
+    // A second repetition comes after what the first matched.
+    check(body, node, checks);
+  }
+  return node.max === 0 ? before : node;
+}
+
+/**
+ * The shortest and longest lengths of a part's matches.
+ *
+ * @param node - The part.
+ * @returns The two lengths; `Infinity` for no longest.
+ */
+function lengths(node: Node): readonly [number, number] {
+  switch (node.kind) {
+    case 'backref':
+    case 'capture': {
+      return lengths(node.body);
+    }
+    case 'bol':
+    case 'eol': {
+      return [0, 0];
+    }
+    case 'chars': {
+      return [1, 1];
+    }
+    case 'choice': {
+      const all = node.branches.map(lengths);
+      return [Math.min(...all.map(([least]) => least)), Math.max(...all.map(([, most]) => most))];
+    }
+    case 'repeat': {
+      const [least, most] = lengths(node.body);
+      if (node.max === 0 || most === 0) {
+        return [0, 0];
+      }
+      return [node.min * least, node.max === MANY ? Infinity : node.max * most];
+    }
+    case 'sequence': {
+      return node.items.map(lengths).reduce(([a, b], [c, d]) => [a + c, b + d], [0, 0]);
+    }
+  }
+}
+
+/**
+ * Whether a pattern has a back-reference, so that what its groups capture matters.
+ *
+ * @param node - A part of the pattern.
+ * @returns `true` when the part holds a back-reference.
+ */
+function hasBackref(node: Node): boolean {
+  return node.kind === 'backref' || children(node).some(hasBackref);
+}
+
+/**
+ * Whether a part can match the empty string at any position: it needs no anchor or character.
+ *
+ * @param node - The part.
+ * @returns `true` when it can match nothing anywhere.
+ */
+function emptyAnywhere(node: Node): boolean {
+  switch (node.kind) {
+    case 'capture': {
+      return emptyAnywhere(node.body);
+    }
+    case 'choice': {
+      return node.branches.some(emptyAnywhere);
+    }
+    case 'repeat': {
+      return node.min === 0;
+    }
+    case 'sequence': {
+      return node.items.every(emptyAnywhere);
+    }
+    default: {
+      return false;
+    }
+  }
+}
+
+/**
+ * A pattern without back-references, shortened where that cannot change whether it matches
+ * somewhere: each branch of a choice on its own, and in a sequence, what can match the empty
+ * string anywhere dropped from either end, and a repeat left at an end cut to its least count. A
+ * match of the whole holds a match of the shortened pattern, and the shortened pattern's matches
+ * are matches of the whole.
+ *
+ * @param node - The pattern.
+ * @returns The shortened pattern.
+ */
+function shortened(node: Node): Node {
+  if (node.kind === 'choice') {
+    return { ...node, branches: node.branches.map(shortened) };
+  }
+  const items = node.kind === 'sequence' ? [...node.items] : [node];
+  for (let first = items[0]; first !== undefined && emptyAnywhere(first); first = items[0]) {
+    items.shift();
+  }
+  for (let last = items.at(-1); last !== undefined && emptyAnywhere(last); last = items.at(-1)) {
+    items.pop();
+  }
+  for (const index of new Set([0, items.length - 1])) {
+    const item = items[index];
+    if (item?.kind === 'repeat') {
+      items[index] = { ...item, max: item.min };
+    }
+  }
+  return { end: node.end, items, kind: 'sequence', start: node.start };
+}
+
+/** A position of a pattern's automaton: a character class a match can go through. */
+interface Position {
+  /** The transitions to the next positions, and in how many ways each (1, or 2: many). */
+  readonly follow: Map<Position, number>;
+  /** Its number, in the order the positions are made. */
+  readonly index: number;
+  /** The outermost unbounded repeat it repeats in, if any. */
+  readonly loop: Repeat | undefined;
+  /** Its characters. */
+  readonly set: CharSet;
+}
+
+/** How a part of a pattern enters and leaves its positions. */
+interface Fragment {
+  /** In how many ways (1, or 2: many) it can match the empty string. */
+  readonly empty: number;
+  /** The positions a match of it can start at, with the ways to reach each. */
+  readonly first: ReadonlyMap<Position, number>;
+  /** The positions a match of it can end at, with the ways to leave each. */
+  readonly last: ReadonlyMap<Position, number>;
+}
+
+/** Two positions that read the same text, in the walk of such pairs. */
+interface Pair {
+  /** The next pairs, and whether the step allows two ways while both stay one position. */
+  readonly edges: { readonly many: boolean; readonly to: Pair }[];
+  /** The first position. */
+  readonly p: Position;
+  /** The second position. */
+  readonly q: Position;
+}
+
+/**
+ * A repeat of a pattern whose repetitions can divide one text in more than one way, with a third
+ * way and more after them: the number of ways to try then grows exponentially with the text.
+ *
+ * The pattern is made into a position automaton, one position for each character class a match
+ * goes through, counted repeats unrolled; a transition counts the ways the pattern allows it. A
+ * position that reaches itself by two different paths that read the same text is such a repeat.
+ * Pairs of positions that read the same text are walked from each position paired with itself;
+ * such a position lies on a cycle of pairs through a pair of two different positions, or through
+ * a transition the pattern allows in two ways.
+ *
+ * @param node - The pattern, as it is run.
+ * @returns The outermost unbounded repeat of such a position, or `undefined` when there is none.
+ */
+function ambiguousRepeat(node: Node): Repeat | undefined {
+  const positions: Position[] = [];
+  fragment(node, positions, undefined);
+  const size = positions.length;
+  const pairs = new Map<number, Pair>();
+  const pending: Pair[] = [];
+  const pairOf = (p: Position, q: Position): Pair => {
+    let pair = pairs.get(p.index * size + q.index);
+    if (pair === undefined) {
+      pair = { edges: [], p, q };
+      pairs.set(p.index * size + q.index, pair);
+      pending.push(pair);
+    }
+    return pair;
+  };
+  const meets = new Map<number, boolean>();
+  for (const position of positions) {
+    pairOf(position, position);
+  }
+  for (let pair = pending.pop(); pair !== undefined; pair = pending.pop()) {
+    for (const [a, ways] of pair.p.follow) {
+      for (const [b] of pair.q.follow) {
+        let met = meets.get(a.index * size + b.index);
+        if (met === undefined) {
+          met = meet(a.set, b.set);
+          meets.set(a.index * size + b.index, met);
+        }
+        if (met) {
+          pair.edges.push({ many: pair.p === pair.q && a === b && ways > 1, to: pairOf(a, b) });
+        }
+      }
+    }
+  }
+  for (const component of components([...pairs.values()])) {
+    const members = new Set(component);
+    const diagonal = component.find(({ p, q }) => p === q);
+    const split = component.some(
+      ({ edges, p, q }) => p !== q || edges.some((edge) => edge.many && members.has(edge.to)),
+    );
+    if (diagonal !== undefined && split) {
+      return diagonal.p.loop;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Whether two sets share a character.
  *
  * @param a - The first set.
  * @param b - The second set.
- * @returns `true` when both are known and share no character.
+ * @returns `true` when some character is in both.
  */
-function disjoint(a: CharClass, b: CharClass): boolean {
-  const { ranges: left } = a;
-  const { ranges: right } = b;
-  return (
-    left !== undefined &&
-    right !== undefined &&
-    left.every(([first, last]) => right.every(([start, end]) => start > last || first > end))
-  );
+function meet(a: CharSet, b: CharSet): boolean {
+  return complement(union([complement(a), complement(b)])).length > 0;
+}
+
+/** A pair's place in the search for strongly connected components. */
+interface Visit {
+  /** The order it was reached in. */
+  readonly index: number;
+  /** The least order reachable from it on the stack. */
+  low: number;
+  /** The next of its edges to follow. */
+  next: number;
+  /** Whether it is on the stack. */
+  onStack: boolean;
+  /** The pair. */
+  readonly pair: Pair;
 }
 
 /**
- * The length every match of an operation has, as Saxon computes it.
+ * The strongly connected components of the walk of pairs that hold a cycle (Tarjan's algorithm,
+ * kept iterative): each component of more than one pair, or of one pair with an edge to itself.
  *
- * @param op - The operation.
- * @returns The length; -1 when matches differ in length.
+ * @param pairs - The pairs.
+ * @returns The components.
  */
-function matchLength(op: Op): number {
-  if (isRepeat(op)) {
-    const length = matchLength(op.op);
-    return op.min === op.max && length !== -1 ? op.min * length : -1;
-  }
-  switch (op.kind) {
-    case 'atom': {
-      return op.text.length;
-    }
-    case 'backref': {
-      return -1;
-    }
-    case 'capture': {
-      return matchLength(op.child);
-    }
-    case 'choice': {
-      const length = matchLength(op.branches[0]);
-      return op.branches.every((branch) => matchLength(branch) === length) ? length : -1;
-    }
-    case 'class': {
-      return 1;
-    }
-    case 'sequence': {
-      const lengths = op.ops.map(matchLength);
-      return lengths.includes(-1) ? -1 : lengths.reduce((sum, length) => sum + length, 0);
-    }
-    default: {
-      // An anchor, nothing, the end of the program.
-      return 0;
-    }
-  }
-}
-
-/**
- * The shortest match an operation has, as Saxon computes it.
- *
- * @param op - The operation.
- * @returns The length.
- */
-function minimumLength(op: Op): number {
-  if (isRepeat(op)) {
-    return op.min * minimumLength(op.op);
-  }
-  switch (op.kind) {
-    case 'capture': {
-      return minimumLength(op.child);
-    }
-    case 'choice': {
-      return Math.min(...op.branches.map(minimumLength));
-    }
-    case 'sequence': {
-      return op.ops.reduce((sum, item) => sum + minimumLength(item), 0);
-    }
-    default: {
-      return Math.max(matchLength(op), 0);
-    }
-  }
-}
-
-/** Where an operation of one of the simple kinds can match the empty string. */
-const EMPTINESS: Readonly<
-  Record<'atom' | 'backref' | 'bol' | 'class' | 'end' | 'eol' | 'nothing', number>
-> = {
-  atom: EMPTY_NEVER,
-  backref: 0,
-  bol: EMPTY_AT_START,
-  class: EMPTY_NEVER,
-  end: EMPTY_ANYWHERE,
-  eol: EMPTY_AT_END,
-  nothing: EMPTY_ANYWHERE,
-};
-
-/**
- * Where an operation can match the empty string, as Saxon computes it: anywhere, at the start, at
- * the end, never, or 0 when only matching tells.
- *
- * @param op - The operation.
- * @returns One of the `EMPTY_` values, or 0.
- */
-function emptiness(op: Op): number {
-  if (isRepeat(op)) {
-    return op.min === 0 ? EMPTY_ANYWHERE : emptiness(op.op);
-  }
-  switch (op.kind) {
-    case 'capture': {
-      return emptiness(op.child);
-    }
-    case 'choice': {
-      return op.branches
-        .map(emptiness)
-        .filter((empty) => empty !== EMPTY_NEVER)
-        .reduce((all, empty) => all | empty, 0);
-    }
-    case 'sequence': {
-      const empties = op.ops.map(emptiness);
-      if (empties.includes(EMPTY_NEVER)) {
-        return EMPTY_NEVER;
-      }
-      if (empties.every((empty) => empty === EMPTY_ANYWHERE)) {
-        return EMPTY_ANYWHERE;
-      }
-      if (empties.every((empty) => (empty & EMPTY_AT_START) !== 0)) {
-        return EMPTY_AT_START;
-      }
-      return empties.every((empty) => (empty & EMPTY_AT_END) !== 0) ? EMPTY_AT_END : 0;
-    }
-    default: {
-      return EMPTINESS[op.kind];
-    }
-  }
-}
-
-/**
- * The characters a match of an operation can start with, as Saxon computes them.
- *
- * @param op - The operation.
- * @returns The characters; `undefined` where Saxon does not tell.
- */
-function initial(op: Op): CharClass | undefined {
-  if (isRepeat(op)) {
-    return initial(op.op);
-  }
-  switch (op.kind) {
-    case 'atom': {
-      return rangesOf([[op.text[0], op.text[0]]]);
-    }
-    case 'choice': {
-      return unionKnown(op.branches.map(initial));
-    }
-    case 'class': {
-      return op.known ? op.set : undefined;
-    }
-    case 'sequence': {
-      const sets: (CharClass | undefined)[] = [];
-      for (const item of op.ops) {
-        sets.push(initial(item));
-        if (emptiness(item) === EMPTY_NEVER) {
-          break;
-        }
-      }
-      return unionKnown(sets);
-    }
-    default: {
-      return undefined;
-    }
-  }
-}
-
-/**
- * The union of sets that may be unknown.
- *
- * @param sets - The sets; `undefined` for one Saxon does not tell.
- * @returns Their union, unknown when one is.
- */
-function unionKnown(sets: readonly (CharClass | undefined)[]): CharClass | undefined {
-  const known = sets.filter((set) => set !== undefined);
-  return known.length === sets.length ? union(known) : undefined;
-}
-
-/**
- * How deeply repeats nest in an operation, which bounds how often Saxon lets a repeat end at one
- * position.
- *
- * @param op - The operation.
- * @returns The depth.
- */
-function loopingDepth(op: Op): number {
-  if (isRepeat(op)) {
-    // A possessive repeat is as deep as what it repeats.
-    return loopingDepth(op.op) + (op.kind === 'possessive' ? 0 : 1);
-  }
-  switch (op.kind) {
-    case 'capture': {
-      return loopingDepth(op.child);
-    }
-    case 'choice': {
-      return Math.max(...op.branches.map(loopingDepth));
-    }
-    case 'sequence': {
-      return Math.max(...op.ops.map(loopingDepth));
-    }
-    default: {
-      return 0;
-    }
-  }
-}
-
-/**
- * Saxon's optimizer: a repeat whose repetition matches the empty string anywhere repeats at
- * least once; a greedy fixed-length repeat of an operation of length zero is that operation; in
- * a sequence, every operation but the last is optimized, and a repeat of one character or literal
- * that the next operation cannot follow on from (`^`, `$`, a character it cannot start with, the
- * end of the program when greedy) takes all it can.
- *
- * @param op - The operation, changed in place where Saxon changes it.
- * @returns The optimized operation.
- */
-function optimize(op: Op): Op {
-  switch (op.kind) {
-    case 'capture': {
-      op.child = optimize(op.child);
-      return op;
-    }
-    case 'choice': {
-      for (const [index, branch] of op.branches.entries()) {
-        op.branches[index] = optimize(branch);
-      }
-      return op;
-    }
-    case 'fixed': {
-      if (matchLength(op.op) === 0) {
-        return op.op;
-      }
-      op.op = optimize(op.op);
-      return op;
-    }
-    case 'reluctant': {
-      op.op = optimize(op.op);
-      return op;
-    }
-    case 'repeat': {
-      op.op = optimize(op.op);
-      if (op.min === 0 && emptiness(op.op) === EMPTY_ANYWHERE) {
-        op.min = 1;
-      }
-      return op;
-    }
-    case 'sequence': {
-      const { ops } = op;
-      for (const [index, original] of ops.entries()) {
-        const next = ops[index + 1];
-        if (next === undefined) {
-          break;
-        }
-        ops[index] = optimize(original);
-        if (
-          (original.kind === 'fixed' || original.kind === 'reluctant') &&
-          (original.op.kind === 'atom' || original.op.kind === 'class') &&
-          (original.min === original.max || unambiguous(original, next))
-        ) {
-          ops[index] = {
-            kind: 'possessive',
-            max: original.max,
-            min: original.min,
-            op: original.op,
-          };
-        }
-      }
-      return op;
-    }
-    default: {
-      return op;
-    }
-  }
-}
-
-/**
- * Whether an operation is a repeat.
- *
- * @param op - The operation.
- * @returns `true` for every kind of repeat.
- */
-function isRepeat(op: Op): op is Repeat {
-  return (
-    op.kind === 'fixed' ||
-    op.kind === 'possessive' ||
-    op.kind === 'reluctant' ||
-    op.kind === 'repeat'
-  );
-}
-
-/**
- * Whether a repeat of one character or literal followed by another operation need not give back
- * what it took, as Saxon decides it.
- *
- * @param repeat - The repeat.
- * @param next - The operation after it.
- * @returns `true` when Saxon makes the repeat take all it can.
- */
-function unambiguous(repeat: Fixed, next: Op): boolean {
-  switch (next.kind) {
-    case 'bol':
-    case 'eol': {
-      return true;
-    }
-    case 'end': {
-      return repeat.kind === 'fixed';
-    }
-    default: {
-      if (isRepeat(next) && next.min === 0) {
-        return false;
-      }
-      const left = initial(repeat.op);
-      const right = initial(next);
-      return left !== undefined && right !== undefined && disjoint(left, right);
-    }
-  }
-}
-
-/** The positions an operation can end at, in the order Saxon offers them. */
-interface Ends {
-  /** Whether there is another position; may do the work of finding it. */
-  hasNext(): boolean;
-  /** The next position. */
-  next(): number;
-}
-
-/**
- * One position.
- *
- * @param position - The position.
- * @param done - Whether it was taken already, which leaves none.
- * @returns The positions.
- */
-function only(position: number, done = false): Ends {
-  let taken = done;
-  return {
-    hasNext: () => !taken,
-    next: () => {
-      taken = true;
-      return position;
-    },
+function components(pairs: readonly Pair[]): Pair[][] {
+  const visits = new Map<Pair, Visit>();
+  const stack: Visit[] = [];
+  const found: Pair[][] = [];
+  const visit = (pair: Pair): Visit => {
+    const reached: Visit = { index: visits.size, low: visits.size, next: 0, onStack: true, pair };
+    visits.set(pair, reached);
+    stack.push(reached);
+    return reached;
   };
-}
-
-/** No position. */
-const NOWHERE: Ends = only(-1, true);
-
-/**
- * The last item of a stack that is not empty.
- *
- * @param stack - The stack.
- * @returns Its last item.
- */
-function top<T>(stack: readonly T[]): T {
-  const item = stack.at(-1);
-  /* v8 ignore next 3 -- @preserve: only called on a stack known not to be empty. */
-  if (item === undefined) {
-    throw new RangeError('The stack is empty.');
-  }
-  return item;
-}
-
-/** A check that must hold somewhere for a match to exist, which Saxon makes before matching. */
-interface Precondition {
-  /** Where the operation must match; -1 anywhere from `from` on. */
-  readonly at: number;
-  /** The least position. */
-  readonly from: number;
-  /** The operation. */
-  readonly op: Op;
-}
-
-/** A compiled pattern and how Saxon matches it. */
-class Program implements XPathRegex {
-  /** Whether the pattern has back-references, so that captures are recorded. */
-  readonly backrefs: boolean;
-
-  /** The number of capturing groups plus one. */
-  readonly groups: number;
-
-  /** The operation. */
-  readonly op: Op;
-
-  /** Whether the pattern starts with `^`, so that it is tried at the start only. */
-  readonly #anchored: boolean;
-
-  /** A class the first character must be in, which Saxon tries only positions of. */
-  readonly #initial: CharClass | undefined;
-
-  /** The shortest match. */
-  readonly #minimum: number;
-
-  /** Checks Saxon makes before it tries every position. */
-  readonly #preconditions: Precondition[] = [];
-
-  /** A literal the match must start with, which Saxon tries only positions of. */
-  readonly #prefix: readonly number[] | undefined;
-
-  /**
-   * Prepares a parsed pattern as Saxon does.
-   *
-   * @param parsed - The parse.
-   */
-  constructor(parsed: Parsed) {
-    this.backrefs = parsed.backrefs;
-    this.groups = parsed.groups;
-    this.op = optimize(parsed.op);
-    // The optimizer changes the program's sequence in place.
-    const [first] = parsed.op.ops;
-    this.#anchored = first.kind === 'bol';
-    this.#prefix = first.kind === 'atom' ? first.text : undefined;
-    this.#initial = first.kind === 'class' ? first.set : undefined;
-    this.#precondition(parsed.op, -1, 0);
-    this.#minimum = minimumLength(this.op);
-  }
-
-  /**
-   * Whether the pattern matches somewhere in a string, as Saxon looks for a match: at the start
-   * only for a pattern starting with `^`; otherwise, when the string is long enough, at each
-   * position the literal or class it starts with is at, or at every position when its
-   * preconditions hold.
-   *
-   * @param input - The string.
-   * @returns Whether it matches.
-   * @throws {XPathDynamicError} `XXXX9999` when Saxon's backtracking limit is exceeded.
-   */
-  readonly test = (input: string): boolean => {
-    const text = codePoints(input);
-    const matcher = new Matcher(this, text);
-    if (this.#anchored) {
-      return this.#holds(matcher) && matcher.matchAt(0);
+  for (const root of pairs) {
+    if (visits.has(root)) {
+      continue;
     }
-    if (text.length < this.#minimum) {
-      return false;
-    }
-    const prefix = this.#prefix;
-    if (prefix !== undefined) {
-      for (let position = 0; position + prefix.length <= text.length; position += 1) {
-        if (
-          prefix.every((code, index) => text[position + index] === code) &&
-          matcher.matchAt(position)
-        ) {
-          return true;
+    const work = [visit(root)];
+    for (let frame = work.at(-1); frame !== undefined; frame = work.at(-1)) {
+      const edge = frame.pair.edges[frame.next];
+      if (edge !== undefined) {
+        frame.next += 1;
+        const seen = visits.get(edge.to);
+        if (seen === undefined) {
+          work.push(visit(edge.to));
+        } else if (seen.onStack) {
+          frame.low = Math.min(frame.low, seen.index);
         }
+        continue;
       }
-      return false;
-    }
-    const initial = this.#initial;
-    if (initial !== undefined) {
-      return text.some((code, position) => initial.test(code) && matcher.matchAt(position));
-    }
-    if (!this.#holds(matcher)) {
-      return false;
-    }
-    for (let position = 0; position <= text.length; position += 1) {
-      if (matcher.matchAt(position)) {
-        return true;
+      work.pop();
+      const parent = work.at(-1);
+      if (parent !== undefined) {
+        parent.low = Math.min(parent.low, frame.low);
       }
-    }
-    return false;
-  };
-
-  /**
-   * Whether every precondition holds.
-   *
-   * @param matcher - The matcher.
-   * @returns Whether a match may exist.
-   */
-  #holds(matcher: Matcher): boolean {
-    return this.#preconditions.every((check) => {
-      if (check.at !== -1) {
-        return matcher.ends(check.op, check.at).hasNext();
-      }
-      for (let position = check.from; position < matcher.text.length; position += 1) {
-        if (matcher.ends(check.op, position).hasNext()) {
-          return true;
-        }
-      }
-      return false;
-    });
-  }
-
-  /**
-   * Notes the checks Saxon derives from an operation: a literal or class, or a repeat of one at
-   * least once, must match at its position after `^`, or somewhere past the shortest match of what
-   * comes before it.
-   *
-   * @param op - The operation.
-   * @param at - Its position, when fixed by a `^` before it; -1 otherwise.
-   * @param from - The shortest match of what comes before it.
-   */
-  #precondition(op: Op, at: number, from: number): void {
-    if (op.kind === 'atom' || op.kind === 'class') {
-      this.#preconditions.push({ at, from, op });
-    } else if (isRepeat(op) && op.min >= 1) {
-      const repeated = op.op;
-      if (repeated.kind === 'atom' || repeated.kind === 'class') {
-        this.#preconditions.push({
-          at,
-          from,
-          op:
-            op.min === 1
-              ? op
-              : { greedy: true, kind: 'repeat', max: op.min, min: op.min, op: repeated },
-        });
-      } else {
-        this.#precondition(repeated, at, from);
-      }
-    } else if (op.kind === 'capture') {
-      this.#precondition(op.child, at, from);
-    } else if (op.kind === 'sequence') {
-      let position = at;
-      let least = from;
-      for (const item of op.ops) {
-        if (item.kind === 'bol') {
-          position = 0;
-        }
-        this.#precondition(item, position, least);
-        const length = matchLength(item);
-        position = position === -1 || length === -1 ? -1 : position + length;
-        least += minimumLength(item);
-      }
-    }
-  }
-}
-
-/** One search of a string: the captures back-references read, and the repeats' history. */
-class Matcher {
-  /** The string, by code point. */
-  readonly text: readonly number[];
-
-  /** The positions where each repeat has matched the empty string. */
-  readonly #empties = new Map<Op, Set<number>>();
-
-  /** The end of each group's last capture. */
-  #end: number[] = [];
-
-  /** The program. */
-  readonly #program: Program;
-
-  /** The start of each group's last capture. */
-  #start: number[] = [];
-
-  /**
-   * Starts a search.
-   *
-   * @param program - The program.
-   * @param text - The string, by code point.
-   */
-  constructor(program: Program, text: readonly number[]) {
-    this.#program = program;
-    this.text = text;
-  }
-
-  /**
-   * Makes the captures that start at or after a position empty, as Saxon does after each match of
-   * an operation of a sequence.
-   *
-   * @param position - The position.
-   */
-  clear(position: number): void {
-    for (const [group, start] of this.#start.entries()) {
-      if (start >= position) {
-        this.#end[group] = start;
-      }
-    }
-  }
-
-  /**
-   * The positions an operation can end at from a position.
-   *
-   * @param op - The operation.
-   * @param position - Where it starts.
-   * @returns Its ends, in Saxon's order.
-   */
-  ends(op: Op, position: number): Ends {
-    switch (op.kind) {
-      case 'atom': {
-        return position + op.text.length <= this.text.length &&
-          op.text.every((code, index) => this.text[position + index] === code)
-          ? only(position + op.text.length)
-          : NOWHERE;
-      }
-      case 'backref': {
-        return this.#backref(op.group, position);
-      }
-      case 'bol': {
-        return position === 0 ? only(position) : NOWHERE;
-      }
-      case 'capture': {
-        return this.#capture(op, position);
-      }
-      case 'choice': {
-        return this.#choice(op.branches, position);
-      }
-      case 'class': {
-        const code = this.text[position];
-        return code !== undefined && op.set.test(code) ? only(position + 1) : NOWHERE;
-      }
-      case 'end':
-      case 'nothing': {
-        return only(position);
-      }
-      case 'eol': {
-        return position >= this.text.length ? only(position) : NOWHERE;
-      }
-      case 'fixed': {
-        return this.#fixed(op, position);
-      }
-      case 'possessive': {
-        return this.#possessive(op, position);
-      }
-      case 'reluctant': {
-        return this.#reluctant(op, position);
-      }
-      case 'repeat': {
-        return op.greedy ? this.#greedy(op, position) : this.#lazy(op, position);
-      }
-      case 'sequence': {
-        return this.#sequence(op.ops, position);
-      }
-    }
-  }
-
-  /**
-   * Whether the pattern matches from a position, with the captures cleared.
-   *
-   * @param position - The position.
-   * @returns Whether it matches.
-   */
-  matchAt(position: number): boolean {
-    if (this.#program.backrefs) {
-      this.#start = Array.from({ length: this.#program.groups }, () => 0);
-      this.#end = Array.from({ length: this.#program.groups }, () => 0);
-    }
-    return this.ends(this.#program.op, position).hasNext();
-  }
-
-  /**
-   * A back-reference: the text of its group's last capture, again.
-   *
-   * @param group - The group.
-   * @param position - Where it starts.
-   * @returns The end, if the text is there.
-   */
-  #backref(group: number, position: number): Ends {
-    const start = this.#start[group];
-    const end = this.#end[group];
-    /* v8 ignore next 3 -- @preserve: matchAt sizes both arrays for every group of the pattern. */
-    if (start === undefined || end === undefined) {
-      return NOWHERE;
-    }
-    const length = end - start;
-    if (position + length > this.text.length) {
-      return NOWHERE;
-    }
-    for (let index = 0; index < length; index += 1) {
-      if (this.text[start + index] !== this.text[position + index]) {
-        return NOWHERE;
-      }
-    }
-    return only(position + length);
-  }
-
-  /**
-   * A capturing group, which records each match of its content for back-references.
-   *
-   * @param op - The group.
-   * @param position - Where it starts.
-   * @returns Its content's ends.
-   */
-  #capture(op: Extract<Op, { kind: 'capture' }>, position: number): Ends {
-    const record = this.#program.backrefs;
-    if (record) {
-      this.#start[op.group] = position;
-    }
-    const base = this.ends(op.child, position);
-    return {
-      hasNext: () => base.hasNext(),
-      next: () => {
-        const end = base.next();
-        if (record) {
-          this.#start[op.group] = position;
-          this.#end[op.group] = end;
-        }
-        return end;
-      },
-    };
-  }
-
-  /**
-   * A choice: each branch's ends in turn, the captures past the position cleared before each.
-   *
-   * @param branches - The branches.
-   * @param position - Where it starts.
-   * @returns The ends.
-   */
-  #choice(branches: readonly Op[], position: number): Ends {
-    let index = 0;
-    let current = NOWHERE;
-    return {
-      hasNext: () => {
-        for (;;) {
-          if (current.hasNext()) {
-            return true;
-          }
-          current = NOWHERE;
-          const branch = branches[index];
-          if (branch === undefined) {
-            return false;
-          }
-          index += 1;
-          this.clear(position);
-          current = this.ends(branch, position);
-        }
-      },
-      next: () => current.next(),
-    };
-  }
-
-  /**
-   * Whether a repeat has matched the empty string at a position before in this search, which it
-   * then notes.
-   *
-   * @param op - The repeat.
-   * @param position - The position.
-   * @returns `true` when it has.
-   */
-  #duplicate(op: Op, position: number): boolean {
-    let seen = this.#empties.get(op);
-    if (seen === undefined) {
-      seen = new Set();
-      this.#empties.set(op, seen);
-    }
-    const duplicate = seen.has(position);
-    seen.add(position);
-    return duplicate;
-  }
-
-  /**
-   * A greedy repeat of one length: as many as it can, then one fewer each time back to the
-   * least. Of length zero, the one position, offered again and again, as Saxon offers it.
-   *
-   * @param op - The repeat.
-   * @param position - Where it starts.
-   * @returns The ends.
-   */
-  #fixed(op: Fixed, position: number): Ends {
-    const { length, max, min } = op;
-    let guard = this.text.length;
-    if (max < MANY) {
-      guard = Math.min(guard, (position + Math.imul(length, max)) | 0);
-    }
-    if (position >= guard && min > 0) {
-      return NOWHERE;
-    }
-    let reached = position;
-    let count = 0;
-    while (reached <= guard) {
-      const ends = this.ends(op.op, reached);
-      if (!ends.hasNext()) {
-        break;
-      }
-      ends.next();
-      count += 1;
-      reached += length;
-      // Saxon repeats a match of length zero until it reaches the most allowed.
-      if (count === max || length === 0) {
-        count = length === 0 ? max : count;
-        break;
-      }
-    }
-    if (count < min) {
-      return NOWHERE;
-    }
-    const least = (position + Math.imul(length, min)) | 0;
-    return {
-      hasNext: () => reached >= least,
-      next: () => {
-        const end = reached;
-        reached -= length;
-        return end;
-      },
-    };
-  }
-
-  /**
-   * A greedy repeat of what has no one length: each repetition's first match as often as it can,
-   * then backtracking from the last, as Saxon does; none first noted, where the repeat allows
-   * none and has not matched the empty string at the position before.
-   *
-   * @param op - The repeat.
-   * @param position - Where it starts.
-   * @returns The ends.
-   */
-  #greedy(op: Extract<Op, { kind: 'repeat' }>, position: number): Ends {
-    const stack: { ends: Ends; reached: number }[] = [];
-    const bound = Math.min(op.max, this.text.length - position + 1);
-    if (op.min === 0 && !this.#duplicate(op, position)) {
-      stack.push({ ends: only(position), reached: position });
-    }
-    let reached = position;
-    for (let index = 0; index < bound; index += 1) {
-      const ends = this.ends(op.op, reached);
-      if (ends.hasNext()) {
-        reached = ends.next();
-        stack.push({ ends, reached });
-      } else if (stack.length === 0) {
-        return NOWHERE;
-      } else {
-        break;
-      }
-    }
-    const advance = (): void => {
-      const last = top(stack);
-      if (last.ends.hasNext()) {
-        last.reached = last.ends.next();
-        let end = last.reached;
-        while (stack.length < bound) {
-          const ends = this.ends(op.op, end);
-          if (!ends.hasNext()) {
+      if (frame.low === frame.index) {
+        const component: Pair[] = [];
+        for (let member = stack.pop(); member !== undefined; member = stack.pop()) {
+          member.onStack = false;
+          component.push(member.pair);
+          if (member === frame) {
             break;
           }
-          end = ends.next();
-          stack.push({ ends, reached: end });
         }
-      } else {
-        stack.pop();
-      }
-    };
-    let primed = true;
-    return progressing(
-      {
-        hasNext: () => {
-          if (!primed || stack.length < op.min) {
-            while (stack.length > 0) {
-              advance();
-              if (stack.length >= op.min) {
-                break;
-              }
-            }
-          }
-          return stack.length > 0;
-        },
-        next: () => {
-          primed = false;
-          return top(stack).reached;
-        },
-      },
-      loopingDepth(op),
-    );
-  }
-
-  /**
-   * A reluctant repeat of what has no one length, as Saxon has it: one more repetition, its first
-   * match, each time, and none only when a first repetition cannot be had.
-   *
-   * @param op - The repeat.
-   * @param position - Where it starts.
-   * @returns The ends.
-   */
-  #lazy(op: Extract<Op, { kind: 'repeat' }>, position: number): Ends {
-    let reached = position;
-    let count = 0;
-    const advance = (): void => {
-      const ends = this.ends(op.op, reached);
-      if (ends.hasNext()) {
-        reached = ends.next();
-        count += 1;
-        if (count > op.max) {
-          reached = -1;
+        const { pair } = frame;
+        if (component.length > 1 || pair.edges.some((each) => each.to === pair)) {
+          found.push(component);
         }
-      } else if (op.min === 0 && count === 0) {
-        count += 1;
-      } else {
-        reached = -1;
       }
-    };
-    return progressing(
-      {
-        hasNext: () => {
-          do {
-            advance();
-          } while (count < op.min && reached >= 0);
-          return reached >= 0;
-        },
-        next: () => reached,
-      },
-      loopingDepth(op),
-    );
-  }
-
-  /**
-   * A repeat that takes all it can and gives nothing back.
-   *
-   * @param op - The repeat.
-   * @param position - Where it starts.
-   * @returns The one end, if it repeats often enough.
-   */
-  #possessive(op: Extract<Op, { kind: 'possessive' }>, position: number): Ends {
-    let reached = position;
-    let count = 0;
-    while (count < op.max && reached <= this.text.length) {
-      const ends = this.ends(op.op, reached);
-      if (!ends.hasNext()) {
-        break;
-      }
-      count += 1;
-      reached = ends.next();
     }
-    return count < op.min ? NOWHERE : only(reached);
   }
+  return found;
+}
 
-  /**
-   * A reluctant repeat of one length: the least, then one more each time.
-   *
-   * @param op - The repeat.
-   * @param position - Where it starts.
-   * @returns The ends.
-   */
-  #reluctant(op: Fixed, position: number): Ends {
-    let reached = position;
-    let count = 0;
-    let started = false;
-    return {
-      hasNext: () => {
-        if (!started) {
-          started = true;
-          while (count < op.min) {
-            const ends = this.ends(op.op, reached);
-            if (!ends.hasNext()) {
-              return false;
-            }
-            reached = ends.next();
-            count += 1;
-          }
-          return true;
-        }
-        if (count < op.max) {
-          this.clear(reached);
-          const ends = this.ends(op.op, reached);
-          if (ends.hasNext()) {
-            reached = ends.next();
-            count += 1;
-            return true;
-          }
-        }
-        return false;
-      },
-      next: () => reached,
-    };
+/**
+ * Adds a part of a pattern to the position automaton.
+ *
+ * @param node - The part.
+ * @param positions - The automaton's positions so far.
+ * @param loop - The outermost unbounded repeat the part repeats in, if any.
+ * @returns How the part enters and leaves its positions.
+ */
+function fragment(node: Node, positions: Position[], loop: Repeat | undefined): Fragment {
+  switch (node.kind) {
+    case 'backref':
+    case 'capture': {
+      // A back-reference matches what its group matched: a match of the group's body.
+      return fragment(node.body, positions, loop);
+    }
+    case 'bol':
+    case 'eol': {
+      return EMPTY;
+    }
+    case 'chars': {
+      const position: Position = {
+        follow: new Map(),
+        index: positions.length,
+        loop,
+        set: node.set,
+      };
+      positions.push(position);
+      const only = new Map([[position, 1]]);
+      return { empty: 0, first: only, last: only };
+    }
+    case 'choice': {
+      return node.branches.map((branch) => fragment(branch, positions, loop)).reduce(either);
+    }
+    case 'repeat': {
+      return repeated(node, positions, loop);
+    }
+    case 'sequence': {
+      return node.items.map((item) => fragment(item, positions, loop)).reduce(joined, EMPTY);
+    }
   }
+}
 
-  /**
-   * A sequence, backtracking through its operations' ends as Saxon does, up to Saxon's
-   * backtracking limit.
-   *
-   * @param ops - The operations.
-   * @param position - Where it starts.
-   * @returns The ends.
-   */
-  #sequence(ops: readonly [Op, ...Op[]], position: number): Ends {
-    const stack: Ends[] = [];
-    let end = -1;
-    const advance = (): number => {
-      let pops = 0;
-      while (stack.length > 0) {
-        let last = top(stack);
-        while (last.hasNext()) {
-          const reached = last.next();
-          this.clear(reached);
-          const next = ops[stack.length];
-          if (next === undefined) {
-            return reached;
-          }
-          last = this.ends(next, reached);
-          stack.push(last);
-        }
-        stack.pop();
-        if (pops > BACKTRACKING_LIMIT) {
-          throw new XPathDynamicError('XXXX9999', 'Regex backtracking limit exceeded.');
-        }
-        pops += 1;
-      }
-      return -1;
-    };
-    let primed = false;
-    return {
-      hasNext: () => {
-        if (!primed) {
-          stack.push(this.ends(ops[0], position));
-          primed = true;
-        }
-        end = advance();
-        return end >= 0;
-      },
-      next: () => end,
-    };
+/** What matches the empty string in one way and has no positions. */
+const EMPTY: Fragment = { empty: 1, first: new Map(), last: new Map() };
+
+/**
+ * Adds a repeat to the position automaton: a copy of its body for each repetition it needs, and
+ * for each more it allows, one nested in the other, up to the automaton's size; an unbounded
+ * repeat, or one too large, ends with a copy that repeats.
+ *
+ * @param node - The repeat.
+ * @param positions - The automaton's positions so far.
+ * @param loop - The outermost unbounded repeat the repeat is in, if any.
+ * @returns How the repeat enters and leaves its positions.
+ */
+function repeated(node: Repeat, positions: Position[], loop: Repeat | undefined): Fragment {
+  const room = Math.floor((POSITIONS - positions.length) / Math.max(positionCount(node.body), 1));
+  const unrolled = node.max !== MANY && node.max <= room;
+  const needed = unrolled ? node.min : Math.max(node.min - 1, 0);
+  let result = EMPTY;
+  for (let copy = 0; copy < Math.min(needed, room); copy += 1) {
+    result = joined(result, fragment(node.body, positions, loop));
+  }
+  if (unrolled) {
+    // The repetitions it allows beyond those it needs, each only after the one before.
+    const optional: Fragment[] = [];
+    for (let copy = node.min; copy < node.max; copy += 1) {
+      optional.push(fragment(node.body, positions, loop));
+    }
+    const tail = optional.reduceRight<Fragment>(
+      (rest, each) => either(EMPTY, joined(each, rest)),
+      EMPTY,
+    );
+    return joined(result, tail);
+  }
+  // The last copy repeats.
+  const repeating = fragment(node.body, positions, loop ?? node);
+  link(repeating.last, repeating.first);
+  return joined(result, node.min === 0 ? either(EMPTY, repeating) : repeating);
+}
+
+/**
+ * The number of positions a part adds to the automaton, counted repeats once.
+ *
+ * @param node - The part.
+ * @returns The count.
+ */
+function positionCount(node: Node): number {
+  if (node.kind === 'chars') {
+    return 1;
+  }
+  return (node.kind === 'backref' ? [node.body] : children(node)).reduce(
+    (sum, child) => sum + positionCount(child),
+    0,
+  );
+}
+
+/**
+ * Either of two parts.
+ *
+ * @param a - The first part.
+ * @param b - The second part, whose positions are not the first's.
+ * @returns How their choice enters and leaves its positions.
+ */
+function either(a: Fragment, b: Fragment): Fragment {
+  return {
+    empty: ways(a.empty + b.empty),
+    first: new Map([...a.first, ...b.first]),
+    last: new Map([...a.last, ...b.last]),
+  };
+}
+
+/**
+ * One part after another: each end of the first goes to each start of the second.
+ *
+ * @param a - The first part.
+ * @param b - The second part, whose positions are not the first's.
+ * @returns How the sequence enters and leaves its positions.
+ */
+function joined(a: Fragment, b: Fragment): Fragment {
+  link(a.last, b.first);
+  return {
+    empty: ways(a.empty * b.empty),
+    first: new Map([...a.first, ...scaled(b.first, a.empty)]),
+    last: new Map([...b.last, ...scaled(a.last, b.empty)]),
+  };
+}
+
+/**
+ * Adds the transitions from some positions to others, in the ways of both ends.
+ *
+ * @param from - The positions left, with the ways to leave each.
+ * @param to - The positions entered, with the ways to reach each.
+ */
+function link(from: ReadonlyMap<Position, number>, to: ReadonlyMap<Position, number>): void {
+  for (const [source, out] of from) {
+    for (const [target, into] of to) {
+      source.follow.set(target, ways((source.follow.get(target) ?? 0) + out * into));
+    }
   }
 }
 
 /**
- * A repeat's ends, stopped as Saxon stops them when they stay at one position too often: more
- * often than half of (position + 2) to the power of how deeply repeats nest.
+ * The positions of a map, each reached in as many more ways as a factor says.
  *
- * @param base - The ends.
- * @param depth - How deeply repeats nest in the repeat.
- * @returns The ends.
+ * @param map - The map.
+ * @param factor - The factor: 0 drops them.
+ * @returns The scaled entries.
  */
-function progressing(base: Ends, depth: number): Ends {
-  let repeats = 0;
-  let current = -1;
-  let tries = 10;
-  return {
-    hasNext: () => repeats <= tries && base.hasNext(),
-    next: () => {
-      const end = base.next();
-      if (end === current) {
-        repeats += 1;
-      } else {
-        repeats = 0;
-        current = end;
-        tries = Math.trunc(Math.min(MANY, (current + 2) ** Math.max(depth, 1) / 2));
-      }
-      return end;
-    },
-  };
+function scaled(map: ReadonlyMap<Position, number>, factor: number): [Position, number][] {
+  return factor === 0 ? [] : [...map].map(([position, count]) => [position, ways(count * factor)]);
+}
+
+/**
+ * A number of ways, where two stands for any number more than one.
+ *
+ * @param count - The ways.
+ * @returns 0, 1 or 2.
+ */
+function ways(count: number): number {
+  return Math.min(count, 2);
+}
+
+/**
+ * A pattern as the source of a JavaScript `RegExp` in Unicode mode.
+ *
+ * @param node - The pattern.
+ * @param captures - Whether groups capture (only where a back-reference reads them).
+ * @returns The source.
+ */
+function source(node: Node, captures: boolean): string {
+  switch (node.kind) {
+    case 'backref': {
+      return `(?:\\${String(node.group)})`;
+    }
+    case 'bol': {
+      return '^';
+    }
+    case 'capture': {
+      return `(${captures ? '' : '?:'}${source(node.body, captures)})`;
+    }
+    case 'chars': {
+      return charsSource(node.set);
+    }
+    case 'choice': {
+      return `(?:${node.branches.map((branch) => source(branch, captures)).join('|')})`;
+    }
+    case 'eol': {
+      return '$';
+    }
+    case 'repeat': {
+      const { max, min } = node;
+      const count =
+        max === MANY
+          ? `{${String(min)},}`
+          : `{${String(min)}${min === max ? '' : `,${String(max)}`}}`;
+      return `(?:${source(node.body, captures)})${count}${node.greedy ? '' : '?'}`;
+    }
+    case 'sequence': {
+      return node.items.map((item) => source(item, captures)).join('');
+    }
+  }
+}
+
+/**
+ * A set of characters as a JavaScript class: its ranges, or those of its complement when fewer.
+ *
+ * @param set - The set.
+ * @returns The class.
+ */
+function charsSource(set: CharSet): string {
+  const [only] = set;
+  if (set.length === 1 && only !== undefined && only[0] === only[1]) {
+    return escaped(only[0]);
+  }
+  const outside = complement(set);
+  const negate = outside.length < set.length;
+  const ranges = (negate ? outside : set)
+    .map(([first, last]) =>
+      first === last ? escaped(first) : `${escaped(first)}-${escaped(last)}`,
+    )
+    .join('');
+  return `[${negate ? '^' : ''}${ranges}]`;
+}
+
+/**
+ * A code point as an escape of JavaScript's Unicode mode.
+ *
+ * @param code - The code point.
+ * @returns The escape.
+ */
+function escaped(code: number): string {
+  return `\\u{${code.toString(16)}}`;
 }

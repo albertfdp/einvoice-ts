@@ -222,6 +222,45 @@ const LINE = (n: number): { context: string } => ({ context: `/*/cac:InvoiceLine
 /** The prefixed document, as the context of a case. */
 const PREFIXED = { document: 'prefixed' } as const;
 
+/**
+ * A regular expression outside the evaluator's subset (`regex.ts`): Saxon answers, and the
+ * evaluator rejects the pattern with `FORX0002`.
+ *
+ * @param construct - What puts it outside.
+ * @param why - Why it is outside.
+ * @returns The case's options.
+ */
+function outside(
+  construct: string,
+  why = "JavaScript's engine would answer differently from Saxon",
+): { difference: string; evaluator: readonly string[] } {
+  return {
+    difference: `${construct} is outside the subset of regular expressions: ${why}.`,
+    evaluator: ['error FORX0002'],
+  };
+}
+
+/** A quantifier on `^` or `$`. */
+const QUANTIFIED_ANCHOR = outside('A quantifier on ^ or $');
+
+/** A quantifier on what can match the empty string. */
+const EMPTY_REPEAT = outside('A quantifier on what can match the empty string');
+
+/** `^` where a character can have been matched before it. */
+const ANCHOR_AFTER = outside('^ where a character can have been matched before it');
+
+/** A reluctant quantifier on what has no fixed length. */
+const RELUCTANT = outside('A reluctant quantifier on what has no fixed length');
+
+/** A back-reference to a group inside a repeat. */
+const REPEATED_GROUP = outside('A back-reference to a group inside a repeat');
+
+/** A repeat whose repetitions can divide one text in more than one way. */
+const AMBIGUOUS = outside(
+  'A repeat whose repetitions can divide one text in more than one way',
+  'on long values Saxon gives up with XXXX9999, and JavaScript takes exponential time',
+);
+
 /** The document of signed zeros, NaN and infinities, as the context of a case. */
 const SIGNED = { document: 'signed' } as const;
 
@@ -1187,27 +1226,27 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
   c("matches('a', '[\\ ]')", 'error FORX0002'),
   c("matches('a', '[\\1]')", 'error FORX0002'),
 
-  // Regular expressions match as Saxon matches them. A quantifier on ^ or $ that allows none
-  // matches the empty string, one that needs one is the anchor itself, and a reluctant mark after it
-  // is then a quantifier with nothing to repeat.
-  c('matches("a", "^*a")', 'xs:boolean true'),
-  c('matches("a", "^?a")', 'xs:boolean true'),
-  c('matches("ba", "^?a")', 'xs:boolean true'),
-  c('matches("a", "$?")', 'xs:boolean true'),
-  c('matches("a", "a$+")', 'xs:boolean true'),
-  c('matches("a", "^{1}a")', 'xs:boolean true'),
-  c('matches("ba", "^{2}a")', 'xs:boolean false'),
-  c('matches("a", "^{0}a")', 'xs:boolean true'),
-  c('matches("a", "(^a|b)$?")', 'xs:boolean true'),
+  // Regular expressions: what JavaScript's engine answers differently from Saxon is outside the
+  // subset, rejected with FORX0002, and each such case is a known difference. A quantifier on ^ or $
+  // (Saxon reads one that allows none as the empty string, one that needs one as the anchor).
+  c('matches("a", "^*a")', 'xs:boolean true', QUANTIFIED_ANCHOR),
+  c('matches("a", "^?a")', 'xs:boolean true', QUANTIFIED_ANCHOR),
+  c('matches("ba", "^?a")', 'xs:boolean true', QUANTIFIED_ANCHOR),
+  c('matches("a", "$?")', 'xs:boolean true', QUANTIFIED_ANCHOR),
+  c('matches("a", "a$+")', 'xs:boolean true', QUANTIFIED_ANCHOR),
+  c('matches("a", "^{1}a")', 'xs:boolean true', QUANTIFIED_ANCHOR),
+  c('matches("ba", "^{2}a")', 'xs:boolean false', QUANTIFIED_ANCHOR),
+  c('matches("a", "^{0}a")', 'xs:boolean true', QUANTIFIED_ANCHOR),
+  c('matches("a", "(^a|b)$?")', 'xs:boolean true', QUANTIFIED_ANCHOR),
   c('matches("a", "^??a")', 'error FORX0002'),
   c('matches("a", "a$*?")', 'error FORX0002'),
-  c('matches("a", "^+?a")', 'xs:boolean true'),
-  c('matches("ba", "^+a")', 'xs:boolean false'),
-  c('matches("a", "x|^*a")', 'xs:boolean true'),
+  c('matches("a", "^+?a")', 'xs:boolean true', QUANTIFIED_ANCHOR),
+  c('matches("ba", "^+a")', 'xs:boolean false', QUANTIFIED_ANCHOR),
+  c('matches("a", "x|^*a")', 'xs:boolean true', QUANTIFIED_ANCHOR),
 
-  // A back-reference takes as many digits as name a group opened before it, which must be closed.
-  // It reads its group's last capture, which backtracking does not undo; an unset group matches the
-  // empty string.
+  // A back-reference takes as many digits as name a group opened before it, which must be closed,
+  // and an unset group matches the empty string. One to a group inside a repeat is outside the
+  // subset: Saxon's answers there keep a capture that JavaScript's engine drops when it steps back.
   c('matches("abcdefghija0", "(a)(b(c(d(e(f(g(h(i(j\\10)))))))))")', 'error FORX0002'),
   c('matches("aaaaaaaaaaa0", "(a)(a)(a)(a)(a)(a)(a)(a)(a)(a\\10)")', 'error FORX0002'),
   c('matches("abcdefghijj", "(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)\\10")', 'xs:boolean true'),
@@ -1220,43 +1259,44 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
   c('matches("a", "(a)|\\1")', 'xs:boolean true'),
   c('matches("a", "(a)|b\\1")', 'xs:boolean true'),
   c('matches("xx", "(x)?\\1")', 'xs:boolean true'),
-  c('matches("a", "^((a)|b)*\\2$")', 'xs:boolean true'),
-  c('matches("ba", "^((a)|b)*\\2$")', 'xs:boolean true'),
-  c('matches("aa", "^((a)|b)*\\2$")', 'xs:boolean true'),
-  c('matches("bb", "^((a)|b)*\\2$")', 'xs:boolean true'),
-  c('matches("aba", "^(a|b)*\\1$")', 'xs:boolean true'),
-  c('matches("a", "^(a)*\\1$")', 'xs:boolean true'),
-  c('matches("", "^(a)*\\1$")', 'xs:boolean true'),
+  c('matches("a", "^((a)|b)*\\2$")', 'xs:boolean true', REPEATED_GROUP),
+  c('matches("ba", "^((a)|b)*\\2$")', 'xs:boolean true', REPEATED_GROUP),
+  c('matches("aa", "^((a)|b)*\\2$")', 'xs:boolean true', REPEATED_GROUP),
+  c('matches("bb", "^((a)|b)*\\2$")', 'xs:boolean true', REPEATED_GROUP),
+  c('matches("aba", "^(a|b)*\\1$")', 'xs:boolean true', REPEATED_GROUP),
+  c('matches("a", "^(a)*\\1$")', 'xs:boolean true', REPEATED_GROUP),
+  c('matches("", "^(a)*\\1$")', 'xs:boolean true', REPEATED_GROUP),
   c('matches("xyx", "(x)(y)?\\1")', 'xs:boolean true'),
 
-  // A reluctant repeat of what has no one length takes one more repetition, its first match, before
-  // none; one of a fixed length takes the least first.
-  c('matches("a-b", "(-\\d*)??-[a-z]")', 'xs:boolean false'),
-  c('matches("-b", "(-\\d*)??-[a-z]")', 'xs:boolean false'),
-  c('matches("-1-b", "(-\\d*)??-[a-z]")', 'xs:boolean true'),
+  // A reluctant quantifier on what has no fixed length is outside the subset: Saxon then misses
+  // matches with fewer repetitions ((-\\d*)??-[a-z] does not match "-b"). On a fixed length it agrees.
+  c('matches("a-b", "(-\\d*)??-[a-z]")', 'xs:boolean false', RELUCTANT),
+  c('matches("-b", "(-\\d*)??-[a-z]")', 'xs:boolean false', RELUCTANT),
+  c('matches("-1-b", "(-\\d*)??-[a-z]")', 'xs:boolean true', RELUCTANT),
   c('matches("a-b", "(-)??-b")', 'xs:boolean true'),
-  c('matches("aa", "(a{2,})*?a{2,}")', 'xs:boolean false'),
-  c('matches("aaa", "(a{2,})*?a{2,}")', 'xs:boolean false'),
-  c('matches("aaaa", "(a{2,})*?a{2,}")', 'xs:boolean false'),
-  c('matches("ab", "(.{2,})*?.{2,}")', 'xs:boolean false'),
-  c('matches("aa", "(a+)*?a{2,}")', 'xs:boolean false'),
-  c('matches("ab", "(a|ab)*?b")', 'xs:boolean true'),
-  c('matches("b", "(a|ab)+?b")', 'xs:boolean false'),
-  c('matches("abb", "(ab|a)+?b$")', 'xs:boolean true'),
+  c('matches("aa", "(a{2,})*?a{2,}")', 'xs:boolean false', RELUCTANT),
+  c('matches("aaa", "(a{2,})*?a{2,}")', 'xs:boolean false', RELUCTANT),
+  c('matches("aaaa", "(a{2,})*?a{2,}")', 'xs:boolean false', RELUCTANT),
+  c('matches("ab", "(.{2,})*?.{2,}")', 'xs:boolean false', RELUCTANT),
+  c('matches("aa", "(a+)*?a{2,}")', 'xs:boolean false', RELUCTANT),
+  c('matches("ab", "(a|ab)*?b")', 'xs:boolean true', RELUCTANT),
+  c('matches("b", "(a|ab)+?b")', 'xs:boolean false', RELUCTANT),
+  c('matches("abb", "(ab|a)+?b$")', 'xs:boolean true', RELUCTANT),
   c('matches("aab", "a??ab")', 'xs:boolean true'),
   c('matches("ab", "a*?b")', 'xs:boolean true'),
   c('matches("aaab", "(?:a|b)*?b")', 'xs:boolean true'),
-  c('matches("a", "(a*)??a")', 'xs:boolean true'),
-  c('matches("aab", "(a*)*?b")', 'xs:boolean true'),
+  c('matches("a", "(a*)??a")', 'xs:boolean true', EMPTY_REPEAT),
+  c('matches("aab", "(a*)*?b")', 'xs:boolean true', EMPTY_REPEAT),
 
-  // A repeat of one character or literal before ^, $ or what it cannot start with takes all it can
-  // and gives nothing back; a repeat of what has length zero is that once.
-  c('matches("a", "a*^")', 'xs:boolean false'),
-  c('matches("", "a*^")', 'xs:boolean true'),
-  c('matches("a", "a?^")', 'xs:boolean false'),
-  c('matches("x", "x??^")', 'xs:boolean false'),
-  c('matches("ba", "(^)*a")', 'xs:boolean false'),
-  c('matches("a", "(^)*a")', 'xs:boolean true'),
+  // ^ where a character can have been matched before it is outside the subset: Saxon misses the
+  // match where what comes before ^ matches nothing (a*^ does not match "a"). A repeat before $ or
+  // before what it cannot start with agrees.
+  c('matches("a", "a*^")', 'xs:boolean false', ANCHOR_AFTER),
+  c('matches("", "a*^")', 'xs:boolean true', ANCHOR_AFTER),
+  c('matches("a", "a?^")', 'xs:boolean false', ANCHOR_AFTER),
+  c('matches("x", "x??^")', 'xs:boolean false', ANCHOR_AFTER),
+  c('matches("ba", "(^)*a")', 'xs:boolean false', EMPTY_REPEAT),
+  c('matches("a", "(^)*a")', 'xs:boolean true', EMPTY_REPEAT),
   c('matches("aa", "a+$")', 'xs:boolean true'),
   c('matches("aa", "a*$")', 'xs:boolean true'),
   c('matches("ab", "a*b")', 'xs:boolean true'),
@@ -1267,29 +1307,30 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
   c('matches("ab", "a*(b)")', 'xs:boolean true'),
   c('matches("ab", "(a)*b")', 'xs:boolean true'),
   c('matches("aaa", "a{2}a")', 'xs:boolean true'),
-  c('matches("aa", "a*?^")', 'xs:boolean false'),
-  c('matches("ab", "a(^)*b")', 'xs:boolean false'),
-  c('matches("ab", "a(^)*")', 'xs:boolean false'),
+  c('matches("aa", "a*?^")', 'xs:boolean false', ANCHOR_AFTER),
+  c('matches("ab", "a(^)*b")', 'xs:boolean false', EMPTY_REPEAT),
+  c('matches("ab", "a(^)*")', 'xs:boolean false', EMPTY_REPEAT),
 
-  // What matches the empty string under a quantifier: ? drops, + and {n,m} become *, and a
-  // reluctant one repeats it until Saxon's backtracking limit, 10,000,000, raises XXXX9999.
-  c('matches("a", "()*a")', 'xs:boolean true'),
-  c('matches("a", "(|)+a")', 'xs:boolean true'),
-  c('matches("a", "(?:)*?a")', 'xs:boolean true'),
-  c('matches("ab", "a()+?b")', 'xs:boolean true'),
-  c('matches("", "^()*?$")', 'xs:boolean true'),
-  c('matches("-", "(|)+?-")', 'xs:boolean true'),
-  c('matches("aa", "a()+?b")', 'error XXXX9999'),
-  c('matches("a", "(){0,1}?a")', 'xs:boolean true'),
-  c('matches("b", "(^){0,3}?b")', 'xs:boolean true'),
-  c('matches("ab", "(^){0,3}?b")', 'xs:boolean true'),
-  c('matches("ab", "(a(^)*)b")', 'xs:boolean true'),
+  // A quantifier on what can match the empty string is outside the subset, even ? and {1}: Saxon's
+  // answers differ from JavaScript's there, and a reluctant one of the empty string reaches Saxon's
+  // backtracking limit (XXXX9999).
+  c('matches("a", "()*a")', 'xs:boolean true', EMPTY_REPEAT),
+  c('matches("a", "(|)+a")', 'xs:boolean true', EMPTY_REPEAT),
+  c('matches("a", "(?:)*?a")', 'xs:boolean true', EMPTY_REPEAT),
+  c('matches("ab", "a()+?b")', 'xs:boolean true', EMPTY_REPEAT),
+  c('matches("", "^()*?$")', 'xs:boolean true', EMPTY_REPEAT),
+  c('matches("-", "(|)+?-")', 'xs:boolean true', EMPTY_REPEAT),
+  c('matches("aa", "a()+?b")', 'error XXXX9999', EMPTY_REPEAT),
+  c('matches("a", "(){0,1}?a")', 'xs:boolean true', EMPTY_REPEAT),
+  c('matches("b", "(^){0,3}?b")', 'xs:boolean true', EMPTY_REPEAT),
+  c('matches("ab", "(^){0,3}?b")', 'xs:boolean true', EMPTY_REPEAT),
+  c('matches("ab", "(a(^)*)b")', 'xs:boolean true', EMPTY_REPEAT),
   c('matches("a", "()")', 'xs:boolean true'),
-  c('matches("", "(^)+")', 'xs:boolean true'),
-  c('matches("a", "a(^)?")', 'xs:boolean false'),
-  c('matches("a", "(a|)+")', 'xs:boolean true'),
-  c('matches("aaa", "(a|)*b")', 'xs:boolean false'),
-  c('matches("a", "((a)|)*b")', 'xs:boolean false'),
+  c('matches("", "(^)+")', 'xs:boolean true', EMPTY_REPEAT),
+  c('matches("a", "a(^)?")', 'xs:boolean false', EMPTY_REPEAT),
+  c('matches("a", "(a|)+")', 'xs:boolean true', EMPTY_REPEAT),
+  c('matches("aaa", "(a|)*b")', 'xs:boolean false', EMPTY_REPEAT),
+  c('matches("a", "((a)|)*b")', 'xs:boolean false', EMPTY_REPEAT),
 
   // \\d is Saxon's Nd, of about Unicode 6, whatever the runtime: the Sinhala Lith digits (Unicode 7)
   // are not digits, as in Saxon.
@@ -1308,8 +1349,7 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
   c('matches("෬", "\\p{Nd}")', 'xs:boolean false'),
   c('matches("෬", "\\P{N}")', 'xs:boolean true'),
 
-  // How Saxon reads a pattern: {n,m}, a run of literals up to a quantified one, groups joined into
-  // the sequence around them.
+  // Quantifiers and their counts, on a literal after others and on groups within a sequence.
   c('matches("b", "a{0}b")', 'xs:boolean true'),
   c('matches("b", "a{0,0}b")', 'xs:boolean true'),
   c('matches("a", "a{3,2}")', 'error FORX0002'),
@@ -1329,14 +1369,14 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
   c('matches("a", "a)")', 'error FORX0002'),
   c('matches("a", "(a")', 'error FORX0002'),
 
-  // What Saxon knows of an operation before matching: where it matches the empty string, and what it
-  // can start with, which decides whether a repeat before it gives back what it took.
+  // A repeat before what it can or cannot start with, before a choice, and of groups that can or
+  // cannot match the empty string.
   c('matches("ababc", "(?:ab)*c")', 'xs:boolean true'),
-  c('matches("c", "(?:a?b?)*c")', 'xs:boolean true'),
-  c('matches("a", "(?:^())*a")', 'xs:boolean true'),
-  c('matches("a", "a(?:$())*")', 'xs:boolean true'),
-  c('matches("a", "(?:^$)*a")', 'xs:boolean false'),
-  c('matches("aab", "(?:(a)\\1)*b")', 'xs:boolean true'),
+  c('matches("c", "(?:a?b?)*c")', 'xs:boolean true', EMPTY_REPEAT),
+  c('matches("a", "(?:^())*a")', 'xs:boolean true', EMPTY_REPEAT),
+  c('matches("a", "a(?:$())*")', 'xs:boolean true', EMPTY_REPEAT),
+  c('matches("a", "(?:^$)*a")', 'xs:boolean false', EMPTY_REPEAT),
+  c('matches("aab", "(?:(a)\\1)*b")', 'xs:boolean true', REPEATED_GROUP),
   c('matches("ab", "a*(?:b|c)")', 'xs:boolean true'),
   c('matches("ab", "a*b+")', 'xs:boolean true'),
   c('matches("abcbc", "a*(?:bc){2}")', 'xs:boolean true'),
@@ -1356,22 +1396,22 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
   c('matches("abc", "(a|bc)+$")', 'xs:boolean true'),
   c('matches("abcd", "(?:a|bc){2,3}d")', 'xs:boolean true'),
   c('matches("abac", "(a|ab){2}c")', 'xs:boolean true'),
-  c('matches("aab", "(a|^)*b")', 'xs:boolean true'),
+  c('matches("aab", "(a|^)*b")', 'xs:boolean true', EMPTY_REPEAT),
   c('matches("", "(a|bc)*")', 'xs:boolean true'),
   c('matches("abc", "(?:a|bc){3}")', 'xs:boolean false'),
   c('matches("abca", "^(a|bc)*$")', 'xs:boolean true'),
-  c('matches("abcbcd", "(a|bc){1,2}?d")', 'xs:boolean true'),
-  c('matches("abcd", "(a|bc){2,}?d")', 'xs:boolean true'),
-  c('matches("d", "(a|bc)*?d")', 'xs:boolean true'),
-  c('matches("b", "(?:a|^)*b")', 'xs:boolean true'),
+  c('matches("abcbcd", "(a|bc){1,2}?d")', 'xs:boolean true', RELUCTANT),
+  c('matches("abcd", "(a|bc){2,}?d")', 'xs:boolean true', RELUCTANT),
+  c('matches("d", "(a|bc)*?d")', 'xs:boolean true', RELUCTANT),
+  c('matches("b", "(?:a|^)*b")', 'xs:boolean true', EMPTY_REPEAT),
   c('matches("aaab", "(a*a)ab")', 'xs:boolean true'),
-  c('matches("a", "((^)(^)*)a")', 'xs:boolean true'),
-  c('matches("ab", "(x(^)*)a|ab")', 'xs:boolean true'),
-  c('matches("ba", "(a|^)*a")', 'xs:boolean true'),
+  c('matches("a", "((^)(^)*)a")', 'xs:boolean true', EMPTY_REPEAT),
+  c('matches("ab", "(x(^)*)a|ab")', 'xs:boolean true', EMPTY_REPEAT),
+  c('matches("ba", "(a|^)*a")', 'xs:boolean true', EMPTY_REPEAT),
   c('matches("aaa", "(a|aa)*$")', 'xs:boolean true'),
-  c('matches("abab", "(?:ab|a)*?$")', 'xs:boolean true'),
-  c('matches("aa", "(?:a|){2,}b")', 'xs:boolean false'),
-  c('matches("bcbc", "(?:a|bc){2}?$")', 'xs:boolean true'),
+  c('matches("abab", "(?:ab|a)*?$")', 'xs:boolean true', RELUCTANT),
+  c('matches("aa", "(?:a|){2,}b")', 'xs:boolean false', EMPTY_REPEAT),
+  c('matches("bcbc", "(?:a|bc){2}?$")', 'xs:boolean true', RELUCTANT),
 
   // What a repeat before a choice can start with, and a reluctant repeat that cannot have its least.
   c('matches("acd", "a*(?:b|c*d)")', 'xs:boolean true'),
@@ -1412,6 +1452,81 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
   c('matches("෬", "[\\P{Nd}-[a]]")', 'xs:boolean true'),
   c('matches("a", "[a-[]]")', 'error FORX0002'),
   c('matches("a", "[a-[b]")', 'error FORX0002'),
+
+  // The regular expressions of the pinned Peppol Schematron, on values either way.
+  c('matches("+49 30 1234", ".*([0-9].*){3,}.*")', 'xs:boolean true'),
+  c('matches("ab1c2", ".*([0-9].*){3,}.*")', 'xs:boolean false'),
+  c('matches("1\n2\n3", ".*([0-9].*){3,}.*")', 'xs:boolean false'),
+  c('matches("a@b.example", "^[^@\\s]+@([^@.\\s]+\\.)+[^@.\\s]+$")', 'xs:boolean true'),
+  c('matches("a@b", "^[^@\\s]+@([^@.\\s]+\\.)+[^@.\\s]+$")', 'xs:boolean false'),
+  c('matches("a@b..c", "^[^@\\s]+@([^@.\\s]+\\.)+[^@.\\s]+$")', 'xs:boolean false'),
+  c('matches("a b@c.d", "^[^@\\s]+@([^@.\\s]+\\.)+[^@.\\s]+$")', 'xs:boolean false'),
+  c(
+    'matches("#SKONTO#TAGE=14#PROZENT=2.00#", "(^|\\r?\\n)#(SKONTO)#TAGE=([0-9]+#PROZENT=[0-9]+\\.[0-9]{2})(#BASISBETRAG=-?[0-9]+\\.[0-9]{2})?#$")',
+    'xs:boolean true',
+  ),
+  c(
+    'matches("x\r\n#SKONTO#TAGE=7#PROZENT=1.50#BASISBETRAG=-10.00#", "(^|\\r?\\n)#(SKONTO)#TAGE=([0-9]+#PROZENT=[0-9]+\\.[0-9]{2})(#BASISBETRAG=-?[0-9]+\\.[0-9]{2})?#$")',
+    'xs:boolean true',
+  ),
+  c(
+    'matches("x#SKONTO#TAGE=14#PROZENT=2.00#", "(^|\\r?\\n)#(SKONTO)#TAGE=([0-9]+#PROZENT=[0-9]+\\.[0-9]{2})(#BASISBETRAG=-?[0-9]+\\.[0-9]{2})?#$")',
+    'xs:boolean false',
+  ),
+  c('matches("https://example.org", "^([a-zA-Z])([a-zA-Z0-9+.-])+:.*")', 'xs:boolean true'),
+  c('matches("1http:", "^([a-zA-Z])([a-zA-Z0-9+.-])+:.*")', 'xs:boolean false'),
+  c('matches("h:", "^([a-zA-Z])([a-zA-Z0-9+.-])+:.*")', 'xs:boolean false'),
+  c(
+    'matches("1/1/1999x", "^(0?[1-9]|[12][0-9]|3[01])[-\\\\/ ]?(0?[1-9]|1[0-2])[-\\\\/ ]?(19|20)[0-9]{2}")',
+    'xs:boolean true',
+  ),
+  c(
+    'matches("32-12-2026", "^(0?[1-9]|[12][0-9]|3[01])[-\\\\/ ]?(0?[1-9]|1[0-2])[-\\\\/ ]?(19|20)[0-9]{2}")',
+    'xs:boolean false',
+  ),
+  c('matches("0123", "^[1-9]([0-9]*)")', 'xs:boolean false'),
+  c('matches(" \n", "^\\s*\\n")', 'xs:boolean true'),
+  c('matches("a\n", "^\\s*\\n")', 'xs:boolean false'),
+
+  // What can match the empty string anywhere is dropped from either end of a pattern, and a repeat
+  // at an end keeps its least count: the answer is the same. Saxon gives up on (a+)+$, which the
+  // evaluator runs as a+$.
+  c('matches("abc", ".*|x")', 'xs:boolean true'),
+  c('matches("12", "^\\d{2,}")', 'xs:boolean true'),
+  c('matches("ba", "(a+)+$")', 'xs:boolean true'),
+  c('matches("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!", "(a+)+$")', 'error XXXX9999', {
+    difference:
+      'Saxon gives up after 10,000,000 steps back with XXXX9999; the evaluator runs (a+)+$ as a+$, which matches the same strings, and answers.',
+    evaluator: ['xs:boolean false'],
+  }),
+
+  // A repeat whose repetitions can divide one text in more than one way is outside the subset; a
+  // counted repeat of a choice, and one whose repetitions divide a text one way, are not.
+  c('matches("123", "^(\\d+\\.?)+$")', 'xs:boolean true', AMBIGUOUS),
+  c('matches("aaa", "^(a|a)*$")', 'xs:boolean true', AMBIGUOUS),
+  c('matches("ab", "^(?:a|ab|b)+$")', 'xs:boolean true', AMBIGUOUS),
+  c('matches("aaaa", "^(a|aa){3}$")', 'xs:boolean true'),
+  c('matches("abab", "^(a|ab)+$")', 'xs:boolean true'),
+
+  // A repeat around a choice that can match the empty string, ? on what can, and what agrees: a
+  // back-reference to a group in a choice or under ?, ^ after what matches nothing, a reluctant
+  // quantifier on what has a fixed length.
+  c('matches("ab", "(a+b|)*a")', 'xs:boolean true', EMPTY_REPEAT),
+  c('matches("ab", "(a*)?b")', 'xs:boolean true', EMPTY_REPEAT),
+  c('matches("ab", "((a)|b)\\2")', 'xs:boolean true'),
+  c('matches("aab", "(a)?\\1b")', 'xs:boolean true'),
+  c('matches("aaba", "(a*)b\\1")', 'xs:boolean true'),
+  c('matches("xa", "(^|x)a")', 'xs:boolean true'),
+  c('matches("b", "x{0}^b")', 'xs:boolean true'),
+  c('matches("aab", "a{2,3}?b")', 'xs:boolean true'),
+  c('matches("ad", "(a|b)??d")', 'xs:boolean true'),
+
+  // A hyphen after a character and before a class subtraction is a hyphen.
+  c('matches("-", "^[a--[a]]$")', 'xs:boolean true'),
+  c('matches("a", "^[a--[a]]$")', 'xs:boolean false'),
+  c('matches("b", "^[ab--[a]]$")', 'xs:boolean true'),
+  c('matches(",", "[+--[,]]")', 'xs:boolean false'),
+  c('matches("c", "^[^a--[a]]$")', 'xs:boolean true'),
 
   // Items evaluated as Saxon pulls them, over lines of which the second is not a number: a test,
   // exists(), a predicate, [n], a comparison or a quantifier stops at the item that decides, an
