@@ -76,8 +76,52 @@ export interface StylesheetRules {
 /** The mode of a pattern's templates. */
 const RULE_MODE = /^M\d+$/u;
 
-/** The skeleton's default templates of a pattern's mode: text suppression and traversal. */
-const DEFAULT_TEMPLATES: ReadonlySet<string> = new Set(['@*|node()', 'text()']);
+/** The XSLT namespace, which the stylesheet binds `xsl` to. */
+const XSLT = 'http://www.w3.org/1999/XSL/Transform';
+
+/**
+ * The attributes each XSLT element of the skeleton's output carries. Any other attribute changes
+ * what the stylesheet does in a way the table does not model (`separator`, `collation`, `as`,
+ * `xpath-default-namespace`, `version`, `use-when`, ...), so it fails the run, and so does an XSLT
+ * element not listed here.
+ */
+const XSLT_ATTRIBUTES: Readonly<Record<string, readonly string[]>> = {
+  'xsl:apply-templates': ['mode', 'select'],
+  'xsl:attribute': ['name'],
+  'xsl:choose': [],
+  'xsl:for-each': ['select'],
+  'xsl:for-each-group': ['group-by', 'select'],
+  'xsl:if': ['test'],
+  'xsl:number': ['count', 'level'],
+  'xsl:otherwise': [],
+  'xsl:output': ['encoding', 'method'],
+  'xsl:stylesheet': ['version'],
+  'xsl:template': ['match', 'mode', 'priority'],
+  'xsl:text': [],
+  'xsl:value-of': ['select'],
+  'xsl:variable': ['name', 'select'],
+  'xsl:when': ['test'],
+};
+
+/** The attributes of an XSLT element that hold an XPath or a match pattern. */
+const XPATH_ATTRIBUTES = ['group-by', 'match', 'select', 'test'] as const;
+
+/**
+ * The skeleton's default templates of a pattern's mode, by match pattern: text suppressed, and
+ * the traversal of attributes and children, each content as {@link shape} writes it. The
+ * traversal has two forms: the skeleton's, which applies `node()` to an element without
+ * attributes, and the plain one, which visits the same nodes.
+ */
+const DEFAULT_TEMPLATES: ReadonlyMap<string, (mode: string) => readonly string[]> = new Map([
+  [
+    '@*|node()',
+    (mode: string) => [
+      `xsl:choose(){xsl:when(test=not(@*)){xsl:apply-templates(mode=${mode},select=node()){}}xsl:otherwise(){xsl:apply-templates(mode=${mode},select=@*|node()){}}}`,
+      `xsl:apply-templates(mode=${mode},select=@*|node()){}`,
+    ],
+  ],
+  ['text()', () => ['']],
+]);
 
 /** What a rule template applies last, to visit the rest of the document in its mode. */
 const TRAVERSAL = '@*|*|comment()|processing-instruction()';
@@ -134,6 +178,7 @@ export function readCompiledSchematron(xsl: string, file: string): StylesheetRul
   const names = new Set(globals.map((entry) => entry.name));
   const order: string[] = [];
   const modes = new Map<string, { priority: number; rule: StylesheetRule }[]>();
+  const defaults = new Map<string, Set<string>>();
   for (const template of top.filter((entry) => entry.name === 'xsl:template')) {
     const { match, mode } = template.attributes;
     if (mode === undefined) {
@@ -155,8 +200,17 @@ export function readCompiledSchematron(xsl: string, file: string): StylesheetRul
         }
         const rule = readRule(template, { context: match, mode }, file, names);
         modes.set(mode, [...rules, { priority, rule }]);
-      } else if (!DEFAULT_TEMPLATES.has(match)) {
-        throw new Error(`${file}: unsupported default template ${match} in mode ${mode}.`);
+      } else {
+        const shapes = DEFAULT_TEMPLATES.get(match);
+        if (shapes === undefined) {
+          throw new Error(`${file}: unsupported default template ${match} in mode ${mode}.`);
+        }
+        if (!shapes(mode).includes(shape(template))) {
+          throw new Error(
+            `${file}: the default template for ${match} of mode ${mode} is not the skeleton's.`,
+          );
+        }
+        defaults.set(mode, new Set([...(defaults.get(mode) ?? []), match]));
       }
     }
   }
@@ -167,17 +221,29 @@ export function readCompiledSchematron(xsl: string, file: string): StylesheetRul
   if (duplicate !== undefined) {
     throw new Error(`${file}: the root template applies mode ${duplicate} twice.`);
   }
+  // Without them, XSLT's built-in templates would visit no attribute of an element no rule
+  // matches, and copy text into the report.
+  for (const mode of order) {
+    const missing = [...DEFAULT_TEMPLATES.keys()].find((match) => !defaults.get(mode)?.has(match));
+    if (missing !== undefined) {
+      throw new Error(
+        `${file}: mode ${mode} lacks the skeleton's default template for ${missing}.`,
+      );
+    }
+  }
+  const namespaces = Object.fromEntries(
+    Object.entries(root.attributes)
+      .filter(([name]) => name.startsWith('xmlns:'))
+      .map(([name, uri]): [string, string] => [name.slice('xmlns:'.length), uri])
+      .toSorted(([a], [b]) => (a < b ? -1 : 1)),
+  );
+  checkConstructs(root, file, namespaces);
   const rulesOf = (mode: string): StylesheetRule[] =>
     (modes.get(mode) ?? []).toSorted((a, b) => b.priority - a.priority).map(({ rule }) => rule);
   return {
     errorSites: descendants(root).filter((element) => element.name === 'Error').length,
     globals,
-    namespaces: Object.fromEntries(
-      Object.entries(root.attributes)
-        .filter(([name]) => name.startsWith('xmlns:'))
-        .map(([name, uri]): [string, string] => [name.slice('xmlns:'.length), uri])
-        .toSorted(([a], [b]) => (a < b ? -1 : 1)),
-    ),
+    namespaces,
     patterns: order.map(rulesOf),
     unapplied: [...modes.keys()].filter((mode) => !order.includes(mode)).flatMap(rulesOf),
   };
@@ -192,6 +258,12 @@ export function readCompiledSchematron(xsl: string, file: string): StylesheetRul
  * @throws {Error} When the root template applies a mode to something other than the document.
  */
 function rootOrder(template: XmlElement, file: string): string[] {
+  const other = descendants(template).find(
+    (element) => element.name.startsWith('xsl:') && element.name !== 'xsl:apply-templates',
+  );
+  if (other !== undefined) {
+    throw new Error(`${file}: unsupported <${other.name}> in the root template.`);
+  }
   return descendants(template)
     .filter((element) => element.name === 'xsl:apply-templates')
     .map((element) => {
@@ -203,6 +275,173 @@ function rootOrder(template: XmlElement, file: string): string[] {
       }
       return mode;
     });
+}
+
+/**
+ * Checks every element of a stylesheet for what the table does not model: the XSLT version, an
+ * attribute of an XSLT element outside {@link XSLT_ATTRIBUTES} (or an XSLT attribute on a literal
+ * result element), an XSLT element the reader does not know, and a namespace binding that changes
+ * what an XPath means. A prefix bound to another namespace than the stylesheet's is accepted only
+ * when no XPath in its scope uses it, as release 1.17.2 rebinds `sch` on some checks.
+ *
+ * @param root - The `xsl:stylesheet` element.
+ * @param file - Its name, for errors.
+ * @param namespaces - The prefixes the stylesheet element declares.
+ * @throws {Error} Naming the construct and where it is.
+ */
+function checkConstructs(
+  root: XmlElement,
+  file: string,
+  namespaces: Readonly<Record<string, string>>,
+): void {
+  const version = root.attributes['version'];
+  if (version !== '2.0') {
+    throw new Error(
+      `${file}: unsupported version="${String(version)}" on <xsl:stylesheet>: the table models XSLT 2.0 only.`,
+    );
+  }
+  if (namespaces['xsl'] !== XSLT) {
+    throw new Error(`${file}: the stylesheet does not bind xsl to the XSLT namespace.`);
+  }
+  const visit = (
+    element: XmlElement,
+    where: string,
+    rebound: ReadonlySet<string>,
+    deep = true,
+  ): void => {
+    // A clause about a namespace takes a comma before the place.
+    const fail = (problem: string, clause = false): never => {
+      throw new Error(`${file}: ${problem}${clause && where !== '' ? ',' : ''}${where}.`);
+    };
+    const scope = new Set(rebound);
+    for (const [name, uri] of Object.entries(element.attributes)) {
+      if (element === root || !name.startsWith('xmlns:')) {
+        continue;
+      }
+      const prefix = name.slice('xmlns:'.length);
+      if (uri !== namespaces[prefix]) {
+        if (prefix === 'xsl' || uri === XSLT) {
+          fail(
+            `<${element.name}> binds the prefix ${prefix} to another namespace than the stylesheet does`,
+            true,
+          );
+        }
+        scope.add(prefix);
+      }
+    }
+    const xslt = element.name.startsWith('xsl:');
+    const allowed = XSLT_ATTRIBUTES[element.name];
+    if (xslt && allowed === undefined) {
+      fail(`unsupported <${element.name}>`);
+    }
+    for (const name of Object.keys(element.attributes)) {
+      const declaration = name === 'xmlns' || name.startsWith('xmlns:');
+      if (!declaration && (xslt ? !(allowed ?? []).includes(name) : name.startsWith('xsl:'))) {
+        fail(`unsupported @${name} on <${element.name}>`);
+      }
+    }
+    if (xslt && scope.size > 0) {
+      for (const name of XPATH_ATTRIBUTES) {
+        const source = element.attributes[name];
+        const prefix =
+          source === undefined
+            ? undefined
+            : [...scope].find((candidate) => usesPrefix(source, candidate, namespaces));
+        if (prefix !== undefined) {
+          fail(
+            `the @${name} of <${element.name}> uses the prefix ${prefix}, which it binds to another namespace than the stylesheet does`,
+            true,
+          );
+        }
+      }
+    }
+    if (deep) {
+      for (const child of elements(element)) {
+        visit(child, where, scope);
+      }
+    }
+  };
+  visit(root, '', new Set(), false);
+  for (const child of elements(root)) {
+    visit(child, placeOf(child), new Set());
+  }
+}
+
+/**
+ * Where a top-level element is, for errors.
+ *
+ * @param element - A child of `xsl:stylesheet`.
+ * @returns ` in the rule for t:a`, ` in the root template`, ...; empty for `xsl:output`.
+ */
+function placeOf(element: XmlElement): string {
+  const { match, mode, name, priority } = element.attributes;
+  if (element.name === 'xsl:variable') {
+    return ` in the global $${String(name)}`;
+  }
+  if (element.name !== 'xsl:template') {
+    return '';
+  }
+  if (mode === undefined && match === '/') {
+    return ' in the root template';
+  }
+  if (mode !== undefined && RULE_MODE.test(mode)) {
+    return Number(priority) > 0
+      ? ` in the rule for ${String(match)}`
+      : ` in the default template for ${String(match)} of mode ${mode}`;
+  }
+  return ` in the template for ${String(match)} of mode ${String(mode)}`;
+}
+
+/**
+ * Whether an XPath uses a prefix: whether it compiles without it.
+ *
+ * @param source - The XPath or match pattern.
+ * @param prefix - The prefix.
+ * @param namespaces - The stylesheet's prefixes.
+ * @returns `true` when the expression refers to the prefix. An expression that fails to compile
+ *   for another reason counts as not using it: the self-check reports it.
+ */
+function usesPrefix(
+  source: string,
+  prefix: string,
+  namespaces: Readonly<Record<string, string>>,
+): boolean {
+  try {
+    compileXPath(
+      source,
+      Object.fromEntries(Object.entries(namespaces).filter(([name]) => name !== prefix)),
+    );
+    return false;
+  } catch (error) {
+    return (
+      error instanceof XPathStaticError &&
+      error.code === 'XPST0081' &&
+      error.message === `The prefix ${prefix} is not bound.`
+    );
+  }
+}
+
+/**
+ * The content of an element as a string, to compare with the skeleton's: each child element as
+ * `name(attribute=value,...){content}`, its attributes sorted and its namespace declarations
+ * left out, and text that is not whitespace in quotes.
+ *
+ * @param element - The element.
+ * @returns Its shape.
+ */
+function shape(element: XmlElement): string {
+  return element.children
+    .map((child) => {
+      if (child instanceof XmlElement) {
+        const attributes = Object.entries(child.attributes)
+          .filter(([name]) => name !== 'xmlns' && !name.startsWith('xmlns:'))
+          .toSorted(([a], [b]) => (a < b ? -1 : 1))
+          .map(([name, value]) => `${name}=${value}`);
+        return `${child.name}(${attributes.join(',')}){${shape(child)}}`;
+      }
+      return child instanceof XmlText && child.text.trim() !== '' ? JSON.stringify(child.text) : '';
+    })
+    .join('');
 }
 
 /**

@@ -80,23 +80,36 @@ const rule = (mode: string, match: string, priority: number, body: string): stri
   `<xsl:template match="${match}" priority="${String(priority)}" mode="${mode}">${body}<xsl:apply-templates select="@*|*|comment()|processing-instruction()" mode="${mode}"/></xsl:template>`;
 
 /**
- * The skeleton's default templates of a mode.
+ * The skeleton's default templates of a mode: text suppressed, and the traversal of attributes
+ * and children, as release 1.17.2 writes them.
  *
  * @param mode - The mode.
+ * @param descend - The `@*|node()` template's content; the skeleton's by default.
  * @returns The markup.
  */
-const defaults = (mode: string): string =>
-  `<xsl:template match="text()" priority="-1" mode="${mode}"/><xsl:template match="@*|node()" priority="-2" mode="${mode}"><xsl:apply-templates select="@*|node()" mode="${mode}"/></xsl:template>`;
+const defaults = (
+  mode: string,
+  descend = `<xsl:choose><xsl:when test="not(@*)"><xsl:apply-templates select="node()" mode="${mode}"/></xsl:when><xsl:otherwise><xsl:apply-templates select="@*|node()" mode="${mode}"/></xsl:otherwise></xsl:choose>`,
+): string =>
+  `<xsl:template match="text()" priority="-1" mode="${mode}"/><xsl:template match="@*|node()" priority="-2" mode="${mode}">${descend}</xsl:template>`;
 
 /**
- * A compiled stylesheet applying the given modes from its root template.
+ * A compiled stylesheet applying the given modes from its root template, with their default
+ * templates.
  *
  * @param modes - The modes the root template applies, in order.
  * @param body - The rest of the stylesheet.
+ * @param options - What differs from the skeleton's output.
+ * @param options.attributes - The attributes of `xsl:stylesheet`.
+ * @param options.defaults - The default templates; the skeleton's of each mode by default.
  * @returns The stylesheet.
  */
-const stylesheet = (modes: readonly string[], body: string): string =>
-  `<?xml version="1.0"?><xsl:stylesheet ${NS} version="2.0"><xsl:output method="xml"/><xsl:template match="*" mode="schematron-get-full-path"><xsl:text>/</xsl:text></xsl:template><xsl:template match="text()" priority="-1"/><xsl:template match="/"><Report>${modes.map((mode) => `<xsl:apply-templates select="/" mode="${mode}"/>`).join('')}</Report></xsl:template>${body}</xsl:stylesheet>`;
+const stylesheet = (
+  modes: readonly string[],
+  body: string,
+  options: { attributes?: string; defaults?: string } = {},
+): string =>
+  `<?xml version="1.0"?><xsl:stylesheet ${NS} ${options.attributes ?? 'version="2.0"'}><xsl:output method="xml"/><xsl:template match="*" mode="schematron-get-full-path"><xsl:text>/</xsl:text></xsl:template><xsl:template match="text()" priority="-1"/><xsl:template match="/"><Report>${modes.map((mode) => `<xsl:apply-templates select="/" mode="${mode}"/>`).join('')}</Report></xsl:template>${body}${options.defaults ?? [...new Set(modes)].map((mode) => defaults(mode)).join('')}</xsl:stylesheet>`;
 
 /**
  * Reads a stylesheet with one rule in mode M1.
@@ -116,8 +129,6 @@ describe('readCompiledSchematron', () => {
           `<xsl:variable name="Codes" select="',A,B,'"/>`,
           rule('M1', 't:a', 3998, report('t:b', '[F-X002] Second')),
           rule('M1', '/', 3999, assert('t:a', '[F-X001] First')),
-          defaults('M1'),
-          defaults('M2'),
           `<xsl:variable name="Late" select="1"/>`,
           rule('M3', '@t:c', 3999, assert('. = 1', '[W-X003] Third')),
         ].join(''),
@@ -441,6 +452,176 @@ describe('readCompiledSchematron', () => {
     expect(() => readCompiledSchematron(broken(`${traversal}${traversal}`), 'test.xsl')).toThrow(
       'test.xsl: unsupported <xsl:apply-templates> in the rule for t:a.',
     );
+  });
+});
+
+describe('strict reading', () => {
+  const read = (xsl: string) => () => readCompiledSchematron(xsl, 'test.xsl');
+  const inRule = (body: string, options?: Parameters<typeof stylesheet>[2]): string =>
+    stylesheet(['M1'], rule('M1', 't:a', 10, body), options);
+  const group = (attributes: string): string =>
+    `<xsl:for-each-group select="t:b" group-by="@k" ${attributes}><xsl:if test="count(current-group()) &gt; 1">${error('[W-X002] Twice')}</xsl:if></xsl:for-each-group>`;
+
+  it.each([
+    [
+      'a value-of with a separator',
+      inRule(report('t:b', '[F-X001] Found <xsl:value-of select="t:b" separator=", "/>.')),
+      'test.xsl: unsupported @separator on <xsl:value-of> in the rule for t:a.',
+    ],
+    [
+      'a for-each-group with a collation',
+      inRule(
+        group(
+          'collation="http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive"',
+        ),
+      ),
+      'test.xsl: unsupported @collation on <xsl:for-each-group> in the rule for t:a.',
+    ],
+    [
+      'a variable with a type',
+      inRule(
+        `<xsl:variable name="v" select="1" as="xs:integer"/>${report('$v = 1', '[F-X001] One')}`,
+      ),
+      'test.xsl: unsupported @as on <xsl:variable> in the rule for t:a.',
+    ],
+    [
+      'an xpath-default-namespace on the stylesheet',
+      inRule(report('b', '[F-X001] One'), {
+        attributes: 'version="2.0" xpath-default-namespace="urn:test"',
+      }),
+      'test.xsl: unsupported @xpath-default-namespace on <xsl:stylesheet>.',
+    ],
+    [
+      'an xpath-default-namespace on a check',
+      inRule(
+        `<xsl:if test="b" xpath-default-namespace="urn:test">${error('[F-X001] One')}</xsl:if>`,
+      ),
+      'test.xsl: unsupported @xpath-default-namespace on <xsl:if> in the rule for t:a.',
+    ],
+    [
+      'an XSLT attribute on a literal result element',
+      inRule(
+        `<xsl:if test="t:b">${error('[F-X001] One').replace('<Error>', '<Error xsl:version="1.0">')}</xsl:if>`,
+      ),
+      'test.xsl: unsupported @xsl:version on <Error> in the rule for t:a.',
+    ],
+    [
+      'version 1.0, which runs in backwards-compatible mode',
+      inRule(report('t:b', '[F-X001] One'), { attributes: 'version="1.0"' }),
+      'test.xsl: unsupported version="1.0" on <xsl:stylesheet>: the table models XSLT 2.0 only.',
+    ],
+    [
+      'a stylesheet without a version',
+      inRule(report('t:b', '[F-X001] One'), { attributes: '' }),
+      'test.xsl: unsupported version="undefined" on <xsl:stylesheet>: the table models XSLT 2.0 only.',
+    ],
+    [
+      'a check that rebinds a prefix its test uses',
+      inRule(`<xsl:if xmlns:t="urn:other" test="t:c">${error('[F-X001] Has a c')}</xsl:if>`),
+      'test.xsl: the @test of <xsl:if> uses the prefix t, which it binds to another namespace than the stylesheet does, in the rule for t:a.',
+    ],
+    [
+      'a variable that binds a prefix the stylesheet lacks and its select uses',
+      inRule(
+        `<xsl:variable xmlns:o="urn:other" name="v" select="o:c"/>${report('$v', '[F-X001] One')}`,
+      ),
+      'test.xsl: the @select of <xsl:variable> uses the prefix o, which it binds to another namespace than the stylesheet does, in the rule for t:a.',
+    ],
+    [
+      'a rule template whose match uses a prefix it rebinds',
+      stylesheet(
+        ['M1'],
+        `<xsl:template xmlns:t="urn:other" match="t:a" priority="10" mode="M1"><xsl:apply-templates select="@*|*|comment()|processing-instruction()" mode="M1"/></xsl:template>`,
+      ),
+      'test.xsl: the @match of <xsl:template> uses the prefix t, which it binds to another namespace than the stylesheet does, in the rule for t:a.',
+    ],
+    [
+      'a message value under a rebound prefix',
+      inRule(
+        `<xsl:if xmlns:t="urn:other" test="1">${error('[F-X001] <xsl:value-of select="t:c"/>')}</xsl:if>`,
+      ),
+      'test.xsl: the @select of <xsl:value-of> uses the prefix t, which it binds to another namespace than the stylesheet does, in the rule for t:a.',
+    ],
+    [
+      'a rebinding of the xsl prefix',
+      inRule(`<xsl:if xmlns:xsl="urn:not-xslt" test="1">${error('[F-X001] One')}</xsl:if>`),
+      'test.xsl: <xsl:if> binds the prefix xsl to another namespace than the stylesheet does, in the rule for t:a.',
+    ],
+    [
+      'an instruction it does not know outside the rules',
+      stylesheet(
+        ['M1'],
+        '<xsl:template match="a" mode="other"><xsl:message terminate="yes"/></xsl:template>',
+      ),
+      'test.xsl: unsupported <xsl:message> in the template for a of mode other.',
+    ],
+    [
+      'a condition in the root template',
+      `<?xml version="1.0"?><xsl:stylesheet ${NS} version="2.0"><xsl:template match="/"><Report><xsl:if test="t:a"><xsl:apply-templates select="/" mode="M1"/></xsl:if></Report></xsl:template>${defaults('M1')}</xsl:stylesheet>`,
+      'test.xsl: unsupported <xsl:if> in the root template.',
+    ],
+    [
+      'a default template that does not descend',
+      inRule(report('t:b', '[F-X001] Found b'), {
+        defaults:
+          '<xsl:template match="text()" priority="-1" mode="M1"/><xsl:template match="@*|node()" priority="-2" mode="M1"/>',
+      }),
+      "test.xsl: the default template for @*|node() of mode M1 is not the skeleton's.",
+    ],
+    [
+      'a default template that descends without the attributes',
+      inRule(report('t:b', '[F-X001] Found b'), {
+        defaults: defaults('M1', '<xsl:apply-templates select="node()" mode="M1"/>'),
+      }),
+      "test.xsl: the default template for @*|node() of mode M1 is not the skeleton's.",
+    ],
+    [
+      'a text template that writes something',
+      inRule(report('t:b', '[F-X001] Found b'), {
+        defaults: defaults('M1').replace(
+          '<xsl:template match="text()" priority="-1" mode="M1"/>',
+          '<xsl:template match="text()" priority="-1" mode="M1"><xsl:value-of select="."/></xsl:template>',
+        ),
+      }),
+      "test.xsl: the default template for text() of mode M1 is not the skeleton's.",
+    ],
+    [
+      'a mode without its default templates',
+      inRule(report('t:b', '[F-X001] Found b'), { defaults: '' }),
+      "test.xsl: mode M1 lacks the skeleton's default template for @*|node().",
+    ],
+    [
+      'a mode without its text template',
+      inRule(report('t:b', '[F-X001] Found b'), {
+        defaults: defaults('M1').replace(
+          '<xsl:template match="text()" priority="-1" mode="M1"/>',
+          '',
+        ),
+      }),
+      "test.xsl: mode M1 lacks the skeleton's default template for text().",
+    ],
+  ])('fails on %s, naming the construct', (_name, xsl, message) => {
+    expect(read(xsl)).toThrow(message);
+  });
+
+  it('accepts a binding of another prefix that no XPath in its scope uses, as release 1.17.2 has', () => {
+    const rules = readCompiledSchematron(
+      inRule(
+        `<xsl:if xmlns:sch="urn:other-schematron" xmlns:t="urn:test" test="t:c">${error('[F-X001] <xsl:value-of select="name(t:c)"/>')}</xsl:if>`,
+      ),
+      'test.xsl',
+    );
+    expect(rules.patterns[0]?.[0]?.checks.map((check) => check.id)).toEqual(['F-X001']);
+  });
+
+  it('accepts the plain traversal as a default template, which descends the same way', () => {
+    expect(
+      read(
+        inRule(report('t:b', '[F-X001] Found b'), {
+          defaults: defaults('M1', '<xsl:apply-templates select="@*|node()" mode="M1"/>'),
+        }),
+      ),
+    ).not.toThrow();
   });
 });
 
