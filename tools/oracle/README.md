@@ -87,7 +87,7 @@ Saxon:
 - `oioubl-evaluator-parity.test.ts` runs the OIOUBL 2.1 rule table through the evaluator with
   `oioubl-evaluator.ts`, and compares the failed asserts and their locations with Saxon's on every
   example and every edit of `oioubl-edits.ts`. The table is what `pnpm codegen` reads from the
-  compiled stylesheets (`scripts/codegen/generate-oioubl-rules.ts`), written to the gitignored
+  compiled stylesheets (`scripts/codegen/generate-oioubl-rules.ts`), written to
   `packages/validator/src/generated/oioubl.rules.generated.ts`. `oioubl-evaluator.test.ts` checks
   the same without Java, in `pnpm test`, and fails when that file is stale.
 - The shadow run of the CEN Schematron, in `parity.test.ts`: `cen-evaluator.ts` compiles the

@@ -63,9 +63,9 @@ describe('oioublRuleId', () => {
     });
   });
 
-  it('refuses a message without a bracketed id, without quoting it', () => {
+  it('refuses a message without a bracketed id', () => {
     expect(() => oioublRuleId('Invalid ID. [F-INV001]')).toThrow(
-      /^OIOUBL failed assert without a rule id\.$/u,
+      'OIOUBL failed assert without a rule id: "Invalid ID. [F-INV001]".',
     );
   });
 });
@@ -114,7 +114,7 @@ describe('parseOioublReport', () => {
       parseOioublReport(report('<Error><Description>[F-INV001] x</Description></Error>')),
     ).toThrow('OIOUBL failed assert F-INV001 without an Xpath.');
     expect(() => parseOioublReport(report('<Error><Xpath>/Invoice[1]</Xpath></Error>'))).toThrow(
-      'OIOUBL failed assert without a rule id.',
+      'OIOUBL failed assert without a rule id: "".',
     );
   });
 });

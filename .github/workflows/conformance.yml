@@ -76,21 +76,15 @@ jobs:
             tools/oracle/.cache/artifacts
             tools/oracle/.cache/xsl
           key: oracle-${{ hashFiles('tools/oracle/oracle.lock.json', 'spec/spec.lock.json') }}
-      # The OIOUBL rule table's text may not be published (#92): the run withholds each output
-      # line holding it, and the reports are scanned before they are summarized or uploaded.
       - name: Schematron parity
-        run: pnpm exec tsx scripts/table-text.ts run -- pnpm test:oracle
-      - name: Reports hold no OIOUBL rule text
-        id: report-text
-        if: always()
-        run: pnpm exec tsx scripts/table-text.ts scan tools/oracle/.cache/reports
+        run: pnpm test:oracle
       - name: Summarize the parity report
-        if: always() && steps.report-text.outcome == 'success'
+        if: always()
         run: cat tools/oracle/.cache/reports/parity.md tools/oracle/.cache/reports/cen-evaluator.md >> "$GITHUB_STEP_SUMMARY" || true
       # parity-summary.json is the file to commit when the parity test says it is stale; a
       # contributor without Java downloads it from this artifact (see CONTRIBUTING.md).
       - name: Upload the parity report and the regenerated parity-summary.json
-        if: always() && steps.report-text.outcome == 'success'
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: parity-report
@@ -145,16 +139,12 @@ jobs:
           key: oracle-svrl-${{ hashFiles('tools/oracle/oracle.lock.json', 'spec/spec.lock.json') }}-${{ github.run_id }}
           restore-keys: oracle-svrl-${{ hashFiles('tools/oracle/oracle.lock.json', 'spec/spec.lock.json') }}-
       - name: Mutation suite
-        run: pnpm exec tsx scripts/table-text.ts run -- pnpm test:mutation
-      - name: Reports hold no OIOUBL rule text
-        id: report-text
-        if: always()
-        run: pnpm exec tsx scripts/table-text.ts scan tools/oracle/.cache/reports
+        run: pnpm test:mutation
       - name: Summarize the mutation report
-        if: always() && steps.report-text.outcome == 'success'
+        if: always()
         run: cat tools/oracle/.cache/reports/mutation.md tools/oracle/.cache/reports/cen-evaluator-mutation.md >> "$GITHUB_STEP_SUMMARY" || true
       - name: Upload the mutation report
-        if: always() && steps.report-text.outcome == 'success'
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mutation-report

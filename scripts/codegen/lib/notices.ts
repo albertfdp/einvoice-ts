@@ -15,9 +15,6 @@ export const MODEL_NOTICE =
 export const CODELIST_NOTICE =
   'Licence: code lists of Peppol BIS Billing 3.0 (OpenPeppol AISBL); see NOTICE.';
 
-/**
- * Rule text taken from the OIOUBL 2.1 Schematron. Its licence is open (#92), so the file that
- * holds it is never committed or published.
- */
+/** Rule identifiers, tests and messages taken from the OIOUBL 2.1 Schematron. */
 export const OIOUBL_NOTICE =
-  'Licence: rule text from the OIOUBL 2.1 Schematron (Danish Business Authority), not settled for redistribution (#92): never commit or publish this file.';
+  'Licence: rule text from the OIOUBL 2.1 Schematron (© Erhvervsstyrelsen, the Danish Business Authority), understood as Creative Commons Attribution; see NOTICE.';

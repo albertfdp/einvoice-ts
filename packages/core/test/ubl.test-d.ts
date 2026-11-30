@@ -1,4 +1,9 @@
-import type { Invoice, UncheckedCreditNote, UncheckedInvoice } from '@einvoice-ts/core';
+import type {
+  DroppedAttribute,
+  Invoice,
+  UncheckedCreditNote,
+  UncheckedInvoice,
+} from '@einvoice-ts/core';
 import type {
   UblAddress,
   UblAllowanceCharge,
@@ -58,5 +63,11 @@ describe('the UBL view', () => {
       .toEqualTypeOf<UblSource<Invoice>>();
     // @ts-expect-error -- a document travels with the dropped elements of its own parse
     readUbl({ document: invoice.document });
+  });
+
+  it('takes the dropped attributes of a parse, which a built document has none of', () => {
+    expectTypeOf<UblSource['droppedAttributes']>().toEqualTypeOf<
+      readonly DroppedAttribute[] | undefined
+    >();
   });
 });

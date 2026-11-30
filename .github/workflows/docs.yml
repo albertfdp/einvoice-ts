@@ -60,10 +60,6 @@ jobs:
         env:
           DOCS_BASE: /einvoice-ts/
         run: pnpm docs:site
-      # An older release, deployed by hand, predates the OIOUBL rule table and this scan.
-      - name: The site holds no OIOUBL rule text
-        if: hashFiles('scripts/table-text.ts') != ''
-        run: pnpm exec tsx scripts/table-text.ts scan docs/.vitepress/dist
       - name: Upload the site
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

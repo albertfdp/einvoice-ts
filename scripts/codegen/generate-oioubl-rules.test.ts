@@ -11,8 +11,7 @@ import type * as Codegen from '../lib/codegen.ts';
 import type { StylesheetRules } from './generate-oioubl-rules.ts';
 
 import { formatGenerated, writeGenerated } from '../lib/codegen.ts';
-import { holdsNeverCommitMark } from '../lib/generated-guard.ts';
-import { NEVER_COMMIT_MARK, OIOUBL_RULES_PATH } from '../lib/generated-paths.ts';
+import { OIOUBL_RULES_PATH } from '../lib/generated-paths.ts';
 import { readSpecFile, specProvenance } from '../lib/spec-files.ts';
 import {
   generateOioublRules,
@@ -24,6 +23,7 @@ import {
   selfCheck,
   tableSize,
 } from './generate-oioubl-rules.ts';
+import { OIOUBL_NOTICE } from './lib/notices.ts';
 
 // The generator's run is tested without writing the table, which other test files read.
 vi.mock('../lib/codegen.ts', async (importOriginal) => ({
@@ -743,19 +743,7 @@ describe('selfCheck', () => {
     );
   });
 
-  it('never quotes the expression it could not compile, which may be the stylesheet text', () => {
-    const rules = oneRule(assert("t:b[@made-up = 'x'", '[F-X001] One'));
-    expect(() => {
-      selfCheck(rules, 'test.xsl');
-    }).toThrow(
-      /^test\.xsl: F-X001 of rule 1\.1 \(F-X001\) does not compile: .+ of the expression\. \(XPST0003\)$/u,
-    );
-    expect(() => {
-      selfCheck(rules, 'test.xsl');
-    }).not.toThrow('made-up');
-  });
-
-  it('names a rule by its place and first check, never by its context, which is the stylesheet text', () => {
+  it('names a rule by its place and first check, not by its context', () => {
     const context = 't:made-up-context[t:made-up-child]';
     const read = (body: string): StylesheetRules =>
       readCompiledSchematron(
@@ -841,14 +829,15 @@ describe('renderOioublRules', () => {
     'oioubl@0.0.1',
   );
 
-  it('renders a module that lint accepts as it is, with a header naming its source', async () => {
+  it('renders a module that lint accepts as it is, with a header naming its source and licence', async () => {
     const source = renderOioublRules(tables, {
       provenance: 'owner/repo@abc (0.0.1)',
       sources: 'Stylesheets/a.xsl, Stylesheets/b.xsl',
     });
-    expect(source.split('\n').slice(0, 2)).toEqual([
+    expect(source.split('\n').slice(0, 3)).toEqual([
       '// AUTO-GENERATED from owner/repo@abc (0.0.1) by scripts/codegen/generate-oioubl-rules.ts — do not edit.',
       '// Source: Stylesheets/a.xsl, Stylesheets/b.xsl.',
+      `// ${OIOUBL_NOTICE}`,
     ]);
     expect(source).toContain("import type { RuleTables } from '../rule-table';");
     expect(source).toContain("export const OIOUBL_RULES: RuleTables<'CreditNote' | 'Invoice'> = {");
@@ -856,17 +845,6 @@ describe('renderOioublRules', () => {
     expect(formatted).toContain(`message: ["It's"],`);
     const data = /= (\{[\s\S]*\});\n/u.exec(source)?.[1] ?? '';
     expect(JSON.parse(data)).toEqual(tables);
-  });
-
-  it('marks the module in its header and on its last line, so any copy is recognised', async () => {
-    const source = renderOioublRules(tables, { provenance: 'p', sources: 's' });
-    for (const text of [source, await formatGenerated(OIOUBL_RULES_PATH, source)]) {
-      const lines = text.trimEnd().split('\n');
-      expect(lines.slice(0, 5).filter(holdsNeverCommitMark)).toEqual([
-        `// ${NEVER_COMMIT_MARK}: the pre-commit guard rejects any file holding this mark.`,
-      ]);
-      expect(lines.at(-1)).toBe(`// ${NEVER_COMMIT_MARK}`);
-    }
   });
 
   it('writes every object with its keys in natural order', () => {
@@ -958,9 +936,8 @@ describe('the pinned OIOUBL 2.1 stylesheets', () => {
 });
 
 describe('generateOioublRules', () => {
-  it('writes the table to its gitignored path, outside what is committed', () => {
+  it('writes the table to the validator', () => {
     expect(generateOioublRules.outputs).toEqual([OIOUBL_RULES_PATH]);
-    expect(generateOioublRules.uncommitted).toBe(true);
     expect(OIOUBL_RULES_PATH).toBe('packages/validator/src/generated/oioubl.rules.generated.ts');
   });
 
@@ -974,7 +951,7 @@ describe('generateOioublRules', () => {
         sources: `${OIOUBL_STYLESHEETS.CreditNote}, ${OIOUBL_STYLESHEETS.Invoice}`,
       }),
     );
-    // Compared as a boolean: a failing diff of the module would print the OIOUBL text.
+    // Compared as a boolean: a failing diff would print the whole module.
     const calls = vi.mocked(writeGenerated).mock.calls;
     expect(calls.map(([path]) => path)).toEqual([OIOUBL_RULES_PATH]);
     expect(calls[0]?.[1] === expected, 'the module written is not the formatted table').toBe(true);

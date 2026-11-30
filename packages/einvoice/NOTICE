@@ -23,6 +23,14 @@ against the hashes pinned in spec/spec.lock.json.
   appear in the generated files of @einvoice-ts/validator (generated/*.generated.*) and
   @einvoice-ts/parser (generated/structural.generated.*); each says so in its header.
 
+- OIOUBL 2.1 Schematron (release 1.17.2), © Erhvervsstyrelsen (the Danish Business Authority),
+  https://git.erst.dk/openebusiness/common, released/oioubl at commit
+  43bc563ef00845511db3176161398750b10eda6d. Its headers say "It can be used following the Common
+  Creative License", naming no variant, and it ships no licence file; this use is understood as
+  Creative Commons Attribution (CC BY). Its rule identifiers, tests and messages are reproduced in
+  the generated file of @einvoice-ts/validator (generated/oioubl.rules.generated.ts), which says
+  so in its header.
+
 - OASIS Universal Business Language 2.1 (os-UBL-2.1), © OASIS Open. Element and namespace
   names follow the UBL 2.1 schemas, used under the OASIS IPR Policy.
 

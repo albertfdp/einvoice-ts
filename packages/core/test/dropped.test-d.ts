@@ -1,4 +1,4 @@
-import type { DroppedElement, DroppedRoot, ModelPath } from '@einvoice-ts/core';
+import type { DroppedAttribute, DroppedElement, DroppedRoot, ModelPath } from '@einvoice-ts/core';
 
 import { describe, expectTypeOf, it } from 'vitest';
 
@@ -17,5 +17,14 @@ describe('the records of dropped elements', () => {
     expectTypeOf<DroppedRoot>().toExtend<DroppedElement>();
     expectTypeOf<Exclude<keyof DroppedRoot, keyof DroppedElement>>().toEqualTypeOf<'parentPath'>();
     expectTypeOf<DroppedRoot['parentPath']>().toEqualTypeOf<ModelPath>();
+  });
+
+  it('keep an attribute of a held element with the model path of that element', () => {
+    expectTypeOf<DroppedAttribute>().toEqualTypeOf<{
+      readonly name: string;
+      readonly path: ModelPath;
+      readonly value: string;
+      readonly xpath: string;
+    }>();
   });
 });
