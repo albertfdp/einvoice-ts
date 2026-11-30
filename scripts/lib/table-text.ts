@@ -3,23 +3,27 @@
  * it nowhere: not in an artifact, a report, a coverage page or a job log. The table reproduces the
  * OIOUBL Schematron's tests and messages, whose licence is open, and this repository is public.
  *
- * What it looks for is the table's mark (`NEVER_COMMIT_MARK`) and every string of its checks that
- * is long enough to be the table's own: tests, selections, grouping keys, message parts and
- * message values of at least {@link MIN_TABLE_STRING} characters. It looks in the forms CI writes
- * them in: as written, inside HTML (a coverage page: tags dropped, entities decoded), inside
- * JavaScript or JSON strings (a source map, a report), with terminal colours, and with whitespace
- * runs collapsed (Saxon's report writes a message over several lines). A hit is named by file and
- * by the ids of the checks whose strings it holds, never shown.
+ * What it looks for is the table's mark (`NEVER_COMMIT_MARK`) and every string of the table that
+ * is long enough to be its own, of at least {@link MIN_TABLE_STRING} characters: the checks' tests,
+ * selections, grouping keys, message parts and message values, and each document type's globals,
+ * rule contexts and lets. It looks in the forms CI writes them in: as written, inside HTML (a
+ * coverage page: tags dropped, entities decoded), inside JavaScript or JSON strings (a source map,
+ * a report, a vitest snapshot), with terminal colours, and with whitespace runs collapsed (Saxon's
+ * report writes a message over several lines). A hit is named by file and by the ids of the checks
+ * or the places of the rules whose strings it holds, never shown.
+ *
+ * It finds the text, not an encoding of it: a base64 or otherwise encoded copy holds none of the
+ * strings. Only a gzipped file, as a tarball is, is unpacked by {@link scanFiles}.
  *
  * `scripts/table-text.ts` is the command CI runs: `scan` over what it uploads, `run` around the
- * steps that load the table.
+ * steps that load the table. The pre-commit guard looks for the same strings in what is staged.
  */
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 
-import type { RuleTables } from '../../packages/validator/src/rule-table.ts';
+import type { RuleTables, TableVariable } from '../../packages/validator/src/rule-table.ts';
 
 import { NEVER_COMMIT_MARK, OIOUBL_RULES_PATH } from './generated-paths.ts';
 import { REPO_ROOT } from './spec-lock.ts';
@@ -32,7 +36,11 @@ export interface TableString {
   readonly text: string;
 }
 
-/** The shortest string of a check that is looked for: shorter ones are too common to be its own. */
+/**
+ * The shortest string of the table that is looked for. Shorter ones are too common to be its own:
+ * at 30 characters, strings of 14 committed files (EN 16931 rules and their tests) match checks of
+ * the table, while at 40 only the {@link SHARED_TABLE_STRINGS} do.
+ */
 export const MIN_TABLE_STRING = 40;
 
 /**
@@ -75,18 +83,35 @@ function collapse(text: string): string {
 }
 
 /**
+ * The text of a variable's parts: its XPath, or each branch's test and the parts of its text.
+ *
+ * @param variable - A global or a let.
+ * @returns Its strings.
+ */
+function variableStrings(variable: TableVariable): string[] {
+  if ('select' in variable) {
+    return [variable.select];
+  }
+  return variable.choose.flatMap((branch) => [
+    ...(branch.test === undefined ? [] : [branch.test]),
+    ...branch.value.map((part) => (typeof part === 'string' ? part : part.select)),
+  ]);
+}
+
+/**
  * The strings that identify a table's text.
  *
  * @param tables - The rule tables.
  * @param options - What to leave out.
- * @param options.min - The shortest string of a check looked for; {@link MIN_TABLE_STRING} by
- *   default.
+ * @param options.min - The shortest string looked for; {@link MIN_TABLE_STRING} by default.
  * @param options.shared - Labels of strings committed sources hold too; {@link SHARED_TABLE_STRINGS}
  *   by default.
- * @returns The mark, then the strings of the checks, each once.
+ * @returns The mark, then the strings of the checks, then those of each document type's globals,
+ *   rule contexts and lets, each once. A check's string is labelled by the check's id, a rule's by
+ *   its place (`Invoice rule 3.2`: the second rule of the third pattern) and its first check.
  * @example
  * ```ts
- * tableStrings(OIOUBL_RULES).length; // a few hundred
+ * tableStrings(OIOUBL_RULES).length; // over a thousand
  * ```
  */
 export function tableStrings(
@@ -116,6 +141,35 @@ export function tableStrings(
       }
     }
   }
+  for (const [type, table] of Object.entries(tables.documents)) {
+    for (const global of table.globals) {
+      for (const text of variableStrings(global)) {
+        add(text, `the global $${global.name} of ${type}`);
+      }
+    }
+    const rules = [
+      ...table.patterns.flatMap((pattern, index) =>
+        pattern.map((rule, position) => ({
+          place: `${type} rule ${String(index + 1)}.${String(position + 1)}`,
+          rule,
+        })),
+      ),
+      ...table.unapplied.map((rule, position) => ({
+        place: `${type} unapplied rule ${String(position + 1)}`,
+        rule,
+      })),
+    ];
+    for (const { place, rule } of rules) {
+      const first = rule.checks[0] === undefined ? undefined : tables.checks[rule.checks[0]];
+      const name = first === undefined ? place : `${place} (${first.id})`;
+      add(rule.context, `the context of ${name}`);
+      for (const variable of rule.lets) {
+        for (const text of variableStrings(variable)) {
+          add(text, `$${variable.name} of ${name}`);
+        }
+      }
+    }
+  }
   return [...found].map(([text, label]) => ({ label, text }));
 }
 
@@ -136,7 +190,12 @@ function forms(text: string): string[] {
         ? String.fromCodePoint(Number.parseInt(hex ?? decimal ?? '', hex === undefined ? 10 : 16))
         : (NAMED[name.toLowerCase()] ?? ''),
     );
-  const script = plain.replaceAll(/\\(["'\\/])/gu, '$1');
+  // A JSON or JavaScript string escapes quotes and backslashes, and writes line breaks and tabs
+  // as escapes, which stand for whitespace here.
+  const script = plain.replaceAll(
+    /\\([nrt])|\\(["'\\/])/gu,
+    (_match, space?: string, quoted?: string) => (space === undefined ? (quoted ?? '') : ' '),
+  );
   return [plain, html, script].map(collapse);
 }
 

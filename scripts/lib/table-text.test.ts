@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import type { RuleTables } from '../../packages/validator/src/rule-table.ts';
+import type { RuleTable, RuleTables } from '../../packages/validator/src/rule-table.ts';
 
 import { OIOUBL_RULES } from '../../packages/validator/src/generated/oioubl.rules.generated.ts';
 import rootConfig from '../../vitest.config.ts';
@@ -29,8 +29,30 @@ const TEST = 'count(t:made-up-element) = 1 and t:another-made-up-element';
 const LITERAL = 'A made-up message, long enough to be looked for in a file: ';
 const VALUE = 'string-join(t:made-up-element/@t:attribute, " and ")';
 const SELECT = "t:made-up-group[normalize-space(.) != '' and @t:kind]";
+const GLOBAL = "concat(',', 'MADE-UP-CODE-ONE', ',', 'MADE-UP-CODE-TWO', ',')";
+const BRANCH = "t:made-up-element[@t:attribute = 'a made-up value']";
+const BRANCH_TEXT = 'A made-up branch text, long enough to be looked for';
+const CONTEXT = 't:made-up-root/t:made-up-party/t:made-up-identifier';
+const LET = 'normalize-space(t:made-up-party/t:made-up-identifier/@t:scheme)';
+const UNAPPLIED = 't:made-up-unapplied-element/t:made-up-child-element';
 
-const document = { globals: [], namespaces: {}, patterns: [], unapplied: [] };
+const document: RuleTable = {
+  globals: [
+    { name: 'Codes', select: GLOBAL },
+    {
+      choose: [{ test: BRANCH, value: [BRANCH_TEXT] }, { value: [{ select: 'cbc:ID' }] }],
+      name: 'Pick',
+    },
+  ],
+  namespaces: {},
+  patterns: [
+    [
+      { checks: [0, 1], context: CONTEXT, lets: [{ name: 'scheme', select: LET }] },
+      { checks: [], context: `${UNAPPLIED}/t:no-check`, lets: [] },
+    ],
+  ],
+  unapplied: [{ checks: [2], context: UNAPPLIED, lets: [] }],
+};
 const tables: RuleTables<'Invoice'> = {
   checks: [
     {
@@ -57,16 +79,32 @@ const strings = tableStrings(tables);
 
 describe('tableStrings', () => {
   it('takes the long tests, selections, keys and message parts of each check, labelled by its id', () => {
-    expect(strings.map(({ label }) => label).toSorted()).toEqual([
+    expect(strings.map(({ label }) => label).filter((label) => /[FW]-X/u.test(label))).toEqual([
+      'the test of F-X001',
       'a message part of F-X001',
       'a message value of F-X001',
-      'the never-commit mark',
       'the selection of W-X002',
-      'the test of F-X001',
+      'the context of Invoice rule 1.1 (F-X001)',
+      '$scheme of Invoice rule 1.1 (F-X001)',
+      'the context of Invoice unapplied rule 1 (F-X003)',
     ]);
     expect(strings.find(({ label }) => label === 'the never-commit mark')?.text).toBe(
       NEVER_COMMIT_MARK,
     );
+  });
+
+  it('takes the long globals, lets and rule contexts of each document type, labelled by their place', () => {
+    expect(strings.map(({ label }) => label).filter((label) => !/[FW]-X/u.test(label))).toEqual([
+      'the never-commit mark',
+      'the global $Codes of Invoice',
+      'the global $Pick of Invoice',
+      'the global $Pick of Invoice',
+      'the context of Invoice rule 1.2',
+    ]);
+    expect(strings.filter(({ label }) => label.includes('$Pick')).map(({ text }) => text)).toEqual([
+      BRANCH,
+      BRANCH_TEXT,
+    ]);
   });
 
   it('leaves out what is shorter than the minimum, and the strings this repository shares', () => {
@@ -104,6 +142,9 @@ describe('findTableText', () => {
     ]);
     expect(findTableText(`'${SELECT.replaceAll("'", "\\'")}'`, strings)).toEqual([
       'the selection of W-X002',
+    ]);
+    expect(findTableText(JSON.stringify([TEST.replace(' and ', '\n  and\t')]), strings)).toEqual([
+      'the test of F-X001',
     ]);
     expect(findTableText(`\u001B[31m${TEST}\u001B[39m`, strings)).toEqual(['the test of F-X001']);
     expect(
