@@ -377,4 +377,22 @@ export const STRUCTURE_CASES: readonly StructureCase[] = [
       head: '&#32;&#10;',
     }),
   },
+  {
+    issues: [],
+    name: 'an invoice whose extension holds an empty credit note, which the invoice schema does not declare',
+    xml: invoice({
+      before: extension(
+        '<CreditNote xmlns="urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"/>',
+      ),
+    }),
+  },
+  {
+    issues: [`EINV-XML-UNKNOWN-ATTRIBUTE ${CONTENT}/x:Foo[1]/@xsi:type`],
+    name: 'an invoice whose extension holds xsi:type naming the credit note type, which the invoice schema does not declare',
+    xml: invoice({
+      before: extension(
+        `<x:Foo ${X} xmlns:cn="urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2" xsi:type="cn:CreditNoteType"/>`,
+      ),
+    }),
+  },
 ];

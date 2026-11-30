@@ -27,8 +27,8 @@
  * `processContents="lax"` reads it, wherever an element stands in it:
  *
  * - an element the grammar declares (a `cac:`, `cbc:` or `ext:` element an invoice or a credit
- *   note can hold, and the `Invoice` and `CreditNote` document elements) is checked as it is
- *   outside an extension;
+ *   note can hold, and the document element of the document's own kind, which its schema
+ *   declares) is checked as it is outside an extension;
  * - an element the signature schemas UBL 2.1 imports declare (`sig:UBLDocumentSignatures`,
  *   `sac:SignatureInformation`, `ds:Signature` and the other XML Signature and XAdES elements) is
  *   not checked, with all it holds: the signature schemas are not part of the grammar;
@@ -84,7 +84,10 @@ const SIMPLE_TYPES = new Set(
     .split(' '),
 );
 
-/** The document elements, the only elements of their namespaces, each of a type of its name. */
+/**
+ * The document elements, the only elements of their namespaces, each of a type of its name. The
+ * schema of a document declares its own and not the other.
+ */
 const DOCUMENTS = [
   { namespace: NS.invoice, type: 'Invoice' },
   { namespace: NS.creditNote, type: 'CreditNote' },
@@ -105,6 +108,11 @@ interface TypeName {
 interface Walk {
   /** The elements that hold a CDATA section. */
   readonly cdata: ReadonlySet<UblElement>;
+  /**
+   * The document element's kind and namespace. The schema of an invoice declares the `Invoice`
+   * element and its type and not the `CreditNote` ones, and the other way round.
+   */
+  readonly document: (typeof DOCUMENTS)[number];
   /** The issues, in document order. */
   readonly issues: Issue[];
   /** Offset to line and column of the source text. */
@@ -151,9 +159,17 @@ export function readStructure(
   locate: Locator,
 ): StructureReading {
   const { cdata, root, scopes } = tree;
-  const walk: Walk = { cdata, issues: [], locate, paths: new Map([[root, []]]), scopes };
+  const own = kind === 'Invoice' ? DOCUMENTS[0] : DOCUMENTS[1];
+  const walk: Walk = {
+    cdata,
+    document: own,
+    issues: [],
+    locate,
+    paths: new Map([[root, []]]),
+    scopes,
+  };
   const type = { local: `${kind}Type`, namespace: root.namespace };
-  const document = readAggregate(root, { type: kind }, type, [], true, walk);
+  const document = readAggregate(root, own, type, [], true, walk);
   return { document, issues: walk.issues, paths: walk.paths };
 }
 
@@ -478,10 +494,8 @@ function readLax(element: UblElement, path: ModelPath, walk: Walk): void {
   if (signatureElements().get(element.namespace)?.has(element.local) === true) {
     return;
   }
-  const document = DOCUMENTS.find(
-    (candidate) => candidate.namespace === element.namespace && candidate.type === element.local,
-  );
-  if (document !== undefined) {
+  const { document } = walk;
+  if (element.namespace === document.namespace && element.local === document.type) {
     const type = { local: `${document.type}Type`, namespace: document.namespace };
     readAggregate(element, document, type, path, false, walk);
     return;
@@ -499,7 +513,7 @@ function readLax(element: UblElement, path: ModelPath, walk: Walk): void {
     return;
   }
   const name = resolveQName(walk.scopes.get(element), typed.value);
-  const type = name === undefined ? undefined : typeNamed(name);
+  const type = name === undefined ? undefined : typeNamed(name, document);
   if (name === undefined || type === undefined) {
     emit(walk, {
       data: { attribute: typed.name, element: qualified(element), value: typed.value },
@@ -605,9 +619,11 @@ type Typed =
  * What a type named by an `xsi:type` makes of an element.
  *
  * @param name - The type's name.
+ * @param document - The document element's kind and namespace, whose schema declares its type
+ *   and not the other document's.
  * @returns How the element is read; `undefined` for a name that is no type of the schemas.
  */
-function typeNamed(name: TypeName): Typed | undefined {
+function typeNamed(name: TypeName, document: (typeof DOCUMENTS)[number]): Typed | undefined {
   const { local, namespace } = name;
   if (namespace === XSD_NAMESPACE) {
     if (local === 'anyType') {
@@ -619,13 +635,13 @@ function typeNamed(name: TypeName): Typed | undefined {
   if (known !== undefined) {
     return known;
   }
-  const document = DOCUMENTS.find((candidate) => candidate.namespace === namespace);
-  if (document !== undefined) {
-    return local === `${document.type}Type`
-      ? { kind: 'aggregate', of: { type: document.type } }
-      : undefined;
+  if (namespace === document.namespace && local === `${document.type}Type`) {
+    return { kind: 'aggregate', of: document };
   }
-  return SCHEMA_NAMESPACES.includes(namespace) ? { kind: 'unchecked' } : undefined;
+  return SCHEMA_NAMESPACES.includes(namespace) &&
+    !DOCUMENTS.some((candidate) => candidate.namespace === namespace)
+    ? { kind: 'unchecked' }
+    : undefined;
 }
 
 /** The elements and types the grammar declares, by namespace URI and local name, once read. */
