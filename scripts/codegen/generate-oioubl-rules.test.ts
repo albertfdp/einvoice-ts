@@ -278,7 +278,7 @@ describe('readCompiledSchematron', () => {
     [
       'two rules of a mode with one priority',
       stylesheet(['M1'], rule('M1', 't:a', 10, '') + rule('M1', 't:b', 10, '')),
-      'test.xsl: the rules for t:a and t:b of mode M1 share priority 10.',
+      'test.xsl: two rules of mode M1 share priority 10.',
     ],
     [
       'a duplicate global',
@@ -430,7 +430,7 @@ describe('readCompiledSchematron', () => {
         stylesheet(['M1'], `<xsl:variable name="Codes" select="1"/>${rule('M1', 't:a', 10, body)}`),
         'test.xsl',
       ),
-    ).toThrow(`test.xsl: ${message} in the rule for t:a.`);
+    ).toThrow(`test.xsl: ${message} in the rule of mode M1 with priority 10.`);
   });
 
   it('rejects a rule template that does not end with the traversal of its mode', () => {
@@ -439,7 +439,8 @@ describe('readCompiledSchematron', () => {
         ['M1'],
         `<xsl:template match="t:a" priority="10" mode="M1">${tail}</xsl:template>`,
       );
-    const message = 'test.xsl: the rule for t:a does not end with the traversal of mode M1.';
+    const message =
+      'test.xsl: the rule of mode M1 with priority 10 does not end with the traversal of mode M1.';
     expect(() => readCompiledSchematron(broken(''), 'test.xsl')).toThrow(message);
     expect(() =>
       readCompiledSchematron(broken('<xsl:apply-templates select="*" mode="M1"/>'), 'test.xsl'),
@@ -450,7 +451,7 @@ describe('readCompiledSchematron', () => {
       readCompiledSchematron(broken(`${assert('t:b', '[F-X001] One')}${traversal}`), 'test.xsl'),
     ).not.toThrow();
     expect(() => readCompiledSchematron(broken(`${traversal}${traversal}`), 'test.xsl')).toThrow(
-      'test.xsl: unsupported <xsl:apply-templates> in the rule for t:a.',
+      'test.xsl: unsupported <xsl:apply-templates> in the rule of mode M1 with priority 10.',
     );
   });
 });
@@ -466,7 +467,7 @@ describe('strict reading', () => {
     [
       'a value-of with a separator',
       inRule(report('t:b', '[F-X001] Found <xsl:value-of select="t:b" separator=", "/>.')),
-      'test.xsl: unsupported @separator on <xsl:value-of> in the rule for t:a.',
+      'test.xsl: unsupported @separator on <xsl:value-of> in the rule of mode M1 with priority 10.',
     ],
     [
       'a for-each-group with a collation',
@@ -475,14 +476,14 @@ describe('strict reading', () => {
           'collation="http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive"',
         ),
       ),
-      'test.xsl: unsupported @collation on <xsl:for-each-group> in the rule for t:a.',
+      'test.xsl: unsupported @collation on <xsl:for-each-group> in the rule of mode M1 with priority 10.',
     ],
     [
       'a variable with a type',
       inRule(
         `<xsl:variable name="v" select="1" as="xs:integer"/>${report('$v = 1', '[F-X001] One')}`,
       ),
-      'test.xsl: unsupported @as on <xsl:variable> in the rule for t:a.',
+      'test.xsl: unsupported @as on <xsl:variable> in the rule of mode M1 with priority 10.',
     ],
     [
       'an xpath-default-namespace on the stylesheet',
@@ -496,14 +497,14 @@ describe('strict reading', () => {
       inRule(
         `<xsl:if test="b" xpath-default-namespace="urn:test">${error('[F-X001] One')}</xsl:if>`,
       ),
-      'test.xsl: unsupported @xpath-default-namespace on <xsl:if> in the rule for t:a.',
+      'test.xsl: unsupported @xpath-default-namespace on <xsl:if> in the rule of mode M1 with priority 10.',
     ],
     [
       'an XSLT attribute on a literal result element',
       inRule(
         `<xsl:if test="t:b">${error('[F-X001] One').replace('<Error>', '<Error xsl:version="1.0">')}</xsl:if>`,
       ),
-      'test.xsl: unsupported @xsl:version on <Error> in the rule for t:a.',
+      'test.xsl: unsupported @xsl:version on <Error> in the rule of mode M1 with priority 10.',
     ],
     [
       'version 1.0, which runs in backwards-compatible mode',
@@ -518,14 +519,14 @@ describe('strict reading', () => {
     [
       'a check that rebinds a prefix its test uses',
       inRule(`<xsl:if xmlns:t="urn:other" test="t:c">${error('[F-X001] Has a c')}</xsl:if>`),
-      'test.xsl: the @test of <xsl:if> uses the prefix t, which it binds to another namespace than the stylesheet does, in the rule for t:a.',
+      'test.xsl: the @test of <xsl:if> uses the prefix t, which it binds to another namespace than the stylesheet does, in the rule of mode M1 with priority 10.',
     ],
     [
       'a variable that binds a prefix the stylesheet lacks and its select uses',
       inRule(
         `<xsl:variable xmlns:o="urn:other" name="v" select="o:c"/>${report('$v', '[F-X001] One')}`,
       ),
-      'test.xsl: the @select of <xsl:variable> uses the prefix o, which it binds to another namespace than the stylesheet does, in the rule for t:a.',
+      'test.xsl: the @select of <xsl:variable> uses the prefix o, which it binds to another namespace than the stylesheet does, in the rule of mode M1 with priority 10.',
     ],
     [
       'a rule template whose match uses a prefix it rebinds',
@@ -533,19 +534,19 @@ describe('strict reading', () => {
         ['M1'],
         `<xsl:template xmlns:t="urn:other" match="t:a" priority="10" mode="M1"><xsl:apply-templates select="@*|*|comment()|processing-instruction()" mode="M1"/></xsl:template>`,
       ),
-      'test.xsl: the @match of <xsl:template> uses the prefix t, which it binds to another namespace than the stylesheet does, in the rule for t:a.',
+      'test.xsl: the @match of <xsl:template> uses the prefix t, which it binds to another namespace than the stylesheet does, in the rule of mode M1 with priority 10.',
     ],
     [
       'a message value under a rebound prefix',
       inRule(
         `<xsl:if xmlns:t="urn:other" test="1">${error('[F-X001] <xsl:value-of select="t:c"/>')}</xsl:if>`,
       ),
-      'test.xsl: the @select of <xsl:value-of> uses the prefix t, which it binds to another namespace than the stylesheet does, in the rule for t:a.',
+      'test.xsl: the @select of <xsl:value-of> uses the prefix t, which it binds to another namespace than the stylesheet does, in the rule of mode M1 with priority 10.',
     ],
     [
       'a rebinding of the xsl prefix',
       inRule(`<xsl:if xmlns:xsl="urn:not-xslt" test="1">${error('[F-X001] One')}</xsl:if>`),
-      'test.xsl: <xsl:if> binds the prefix xsl to another namespace than the stylesheet does, in the rule for t:a.',
+      'test.xsl: <xsl:if> binds the prefix xsl to another namespace than the stylesheet does, in the rule of mode M1 with priority 10.',
     ],
     [
       'an instruction it does not know outside the rules',
@@ -651,12 +652,12 @@ describe('selfCheck', () => {
     [
       'a check',
       assert('$missing', '[F-X001] One'),
-      'F-X001 of the rule for t:a does not compile: The variable $missing is not declared. (XPST0008)',
+      'F-X001 of rule 1.1 (F-X001) does not compile: The variable $missing is not declared. (XPST0008)',
     ],
     [
       'a variable of a rule, which sees only the variables before it',
       '<xsl:variable name="w" select="$v"/><xsl:variable name="v" select="1"/>',
-      '$w of the rule for t:a does not compile: The variable $v is not declared. (XPST0008)',
+      '$w of rule 1.1 does not compile: The variable $v is not declared. (XPST0008)',
     ],
   ])('fails when %s refers to a variable not in scope', (_name, body, message) => {
     expect(() => {
@@ -678,12 +679,12 @@ describe('selfCheck', () => {
   });
 
   it.each([
-    ['the context', rule('M1', 't:a[', 10, ''), 'the context of the rule for t:a['],
+    ['the context', rule('M1', 't:a[', 10, ''), 'the context of rule 1.1'],
     ['a global', '<xsl:variable name="g" select="upper-case(1)"/>', 'the global $g'],
     [
       'a variable',
       rule('M1', 't:a', 10, '<xsl:variable name="v" select="for $x in 1 return $x"/>'),
-      '$v of the rule for t:a',
+      '$v of rule 1.1',
     ],
     [
       'a branch test',
@@ -693,7 +694,7 @@ describe('selfCheck', () => {
         10,
         '<xsl:variable name="v"><xsl:choose><xsl:when test="x:y">1</xsl:when></xsl:choose></xsl:variable>',
       ),
-      '$v of the rule for t:a',
+      '$v of rule 1.1',
     ],
     [
       'a branch value',
@@ -703,17 +704,17 @@ describe('selfCheck', () => {
         10,
         '<xsl:variable name="v"><xsl:choose><xsl:otherwise><xsl:value-of select="x:y"/></xsl:otherwise></xsl:choose></xsl:variable>',
       ),
-      '$v of the rule for t:a',
+      '$v of rule 1.1',
     ],
     [
       'a test',
       rule('M1', 't:a', 10, assert('if (1) then 2 else 3', '[F-X001] One')),
-      'F-X001 of the rule for t:a',
+      'F-X001 of rule 1.1 (F-X001)',
     ],
     [
       'a message value',
       rule('M1', 't:a', 10, assert('1', '[F-X001] <xsl:value-of select="upper-case(.)"/>')),
-      'F-X001 of the rule for t:a',
+      'F-X001 of rule 1.1 (F-X001)',
     ],
     [
       'a group selection',
@@ -723,12 +724,12 @@ describe('selfCheck', () => {
         10,
         `<xsl:for-each-group select="x:b" group-by="1"><xsl:if test="count(current-group()) &gt; 1">${error('[W-X001] One')}</xsl:if></xsl:for-each-group>`,
       ),
-      'W-X001 of the rule for t:a',
+      'W-X001 of rule 1.1 (W-X001)',
     ],
     [
       'an unapplied rule',
       rule('M7', 't:z', 10, assert('x:y', '[F-X001] One')),
-      'F-X001 of the rule for t:z',
+      'F-X001 of unapplied rule 1 (F-X001)',
     ],
   ])('fails when %s is outside the XPath subset, naming the construct', (_name, body, where) => {
     const rules = readCompiledSchematron(stylesheet(['M1'], body), 'test.xsl');
@@ -736,7 +737,7 @@ describe('selfCheck', () => {
       selfCheck(rules, 'test.xsl');
     }).toThrow(
       new RegExp(
-        `^test\\.xsl: ${where.replaceAll(/[$[.]/gu, '\\$&')} does not compile: .+ \\((?:XPST0003|XPST0017|XPST0081)\\)$`,
+        `^test\\.xsl: ${where.replaceAll(/[$[.()]/gu, '\\$&')} does not compile: .+ \\((?:XPST0003|XPST0017|XPST0081)\\)$`,
         'u',
       ),
     );
@@ -747,11 +748,37 @@ describe('selfCheck', () => {
     expect(() => {
       selfCheck(rules, 'test.xsl');
     }).toThrow(
-      /^test\.xsl: F-X001 of the rule for t:a does not compile: .+ of the expression\. \(XPST0003\)$/u,
+      /^test\.xsl: F-X001 of rule 1\.1 \(F-X001\) does not compile: .+ of the expression\. \(XPST0003\)$/u,
     );
     expect(() => {
       selfCheck(rules, 'test.xsl');
     }).not.toThrow('made-up');
+  });
+
+  it('names a rule by its place and first check, never by its context, which is the stylesheet text', () => {
+    const context = 't:made-up-context[t:made-up-child]';
+    const read = (body: string): StylesheetRules =>
+      readCompiledSchematron(
+        stylesheet(['M1', 'M2'], `${rule('M1', 't:a', 10, '')}${rule('M2', context, 10, body)}`),
+        'test.xsl',
+      );
+    const failure = (run: () => unknown): string => {
+      try {
+        run();
+      } catch (error) {
+        return (error as Error).message;
+      }
+      return '';
+    };
+    const compiling = failure(() => {
+      selfCheck(read(assert('t:b[', '[F-X002] Two')), 'test.xsl');
+    });
+    const reading = failure(() => read('<xsl:sort/>'));
+    expect(compiling).toMatch(/^test\.xsl: F-X002 of rule 2\.1 \(F-X002\) does not compile: /u);
+    expect(reading).toBe(
+      'test.xsl: unsupported <xsl:sort> in the rule of mode M2 with priority 10.',
+    );
+    expect([compiling, reading].filter((message) => message.includes('made-up'))).toEqual([]);
   });
 
   it('names the construct the evaluator lacks', () => {
@@ -759,7 +786,7 @@ describe('selfCheck', () => {
     expect(() => {
       selfCheck(rules, 'test.xsl');
     }).toThrow(
-      'test.xsl: F-X001 of the rule for t:a does not compile: The function upper-case() is outside the XPath subset this evaluator implements. (XPST0017)',
+      'test.xsl: F-X001 of rule 1.1 (F-X001) does not compile: The function upper-case() is outside the XPath subset this evaluator implements. (XPST0017)',
     );
   });
 });

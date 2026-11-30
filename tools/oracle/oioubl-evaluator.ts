@@ -121,7 +121,7 @@ export function runOioublRules(
   const asserts: OioublFailure[] = [];
   const errors: { code: string; id: string; message: string }[] = [];
   let checks = 0;
-  for (const pattern of table.patterns) {
+  for (const [index, pattern] of table.patterns.entries()) {
     const owner = new Map<UblNode, (typeof pattern)[number]>();
     for (const rule of pattern) {
       const select = rule.context.startsWith('/') ? rule.context : `//(${rule.context})`;
@@ -141,12 +141,12 @@ export function runOioublRules(
         continue;
       }
       const context = { item: node, variable: scope(rule.lets, node, globals, compile) };
-      for (const index of rule.checks) {
-        const check = tables.checks[index];
+      for (const pooled of rule.checks) {
+        const check = tables.checks[pooled];
         if (check === undefined) {
-          throw new Error(
-            `The rule for ${rule.context} refers to check ${String(index)}, which the table lacks.`,
-          );
+          // Named by its place, never by its context, which is OIOUBL text (#92).
+          const place = `${type} rule ${String(index + 1)}.${String(pattern.indexOf(rule) + 1)}`;
+          throw new Error(`${place} refers to check ${String(pooled)}, which the table lacks.`);
         }
         checks += 1;
         const fired = fires(check, context, compile);

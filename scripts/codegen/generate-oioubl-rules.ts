@@ -194,11 +194,9 @@ export function readCompiledSchematron(xsl: string, file: string): StylesheetRul
         const rules = modes.get(mode) ?? [];
         const other = rules.find((entry) => entry.priority === priority);
         if (other !== undefined) {
-          throw new Error(
-            `${file}: the rules for ${other.rule.context} and ${match} of mode ${mode} share priority ${String(priority)}.`,
-          );
+          throw new Error(`${file}: two rules of mode ${mode} share priority ${String(priority)}.`);
         }
-        const rule = readRule(template, { context: match, mode }, file, names);
+        const rule = readRule(template, { context: match, mode, priority }, file, names);
         modes.set(mode, [...rules, { priority, rule }]);
       } else {
         const shapes = DEFAULT_TEMPLATES.get(match);
@@ -388,8 +386,9 @@ function placeOf(element: XmlElement): string {
     return ' in the root template';
   }
   if (mode !== undefined && RULE_MODE.test(mode)) {
+    // A rule's context is its match pattern, which the table holds: it never goes into an error.
     return Number(priority) > 0
-      ? ` in the rule for ${String(match)}`
+      ? ` in ${ruleOfMode(mode, Number(priority))}`
       : ` in the default template for ${String(match)} of mode ${mode}`;
   }
   return ` in the template for ${String(match)} of mode ${String(mode)}`;
@@ -451,12 +450,25 @@ function shape(element: XmlElement): string {
 }
 
 /**
+ * A rule as errors name it: by its mode and priority, which no other rule of the mode shares,
+ * rather than by its context.
+ *
+ * @param mode - The rule's mode.
+ * @param priority - Its priority.
+ * @returns `the rule of mode M3 with priority 1000`.
+ */
+function ruleOfMode(mode: string, priority: number): string {
+  return `the rule of mode ${mode} with priority ${String(priority)}`;
+}
+
+/**
  * Reads a rule template.
  *
  * @param template - The `xsl:template`.
- * @param of - Its pattern and mode.
+ * @param of - Its pattern, mode and priority.
  * @param of.context - Its match pattern.
  * @param of.mode - Its mode.
+ * @param of.priority - Its priority, which no other rule of its mode has.
  * @param file - The stylesheet's name, for errors.
  * @param globals - The names of the globals, which no variable of the rule may shadow.
  * @returns The rule.
@@ -464,12 +476,12 @@ function shape(element: XmlElement): string {
  */
 function readRule(
   template: XmlElement,
-  { context, mode }: { context: string; mode: string },
+  { context, mode, priority }: { context: string; mode: string; priority: number },
   file: string,
   globals: ReadonlySet<string>,
 ): StylesheetRule {
   const fail: Fail = (problem) => {
-    throw new Error(`${file}: ${problem} in the rule for ${context}.`);
+    throw new Error(`${file}: ${problem} in ${ruleOfMode(mode, priority)}.`);
   };
   const children = elements(template);
   const last = children.at(-1);
@@ -479,7 +491,7 @@ function readRule(
     last.attributes['mode'] !== mode
   ) {
     throw new Error(
-      `${file}: the rule for ${context} does not end with the traversal of mode ${mode}.`,
+      `${file}: ${ruleOfMode(mode, priority)} does not end with the traversal of mode ${mode}.`,
     );
   }
   const names = new Set(globals);
@@ -751,8 +763,22 @@ export function selfCheck(rules: StylesheetRules, file: string): void {
   for (const global of rules.globals) {
     compile(`the global $${global.name}`, expressions(global));
   }
-  for (const rule of all) {
-    const where = `of the rule for ${rule.context}`;
+  // A rule is named by its place and first check, never by its context, which is OIOUBL text.
+  const places = [
+    ...rules.patterns.flatMap((pattern, index) =>
+      pattern.map((rule, position) => ({
+        place: `rule ${String(index + 1)}.${String(position + 1)}`,
+        rule,
+      })),
+    ),
+    ...rules.unapplied.map((rule, position) => ({
+      place: `unapplied rule ${String(position + 1)}`,
+      rule,
+    })),
+  ];
+  for (const { place, rule } of places) {
+    const first = rule.checks[0]?.id;
+    const where = `of ${place}${first === undefined ? '' : ` (${first})`}`;
     compile(`the context ${where}`, [rule.context]);
     const lets = rule.lets.map((variable) => variable.name);
     for (const [index, variable] of rule.lets.entries()) {

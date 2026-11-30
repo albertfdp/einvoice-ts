@@ -244,7 +244,7 @@ describe('runOioublRules', () => {
     it('throws when a rule refers to a check the table lacks', () => {
       expect(() =>
         runOioublRules('Invoice', '<a/>', { ...table('a', report), checks: [] }),
-      ).toThrow('The rule for a refers to check 0, which the table lacks.');
+      ).toThrow('Invoice rule 1.1 refers to check 0, which the table lacks.');
     });
 
     it('throws when a rule context cannot be evaluated', () => {
