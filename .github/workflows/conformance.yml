@@ -80,7 +80,7 @@ jobs:
         run: pnpm test:oracle
       - name: Summarize the parity report
         if: always()
-        run: cat tools/oracle/.cache/reports/parity.md >> "$GITHUB_STEP_SUMMARY" || true
+        run: cat tools/oracle/.cache/reports/parity.md tools/oracle/.cache/reports/cen-evaluator.md >> "$GITHUB_STEP_SUMMARY" || true
       # parity-summary.json is the file to commit when the parity test says it is stale; a
       # contributor without Java downloads it from this artifact (see CONTRIBUTING.md).
       - name: Upload the parity report and the regenerated parity-summary.json
@@ -92,6 +92,8 @@ jobs:
             tools/oracle/.cache/reports/parity.json
             tools/oracle/.cache/reports/parity.md
             tools/oracle/.cache/reports/parity-summary.json
+            tools/oracle/.cache/reports/cen-evaluator.json
+            tools/oracle/.cache/reports/cen-evaluator.md
           if-no-files-found: ignore
           retention-days: 14
       - name: Record the tested tree
@@ -140,12 +142,14 @@ jobs:
         run: pnpm test:mutation
       - name: Summarize the mutation report
         if: always()
-        run: cat tools/oracle/.cache/reports/mutation.md >> "$GITHUB_STEP_SUMMARY" || true
+        run: cat tools/oracle/.cache/reports/mutation.md tools/oracle/.cache/reports/cen-evaluator-mutation.md >> "$GITHUB_STEP_SUMMARY" || true
       - name: Upload the mutation report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mutation-report
-          path: tools/oracle/.cache/reports/mutation.*
+          path: |
+            tools/oracle/.cache/reports/mutation.*
+            tools/oracle/.cache/reports/cen-evaluator-mutation.*
           if-no-files-found: ignore
           retention-days: 14
