@@ -248,6 +248,15 @@ describe('runRuleTable', () => {
     ).toBe(2);
   });
 
+  // Visiting an element's attributes with an argument spread overflowed V8's stack from about
+  // 120,000 attributes; an extension element may carry hundreds of thousands.
+  it('visits an element of 200,000 attributes', () => {
+    const attributes = Array.from({ length: 200_000 }, (_, at) => ` a${String(at)}="1"`).join('');
+    const check = { ...REPORT, message: ['many'], test: 'count(@*) = 200000' } as const;
+
+    expect(run(table('b', check), `<a><b${attributes}/></a>`)).toEqual(['F-X001 many']);
+  });
+
   it('throws when a rule refers to a check the table lacks', () => {
     expect(() =>
       runRuleTable({ ...table('a', REPORT), checks: [] }, 'Invoice', parseTree('<a/>')),

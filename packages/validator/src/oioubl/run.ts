@@ -399,7 +399,12 @@ function walk(tree: UblTree): UblNode[] {
   const nodes: UblNode[] = [tree.document];
   const pending: UblElement[] = [tree.root];
   for (let element = pending.pop(); element !== undefined; element = pending.pop()) {
-    nodes.push(element, ...element.attributes);
+    nodes.push(element);
+    // One at a time: an argument spread of an element's attributes overflows the stack from
+    // about 120,000 of them.
+    for (const attribute of element.attributes) {
+      nodes.push(attribute);
+    }
     for (let at = element.children.length - 1; at >= 0; at -= 1) {
       const child = element.children[at];
       if (child?.kind === 'element') {
