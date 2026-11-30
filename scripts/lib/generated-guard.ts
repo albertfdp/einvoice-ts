@@ -14,9 +14,14 @@
  *
  * A few generated files are never committed at all (`UNCOMMITTED_GENERATED_FILES`): they reproduce
  * a source whose licence does not allow it yet (#92). The guard rejects them whatever else is
- * staged, and `ALLOW_GENERATED=1` does not override that.
+ * staged, and `ALLOW_GENERATED=1` does not override that. It also rejects any staged file holding
+ * their mark (`NEVER_COMMIT_MARK`), whatever it is called, such as an editor's backup of the table:
+ * {@link indexFilesWithMark} is the one helper here that reads git rather than a list of paths.
  */
-import { UNCOMMITTED_GENERATED_FILES } from './generated-paths.ts';
+import { execFileSync } from 'node:child_process';
+
+import { NEVER_COMMIT_MARK, UNCOMMITTED_GENERATED_FILES } from './generated-paths.ts';
+import { REPO_ROOT } from './spec-lock.ts';
 
 const GENERATED_FILE = /\.generated\.[^/]+$/;
 const GENERATED_DIRECTORIES: readonly RegExp[] = [
@@ -107,4 +112,56 @@ export function findUnjustifiedGeneratedFiles(stagedFiles: readonly string[]): s
  */
 export function findUncommittedGeneratedFiles(stagedFiles: readonly string[]): string[] {
   return stagedFiles.filter((path) => UNCOMMITTED_GENERATED_FILES.includes(path));
+}
+
+/**
+ * Whether a text holds the mark of a generated file that is never committed.
+ *
+ * @param text - The text.
+ * @returns `true` when it holds the mark.
+ */
+export function holdsNeverCommitMark(text: string): boolean {
+  return text.includes(NEVER_COMMIT_MARK);
+}
+
+/**
+ * The files whose staged content, the git index, holds the mark of a generated file that is never
+ * committed: the table itself, or a copy of it under any name.
+ *
+ * @param paths - Repository-relative paths to look at; the whole index when omitted.
+ * @param cwd - The repository; this one by default.
+ * @returns The paths that hold it, sorted; empty when none does or no path is given.
+ * @throws {Error} When git fails for another reason than finding nothing.
+ */
+export function indexFilesWithMark(paths?: readonly string[], cwd = REPO_ROOT): string[] {
+  if (paths?.length === 0) {
+    return [];
+  }
+  try {
+    const found = execFileSync(
+      'git',
+      [
+        '--literal-pathspecs',
+        'grep',
+        '--cached',
+        '--files-with-matches',
+        '--fixed-strings',
+        '-z',
+        '-e',
+        NEVER_COMMIT_MARK,
+        ...(paths === undefined ? [] : ['--', ...paths]),
+      ],
+      { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+    );
+    return found
+      .split('\0')
+      .filter((path) => path !== '')
+      .sort();
+  } catch (error) {
+    // `git grep` exits with 1 when nothing matches.
+    if ((error as { status?: unknown }).status === 1) {
+      return [];
+    }
+    throw error;
+  }
 }

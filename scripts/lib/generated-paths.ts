@@ -24,3 +24,12 @@ export const OIOUBL_RULES_PATH = 'packages/validator/src/generated/oioubl.rules.
  * them, `pnpm codegen:check` fails when one is tracked, and the pre-commit guard rejects them.
  */
 export const UNCOMMITTED_GENERATED_FILES: readonly string[] = [OIOUBL_RULES_PATH];
+
+/**
+ * The mark each never-committed generated file carries in its header and on its last line, so a
+ * copy of one is recognised by its content, whatever it is called: the pre-commit guard rejects a
+ * staged file holding it, every `pnpm codegen` run fails while git tracks one, and
+ * `pnpm codegen:check` never prints one. It is joined from two parts here, so that no committed
+ * file, this one included, holds it.
+ */
+export const NEVER_COMMIT_MARK = ['einvoice-ts', 'never-commit'].join(':');

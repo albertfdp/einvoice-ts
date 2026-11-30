@@ -1,12 +1,18 @@
-import { describe, expect, it } from 'vitest';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   findUncommittedGeneratedFiles,
   findUnjustifiedGeneratedFiles,
+  holdsNeverCommitMark,
+  indexFilesWithMark,
   isGeneratedFile,
   isGeneratorSource,
 } from './generated-guard.ts';
-import { OIOUBL_RULES_PATH } from './generated-paths.ts';
+import { NEVER_COMMIT_MARK, OIOUBL_RULES_PATH } from './generated-paths.ts';
 
 describe('isGeneratedFile', () => {
   it('matches the *.generated.<ext> naming convention', () => {
@@ -164,5 +170,82 @@ describe('findUncommittedGeneratedFiles', () => {
         'packages/validator/src/rule-table.ts',
       ]),
     ).toEqual([]);
+  });
+});
+
+describe('holdsNeverCommitMark', () => {
+  it('finds the mark anywhere in a text', () => {
+    expect(
+      holdsNeverCommitMark(`// ${NEVER_COMMIT_MARK}: never commit this file.\nexport {};`),
+    ).toBe(true);
+    expect(holdsNeverCommitMark(`export {};\n// ${NEVER_COMMIT_MARK}\n`)).toBe(true);
+  });
+
+  it('does not take its parts, or the licence notice, for the mark', () => {
+    expect(holdsNeverCommitMark("['einvoice-ts', 'never-commit'].join(':')")).toBe(false);
+    expect(holdsNeverCommitMark('never commit or publish this file')).toBe(false);
+  });
+});
+
+describe('indexFilesWithMark', () => {
+  let repo: string;
+  const git = (...args: string[]): string =>
+    execFileSync('git', args, { cwd: repo, encoding: 'utf8' });
+
+  beforeEach(() => {
+    repo = mkdtempSync(join(tmpdir(), 'einvoice-guard-'));
+    git('init', '--quiet');
+    mkdirSync(join(repo, 'packages/validator/src/generated'), { recursive: true });
+  });
+
+  afterEach(() => {
+    rmSync(repo, { force: true, recursive: true });
+  });
+
+  it('names the staged files that hold the mark, whatever they are called', () => {
+    const table = `// AUTO-GENERATED\n// ${NEVER_COMMIT_MARK}: never commit.\nexport const T = {};\n// ${NEVER_COMMIT_MARK}\n`;
+    writeFileSync(join(repo, `${OIOUBL_RULES_PATH}~`), table);
+    writeFileSync(join(repo, 'copy of the table.txt'), table);
+    writeFileSync(join(repo, 'plain.ts'), 'export {};\n');
+    git('add', '--all');
+
+    expect(
+      indexFilesWithMark([`${OIOUBL_RULES_PATH}~`, 'copy of the table.txt', 'plain.ts'], repo),
+    ).toEqual(['copy of the table.txt', `${OIOUBL_RULES_PATH}~`]);
+    expect(indexFilesWithMark(undefined, repo)).toEqual([
+      'copy of the table.txt',
+      `${OIOUBL_RULES_PATH}~`,
+    ]);
+  });
+
+  it('reads what is staged, not the working tree', () => {
+    writeFileSync(join(repo, 'a.ts'), `// ${NEVER_COMMIT_MARK}\n`);
+    git('add', 'a.ts');
+    writeFileSync(join(repo, 'a.ts'), 'export {};\n');
+    writeFileSync(join(repo, 'b.ts'), 'export {};\n');
+    git('add', 'b.ts');
+    writeFileSync(join(repo, 'b.ts'), `// ${NEVER_COMMIT_MARK}\n`);
+
+    expect(indexFilesWithMark(['a.ts', 'b.ts'], repo)).toEqual(['a.ts']);
+  });
+
+  it('finds nothing when no file holds it, or no file is named', () => {
+    writeFileSync(join(repo, 'plain.ts'), 'export {};\n');
+    git('add', 'plain.ts');
+
+    expect(indexFilesWithMark(['plain.ts'], repo)).toEqual([]);
+    expect(indexFilesWithMark([], repo)).toEqual([]);
+  });
+
+  it('fails when git cannot read the directory, rather than finding nothing', () => {
+    rmSync(join(repo, '.git'), { force: true, recursive: true });
+    vi.stubEnv('GIT_CEILING_DIRECTORIES', tmpdir());
+
+    expect(() => indexFilesWithMark(['plain.ts'], repo)).toThrow('not a git repository');
+    vi.unstubAllEnvs();
+  });
+
+  it('finds no committed file of this repository holding it', () => {
+    expect(indexFilesWithMark()).toEqual([]);
   });
 });

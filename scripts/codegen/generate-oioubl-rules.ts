@@ -33,7 +33,7 @@ import type { Generator } from '../lib/codegen.ts';
 import { XPathStaticError } from '../../packages/validator/src/xpath/errors.ts';
 import { compileXPath } from '../../packages/validator/src/xpath/syntax.ts';
 import { formatGenerated, writeGenerated } from '../lib/codegen.ts';
-import { OIOUBL_RULES_PATH } from '../lib/generated-paths.ts';
+import { NEVER_COMMIT_MARK, OIOUBL_RULES_PATH } from '../lib/generated-paths.ts';
 import { readSpecFile, SPEC_VERSIONS, specProvenance } from '../lib/spec-files.ts';
 import { OIOUBL_NOTICE } from './lib/notices.ts';
 import { compareRuleIds } from './lib/sch.ts';
@@ -606,7 +606,8 @@ export function oioublRuleTables(): RuleTables<OioublDocumentType> {
 }
 
 /**
- * Renders `oioubl.rules.generated.ts`.
+ * Renders `oioubl.rules.generated.ts`, marked with `NEVER_COMMIT_MARK` in its header and on its
+ * last line, so a copy is recognised by its content whatever its name.
  *
  * @param tables - The tables.
  * @param header - Where they come from.
@@ -626,6 +627,7 @@ export function renderOioublRules(
     `// AUTO-GENERATED from ${header.provenance} by ${GENERATOR} — do not edit.`,
     `// Source: ${header.sources}.`,
     `// ${OIOUBL_NOTICE}`,
+    `// ${NEVER_COMMIT_MARK}: the pre-commit guard rejects any file holding this mark.`,
     '',
     "import type { RuleTables } from '../rule-table';",
     '',
@@ -639,6 +641,8 @@ export function renderOioublRules(
     ' * ```',
     ' */',
     `export const OIOUBL_RULES: RuleTables<'CreditNote' | 'Invoice'> = ${JSON.stringify(tables)};`,
+    '',
+    `// ${NEVER_COMMIT_MARK}`,
     '',
   ].join('\n');
 }

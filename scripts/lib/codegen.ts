@@ -10,13 +10,16 @@
  * OIOUBL rule table, #92). Its generator is `uncommitted`: the output is gitignored like
  * `spec/vendor`, `pnpm codegen --uncommitted` regenerates it alone (CI's setup does, after the
  * spec fetch), and since git cannot compare it with a committed copy, `pnpm codegen:check`
- * compares it with what was there before the run.
+ * compares it with what was there before the run. Such output carries `NEVER_COMMIT_MARK`: every
+ * run fails while git tracks or stages a file holding it, and `pnpm codegen:check` never prints
+ * one.
  */
 import { execFileSync } from 'node:child_process';
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 
 import { formatFile } from './format.ts';
+import { holdsNeverCommitMark, indexFilesWithMark } from './generated-guard.ts';
 import { REPO_ROOT } from './spec-lock.ts';
 
 /** A code generator, as `scripts/codegen.ts` runs it. */
@@ -138,6 +141,7 @@ export function staleOutputs(existing: readonly string[], written: readonly stri
  * of the directory (recursively) when it is a directory.
  *
  * @param output - Repository-relative directory or file.
+ * @param root - The repository root, ending with `/`; this repository by default.
  * @returns The repository-relative file paths; empty when the entry does not exist.
  * @example
  * ```ts
@@ -145,8 +149,8 @@ export function staleOutputs(existing: readonly string[], written: readonly stri
  * // ['packages/core/src/schema/invoice.schema.generated.ts']
  * ```
  */
-export async function listOutputFiles(output: string): Promise<string[]> {
-  const absolute = `${REPO_ROOT}${output}`;
+export async function listOutputFiles(output: string, root = REPO_ROOT): Promise<string[]> {
+  const absolute = `${root}${output}`;
   const info = await stat(absolute).catch(() => undefined);
   if (info === undefined) {
     return [];
@@ -158,36 +162,42 @@ export async function listOutputFiles(output: string): Promise<string[]> {
   const entries = await readdir(absolute, { recursive: true, withFileTypes: true });
   return entries
     .filter((entry) => entry.isFile())
-    .map((entry) => `${entry.parentPath.slice(REPO_ROOT.length)}/${entry.name}`);
+    .map((entry) => `${entry.parentPath.slice(root.length)}/${entry.name}`);
 }
 
 /**
  * Runs git in the repository and returns its stdout.
  *
  * @param args - Arguments after `git`.
+ * @param root - The repository root.
  * @returns Trimmed stdout.
  */
-function git(args: readonly string[]): string {
-  return execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
+function git(args: readonly string[], root: string): string {
+  return execFileSync('git', args, {
+    cwd: root,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  }).trim();
 }
 
 /**
  * The outputs of a list of generators that must stay out of git but are tracked or not ignored.
  *
  * @param outputs - Repository-relative files or directories.
+ * @param root - The repository root, ending with `/`; this repository by default.
  * @returns Those that git tracks or does not ignore, in the given order.
  * @example
  * ```ts
  * exposedOutputs(['spec/vendor/oioubl', 'package.json']); // ['package.json']
  * ```
  */
-export function exposedOutputs(outputs: readonly string[]): string[] {
+export function exposedOutputs(outputs: readonly string[], root = REPO_ROOT): string[] {
   return outputs.filter((output) => {
-    if (git(['ls-files', '--', output]) !== '') {
+    if (git(['ls-files', '--', output], root) !== '') {
       return true;
     }
     try {
-      git(['check-ignore', '--quiet', '--', output]);
+      git(['check-ignore', '--quiet', '--', output], root);
       return false;
     } catch {
       return true;
@@ -199,19 +209,43 @@ export function exposedOutputs(outputs: readonly string[]): string[] {
  * Reads every file an output entry covers.
  *
  * @param outputs - Repository-relative files or directories.
+ * @param root - The repository root, ending with `/`; this repository by default.
  * @returns The contents by repository-relative path; a missing entry contributes nothing.
  * @example
  * ```ts
  * await readOutputs(['packages/validator/src/generated/oioubl.rules.generated.ts']);
  * ```
  */
-export async function readOutputs(outputs: readonly string[]): Promise<Map<string, string>> {
-  const files = (await Promise.all(outputs.map(listOutputFiles))).flat();
+export async function readOutputs(
+  outputs: readonly string[],
+  root = REPO_ROOT,
+): Promise<Map<string, string>> {
+  const files = (await Promise.all(outputs.map((output) => listOutputFiles(output, root)))).flat();
   return new Map(
     await Promise.all(
-      files.map(async (path) => [path, await readFile(`${REPO_ROOT}${path}`, 'utf8')] as const),
+      files.map(async (path) => [path, await readFile(`${root}${path}`, 'utf8')] as const),
     ),
   );
+}
+
+/**
+ * The files whose staged or working-tree content holds the mark of a generated file that is never
+ * committed: the two sides of `git diff`.
+ *
+ * @param paths - Repository-relative files.
+ * @param root - The repository root, ending with `/`.
+ * @returns Those that hold it, in the given order.
+ */
+async function markedFiles(paths: readonly string[], root: string): Promise<string[]> {
+  const staged = new Set(indexFilesWithMark(paths, root));
+  const marked = await Promise.all(
+    paths.map(
+      async (path) =>
+        staged.has(path) ||
+        holdsNeverCommitMark(await readFile(`${root}${path}`, 'utf8').catch(() => '')),
+    ),
+  );
+  return paths.filter((_path, index) => marked[index]);
 }
 
 /**
@@ -221,10 +255,12 @@ export async function readOutputs(outputs: readonly string[]): Promise<Map<strin
  * @param generators - The generators to run, in order.
  * @param options - Run options.
  * @param options.check - Fail instead of leaving the regenerated files in the working tree.
+ * @param options.root - The repository root, ending with `/`; this repository by default.
  * @param options.uncommitted - Run only the generators whose outputs stay out of git.
  * @returns Nothing.
- * @throws {Error} Before running anything, when an uncommitted output is tracked or not ignored;
- *   in check mode, when regeneration changed a committed file or an existing uncommitted one.
+ * @throws {Error} Before running anything, when an uncommitted output is tracked or not ignored,
+ *   or when git tracks or stages a file holding the never-commit mark; in check mode, when
+ *   regeneration changed a committed file or an existing uncommitted one.
  * @example
  * ```ts
  * await runGenerators([generateCodeLists], { check: process.argv.includes('--check') });
@@ -232,8 +268,9 @@ export async function readOutputs(outputs: readonly string[]): Promise<Map<strin
  */
 export async function runGenerators(
   generators: readonly Generator[],
-  options: { check: boolean; uncommitted?: boolean },
+  options: { check: boolean; root?: string; uncommitted?: boolean },
 ): Promise<void> {
+  const root = options.root ?? REPO_ROOT;
   const selected =
     options.uncommitted === true
       ? generators.filter((generator) => generator.uncommitted === true)
@@ -244,18 +281,8 @@ export async function runGenerators(
       selected.flatMap((generator) => (generator.uncommitted === true ? generator.outputs : [])),
     ),
   ];
-  const exposed = exposedOutputs(local);
-  if (exposed.length > 0) {
-    throw new Error(
-      [
-        'Generated files that must stay out of git are tracked or not ignored:',
-        ...exposed.map((path) => `  - ${path}`),
-        '',
-        'List them in .gitignore, and `git rm --cached` any that were committed.',
-      ].join('\n'),
-    );
-  }
-  const before = options.check ? await readOutputs(local) : new Map<string, string>();
+  assertOutOfGit(local, root);
+  const before = options.check ? await readOutputs(local, root) : new Map<string, string>();
 
   const written: string[] = [];
   for (const generator of selected) {
@@ -268,9 +295,11 @@ export async function runGenerators(
   // validator's `generated/` holds both the rule index and the code-list sets), and pruning per
   // generator would have the first one delete the second one's output.
   const outputs = [...new Set(selected.flatMap((generator) => [...generator.outputs]))];
-  const existing = (await Promise.all(outputs.map(listOutputFiles))).flat();
+  const existing = (
+    await Promise.all(outputs.map((output) => listOutputFiles(output, root)))
+  ).flat();
   const stale = staleOutputs(existing, written);
-  await Promise.all(stale.map((path) => rm(`${REPO_ROOT}${path}`)));
+  await Promise.all(stale.map((path) => rm(`${root}${path}`)));
   if (stale.length > 0) {
     console.log(`removed ${String(stale.length)} stale file(s): ${stale.join(', ')}`);
   }
@@ -281,7 +310,7 @@ export async function runGenerators(
 
   // Git cannot compare an uncommitted output with a committed copy, so it is compared with what
   // the previous run left: in CI, the setup's run, which makes this a determinism check.
-  const after = await readOutputs(local);
+  const after = await readOutputs(local, root);
   const changed = [...before]
     .filter(([path, contents]) => after.get(path) !== contents)
     .map(([path]) => path);
@@ -301,17 +330,68 @@ export async function runGenerators(
   const status =
     committed.length === 0
       ? ''
-      : git(['status', '--porcelain', '--untracked-files=all', '--', ...committed]);
+      : git(['status', '--porcelain', '--untracked-files=all', '--', ...committed], root);
   if (status !== '') {
-    console.error(git(['diff', '--', ...committed]));
+    // A file holding the never-commit mark is named, never shown: the diff goes to a public log.
+    const changed = git(['diff', '--name-only', '-z', '--', ...committed], root)
+      .split('\0')
+      .filter((path) => path !== '');
+    const hidden = await markedFiles(changed, root);
+    const shown = changed.filter((path) => !hidden.includes(path));
+    if (shown.length > 0) {
+      console.error(git(['--literal-pathspecs', 'diff', '--', ...shown], root));
+    }
     throw new Error(
       [
         'Generated files are out of date:',
         status,
         '',
+        ...(hidden.length === 0
+          ? []
+          : [
+              'These hold a generated file that is never committed, so their diff is not shown:',
+              ...hidden.map((path) => `  - ${path}`),
+              'Remove them from git with `git rm --cached <file>` and delete any copy of the table.',
+              '',
+            ]),
         'Run `pnpm codegen` and commit the result. Never edit generated files by hand.',
       ].join('\n'),
     );
   }
   console.log('codegen:check: generated files are up to date.');
+}
+
+/**
+ * Fails when what must stay out of git is in it: an uncommitted output that git tracks or does
+ * not ignore, or any tracked or staged file holding the never-commit mark (a copy of the table
+ * under another name).
+ *
+ * @param local - The outputs of the selected uncommitted generators.
+ * @param root - The repository root, ending with `/`.
+ * @throws {Error} Naming the files, never showing them.
+ */
+function assertOutOfGit(local: readonly string[], root: string): void {
+  const exposed = exposedOutputs(local, root);
+  if (exposed.length > 0) {
+    throw new Error(
+      [
+        'Generated files that must stay out of git are tracked or not ignored:',
+        ...exposed.map((path) => `  - ${path}`),
+        '',
+        'List them in .gitignore, and `git rm --cached` any that were committed.',
+      ].join('\n'),
+    );
+  }
+  const copies = indexFilesWithMark(undefined, root);
+  if (copies.length > 0) {
+    throw new Error(
+      [
+        'Files git tracks or stages hold a generated file that is never committed:',
+        ...copies.map((path) => `  - ${path}`),
+        '',
+        'They reproduce a source this public repository may not redistribute yet (#92). Remove',
+        'them from git with `git rm --cached <file>` and delete any copy of the table.',
+      ].join('\n'),
+    );
+  }
 }

@@ -1,4 +1,10 @@
-import { readFile, rm, writeFile } from 'node:fs/promises';
+import type { MockInstance } from 'vitest';
+
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync } from 'node:fs';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Generator } from './codegen.ts';
@@ -16,6 +22,7 @@ import {
 } from './codegen.ts';
 import {
   DOCS_GENERATED_DIR,
+  NEVER_COMMIT_MARK,
   RULE_COVERAGE_PATH,
   UNCOMMITTED_GENERATED_FILES,
 } from './generated-paths.ts';
@@ -251,5 +258,126 @@ describe('runGenerators', () => {
       'Generated files that must stay out of git are tracked or not ignored:\n  - scripts/lib/not-there.txt',
     );
     expect(exposed.run).not.toHaveBeenCalled();
+  });
+});
+
+describe('runGenerators in a directory of its own', () => {
+  let root: string;
+  let error: MockInstance<typeof console.error>;
+  const git = (...args: string[]): string =>
+    execFileSync('git', args, { cwd: root, encoding: 'utf8' });
+  const commitAll = (): void => {
+    git('add', '--all');
+    git(
+      '-c',
+      'user.name=test',
+      '-c',
+      'user.email=test@example.invalid',
+      '-c',
+      'commit.gpgsign=false',
+      'commit',
+      '--quiet',
+      '--no-verify',
+      '--message',
+      'init',
+    );
+  };
+
+  /**
+   * A generator writing the given files under the test's root.
+   *
+   * @param files - The contents by repository-relative path.
+   * @param options - Its outputs, and whether they stay out of git.
+   * @param options.outputs - Its outputs; the files by default.
+   * @param options.uncommitted - Whether they stay out of git.
+   * @returns The generator.
+   */
+  const writing = (
+    files: Readonly<Record<string, string>>,
+    options: { outputs?: readonly string[]; uncommitted?: boolean } = {},
+  ): Generator => ({
+    name: 'test',
+    outputs: options.outputs ?? Object.keys(files),
+    run: vi.fn(async () => {
+      for (const [path, contents] of Object.entries(files)) {
+        await mkdir(dirname(`${root}${path}`), { recursive: true });
+        await writeFile(`${root}${path}`, contents);
+      }
+      return Object.keys(files);
+    }),
+    ...(options.uncommitted === undefined ? {} : { uncommitted: options.uncommitted }),
+  });
+
+  beforeEach(() => {
+    root = `${mkdtempSync(join(tmpdir(), 'einvoice-codegen-'))}/`;
+    // Keeps git from taking a repository around the temporary directory for this one.
+    vi.stubEnv('GIT_CEILING_DIRECTORIES', dirname(root.slice(0, -1)));
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  });
+
+  afterEach(async () => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+    await rm(root, { force: true, recursive: true });
+  });
+
+  describe('in a git checkout', () => {
+    beforeEach(async () => {
+      git('init', '--quiet');
+      await writeFile(`${root}.gitignore`, 'local/\n');
+    });
+
+    it('fails before running anything while git tracks or stages a file holding the mark', async () => {
+      await mkdir(`${root}src`);
+      await writeFile(`${root}src/table.ts~`, `// ${NEVER_COMMIT_MARK}\nexport const T = {};\n`);
+      git('add', '--all');
+      const table = writing({ 'local/table.ts': 'x' }, { uncommitted: true });
+
+      await expect(
+        runGenerators([table], { check: false, root, uncommitted: true }),
+      ).rejects.toThrow(
+        'Files git tracks or stages hold a generated file that is never committed:\n  - src/table.ts~',
+      );
+      expect(table.run).not.toHaveBeenCalled();
+    });
+
+    it('never prints the diff of a changed file holding the mark, only its name', async () => {
+      await mkdir(`${root}gen`);
+      await writeFile(`${root}gen/a.ts`, 'old a\n');
+      await writeFile(`${root}gen/b.ts`, 'old b\n');
+      commitAll();
+      const committed = writing(
+        { 'gen/a.ts': `secret table\n// ${NEVER_COMMIT_MARK}\n`, 'gen/b.ts': 'new b\n' },
+        { outputs: ['gen'] },
+      );
+
+      const failure = runGenerators([committed], { check: true, root });
+      await expect(failure).rejects.toThrow(
+        [
+          'These hold a generated file that is never committed, so their diff is not shown:',
+          '  - gen/a.ts',
+          'Remove them from git with `git rm --cached <file>` and delete any copy of the table.',
+        ].join('\n'),
+      );
+      const printed = error.mock.calls.flat().join('\n');
+      expect(printed).toContain('+new b');
+      expect(printed).not.toContain('secret table');
+      expect(printed).not.toContain('gen/a.ts');
+    });
+
+    it('prints no diff at all when every changed file holds the mark', async () => {
+      await mkdir(`${root}gen`);
+      await writeFile(`${root}gen/a.ts`, 'old a\n');
+      commitAll();
+
+      await expect(
+        runGenerators([writing({ 'gen/a.ts': `secret\n// ${NEVER_COMMIT_MARK}\n` })], {
+          check: true,
+          root,
+        }),
+      ).rejects.toThrow('Generated files are out of date:\nM gen/a.ts');
+      expect(error).not.toHaveBeenCalled();
+    });
   });
 });

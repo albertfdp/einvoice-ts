@@ -11,7 +11,8 @@ import type * as Codegen from '../lib/codegen.ts';
 import type { StylesheetRules } from './generate-oioubl-rules.ts';
 
 import { formatGenerated, writeGenerated } from '../lib/codegen.ts';
-import { OIOUBL_RULES_PATH } from '../lib/generated-paths.ts';
+import { holdsNeverCommitMark } from '../lib/generated-guard.ts';
+import { NEVER_COMMIT_MARK, OIOUBL_RULES_PATH } from '../lib/generated-paths.ts';
 import { readSpecFile, specProvenance } from '../lib/spec-files.ts';
 import {
   generateOioublRules,
@@ -611,13 +612,24 @@ describe('renderOioublRules', () => {
     expect(source).toContain("export const OIOUBL_RULES: RuleTables<'CreditNote' | 'Invoice'> = {");
     const formatted = await formatGenerated(OIOUBL_RULES_PATH, source);
     expect(formatted).toContain(`message: ["It's"],`);
-    const data = /= (\{[\s\S]*\});\n$/u.exec(source)?.[1] ?? '';
+    const data = /= (\{[\s\S]*\});\n/u.exec(source)?.[1] ?? '';
     expect(JSON.parse(data)).toEqual(tables);
+  });
+
+  it('marks the module in its header and on its last line, so any copy is recognised', async () => {
+    const source = renderOioublRules(tables, { provenance: 'p', sources: 's' });
+    for (const text of [source, await formatGenerated(OIOUBL_RULES_PATH, source)]) {
+      const lines = text.trimEnd().split('\n');
+      expect(lines.slice(0, 5).filter(holdsNeverCommitMark)).toEqual([
+        `// ${NEVER_COMMIT_MARK}: the pre-commit guard rejects any file holding this mark.`,
+      ]);
+      expect(lines.at(-1)).toBe(`// ${NEVER_COMMIT_MARK}`);
+    }
   });
 
   it('writes every object with its keys in natural order', () => {
     const source = renderOioublRules(tables, { provenance: 'p', sources: 's' });
-    const data = /= (\{[\s\S]*\});\n$/u.exec(source)?.[1] ?? '';
+    const data = /= (\{[\s\S]*\});\n/u.exec(source)?.[1] ?? '';
     const keys: string[][] = [];
     JSON.parse(data, function collect(this: unknown, _key: string, value: unknown) {
       if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
