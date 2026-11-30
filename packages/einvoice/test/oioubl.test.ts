@@ -112,6 +112,19 @@ describe('validate() on large and hostile values', () => {
     },
   );
 
+  it(
+    'accepts the invoice example with 130,000 comments in its document element, as the official pipeline does',
+    { timeout: 60_000 },
+    () => {
+      const result = validate(
+        INVOICE.replace('<cbc:UBLVersionID>', `${'<!--c-->'.repeat(130_000)}<cbc:UBLVersionID>`),
+      );
+
+      expect(result.issues).toEqual([]);
+      expect(result.ok).toBe(true);
+    },
+  );
+
   it.each([
     [
       'an amount',

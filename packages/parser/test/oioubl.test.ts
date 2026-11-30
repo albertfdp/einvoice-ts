@@ -28,6 +28,37 @@ function readingOf(xml: string): UblReading {
   return Reflect.get(parse(xml), READING) as UblReading;
 }
 
+/**
+ * A document with notes added after its `cbc:InvoiceTypeCode`, where UBL 2.1 puts them.
+ *
+ * @param xml - The invoice.
+ * @param count - How many notes.
+ * @returns The invoice.
+ */
+function withNotes(xml: string, count: number): string {
+  const at = xml.indexOf('</cbc:InvoiceTypeCode>') + '</cbc:InvoiceTypeCode>'.length;
+  return `${xml.slice(0, at)}${'<cbc:Note>n</cbc:Note>'.repeat(count)}${xml.slice(at)}`;
+}
+
+/**
+ * A valid UBL 2.1 invoice whose line holds sub-lines nested to a depth, the innermost holding
+ * notes.
+ *
+ * @param depth - How many `cac:SubInvoiceLine` are nested.
+ * @param count - How many notes the innermost holds.
+ * @returns The invoice.
+ */
+function nestedNotes(depth: number, count: number): string {
+  const line = (inner: string, sub: string): string =>
+    `<cbc:ID>1</cbc:ID>${inner}<cbc:LineExtensionAmount currencyID="DKK">1</cbc:LineExtensionAmount><cac:Item/>${sub}`;
+  let sub = '';
+  for (let level = 0; level < depth; level += 1) {
+    const notes = level === 0 ? '<cbc:Note>n</cbc:Note>'.repeat(count) : '';
+    sub = `<cac:SubInvoiceLine>${line(notes, sub)}</cac:SubInvoiceLine>`;
+  }
+  return `<Invoice xmlns="${NS.invoice}" xmlns:cac="${NS.cac}" xmlns:cbc="${NS.cbc}"><cbc:ID>1</cbc:ID><cbc:IssueDate>2020-01-01</cbc:IssueDate><cac:AccountingSupplierParty/><cac:AccountingCustomerParty/><cac:LegalMonetaryTotal><cbc:PayableAmount currencyID="DKK">1</cbc:PayableAmount></cac:LegalMonetaryTotal><cac:InvoiceLine>${line('', sub)}</cac:InvoiceLine></Invoice>`;
+}
+
 describe('parse', () => {
   it.each(listSpecFiles('oioubl', 'Eksempelfiler/*.xml'))(
     'reads the OIOUBL 2.1 example %s as valid UBL 2.1',
@@ -394,6 +425,22 @@ describe('parse', () => {
           ).issues,
       ),
     ).toEqual([[], [], []]);
+  });
+
+  // An argument spread of an element's children overflowed V8's stack at about 124,000 of them,
+  // and at about 60,000 under 990 levels of nesting, where the recursion shares the stack.
+  it.each([
+    ['400,000 notes in the document element', withNotes(INVOICE, 400_000)],
+    [
+      '130,000 comments in the document element',
+      INVOICE.replace('<cbc:UBLVersionID>', `${'<!--c-->'.repeat(130_000)}<cbc:UBLVersionID>`),
+    ],
+    ['100,000 notes under 990 nested lines', nestedNotes(990, 100_000)],
+  ])('reads %s without overflowing the stack', { timeout: 60_000 }, (_what, xml) => {
+    const result = parse(xml);
+
+    expect(result.issues).toEqual([]);
+    expect(result.ok).toBe(true);
   });
 
   it('throws on a document element that is not a UBL Invoice or CreditNote', () => {

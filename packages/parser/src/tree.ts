@@ -138,12 +138,14 @@ export function parseTree(xml: string): ParsedTree {
     });
   };
 
+  // The children are added to the parent's list one by one: spreading them into the arguments of
+  // a call overflows the stack once an element holds about 120,000 nodes.
   const children = (
     nodes: readonly XmlNode[],
     parent: UblDocumentNode | UblElement,
     scope: Scope,
-  ): UblChildNode[] => {
-    const result: UblChildNode[] = [];
+    result: UblChildNode[],
+  ): void => {
     let text: undefined | Writable<UblText>;
     for (const node of nodes) {
       if (node instanceof XmlText) {
@@ -167,7 +169,6 @@ export function parseTree(xml: string): ParsedTree {
       order += 1;
       result.push(text);
     }
-    return result;
   };
 
   const child = (
@@ -255,11 +256,11 @@ export function parseTree(xml: string): ParsedTree {
         value,
       });
     }
-    result.children.push(...children(node.children, result, scope));
+    children(node.children, result, scope, result.children);
     return result;
   };
 
-  document.children.push(...children(parsed.children, document, ROOT));
+  children(parsed.children, document, ROOT, document.children);
   const root = document.children.find((node): node is UblElement => node.kind === 'element');
   /* v8 ignore next 3 -- @preserve: parse-xml rejects a document without a document element. */
   if (root === undefined) {
