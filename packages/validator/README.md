@@ -177,6 +177,27 @@ ids and ids starting with `EINV-`, which the library reserves. A definition is a
 receives the node, the `RuleContext` (decimal helpers, `$profile`, every country variant of the
 Schematron, code lists, identifier checks) and the hit.
 
+## `@einvoice-ts/validator/oioubl`
+
+`validateParsed(parsed)` runs the official OIOUBL 2.1 Schematron of the Danish Business Authority,
+release 1.17.2, over a document read by `parse()` of `@einvoice-ts/parser/oioubl`. The rules are
+the rule table `pnpm codegen` reads from the release's compiled stylesheets, run by the
+validator's XPath evaluator with the stylesheets' semantics; no EN 16931 or Peppol BIS rule runs.
+Each failed check is an issue with its official id (`F-INV133`), `warning` for a `W-` id and
+`fatal` otherwise, its message with the values filled in, the stylesheet's XPath, the rule's
+context, the line and column, and `ruleset` `OIOUBL_RULESET`. A check the stylesheet cannot
+evaluate on the document is a fatal `EINV-RULE-ERROR`. `einvoice-ts/oioubl` composes the two into
+`validate(xml)`. `validateParsed()` reads the tree the very result of `parse()` carries, so it
+takes that object, not a copy of it: a copy (JSON, `structuredClone()`, spread) throws a
+`TypeError`.
+
+```ts
+import { parse } from '@einvoice-ts/parser/oioubl';
+import { validateParsed } from '@einvoice-ts/validator/oioubl';
+
+const { issues, ok } = validateParsed(parse(xml));
+```
+
 ## License
 
 MIT. Some generated files reproduce specification text from OpenPeppol, CEN (EUPL-1.2) and OASIS; see

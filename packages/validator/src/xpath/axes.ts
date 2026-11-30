@@ -2,7 +2,7 @@
  * Navigating the tree along XPath's axes, testing nodes against node tests, and putting nodes in
  * document order.
  */
-import type { UblNode } from '../../../core/src/tree';
+import type { UblElement, UblNode } from '../../../core/src/tree';
 
 /**
  * An axis of the subset: every XPath 1.0 axis except `namespace`.
@@ -132,6 +132,67 @@ export function axisNodes(axis: Axis, node: UblNode): UblNode[] {
       return [node];
     }
   }
+}
+
+/**
+ * The nodes on an axis from a node that pass a node test, in axis order.
+ *
+ * The children of an element with a given name are kept once they are asked for, so that a rule
+ * that reads the same children from many places (each line compared with every line after it)
+ * reads each element's children once.
+ *
+ * @param axis - The axis.
+ * @param test - The node test.
+ * @param node - The node to start from.
+ * @returns The nodes.
+ * @example
+ * ```ts
+ * selectNodes('child', { kind: 'name', local: 'ID', namespace: NS.cbc }, line); // the line's cbc:ID
+ * ```
+ */
+export function selectNodes(axis: Axis, test: NodeTest, node: UblNode): readonly UblNode[] {
+  if (
+    axis === 'child' &&
+    node.kind === 'element' &&
+    test.kind === 'name' &&
+    test.local !== undefined &&
+    test.namespace !== undefined
+  ) {
+    return childrenNamed(node, test.namespace, test.local);
+  }
+  return axisNodes(axis, node).filter((candidate) => matchesNodeTest(test, candidate, axis));
+}
+
+/** The element children of each element, by namespace and local name, once asked for. */
+const named = new WeakMap<UblElement, Map<string, Map<string, UblElement[]>>>();
+
+/**
+ * The element children of an element with a name.
+ *
+ * @param element - The element.
+ * @param namespace - The namespace URI of the name.
+ * @param local - The local name.
+ * @returns The children, in document order.
+ */
+function childrenNamed(element: UblElement, namespace: string, local: string): UblElement[] {
+  let byNamespace = named.get(element);
+  if (byNamespace === undefined) {
+    byNamespace = new Map();
+    for (const child of element.children) {
+      if (child.kind === 'element') {
+        const byLocal = byNamespace.get(child.namespace) ?? new Map<string, UblElement[]>();
+        byNamespace.set(child.namespace, byLocal);
+        const same = byLocal.get(child.local);
+        if (same === undefined) {
+          byLocal.set(child.local, [child]);
+        } else {
+          same.push(child);
+        }
+      }
+    }
+    named.set(element, byNamespace);
+  }
+  return byNamespace.get(namespace)?.get(local) ?? [];
 }
 
 /**

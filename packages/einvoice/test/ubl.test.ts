@@ -9,6 +9,7 @@ import type { UblDocument } from 'einvoice-ts/ubl';
 
 import { parseXml, XmlElement } from '@rgrove/parse-xml';
 import { NS, parse, validate } from 'einvoice-ts';
+import { parse as parseUbl } from 'einvoice-ts/oioubl';
 import { walk } from 'einvoice-ts/schema';
 import { readUbl } from 'einvoice-ts/ubl';
 import { readFileSync } from 'node:fs';
@@ -153,13 +154,13 @@ const NAMESPACE_OF: Readonly<Record<UblXsdChild['kind'], string>> = {
 };
 
 /**
- * The children of a UBL type, from the schemas.
+ * The children of a UBL type the view reads, from the schemas: every one but `ext:UBLExtensions`.
  *
  * @param type - The type.
  * @returns Its children, in schema order.
  */
 function childrenOf(type: string): readonly UblXsdChild[] {
-  return xsd.types.get(type) ?? [];
+  return (xsd.types.get(type) ?? []).filter((child) => child.prefix !== 'ext');
 }
 
 /**
@@ -228,7 +229,9 @@ function censusOfXml(root: XmlElement): string[] {
       if (child.kind === 'aggregate') {
         visit(node, inner, childrenOf(child.type));
       } else if (!node.children.some((grandchild) => grandchild instanceof XmlElement)) {
-        const attributes = TEXT_TERMS.has(child.term) ? [] : (xsd.attributes.get(child.term) ?? []);
+        const attributes = TEXT_TERMS.has(child.term)
+          ? []
+          : (xsd.terms.get(child.term)?.attributes ?? []).map((attribute) => attribute.name);
         entries.push(
           entryOf(
             propertyName(local),
@@ -399,6 +402,14 @@ describe('readUbl() over the pinned corpora', () => {
     });
 
     expect(lost).toEqual([]);
+  });
+
+  it('reads every document into the view parse() of einvoice-ts/oioubl reads from its XML', () => {
+    const differing = documents.flatMap(([name, , source]) =>
+      isDeepStrictEqual(parseUbl(source).document, readUbl(parse(source))) ? [] : [name],
+    );
+
+    expect(differing).toEqual([]);
   });
 });
 

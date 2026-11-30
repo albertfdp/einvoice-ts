@@ -70,7 +70,16 @@ not SchXslt2's EQNames. Reports are cached like the SVRL ones, keyed by the styl
 
 `oioubl-examples.test.ts` (part of `pnpm test:oracle`) checks that the stylesheets accept every
 Invoice and CreditNote example of the release, and that two edited examples fail exactly the rules
-they break. The OIOUBL rules of the library and their parity with this Schematron come later.
+they break.
+
+`oioubl-evaluator-parity.test.ts` (part of `pnpm test:oracle`) compares `validate()` of
+`einvoice-ts/oioubl` with the official pipeline per document: xmllint on the pinned UBL 2.1 schemas
+(`xsd.ts`), then Saxon on the compiled stylesheet. On every Invoice and CreditNote example of the
+release, the two OIOUBL 2.02 fixtures of `packages/einvoice/test/fixtures` and every edit of
+`oioubl-edits.ts`, the rules fail exactly the asserts Saxon fails (ids, flags and locations), the
+UBL 2.1 structure step reports an issue exactly where xmllint rejects the document, and the verdict
+is the official one. Where Saxon stops at a dynamic error, the first `EINV-RULE-ERROR` has the code
+Saxon stops with. `oioubl-evaluator.ts` reads `validate()`'s result in the oracle's terms.
 
 ## The XPath evaluator
 
@@ -84,12 +93,13 @@ Saxon:
   states: a case's items, or, for a test case, its effective boolean value as the test of an
   `xsl:when`, which is how the compiled Schematron evaluates an assert and where Saxon stops at
   the item that decides. The validator's tests run the same table through the evaluator.
-- `oioubl-evaluator-parity.test.ts` runs the OIOUBL 2.1 rule table through the evaluator with
-  `oioubl-evaluator.ts`, and compares the failed asserts and their locations with Saxon's on every
-  example and every edit of `oioubl-edits.ts`. The table is what `pnpm codegen` reads from the
-  compiled stylesheets (`scripts/codegen/generate-oioubl-rules.ts`), written to
-  `packages/validator/src/generated/oioubl.rules.generated.ts`. `oioubl-evaluator.test.ts` checks
-  the same without Java, in `pnpm test`, and fails when that file is stale.
+- `oioubl-evaluator-parity.test.ts` runs the OIOUBL 2.1 rule table through the evaluator, as
+  `validate()` of `einvoice-ts/oioubl` runs it (`packages/validator/src/oioubl/run.ts`), and
+  compares the failed asserts and their locations with Saxon's (above). The table is what
+  `pnpm codegen` reads from the compiled stylesheets (`scripts/codegen/generate-oioubl-rules.ts`),
+  written to `packages/validator/src/generated/oioubl.rules.generated.ts`.
+  `oioubl-evaluator.test.ts` checks the same without Java, in `pnpm test`, and fails when that file
+  is stale.
 - The shadow run of the CEN Schematron, in `parity.test.ts`: `cen-evaluator.ts` compiles the
   pinned `CEN-EN16931-UBL.sch` into a rule table at test time (in memory only; nothing is written
   or published) and runs it through the evaluator with the semantics of the stylesheet SchXslt2
@@ -112,18 +122,24 @@ Saxon:
   `saxon-unicode-tables.test.ts` checks, without Java, that the evaluator's `upper-case()` gives
   Saxon's result on every character whose result is ASCII.
 
-`pnpm exec tsx tools/oracle/oioubl-evaluator.ts [<file.xml>...]` prints what the evaluator finds
-on the official examples, or on the given files, with each failed check's message. It refuses a
-document with an internal DTD subset: the evaluator's tree drops it, while Saxon applies its
-attribute defaults.
+`pnpm exec tsx tools/oracle/oioubl-evaluator.ts [<file.xml>...]` prints what `validate()` of
+`einvoice-ts/oioubl` finds on the official examples, or on the given files: the UBL 2.1 structure
+step's issues and each failed check with its message. It refuses a document with an internal DTD
+subset: the tree drops it, while Saxon and xmllint apply its attribute defaults.
 `pnpm exec tsx tools/oracle/cen-evaluator.ts <file.xml>...` prints what the evaluator finds with
 the CEN Schematron.
 
 `pnpm exec tsx tools/oracle/oioubl-mutants.ts [values|dupgarbage|structure|attributes ...]` is the
-same comparison, through the generated table, on mutants (`oioubl-mutants.ts`): 22,456 edits of
-the examples and of an enriched invoice, one value, element or attribute at a time, made in memory
-and never written to the repository. It is opt-in and takes some minutes for each kind. It prints
-how many mutants differ, by signature, writes each difference to
+same comparison, through `validate()`, on mutants (`oioubl-mutants.ts`): edits of the examples
+and of an enriched invoice and credit note, one value, element or attribute at a time, made in
+memory and never written to the repository. Every base is valid: the command first runs the bases
+through xmllint and Saxon, and stops when the official pipeline rejects one. Each mutant also runs
+through xmllint, and the structure step must reject exactly the mutants xmllint rejects, with the
+official verdict. A mutant xmllint rejects only for elements the signature schemas UBL 2.1 imports
+declare (`ds:Signature` in `ext:ExtensionContent`), which the structure step does not check, is
+counted apart, and its rules are still compared; so is one `validate()` refuses as XML that is not
+namespace-well-formed where xmllint rejects it too. The command is opt-in and takes some minutes
+for each kind. It prints how many mutants differ, by signature, writes each difference to
 `.cache/reports/oioubl-mutants-<kind>.json`, and exits with 1 when any mutant differs.
 `oioubl-mutants.test.ts` covers its parts without Java.
 

@@ -62,6 +62,20 @@ drops included, so that a Danish OIOUBL 2.0x invoice can be read whole, down to 
 `schemeID="DK:SE"` on the seller's VAT number. See
 [OIOUBL and other UBL documents](../../docs/recipes/oioubl.md).
 
+`einvoice-ts/oioubl` judges a Danish OIOUBL 2.1 invoice or credit note as the official pipeline
+does: valid UBL 2.1 first, then the OIOUBL 2.1 Schematron of the Danish Business Authority, with
+no EN 16931 or Peppol BIS rule. Each issue carries the official rule id (`F-INV133`), its message
+with the values filled in, the stylesheet's XPath and the line and column:
+
+```ts
+import { parse, validate } from 'einvoice-ts/oioubl';
+
+const result = validate(xml);
+result.ok; // the official verdict
+result.issues.map((issue) => `${issue.severity} ${issue.id} ${issue.xpath}`);
+parse(xml).document; // the document as UBL 2.1, with the UBL 2.1 check's issues and no rules
+```
+
 ## License
 
 MIT. Some generated files reproduce specification text from OpenPeppol, CEN (EUPL-1.2) and OASIS; see

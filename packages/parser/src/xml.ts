@@ -44,6 +44,8 @@ export function withoutBom(xml: string): string {
  *
  * @param source - The text, without its byte order mark.
  * @param options - What to keep besides elements, attributes and text.
+ * @param options.preserveCdata - Keep CDATA sections as nodes of their own instead of merging them
+ *   into the text around them (XML Schema counts one as text even where it is whitespace).
  * @param options.preserveComments - Keep comments as nodes (the model ignores them, an XPath
  *   `comment()` test sees them).
  * @returns The parsed document, with the offset of every node.
@@ -54,11 +56,15 @@ export function withoutBom(xml: string): string {
  * readXml('<a><!--c--></a>', { preserveComments: true }).root?.children.length; // 1
  * ```
  */
-export function readXml(source: string, options: { preserveComments?: boolean } = {}): XmlDocument {
+export function readXml(
+  source: string,
+  options: { preserveCdata?: boolean; preserveComments?: boolean } = {},
+): XmlDocument {
   try {
     return parseXml(source, {
       includeOffsets: true,
       maxElementDepth: MAX_DEPTH,
+      preserveCdata: options.preserveCdata === true,
       preserveComments: options.preserveComments === true,
     });
   } catch (error) {

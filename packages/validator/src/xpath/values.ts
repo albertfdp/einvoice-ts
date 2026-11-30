@@ -86,9 +86,6 @@ export type Item = AtomicValue | UblNode;
  */
 export type Sequence = readonly Item[];
 
-/** XML whitespace, which casts trim and `normalize-space()` collapses. */
-const XML_SPACE = /^[\t\n\r ]+|[\t\n\r ]+$/gu;
-
 /** The lexical form of an `xs:double` other than `INF`, `-INF`, `+INF` and `NaN`. */
 const LEXICAL_DOUBLE = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?$/u;
 
@@ -325,7 +322,29 @@ export function stringOf(value: AtomicValue): string {
  */
 export function decimalToString(value: Decimal): string {
   const text = value.toString();
-  return text.includes('.') ? text.replace(/\.?0+$/u, '') : text;
+  return text.includes('.') ? withoutTrailing(withoutTrailing(text, '0'), '.') : text;
+}
+
+/**
+ * A string without the run of one character at its end, found from the end, so that the time it
+ * takes grows with the length of the run (a regular expression ending in `0+$` tries every
+ * position of the run, which is quadratic on a long run that something other than the end
+ * follows).
+ *
+ * @param text - The string.
+ * @param char - The character, one UTF-16 code unit.
+ * @returns The string without the run.
+ * @example
+ * ```ts
+ * withoutTrailing('1.500', '0'); // '1.5'
+ * ```
+ */
+export function withoutTrailing(text: string, char: string): string {
+  let end = text.length;
+  while (end > 0 && text.charAt(end - 1) === char) {
+    end -= 1;
+  }
+  return text.slice(0, end);
 }
 
 /**
@@ -384,7 +403,25 @@ export function doubleToString(value: number): string {
  * ```
  */
 export function collapse(text: string): string {
-  return text.replace(XML_SPACE, '');
+  let start = 0;
+  let end = text.length;
+  while (start < end && isXmlSpace(text.charCodeAt(start))) {
+    start += 1;
+  }
+  while (end > start && isXmlSpace(text.charCodeAt(end - 1))) {
+    end -= 1;
+  }
+  return text.slice(start, end);
+}
+
+/**
+ * Whether a character is XML whitespace.
+ *
+ * @param code - The character's code.
+ * @returns `true` for a space, a tab, a line feed or a carriage return.
+ */
+function isXmlSpace(code: number): boolean {
+  return code === 0x20 || code === 0x09 || code === 0x0a || code === 0x0d;
 }
 
 /**

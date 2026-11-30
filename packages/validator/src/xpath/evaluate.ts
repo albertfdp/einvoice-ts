@@ -15,8 +15,8 @@
  * DTD subset is outside what the evaluator models: Saxon applies the subset's attribute defaults,
  * which the tree does not have.
  */
-import type { UblNode } from '../../../core/src/tree';
-import type { PlannedStep } from './analysis';
+import type { UblDocumentNode, UblElement, UblNode } from '../../../core/src/tree';
+import type { PlannedStep, SiblingComparison } from './analysis';
 import type { ComparisonOperator } from './operators';
 import type { Expr, Step } from './syntax';
 import type { AtomicValue, Item, Sequence } from './values';
@@ -32,10 +32,12 @@ import {
   pathPlan,
   positionAt,
   positionLimit,
+  readsOuterFocus,
   readsSize,
+  siblingComparison,
   valueKind,
 } from './analysis';
-import { axisNodes, documentOrder, isReverseAxis, matchesNodeTest, rootOf } from './axes';
+import { documentOrder, isReverseAxis, matchesNodeTest, rootOf, selectNodes } from './axes';
 import { XPathDynamicError } from './errors';
 import {
   arithmetic,
@@ -52,6 +54,7 @@ import {
   effectiveBooleanValue,
   isNode,
   isNumeric,
+  stringOf,
   toDouble,
 } from './values';
 
@@ -225,7 +228,6 @@ function evaluate(expr: Expr, focus: Focus): Sequence {
       return [focus.item];
     }
     case 'filter':
-    case 'path':
     case 'sequence':
     case 'union': {
       return [...iterate(expr, focus)];
@@ -236,6 +238,12 @@ function evaluate(expr: Expr, focus: Focus): Sequence {
     case 'negate': {
       const operand = atomizeOne(single(expr.operand, focus, 4), `Unary ${expr.minus ? '-' : '+'}`);
       return operand === undefined ? [] : [negate(operand, expr.minus)];
+    }
+    case 'path': {
+      // Read whole, so the nodes a step keeps from one node (see {@link axisStep}) are returned
+      // as they are, not copied.
+      const items = pathItems(expr.start, expr.steps, focus, false);
+      return isSequence(items) ? items : [...items];
     }
     case 'quantified': {
       return [boolean(quantified(expr, 0, focus))];
@@ -316,6 +324,16 @@ function iterate(expr: Expr, focus: Focus, unordered: Reading = false): Iterable
       return evaluate(expr, focus);
     }
   }
+}
+
+/**
+ * Whether items are a sequence held whole, which a reader takes as it is.
+ *
+ * @param items - The items.
+ * @returns `true` for an array.
+ */
+function isSequence(items: Iterable<Item>): items is Sequence {
+  return Array.isArray(items);
 }
 
 /**
@@ -505,6 +523,10 @@ function comparison(expr: Extract<Expr, { kind: 'comparison' }>, focus: Focus): 
   if (isEmptySequence(left) || isEmptySequence(right)) {
     return false;
   }
+  const siblings = siblingComparison(expr);
+  if (siblings !== undefined && isNode(focus.item)) {
+    return siblingsCompare(siblings, operator === '=', focus.item, focus);
+  }
   const holds = (a: AtomicValue, b: AtomicValue): boolean => generalComparison(operator, [a], [b]);
   if (
     operator !== '=' &&
@@ -557,6 +579,127 @@ function comparison(expr: Extract<Expr, { kind: 'comparison' }>, focus: Focus): 
       seen[side].push(next.value);
     }
   }
+}
+
+/**
+ * The values of one parent's children along a sibling side, for every child at once: where each
+ * value is last (along `following-sibling`) or first (along `preceding-sibling`), and the first
+ * two distinct values beyond each child.
+ */
+interface SiblingIndex {
+  /** The position of each child among its parent's children. */
+  readonly at: ReadonlyMap<UblNode, number>;
+  /** Each value, by the position of its child furthest along the axis. */
+  readonly furthest: ReadonlyMap<string, number>;
+  /** By a child's position, a value of the children beyond it along the axis. */
+  readonly one: readonly (string | undefined)[];
+  /** By a child's position, a second value of the children beyond it, distinct from `one`. */
+  readonly two: readonly (string | undefined)[];
+}
+
+/** The index of each sibling side, by the parent of the nodes it was evaluated from. */
+const siblingIndexes = new WeakMap<SiblingComparison, WeakMap<UblNode, SiblingIndex>>();
+
+/**
+ * Evaluates `=` or `!=` of a sibling side and a side of strings (see {@link siblingComparison}),
+ * whose values compare as strings without error, so that it holds when some pair is equal (`=`)
+ * or differs (`!=`), whatever the order they are read in. The sibling side's values from every
+ * child of the context node's parent are read once, into an index that answers for each child, so
+ * comparing each of n siblings with the siblings after it reads n values, not n² / 2.
+ *
+ * @param plan - The comparison's sides.
+ * @param equal - `true` for `=`, `false` for `!=`.
+ * @param node - The context node.
+ * @param focus - The focus.
+ * @returns Whether the comparison holds.
+ */
+function siblingsCompare(
+  plan: SiblingComparison,
+  equal: boolean,
+  node: UblNode,
+  focus: Focus,
+): boolean {
+  const index = node.kind === 'attribute' ? undefined : siblingIndex(plan, node.parent, focus);
+  const position = index?.at.get(node);
+  if (index === undefined || position === undefined) {
+    // An attribute or a document node has no siblings.
+    return false;
+  }
+  const values = new Set(atomize(evaluate(plan.other, focus)).map(stringOf));
+  const beyond = plan.axis === 'following-sibling' ? 1 : -1;
+  if (equal) {
+    return [...values].some((value) => {
+      const furthest = index.furthest.get(value);
+      return furthest !== undefined && (furthest - position) * beyond > 0;
+    });
+  }
+  const one = index.one[position];
+  if (one === undefined || values.size === 0) {
+    return false;
+  }
+  return values.size > 1 || index.two[position] !== undefined || !values.has(one);
+}
+
+/**
+ * The index of a sibling side over one parent's children, built on first use.
+ *
+ * @param plan - The sibling side.
+ * @param parent - The parent; `undefined` for a document node, which has no siblings.
+ * @param focus - A focus to evaluate the sibling side in, which reads only its context item.
+ * @returns The index; `undefined` without a parent.
+ */
+function siblingIndex(
+  plan: SiblingComparison,
+  parent: UblDocumentNode | UblElement | undefined,
+  focus: Focus,
+): SiblingIndex | undefined {
+  if (parent === undefined) {
+    return undefined;
+  }
+  let byParent = siblingIndexes.get(plan);
+  if (byParent === undefined) {
+    byParent = new WeakMap();
+    siblingIndexes.set(plan, byParent);
+  }
+  let index = byParent.get(parent);
+  if (index !== undefined) {
+    return index;
+  }
+  const { children } = parent;
+  const following = plan.axis === 'following-sibling';
+  const at = new Map<UblNode, number>();
+  const furthest = new Map<string, number>();
+  const one: (string | undefined)[] = [];
+  const two: (string | undefined)[] = [];
+  let first: string | undefined;
+  let second: string | undefined;
+  for (let step = 0; step < children.length; step += 1) {
+    // Along following-sibling the children are read last first, so each child's entry sees the
+    // children after it.
+    const position = following ? children.length - 1 - step : step;
+    const child = children[position] as UblNode;
+    at.set(child, position);
+    one[position] = first;
+    two[position] = second;
+    if (!matchesNodeTest(plan.test, child, plan.axis)) {
+      continue;
+    }
+    const items =
+      plan.rest === undefined ? [child] : evaluate(plan.rest, { ...focus, item: child });
+    for (const value of atomize(items).map(stringOf)) {
+      if (!furthest.has(value)) {
+        furthest.set(value, position);
+      }
+      if (first === undefined) {
+        first = value;
+      } else if (second === undefined && value !== first) {
+        second = value;
+      }
+    }
+  }
+  index = { at, furthest, one, two };
+  byParent.set(parent, index);
+  return index;
 }
 
 /**
@@ -656,6 +799,27 @@ function* path(
   focus: Focus,
   unordered: Reading,
 ): Generator<Item> {
+  yield* pathItems(start, steps, focus, unordered);
+}
+
+/**
+ * The items of a path, as {@link path} gives them, set up at once: an error of its start, or of a
+ * step that is read whole, is raised by the call.
+ *
+ * @param start - Where the path starts.
+ * @param steps - The steps.
+ * @param focus - The focus of the path expression.
+ * @param unordered - Whether the consumer ignores the order of nodes.
+ * @returns The items the last step selects, as {@link path} gives them.
+ * @throws {XPathDynamicError} `XPTY0020` when the path starts from an atomic context item, and
+ *   the errors of a step read whole.
+ */
+function pathItems(
+  start: 'context' | 'root' | Expr,
+  steps: readonly Step[],
+  focus: Focus,
+  unordered: Reading,
+): Iterable<Item> {
   let items: Iterable<Item>;
   if (start === 'context' || start === 'root') {
     if (!isNode(focus.item)) {
@@ -671,7 +835,7 @@ function* path(
   for (const step of pathPlan(start, steps)) {
     items = applyStep(step, items, focus, unordered);
   }
-  yield* items;
+  return items;
 }
 
 /**
@@ -693,10 +857,21 @@ function applyStep(
   unordered: Reading,
 ): Iterable<Item> {
   const { shape, sorts, step } = planned;
+  const lazy = !sorts || (shape.kind === 'nodes' && unordered !== false);
+  const [one, more] = isSequence(items) ? items : [];
+  if (step.kind === 'axis' && one !== undefined && more === undefined && isNode(one)) {
+    // From one node an axis step's nodes come in axis order, each once: a sort only reads them
+    // all, as Saxon does.
+    const kept = axisStep(step, one, focus);
+    if (unordered === false && isReverseAxis(step.axis)) {
+      return [...kept].reverse();
+    }
+    return lazy || isSequence(kept) ? kept : [...kept];
+  }
   // A step that reads last() reads every item first, to know their number.
   const input = step.kind === 'expression' && readsSize(step.expression) ? [...items] : items;
   const size = Array.isArray(input) ? input.length : Number.NaN;
-  if (!sorts || (shape.kind === 'nodes' && unordered !== false)) {
+  if (lazy) {
     return stepItems(step, input, size, focus, unordered);
   }
   const all = [...input];
@@ -743,14 +918,100 @@ function* stepItems(
       );
     }
     if (step.kind === 'axis') {
-      const selected = axisNodes(step.axis, item).filter((node) =>
-        matchesNodeTest(step.test, node, step.axis),
-      );
-      const kept = filtered(selected, step.predicates, focus);
+      const kept = axisStep(step, item, focus);
       yield* !unordered && isReverseAxis(step.axis) ? [...kept].reverse() : kept;
     } else {
       yield* iterate(step.expression, { ...focus, item, position, size }, unordered);
     }
+  }
+}
+
+/** An axis step. */
+type AxisStep = Extract<Step, { kind: 'axis' }>;
+
+/**
+ * The items of a sequence read so far, and what reads the rest: each item is evaluated once, and
+ * read again from here.
+ */
+interface Replay {
+  /** Whether every item is read. */
+  done: boolean;
+  /** The error reading the next item raised, which every later reader raises again. */
+  failure?: { readonly error: unknown };
+  /** The items read so far, in order. */
+  readonly read: Item[];
+  /** What reads the next item; once it is done, it says so again to every reader. */
+  readonly source: Iterator<Item>;
+}
+
+/** The nodes each axis step with predicates keeps from each node, as far as they were read. */
+const replays = new WeakMap<AxisStep, WeakMap<UblNode, Replay>>();
+
+/**
+ * The nodes an axis step keeps from one node, in axis order. A step whose predicates read nothing
+ * of the focus but the item they test, its position and the size (see {@link readsOuterFocus})
+ * keeps the same nodes from a node wherever it is evaluated: those are kept as they are read, and
+ * read again from there, so that `../cac:TaxTotal[...]` from each of a thousand siblings tests each
+ * sibling once. They are still read as far as a consumer reads them, no further, so an error in a
+ * later node is raised only where a consumer reads it, as it would be evaluated afresh.
+ *
+ * @param step - The step.
+ * @param node - The node it starts from.
+ * @param focus - The focus of the path, for `current()` and the variables.
+ * @returns The nodes kept: the nodes themselves once every one is read.
+ */
+function axisStep(step: AxisStep, node: UblNode, focus: Focus): Iterable<Item> {
+  if (step.predicates.length === 0) {
+    return selectNodes(step.axis, step.test, node);
+  }
+  if (step.predicates.some(readsOuterFocus)) {
+    return filtered(selectNodes(step.axis, step.test, node), step.predicates, focus);
+  }
+  let byNode = replays.get(step);
+  if (byNode === undefined) {
+    byNode = new WeakMap();
+    replays.set(step, byNode);
+  }
+  let replay = byNode.get(node);
+  if (replay === undefined) {
+    const kept = filtered(selectNodes(step.axis, step.test, node), step.predicates, focus);
+    replay = { done: false, read: [], source: kept[Symbol.iterator]() };
+    byNode.set(node, replay);
+  }
+  return replay.done ? replay.read : replayed(replay);
+}
+
+/**
+ * The items of a replay: those read so far, then each next one as it is pulled, kept for the
+ * next reader.
+ *
+ * @param replay - The replay.
+ * @yields {Item} The items, in order.
+ * @throws {XPathDynamicError} The error reading an item raised, at that item, for every reader.
+ */
+function* replayed(replay: Replay): Generator<Item> {
+  for (let at = 0; ; at += 1) {
+    const known = replay.read[at];
+    if (known !== undefined) {
+      yield known;
+      continue;
+    }
+    if (replay.failure !== undefined) {
+      throw replay.failure.error;
+    }
+    let next: IteratorResult<Item>;
+    try {
+      next = replay.source.next();
+    } catch (error) {
+      replay.failure = { error };
+      throw error;
+    }
+    if (next.done === true) {
+      replay.done = true;
+      return;
+    }
+    replay.read.push(next.value);
+    yield next.value;
   }
 }
 

@@ -3,10 +3,13 @@ import * as codelists from '@einvoice-ts/core/codelists';
 import * as schema from '@einvoice-ts/core/schema';
 import * as ubl from '@einvoice-ts/core/ubl';
 import * as parser from '@einvoice-ts/parser';
+import * as parserOioubl from '@einvoice-ts/parser/oioubl';
 import * as serializer from '@einvoice-ts/serializer';
 import * as validator from '@einvoice-ts/validator';
+import * as validatorOioubl from '@einvoice-ts/validator/oioubl';
 import * as einvoice from 'einvoice-ts';
 import * as umbrellaCodelists from 'einvoice-ts/codelists';
+import * as umbrellaOioubl from 'einvoice-ts/oioubl';
 import * as umbrellaSchema from 'einvoice-ts/schema';
 import * as umbrellaUbl from 'einvoice-ts/ubl';
 import { describe, expect, it } from 'vitest';
@@ -61,7 +64,13 @@ describe('the subpaths of einvoice-ts', () => {
   });
 
   it('re-expose @einvoice-ts/core/ubl as ./ubl', () => {
-    expect(Object.keys(umbrellaUbl)).toEqual(['readUbl']);
+    expect(Object.keys(umbrellaUbl).sort()).toEqual(['childrenOf', 'readUbl']);
     expect(differences(umbrellaUbl, ubl)).toEqual([]);
+  });
+
+  it('expose parse() and OIOUBL_RULESET of the packages’ ./oioubl, and validate(), as ./oioubl', () => {
+    expect(Object.keys(umbrellaOioubl).sort()).toEqual(['OIOUBL_RULESET', 'parse', 'validate']);
+    expect(umbrellaOioubl.parse).toBe(parserOioubl.parse);
+    expect(umbrellaOioubl.OIOUBL_RULESET).toBe(validatorOioubl.OIOUBL_RULESET);
   });
 });

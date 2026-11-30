@@ -295,3 +295,46 @@ describe('casts no expression reaches', () => {
     );
   });
 });
+
+describe('casts of long values', () => {
+  const run = ' '.repeat(300_000);
+  const zeros = '0'.repeat(300_000);
+  const long = parseTree(
+    `<Invoice xmlns="${NS.invoice}" xmlns:cbc="${NS.cbc}"><cbc:A>1${run}1</cbc:A><cbc:B>true${run}x</cbc:B><cbc:D>2020-01-01${run}x</cbc:D><cbc:Z>0.${zeros}1</cbc:Z><cbc:W>1${zeros}1</cbc:W></Invoice>`,
+  );
+
+  it.each([
+    ['xs:decimal(cbc:A)', ['error FORG0001']],
+    ['number(cbc:A)', ['xs:double NaN']],
+    ['xs:int(cbc:A)', ['error FORG0001']],
+    ['cbc:A = 1', ['error FORG0001']],
+    ['cbc:B = true()', ['error FORG0001']],
+    ['xs:date(cbc:D)', ['error FORG0001']],
+    ['string-length(string(xs:decimal(cbc:Z)))', ['xs:integer 300003']],
+    ['xs:decimal(cbc:Z) div 1 >= 0', ['xs:boolean true']],
+    ['xs:decimal(cbc:W) div 1 > 0', ['xs:boolean true']],
+  ])('evaluates %s in linear time', (xpath, expected) => {
+    const expr = compileXPath(xpath, NAMESPACES);
+    const start = performance.now();
+    const result = evaluateXPath(expr, { item: long.root });
+
+    expect(performance.now() - start).toBeLessThan(500);
+    expect(describeResult(result)).toEqual(expected);
+  });
+});
+
+describe('children of one name', () => {
+  it('selects 100,000 children of one name in linear time', { timeout: 60_000 }, () => {
+    const many = parseTree(
+      `<Invoice xmlns="${NS.invoice}" xmlns:cbc="${NS.cbc}">${'<cbc:Note>n</cbc:Note>'.repeat(100_000)}<cbc:ID>1</cbc:ID></Invoice>`,
+    );
+    const start = performance.now();
+    const result = evaluateXPath(compileXPath('count(cbc:Note) + count(cbc:ID)', NAMESPACES), {
+      item: many.root,
+    });
+
+    // Copying the list of a name for each child of that name took 8 s here.
+    expect(performance.now() - start).toBeLessThan(3000);
+    expect(describeResult(result)).toEqual(['xs:integer 100001']);
+  });
+});

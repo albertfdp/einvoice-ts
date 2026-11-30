@@ -141,6 +141,8 @@ const shapes = new WeakMap<Step, StepShape>();
 const plans = new WeakMap<readonly Step[], readonly Step[]>();
 const unions = new WeakMap<UnionExpr, Expr | null>();
 const paths = new WeakMap<readonly Step[], readonly PlannedStep[]>();
+const outerReads = new WeakMap<Expr, boolean>();
+const siblingSides = new WeakMap<ComparisonExpr, null | SiblingComparison>();
 
 /**
  * An analysis computed once for each expression, as the evaluator asks it again for each item.
@@ -1043,6 +1045,118 @@ function sameStep(a: Step, b: Step | undefined): boolean {
     bare(b) &&
     a.axis === b.axis &&
     JSON.stringify(a.test) === JSON.stringify(b.test)
+  );
+}
+
+/**
+ * Whether an expression reads anything of its focus but its context item, position and size:
+ * a variable, or `current()`. An expression that does not gives the same value wherever it is
+ * evaluated from the same item, position and size, so a step whose predicates do not selects the
+ * same nodes from a node wherever the path is evaluated.
+ *
+ * @param expr - The expression.
+ * @returns `true` when it refers to a variable or calls `current()`, anywhere in it.
+ * @example
+ * ```ts
+ * readsOuterFocus(compileXPath('cbc:ID = current()/cbc:ID', ns)); // true
+ * ```
+ */
+export function readsOuterFocus(expr: Expr): boolean {
+  let answer = outerReads.get(expr);
+  if (answer === undefined) {
+    answer =
+      expr.kind === 'variable' ||
+      (expr.kind === 'call' && expr.fn.name === 'current') ||
+      subexpressions(expr).some(readsOuterFocus);
+    outerReads.set(expr, answer);
+  }
+  return answer;
+}
+
+/** A general comparison. */
+type ComparisonExpr = Extract<Expr, { kind: 'comparison' }>;
+
+/**
+ * A general comparison `=` or `!=` of the context node's siblings with a value that holds strings
+ * only, as `cbc:ID = following-sibling::*\/cbc:ID` compares each line with the lines after it.
+ *
+ * @example
+ * ```ts
+ * const plan: SiblingComparison = siblingComparison(compiled)!; // compiled: cbc:ID = following-sibling::*\/cbc:ID
+ * plan.axis; // 'following-sibling'
+ * ```
+ */
+export interface SiblingComparison {
+  /** The sibling axis of the sibling side's first step. */
+  readonly axis: 'following-sibling' | 'preceding-sibling';
+  /** The other side: a string literal, or a path of axis steps without predicates. */
+  readonly other: Expr;
+  /** The sibling side's steps after the first, from each sibling; `undefined` for none. */
+  readonly rest: Expr | undefined;
+  /** The sibling side's first step's node test. */
+  readonly test: NodeTest;
+}
+
+/**
+ * Whether a general comparison is `=` or `!=` of a path along a sibling axis from the context
+ * item with a side that holds strings only, and neither side can raise an error from a node: the
+ * sibling side is a path from the context item (`following-sibling::*\/cbc:ID`,
+ * `./preceding-sibling::x`) whose steps are axis steps without predicates, and the other side is
+ * a string literal or such a path. Each side then holds untyped or string values only, which
+ * compare as strings, so the comparison holds when some pair of values is equal (`=`) or differs
+ * (`!=`), whatever the order the sides are read in.
+ *
+ * @param expr - The comparison.
+ * @returns The sibling side's axis, test and further steps, and the other side; `undefined` for
+ *   any other comparison.
+ * @example
+ * ```ts
+ * siblingComparison(compileXPath('cbc:ID = following-sibling::*\/cbc:ID', ns))?.axis; // 'following-sibling'
+ * ```
+ */
+export function siblingComparison(expr: ComparisonExpr): SiblingComparison | undefined {
+  let answer = siblingSides.get(expr);
+  if (answer === undefined) {
+    answer = null;
+    if (expr.operator === '=' || expr.operator === '!=') {
+      for (const [side, other] of [
+        [expr.left, expr.right],
+        [expr.right, expr.left],
+      ] as const) {
+        const [first, ...rest] = side.kind === 'path' && purePath(side) ? side.steps : [];
+        if (
+          first?.kind === 'axis' &&
+          (first.axis === 'following-sibling' || first.axis === 'preceding-sibling') &&
+          (purePath(other) || (other.kind === 'literal' && other.value.type === 'xs:string'))
+        ) {
+          answer = {
+            axis: first.axis,
+            other,
+            rest: rest.length === 0 ? undefined : { kind: 'path', start: 'context', steps: rest },
+            test: first.test,
+          };
+          break;
+        }
+      }
+    }
+    siblingSides.set(expr, answer);
+  }
+  return answer ?? undefined;
+}
+
+/**
+ * Whether an expression is a path from the context item of axis steps without predicates, which
+ * selects nodes from a node without raising an error.
+ *
+ * @param expr - The expression.
+ * @returns `true` for such a path.
+ */
+function purePath(expr: Expr): expr is Extract<Expr, { kind: 'path' }> {
+  return (
+    expr.kind === 'path' &&
+    (expr.start === 'context' ||
+      (typeof expr.start !== 'string' && expr.start.kind === 'context')) &&
+    expr.steps.every((step) => step.kind === 'axis' && step.predicates.length === 0)
   );
 }
 
