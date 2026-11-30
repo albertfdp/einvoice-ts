@@ -344,7 +344,7 @@ describe('readCompiledSchematron', () => {
     [
       'a report whose <Error> has no message',
       `<xsl:if test="t:b"><Error>${LOCATION}</Error></xsl:if>`,
-      'a message without a bracketed rule id: ""',
+      'a message without a bracketed rule id',
     ],
     [
       'an <Error> without a location',
@@ -392,15 +392,11 @@ describe('readCompiledSchematron', () => {
       '<xsl:variable name="v" select="1"/><xsl:variable name="v" select="2"/>',
       '$v shadows another variable',
     ],
-    [
-      'a message without an id',
-      assert('t:b', 'No id'),
-      'a message without a bracketed rule id: "No id"',
-    ],
+    ['a message without an id', assert('t:b', 'No id'), 'a message without a bracketed rule id'],
     [
       'a message starting with a value',
       assert('t:b', '<xsl:value-of select="t:c"/>[F-X001] One'),
-      'a message without a bracketed rule id: ""',
+      'a message without a bracketed rule id',
     ],
     [
       'an id of a family it does not know',
@@ -537,6 +533,18 @@ describe('selfCheck', () => {
         'u',
       ),
     );
+  });
+
+  it('never quotes the expression it could not compile, which may be the stylesheet text', () => {
+    const rules = oneRule(assert("t:b[@made-up = 'x'", '[F-X001] One'));
+    expect(() => {
+      selfCheck(rules, 'test.xsl');
+    }).toThrow(
+      /^test\.xsl: F-X001 of the rule for t:a does not compile: .+ of the expression\. \(XPST0003\)$/u,
+    );
+    expect(() => {
+      selfCheck(rules, 'test.xsl');
+    }).not.toThrow('made-up');
   });
 
   it('names the construct the evaluator lacks', () => {
@@ -725,18 +733,17 @@ describe('generateOioublRules', () => {
   it('writes the formatted module of the pinned release, and prints its size', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     expect(await generateOioublRules.run()).toEqual([OIOUBL_RULES_PATH]);
-    expect(vi.mocked(writeGenerated).mock.calls).toEqual([
-      [
-        OIOUBL_RULES_PATH,
-        await formatGenerated(
-          OIOUBL_RULES_PATH,
-          renderOioublRules(oioublRuleTables(), {
-            provenance: specProvenance('oioubl'),
-            sources: `${OIOUBL_STYLESHEETS.CreditNote}, ${OIOUBL_STYLESHEETS.Invoice}`,
-          }),
-        ),
-      ],
-    ]);
+    const expected = await formatGenerated(
+      OIOUBL_RULES_PATH,
+      renderOioublRules(oioublRuleTables(), {
+        provenance: specProvenance('oioubl'),
+        sources: `${OIOUBL_STYLESHEETS.CreditNote}, ${OIOUBL_STYLESHEETS.Invoice}`,
+      }),
+    );
+    // Compared as a boolean: a failing diff of the module would print the OIOUBL text.
+    const calls = vi.mocked(writeGenerated).mock.calls;
+    expect(calls.map(([path]) => path)).toEqual([OIOUBL_RULES_PATH]);
+    expect(calls[0]?.[1] === expected, 'the module written is not the formatted table').toBe(true);
     expect(log).toHaveBeenCalledWith(
       expect.stringMatching(
         /^packages\/validator\/src\/generated\/oioubl\.rules\.generated\.ts: 609 distinct checks; module [\d.]+ kB, [\d.]+ kB brotli; data as compact JSON [\d.]+ kB, [\d.]+ kB brotli$/u,

@@ -350,7 +350,8 @@ function readError(
   const lead = first instanceof XmlText ? first.text : '';
   const id = RULE_ID.exec(lead.trim())?.[1];
   if (description === undefined || id === undefined) {
-    return fail(`a message without a bracketed rule id: ${JSON.stringify(lead.trim())}`);
+    // The message is OIOUBL text, so the error names the rule and never quotes it.
+    return fail('a message without a bracketed rule id');
   }
   if (!/^(?:F-|W-|OIOUBL-Common-GP)/u.test(id)) {
     return fail(`rule id ${id} is neither F-, W- nor OIOUBL-Common-GP`);
@@ -487,7 +488,10 @@ export function selfCheck(rules: StylesheetRules, file: string): void {
         if (!(error instanceof XPathStaticError)) {
           throw error;
         }
-        throw new Error(`${file}: ${where} does not compile: ${error.message} (${error.code})`, {
+        // A syntax error quotes the whole expression, which is OIOUBL text: the run's output goes
+        // to public CI logs, so the error says where and why, never what.
+        const reason = error.message.replaceAll(JSON.stringify(source), 'the expression');
+        throw new Error(`${file}: ${where} does not compile: ${reason} (${error.code})`, {
           cause: error,
         });
       }
