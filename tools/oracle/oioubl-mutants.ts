@@ -1,3 +1,4 @@
+import { NS } from '@einvoice-ts/core';
 /**
  * Mutants of the official OIOUBL 2.1 examples through `validate()` of `einvoice-ts/oioubl` and
  * through the official pipeline (xmllint on the pinned UBL 2.1 schemas, then Saxon on the compiled
@@ -5,6 +6,13 @@
  * failed asserts at the same locations, or, where Saxon stops at a dynamic error, a first
  * `EINV-RULE-ERROR` with the code Saxon stops with; the UBL 2.1 structure step reports an issue
  * exactly where xmllint rejects the mutant; and the same verdict.
+ *
+ * One kind of mutant is counted apart rather than as a difference: one xmllint rejects only for
+ * what an extension holds under the signature schemas UBL 2.1 imports (`ds:Signature` inside
+ * `ext:ExtensionContent`, which xmllint's lax processing validates where the schemas declare it).
+ * The structure step checks an extension's content only where the UBL 2.1 grammar declares it,
+ * as `parse()` documents, so every schema error of such a mutant names an element outside the UBL
+ * namespaces and the structure step reports none. Its rules are still compared with Saxon's.
  *
  * Opt-in and slow (minutes for each kind), so no test suite runs it. As a command,
  * `pnpm exec tsx tools/oracle/oioubl-mutants.ts [values|dupgarbage|structure|attributes ...]`
@@ -367,6 +375,37 @@ export function saxonFailures(stderr: string): Map<string, { code: string; messa
   return failures;
 }
 
+/** The namespaces of the elements the UBL 2.1 grammar declares. */
+const UBL_NAMESPACES: ReadonlySet<string> = new Set([
+  NS.cac,
+  NS.cbc,
+  NS.creditNote,
+  NS.invoice,
+  'urn:oasis:names:specification:ubl:schema:xsd:CommonExtensionComponents-2',
+]);
+
+/**
+ * Whether xmllint's schema errors are all about elements outside the UBL namespaces: what an
+ * extension holds under the signature schemas UBL 2.1 imports, which the structure step does not
+ * check.
+ *
+ * @param errors - xmllint's schema errors of a document.
+ * @returns `true` when there is at least one and each names an element in another namespace.
+ * @example
+ * ```ts
+ * outsideUbl(["Element '{http://www.w3.org/2000/09/xmldsig#}DigestValue': 'x' is not a valid value"]); // true
+ * ```
+ */
+export function outsideUbl(errors: readonly string[]): boolean {
+  return (
+    errors.length > 0 &&
+    errors.every((message) => {
+      const namespace = /Element '\{([^}]*)\}/u.exec(message)?.[1];
+      return namespace !== undefined && !UBL_NAMESPACES.has(namespace);
+    })
+  );
+}
+
 /**
  * Compares `validate()` with the official pipeline on mutants.
  *
@@ -374,7 +413,9 @@ export function saxonFailures(stderr: string): Map<string, { code: string; messa
  * @param outcomes - What Saxon said about each, in order.
  * @param xsd - What xmllint said about each, in order: its schema errors, none for a valid one.
  *   Without it, the UBL 2.1 verdicts and the overall verdicts are not compared.
- * @returns The mutants on which they differ, and on how many Saxon stopped.
+ * @returns The mutants on which they differ, how many xmllint rejects only for what an extension
+ *   holds under the signature schemas (whose rules are still compared), and on how many Saxon
+ *   stopped.
  * @example
  * ```ts
  * compareMutants(mutants, saxonOutcomes(mutants, runtime, stylesheets)).differences.length; // 0
@@ -384,8 +425,9 @@ export function compareMutants(
   mutants: readonly OracleDocument[],
   outcomes: readonly SaxonOutcome[],
   xsd?: readonly (readonly string[])[],
-): { differences: MutantDifference[]; stopped: number } {
+): { differences: MutantDifference[]; outside: number; stopped: number } {
   const differences: MutantDifference[] = [];
+  let outside = 0;
   let stopped = 0;
   for (const [index, mutant] of mutants.entries()) {
     const saxon = outcomes[index];
@@ -406,7 +448,7 @@ export function compareMutants(
       continue;
     }
     const schema = xsd?.[index];
-    if (schema !== undefined) {
+    if (schema !== undefined && !(run.structure.length === 0 && outsideUbl(schema))) {
       const valid = schema.length === 0;
       if (valid !== (run.structure.length === 0)) {
         differences.push({
@@ -428,6 +470,8 @@ export function compareMutants(
         });
         continue;
       }
+    } else if (schema !== undefined) {
+      outside += 1;
     }
     const [first] = run.errors;
     if ('code' in saxon) {
@@ -475,7 +519,7 @@ export function compareMutants(
       });
     }
   }
-  return { differences, stopped };
+  return { differences, outside, stopped };
 }
 
 /**
@@ -692,7 +736,7 @@ async function main(kinds: readonly string[]): Promise<number> {
     const schema = await xsdErrors(
       mutants.map((mutant, index) => ({ name: String(index), xml: mutant.xml })),
     );
-    const { differences, stopped } = compareMutants(
+    const { differences, outside, stopped } = compareMutants(
       mutants,
       saxonOutcomes(mutants, runtime, stylesheets),
       mutants.map((_mutant, index) => schema.get(String(index)) ?? []),
@@ -704,7 +748,7 @@ async function main(kinds: readonly string[]): Promise<number> {
       `${JSON.stringify(differences, null, 1)}\n`,
     );
     console.log(
-      `${kind}: ${String(mutants.length)} mutants of ${String(bases.length)} bases, xmllint rejected ${String([...schema.values()].filter((errors) => errors.length > 0).length)}, Saxon stopped on ${String(stopped)}, ${String(differences.length)} differ`,
+      `${kind}: ${String(mutants.length)} mutants of ${String(bases.length)} bases, xmllint rejected ${String([...schema.values()].filter((errors) => errors.length > 0).length)} (${String(outside)} only for an extension's content under the signature schemas), Saxon stopped on ${String(stopped)}, ${String(differences.length)} differ`,
     );
     const bySignature = new Map<string, MutantDifference[]>();
     for (const difference of differences) {

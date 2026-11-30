@@ -67,7 +67,7 @@ interface Walk {
  *
  * @example
  * ```ts
- * const { document, issues } = readStructure(tree, createLocator(xml));
+ * const { document, issues } = readStructure(tree.root, 'Invoice', createLocator(xml));
  * ```
  */
 export interface StructureReading {

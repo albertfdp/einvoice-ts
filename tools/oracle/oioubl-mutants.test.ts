@@ -14,6 +14,7 @@ import {
   MUTANT_KINDS,
   oioublMutantBases,
   oioublMutants,
+  outsideUbl,
   saxonFailures,
 } from './oioubl-mutants.ts';
 
@@ -111,7 +112,7 @@ describe('compareMutants', () => {
         [{ asserts: run.asserts }, { code: 'FORG0001', message: '' }],
         [[], lexical],
       ),
-    ).toEqual({ differences: [], stopped: 1 });
+    ).toEqual({ differences: [], outside: 0, stopped: 1 });
   });
 
   it('names each kind of difference', () => {
@@ -174,5 +175,36 @@ describe('compareMutants', () => {
       'UBL 2.1 verdicts differ: xmllint accepts, the structure step rejects',
       'verdicts differ: the official pipeline accepts, validate() rejects',
     ]);
+  });
+
+  it('counts apart a mutant xmllint rejects only under the signature schemas, and still compares its rules', () => {
+    const signature = [
+      "Schemas validity error : Element '{http://www.w3.org/2000/09/xmldsig#}DigestValue': 'x' is not a valid value of the atomic type '{http://www.w3.org/2000/09/xmldsig#}DigestValueType'.",
+    ];
+    const { differences, outside } = compareMutants(
+      [
+        { name: 'signed', xml },
+        { name: 'signed, rules differ', xml },
+      ],
+      [{ asserts: [] }, { asserts: [assert] }],
+      [signature, signature],
+    );
+    expect(outside).toBe(2);
+    expect(differences.map((difference) => difference.signature)).toEqual([
+      "asserts differ: validate()'s only [], Saxon's only [F-X1]",
+    ]);
+  });
+});
+
+describe('outsideUbl', () => {
+  it('holds when every schema error names an element outside the UBL namespaces', () => {
+    const ds =
+      "Element '{http://www.w3.org/2000/09/xmldsig#}SignedInfo': Missing child element(s).";
+    const cbc =
+      "Element '{urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2}IssueDate': 'x' is not a valid value.";
+    expect(outsideUbl([ds])).toBe(true);
+    expect(outsideUbl([ds, cbc])).toBe(false);
+    expect(outsideUbl(["Element 'foo': This element is not expected."])).toBe(false);
+    expect(outsideUbl([])).toBe(false);
   });
 });
