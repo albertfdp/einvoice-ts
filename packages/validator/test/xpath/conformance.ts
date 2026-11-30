@@ -2111,7 +2111,7 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
   // A path through ancestor:: or ..: Saxon counts .. as possibly several nodes and sorts the
   // steps after it that leave the subtree, which reads them whole.
   c(
-    '(ancestor::doc:Invoice/cac:InvoiceLine/cbc:LineExtensionAmount[xs:decimal(.) > 5])[1]',
+    '(ancestor::doc:Invoice/*/cbc:LineExtensionAmount[xs:decimal(.) > 5])[1]',
     'error FORG0001',
     LATE_ID,
   ),
@@ -2121,7 +2121,7 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
     LATE_ID,
   ),
   c(
-    '(ancestor-or-self::doc:Invoice/cac:InvoiceLine/cbc:LineExtensionAmount[xs:decimal(.) > 5])[1]',
+    '(ancestor-or-self::doc:Invoice/*/cbc:LineExtensionAmount[xs:decimal(.) > 5])[1]',
     'error FORG0001',
     LATE_ID,
   ),
@@ -2146,17 +2146,17 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
     LATE_ID,
   ),
   c(
-    '(/*/cac:InvoiceLine/cbc:LineExtensionAmount[xs:decimal(.) > 5])[1]',
+    '(/*/*/cbc:LineExtensionAmount[xs:decimal(.) > 5])[1]',
     'element /Invoice[1]/cac:InvoiceLine[1]/cbc:LineExtensionAmount[1]',
     LATE_ID,
   ),
   c(
-    "string((ancestor::doc:Invoice/cac:InvoiceLine/cbc:LineExtensionAmount[xs:decimal(.) > 5])[1]) = '10.00'",
+    "string((ancestor::doc:Invoice/*/cbc:LineExtensionAmount[xs:decimal(.) > 5])[1]) = '10.00'",
     'error FORG0001',
     LATE_ID_TEST,
   ),
   c(
-    'exists(ancestor::doc:Invoice/cac:InvoiceLine/cbc:LineExtensionAmount[xs:decimal(.) > 5])',
+    'exists(ancestor::doc:Invoice/*/cbc:LineExtensionAmount[xs:decimal(.) > 5])',
     'xs:boolean true',
     LATE_ID_TEST,
   ),
@@ -2280,7 +2280,7 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
     LATE,
   ),
   c(
-    '(self::doc:Invoice/cac:InvoiceLine/cbc:LineExtensionAmount[xs:decimal(.) > 5])[1]',
+    '(self::doc:Invoice/*/cbc:LineExtensionAmount[xs:decimal(.) > 5])[1]',
     'element /Invoice[1]/cac:InvoiceLine[1]/cbc:LineExtensionAmount[1]',
     LATE,
   ),
