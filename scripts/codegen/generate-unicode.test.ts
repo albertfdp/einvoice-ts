@@ -3,8 +3,10 @@ import { describe, expect, it } from 'vitest';
 import type { SaxonUnicode } from '../../tools/oracle/saxon-unicode.ts';
 
 import {
+  checkPinnedPatterns,
   patternCategories,
   pinnedRegexCategories,
+  pinnedRegexPatterns,
   regexPatterns,
   renderUnicode,
 } from './generate-unicode.ts';
@@ -33,6 +35,21 @@ describe('regexPatterns', () => {
     expect(() => regexPatterns(`matches(cbc:ID)`)).toThrow(/not a string literal \(\)/u);
     expect(regexPatterns('<rule context="cbc:Note"/>')).toEqual([]);
     expect(regexPatterns('&unknown; matches(a, "b")')).toEqual(['b']);
+  });
+
+  it('reads a Schematron variable whose value is a string literal', () => {
+    expect(
+      regexPatterns(
+        `<let name="PHONE" value="'.*([0-9].*){3,}.*'"/><let name="other" value="cbc:ID"/>` +
+          `<assert test="matches(cbc:Telephone, $PHONE)"/>`,
+      ),
+    ).toEqual(['.*([0-9].*){3,}.*']);
+    expect(() =>
+      regexPatterns(`<let name="other" value="cbc:ID"/><assert test="matches(a, $other)"/>`),
+    ).toThrow(/not a string literal \(cbc:ID\)/u);
+    expect(() => regexPatterns(`<assert test="matches(a, $unknown)"/>`)).toThrow(
+      /not a string literal \(\$unknown\)/u,
+    );
   });
 });
 
@@ -66,20 +83,41 @@ describe('patternCategories', () => {
   });
 });
 
-describe('pinnedRegexCategories', () => {
-  it('reads every pinned Schematron the evaluator runs', () => {
+describe('pinnedRegexPatterns', () => {
+  it('reads every pinned Schematron the evaluator runs or is to run', () => {
     const read: string[] = [];
-    expect(
-      pinnedRegexCategories((source, path) => {
-        read.push(`${source}:${path}`);
-        return path.endsWith('.sch') ? "matches(a, '\\p{Lu}')" : "matches(a, '\\d')";
-      }),
-    ).toEqual(['Lu', 'Nd']);
+    const patterns = pinnedRegexPatterns((source, path) => {
+      read.push(`${source}:${path}`);
+      return path.endsWith('.sch') ? "matches(a, '\\p{Lu}')" : "matches(a, '\\d')";
+    });
     expect(read).toEqual([
       'peppol-bis:rules/sch/CEN-EN16931-UBL.sch',
+      'peppol-bis:rules/sch/PEPPOL-EN16931-UBL.sch',
       'oioubl:Stylesheets/OIOUBL_CreditNote_Schematron.xsl',
       'oioubl:Stylesheets/OIOUBL_Invoice_Schematron.xsl',
     ]);
+    expect(patterns[1]).toEqual({ path: 'rules/sch/PEPPOL-EN16931-UBL.sch', pattern: '\\p{Lu}' });
+    expect(pinnedRegexCategories(patterns)).toEqual(['Lu', 'Nd']);
+  });
+});
+
+describe('checkPinnedPatterns', () => {
+  it('passes what the evaluator compiles', () => {
+    expect(() => {
+      checkPinnedPatterns([{ path: 'a.sch', pattern: '^[^@\\s]+@([^@.\\s]+\\.)+[^@.\\s]+$' }]);
+    }).not.toThrow();
+  });
+
+  it('fails on a pattern outside the subset, naming its file and the construct', () => {
+    expect(() => {
+      checkPinnedPatterns([
+        { path: 'a.sch', pattern: '\\d' },
+        { path: 'b.sch', pattern: 'a*^' },
+        { path: 'c.xsl', pattern: '(x' },
+      ]);
+    }).toThrow(
+      /regular expressions of the pinned Schematrons:\nb\.sch: Invalid regular expression "a\*\^": \^ after "a\*", which can match a character, is outside the subset\.\nc\.xsl: .*a group is not closed/u,
+    );
   });
 });
 

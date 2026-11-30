@@ -1,22 +1,25 @@
 /**
  * Generates `packages/validator/src/xpath/unicode.generated.ts`: Saxon-HE's own characters of the
  * Unicode general categories that the regular expressions of the pinned Schematrons the XPath
- * evaluator runs (the CEN Schematron of Peppol BIS, the compiled OIOUBL 2.1 Schematron) reach.
+ * evaluator runs, or is to run, reach (the CEN and Peppol Schematrons of Peppol BIS, the compiled
+ * OIOUBL 2.1 Schematron).
  *
  * Saxon's tables are of about Unicode 6 and a JavaScript runtime's of its own version, so `\d` in
  * the runtime matches digits Saxon does not know (OIOUBL's `[^\d]+` would then differ from Saxon
  * on an XSD-valid invoice). The tables come from `tools/oracle/saxon-unicode.json`, which the
  * oracle asks the pinned Saxon for and keeps current (`pnpm test:oracle -u`); this generator
  * fails when a pinned Schematron's pattern reaches a category the file has no table for, or an
- * escape no table can serve (`\i`, `\c`, a block escape), so a re-pin that needs one cannot pass
- * `pnpm codegen:check` without it.
+ * escape no table can serve (`\i`, `\c`, a block escape), or a construct outside the evaluator's
+ * subset of regular expressions, so a re-pin that needs one cannot pass `pnpm codegen:check`.
  */
 import { readFileSync } from 'node:fs';
 
+import type { XPathDynamicError } from '../../packages/validator/src/xpath/errors.ts';
 import type { SaxonUnicode } from '../../tools/oracle/saxon-unicode.ts';
 import type { Generator } from '../lib/codegen.ts';
 import type { SpecSource } from '../lib/spec-lock.ts';
 
+import { xpathRegex } from '../../packages/validator/src/xpath/regex.ts';
 import { formatGenerated, writeGenerated } from '../lib/codegen.ts';
 import { readSpecFile, specProvenance } from '../lib/spec-files.ts';
 import { REPO_ROOT } from '../lib/spec-lock.ts';
@@ -29,9 +32,10 @@ export const SAXON_UNICODE_JSON = 'tools/oracle/saxon-unicode.json';
 
 const GENERATOR = 'scripts/codegen/generate-unicode.ts';
 
-/** The pinned Schematrons the evaluator runs, as their regular expressions are read. */
+/** The pinned Schematrons the evaluator runs or is to run, as their regular expressions are read. */
 export const REGEX_SOURCES: readonly { readonly path: string; readonly source: SpecSource }[] = [
   { path: 'rules/sch/CEN-EN16931-UBL.sch', source: 'peppol-bis' },
+  { path: 'rules/sch/PEPPOL-EN16931-UBL.sch', source: 'peppol-bis' },
   { path: 'Stylesheets/OIOUBL_CreditNote_Schematron.xsl', source: 'oioubl' },
   { path: 'Stylesheets/OIOUBL_Invoice_Schematron.xsl', source: 'oioubl' },
 ];
@@ -53,10 +57,16 @@ const REGEX_CALL = /\b(?:matches|replace|tokenize)\s*\(/gu;
 /** The XML entity references an attribute value may hold. */
 const ENTITY = /&(?:lt|gt|amp|quot|apos|#\d+|#x[\da-f]+);/giu;
 
+/** A Schematron variable: its name and its value's expression, as written. */
+const LET = /<(?:\w+:)?let\s+name="([^"]*)"\s+value="([^"]*)"/gu;
+
+/** A string literal, maybe filtered (OIOUBL writes `'[^\d]+'[.]`), as the regex calls take one. */
+const LITERAL = /^(?:'((?:[^']|'')*)'|"((?:[^"]|"")*)")(?:\s*\[[^\]]*\])*$/u;
+
 /**
  * The patterns of the regular-expression calls in a Schematron or stylesheet: the string
  * literal, maybe with predicates, each `matches()`, `replace()` and `tokenize()` takes as its
- * second argument.
+ * second argument, or the Schematron variable (`<let>`) whose value is one.
  *
  * @param text - The file's text.
  * @returns The patterns, in order.
@@ -67,12 +77,18 @@ const ENTITY = /&(?:lt|gt|amp|quot|apos|#\d+|#x[\da-f]+);/giu;
  * ```
  */
 export function regexPatterns(text: string): string[] {
+  const lets = new Map(
+    Array.from(text.matchAll(LET), ([, name = '', value = '']) => [
+      name,
+      value.replaceAll(ENTITY, decodeEntity).trim(),
+    ]),
+  );
   const xpath = text.replaceAll(ENTITY, decodeEntity);
   const patterns: string[] = [];
   for (const call of xpath.matchAll(REGEX_CALL)) {
-    const argument = secondArgument(xpath, call.index + call[0].length);
-    // A string literal, maybe filtered (OIOUBL writes '[^\d]+'[.]).
-    const literal = /^(?:'((?:[^']|'')*)'|"((?:[^"]|"")*)")(?:\s*\[[^\]]*\])*$/u.exec(argument);
+    const written = secondArgument(xpath, call.index + call[0].length);
+    const argument = (written.startsWith('$') ? lets.get(written.slice(1)) : undefined) ?? written;
+    const literal = LITERAL.exec(argument);
     if (literal === null) {
       throw new Error(
         `A regular expression of a pinned Schematron is not a string literal (${argument}), so no table of Saxon's characters can be made for it.`,
@@ -190,18 +206,59 @@ export function patternCategories(pattern: string): string[] {
 }
 
 /**
- * The categories the pinned Schematrons' patterns reach.
+ * The patterns of the pinned Schematrons, each with the file it is in.
  *
  * @param read - Reads a pinned file (injected by tests).
+ * @returns The patterns, in order.
+ */
+export function pinnedRegexPatterns(
+  read: (source: SpecSource, path: string) => string = readSpecFile,
+): { readonly path: string; readonly pattern: string }[] {
+  return REGEX_SOURCES.flatMap(({ path, source }) =>
+    regexPatterns(read(source, path)).map((pattern) => ({ path, pattern })),
+  );
+}
+
+/**
+ * The categories the pinned Schematrons' patterns reach.
+ *
+ * @param patterns - The pinned patterns.
  * @returns The two-letter category names, sorted.
  */
 export function pinnedRegexCategories(
-  read: (source: SpecSource, path: string) => string = readSpecFile,
+  patterns: readonly { readonly pattern: string }[] = pinnedRegexPatterns(),
 ): string[] {
-  const categories = REGEX_SOURCES.flatMap(({ path, source }) =>
-    regexPatterns(read(source, path)).flatMap(patternCategories),
-  );
-  return [...new Set(categories)].toSorted();
+  return [...new Set(patterns.flatMap(({ pattern }) => patternCategories(pattern)))].toSorted();
+}
+
+/**
+ * Checks that the evaluator compiles every pinned pattern: none is invalid or uses a construct
+ * outside its subset of regular expressions.
+ *
+ * @param patterns - The pinned patterns.
+ * @throws {Error} Naming each pattern the evaluator rejects, its file and why.
+ * @example
+ * ```ts
+ * checkPinnedPatterns([{ path: 'a.sch', pattern: 'a*^' }]); // throws: ^ after "a*" ...
+ * ```
+ */
+export function checkPinnedPatterns(
+  patterns: readonly { readonly path: string; readonly pattern: string }[],
+): void {
+  const rejected = patterns.flatMap(({ path, pattern }) => {
+    try {
+      xpathRegex(pattern);
+      return [];
+    } catch (error) {
+      // xpathRegex() raises only FORX0002, for an invalid pattern or one outside the subset.
+      return [`${path}: ${(error as XPathDynamicError).message}`];
+    }
+  });
+  if (rejected.length > 0) {
+    throw new Error(
+      `The evaluator rejects regular expressions of the pinned Schematrons:\n${rejected.join('\n')}`,
+    );
+  }
 }
 
 /**
@@ -255,8 +312,10 @@ export const generateUnicode: Generator = {
     const unicode = JSON.parse(
       readFileSync(`${REPO_ROOT}${SAXON_UNICODE_JSON}`, 'utf8'),
     ) as SaxonUnicode;
-    const provenance = `${specProvenance('peppol-bis')} (rules/sch/CEN-EN16931-UBL.sch) and ${specProvenance('oioubl')} (Stylesheets/OIOUBL_*_Schematron.xsl)`;
-    const source = renderUnicode(pinnedRegexCategories(), unicode, provenance);
+    const provenance = `${specProvenance('peppol-bis')} (rules/sch/CEN-EN16931-UBL.sch and PEPPOL-EN16931-UBL.sch) and ${specProvenance('oioubl')} (Stylesheets/OIOUBL_*_Schematron.xsl)`;
+    const patterns = pinnedRegexPatterns();
+    checkPinnedPatterns(patterns);
+    const source = renderUnicode(pinnedRegexCategories(patterns), unicode, provenance);
     await writeGenerated(UNICODE_PATH, await formatGenerated(UNICODE_PATH, source));
     return [UNICODE_PATH];
   },

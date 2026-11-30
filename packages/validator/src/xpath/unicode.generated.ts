@@ -1,5 +1,5 @@
 // AUTO-GENERATED from tools/oracle/saxon-unicode.json (Saxon-HE 12.10) by scripts/codegen/generate-unicode.ts — do not edit.
-// Source: what the regular expressions of OpenPEPPOL/peppol-bis-invoice-3@38d693d71d28d813781323a6ca97324edcc4d239 (3.0.22) (rules/sch/CEN-EN16931-UBL.sch) and git.erst.dk/openebusiness/common@43bc563ef00845511db3176161398750b10eda6d (1.17.2) (Stylesheets/OIOUBL_*_Schematron.xsl) reach.
+// Source: what the regular expressions of OpenPEPPOL/peppol-bis-invoice-3@38d693d71d28d813781323a6ca97324edcc4d239 (3.0.22) (rules/sch/CEN-EN16931-UBL.sch and PEPPOL-EN16931-UBL.sch) and git.erst.dk/openebusiness/common@43bc563ef00845511db3176161398750b10eda6d (1.17.2) (Stylesheets/OIOUBL_*_Schematron.xsl) reach.
 // The characters are facts of the Unicode Character Database, as Saxon-HE has them.
 
 /**

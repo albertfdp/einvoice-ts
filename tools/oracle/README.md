@@ -105,7 +105,8 @@ Saxon:
   about Unicode 6, a JavaScript runtime's of its own version. The answers are committed as
   `saxon-unicode.json`, the test fails when the file is stale, and `pnpm test:oracle -u` rewrites
   it; `pnpm codegen` then writes the evaluator's tables (`unicode.generated.ts`) from it, and
-  fails when a pinned Schematron reaches a category the file has no table for.
+  fails when a pinned Schematron (the CEN, Peppol or OIOUBL one) reaches a category the file has
+  no table for, or has a regular expression outside the evaluator's subset.
   `saxon-unicode-tables.test.ts` checks, without Java, that the evaluator's `upper-case()` gives
   Saxon's result on every character whose result is ASCII.
 
