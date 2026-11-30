@@ -1,4 +1,4 @@
-import { NS } from '@einvoice-ts/core';
+import { XmlSyntaxError } from '@einvoice-ts/core';
 /**
  * Mutants of the official OIOUBL 2.1 examples through `validate()` of `einvoice-ts/oioubl` and
  * through the official pipeline (xmllint on the pinned UBL 2.1 schemas, then Saxon on the compiled
@@ -7,12 +7,15 @@ import { NS } from '@einvoice-ts/core';
  * `EINV-RULE-ERROR` with the code Saxon stops with; the UBL 2.1 structure step reports an issue
  * exactly where xmllint rejects the mutant; and the same verdict.
  *
- * One kind of mutant is counted apart rather than as a difference: one xmllint rejects only for
- * what an extension holds under the signature schemas UBL 2.1 imports (`ds:Signature` inside
- * `ext:ExtensionContent`, which xmllint's lax processing validates where the schemas declare it).
- * The structure step checks an extension's content only where the UBL 2.1 grammar declares it,
- * as `parse()` documents, so every schema error of such a mutant names an element outside the UBL
- * namespaces and the structure step reports none. Its rules are still compared with Saxon's.
+ * Two kinds of mutant are counted apart rather than as differences:
+ *
+ * - one xmllint rejects only for what the signature schemas UBL 2.1 imports declare inside an
+ *   extension (`ds:Signature` and its content, which xmllint's lax processing validates): the
+ *   structure step does not check those, as `parse()` documents, so every schema error of such a
+ *   mutant names an element of a signature namespace and the structure step reports none. Its
+ *   rules are still compared with Saxon's;
+ * - one `validate()` refuses with an `XmlSyntaxError` (XML that is not namespace-well-formed)
+ *   where xmllint rejects it too.
  *
  * Opt-in and slow (minutes for each kind), so no test suite runs it. As a command,
  * `pnpm exec tsx tools/oracle/oioubl-mutants.ts [values|dupgarbage|structure|attributes ...]`
@@ -21,9 +24,12 @@ import { NS } from '@einvoice-ts/core';
  * Java, as the oracle does; xmllint runs as WebAssembly. The mutants are made in memory from the vendored examples and never
  * written to the repository.
  *
- * The bases are the examples and an enriched invoice: the invoice example with allowances and
- * charges, exchange rates, a prepaid payment and rounding amounts added, so that rules the examples
- * leave idle have something to check. The kinds:
+ * The bases are the examples and an enriched invoice and credit note: the examples with
+ * allowances and charges on the document, the lines and the prices, exchange rates, a tax
+ * currency, a prepaid payment and rounding amounts added, so that rules the examples leave idle
+ * have something to check. Every base is valid: the command first runs the bases through xmllint
+ * and Saxon and stops when the official pipeline rejects one, since no mutant of a rejected base
+ * could show a verdict that differs. The kinds:
  *
  * - `values`: every leaf element's text replaced, by edge cases of numbers for a numeric value
  *   (`-0.00`, `NaN`, `1e2`, `abc`, ...) and of text otherwise;
@@ -50,6 +56,7 @@ import type { OracleDocument, OracleStylesheet } from './run.ts';
 import type { SaxonRuntime } from './saxon.ts';
 import type { FailedAssert } from './svrl.ts';
 
+import { SIGNATURE_ELEMENTS } from '../../packages/parser/src/oioubl/schema-set.generated.ts';
 import { parseTree } from '../../packages/parser/src/tree.ts';
 import { detectJava } from './java.ts';
 import { CACHE_DIR, ensureArtifacts, readOracleLock, sha256 } from './lock.ts';
@@ -114,8 +121,11 @@ export interface MutantDifference {
   readonly signature: string;
 }
 
-/** The invoice example the enriched base is made from. */
+/** The invoice example the enriched invoice is made from. */
 const INVOICE = 'Eksempelfiler/OIOUBL_Invoice_v2p2.xml';
+
+/** The credit note example the enriched credit note is made from. */
+const CREDIT_NOTE = 'Eksempelfiler/OIOUBL_CreditNote_v2p2.xml';
 
 /** How many documents one Saxon run reads. */
 const CHUNK = 1500;
@@ -263,22 +273,31 @@ export function oioublMutants(kind: MutantKind, base: OracleDocument): OracleDoc
 }
 
 /**
- * The bases the mutants are made from: the official examples, and the enriched invoice.
+ * The bases the mutants are made from: the official examples, and the enriched invoice and credit
+ * note, which the official pipeline accepts as the examples are.
  *
- * @returns The bases, named by their path in the release (the enriched one `Enriched invoice`).
+ * @returns The bases, named by their path in the release, the enriched ones `Enriched invoice` and
+ *   `Enriched credit note`.
  * @example
  * ```ts
- * oioublMutantBases().length; // 6
+ * oioublMutantBases().length; // 7
  * ```
  */
 export function oioublMutantBases(): OracleDocument[] {
   const examples = oioublExamples();
-  const invoice = examples.find((example) => example.name === INVOICE);
-  /* v8 ignore next 3 -- @preserve: the pinned release has the invoice example. */
-  if (invoice === undefined) {
-    throw new Error(`The release has no ${INVOICE}.`);
-  }
-  return [...examples, { name: 'Enriched invoice', xml: enrich(invoice.xml) }];
+  const example = (name: string): string => {
+    const found = examples.find((candidate) => candidate.name === name);
+    /* v8 ignore next 3 -- @preserve: the pinned release has both examples. */
+    if (found === undefined) {
+      throw new Error(`The release has no ${name}.`);
+    }
+    return found.xml;
+  };
+  return [
+    ...examples,
+    { name: 'Enriched invoice', xml: enrich(example(INVOICE), 'Invoice') },
+    { name: 'Enriched credit note', xml: enrich(example(CREDIT_NOTE), 'CreditNote') },
+  ];
 }
 
 /**
@@ -375,33 +394,26 @@ export function saxonFailures(stderr: string): Map<string, { code: string; messa
   return failures;
 }
 
-/** The namespaces of the elements the UBL 2.1 grammar declares. */
-const UBL_NAMESPACES: ReadonlySet<string> = new Set([
-  NS.cac,
-  NS.cbc,
-  NS.creditNote,
-  NS.invoice,
-  'urn:oasis:names:specification:ubl:schema:xsd:CommonExtensionComponents-2',
-]);
+/** The namespaces of the signature schemas UBL 2.1 imports. */
+const SIGNATURE_NAMESPACES: ReadonlySet<string> = new Set(Object.keys(SIGNATURE_ELEMENTS));
 
 /**
- * Whether xmllint's schema errors are all about elements outside the UBL namespaces: what an
- * extension holds under the signature schemas UBL 2.1 imports, which the structure step does not
- * check.
+ * Whether xmllint's schema errors are all about elements of the signature schemas UBL 2.1
+ * imports, which the structure step does not check inside an extension.
  *
  * @param errors - xmllint's schema errors of a document.
- * @returns `true` when there is at least one and each names an element in another namespace.
+ * @returns `true` when there is at least one and each names an element of a signature namespace.
  * @example
  * ```ts
- * outsideUbl(["Element '{http://www.w3.org/2000/09/xmldsig#}DigestValue': 'x' is not a valid value"]); // true
+ * insideSignatures(["Element '{http://www.w3.org/2000/09/xmldsig#}DigestValue': 'x' is not a valid value"]); // true
  * ```
  */
-export function outsideUbl(errors: readonly string[]): boolean {
+export function insideSignatures(errors: readonly string[]): boolean {
   return (
     errors.length > 0 &&
     errors.every((message) => {
       const namespace = /Element '\{([^}]*)\}/u.exec(message)?.[1];
-      return namespace !== undefined && !UBL_NAMESPACES.has(namespace);
+      return namespace !== undefined && SIGNATURE_NAMESPACES.has(namespace);
     })
   );
 }
@@ -413,9 +425,10 @@ export function outsideUbl(errors: readonly string[]): boolean {
  * @param outcomes - What Saxon said about each, in order.
  * @param xsd - What xmllint said about each, in order: its schema errors, none for a valid one.
  *   Without it, the UBL 2.1 verdicts and the overall verdicts are not compared.
- * @returns The mutants on which they differ, how many xmllint rejects only for what an extension
- *   holds under the signature schemas (whose rules are still compared), and on how many Saxon
- *   stopped.
+ * @returns The mutants on which they differ, how many xmllint rejects only for what the
+ *   signature schemas declare in an extension (whose rules are still compared), how many
+ *   `validate()` refuses as XML that is not namespace-well-formed where xmllint rejects them too,
+ *   and on how many Saxon stopped.
  * @example
  * ```ts
  * compareMutants(mutants, saxonOutcomes(mutants, runtime, stylesheets)).differences.length; // 0
@@ -425,9 +438,10 @@ export function compareMutants(
   mutants: readonly OracleDocument[],
   outcomes: readonly SaxonOutcome[],
   xsd?: readonly (readonly string[])[],
-): { differences: MutantDifference[]; outside: number; stopped: number } {
+): { differences: MutantDifference[]; outside: number; refused: number; stopped: number } {
   const differences: MutantDifference[] = [];
   let outside = 0;
+  let refused = 0;
   let stopped = 0;
   for (const [index, mutant] of mutants.entries()) {
     const saxon = outcomes[index];
@@ -439,6 +453,10 @@ export function compareMutants(
     try {
       run = runOioublValidate(mutant.xml);
     } catch (error) {
+      if (error instanceof XmlSyntaxError && (xsd?.[index]?.length ?? 0) > 0) {
+        refused += 1;
+        continue;
+      }
       differences.push({
         evaluator: String(error),
         name: mutant.name,
@@ -448,7 +466,7 @@ export function compareMutants(
       continue;
     }
     const schema = xsd?.[index];
-    if (schema !== undefined && !(run.structure.length === 0 && outsideUbl(schema))) {
+    if (schema !== undefined && !(run.structure.length === 0 && insideSignatures(schema))) {
       const valid = schema.length === 0;
       if (valid !== (run.structure.length === 0)) {
         differences.push({
@@ -519,7 +537,7 @@ export function compareMutants(
       });
     }
   }
-  return { differences, outside, stopped };
+  return { differences, outside, refused, stopped };
 }
 
 /**
@@ -533,57 +551,86 @@ function describe(entry: FailedAssert): string {
 }
 
 /**
- * The invoice example with optional structures added, keeping its totals consistent where the
- * additions carry amounts of their own.
+ * An example with optional structures added, its totals kept consistent: a note, a tax and a
+ * payment currency with their exchange rates, an invoice period, a prepaid payment (an invoice
+ * only), a document charge and allowance that cancel out, rounding amounts, a tax amount in the tax
+ * currency, and on the first line a note, a free-of-charge indicator, an allowance and a price
+ * allowance. The official pipeline accepts the result, as it accepts the example.
  *
- * @param xml - The invoice example.
- * @returns The enriched invoice.
+ * @param xml - The invoice or credit note example.
+ * @param kind - Which one it is.
+ * @returns The enriched document.
  */
-function enrich(xml: string): string {
+function enrich(xml: string, kind: 'CreditNote' | 'Invoice'): string {
   const allowance = (
     id: string,
     charge: boolean,
     factor: string,
     amount: string,
     base: string,
+    category = TAX_CATEGORY,
   ): string =>
-    `<cac:AllowanceCharge><cbc:ID>${id}</cbc:ID><cbc:ChargeIndicator>${String(charge)}</cbc:ChargeIndicator><cbc:AllowanceChargeReason>Gebyr</cbc:AllowanceChargeReason><cbc:MultiplierFactorNumeric>${factor}</cbc:MultiplierFactorNumeric><cbc:SequenceNumeric>1</cbc:SequenceNumeric><cbc:Amount currencyID="DKK">${amount}</cbc:Amount><cbc:BaseAmount currencyID="DKK">${base}</cbc:BaseAmount>${TAX_CATEGORY}</cac:AllowanceCharge>`;
+    `<cac:AllowanceCharge><cbc:ID>${id}</cbc:ID><cbc:ChargeIndicator>${String(charge)}</cbc:ChargeIndicator><cbc:AllowanceChargeReason>Gebyr</cbc:AllowanceChargeReason><cbc:MultiplierFactorNumeric>${factor}</cbc:MultiplierFactorNumeric><cbc:SequenceNumeric>1</cbc:SequenceNumeric><cbc:Amount currencyID="DKK">${amount}</cbc:Amount><cbc:BaseAmount currencyID="DKK">${base}</cbc:BaseAmount>${category}</cac:AllowanceCharge>`;
   const rate = (name: string): string =>
-    `<cac:${name}><cbc:SourceCurrencyCode>EUR</cbc:SourceCurrencyCode><cbc:SourceCurrencyBaseRate>1</cbc:SourceCurrencyBaseRate><cbc:TargetCurrencyCode>DKK</cbc:TargetCurrencyCode><cbc:TargetCurrencyBaseRate>1</cbc:TargetCurrencyBaseRate><cbc:CalculationRate>7.45</cbc:CalculationRate><cbc:MathematicOperatorCode>multiply</cbc:MathematicOperatorCode><cbc:Date>2005-11-20</cbc:Date></cac:${name}>`;
+    `<cac:${name}><cbc:SourceCurrencyCode>DKK</cbc:SourceCurrencyCode><cbc:SourceCurrencyBaseRate>1.0000</cbc:SourceCurrencyBaseRate><cbc:TargetCurrencyCode>EUR</cbc:TargetCurrencyCode><cbc:TargetCurrencyBaseRate>1.0000</cbc:TargetCurrencyBaseRate><cbc:CalculationRate>7.4500</cbc:CalculationRate><cbc:MathematicOperatorCode>divide</cbc:MathematicOperatorCode><cbc:Date>2005-11-20</cbc:Date></cac:${name}>`;
+  const amount = (name: string, value: string): string =>
+    `<cbc:${name} currencyID="DKK">${value}</cbc:${name}>`;
   const currency = '<cbc:DocumentCurrencyCode>DKK</cbc:DocumentCurrencyCode>';
-  const taxAmount = '<cbc:TaxAmount currencyID="DKK">1262.50</cbc:TaxAmount>';
-  const taxInclusive = '<cbc:TaxInclusiveAmount currencyID="DKK">6312.50</cbc:TaxInclusiveAmount>';
-  const lineAmount = '<cbc:LineExtensionAmount currencyID="DKK">5000.00</cbc:LineExtensionAmount>';
+  const cost = '<cbc:AccountingCost>5250124502</cbc:AccountingCost>';
+  const taxAmount = amount('TaxAmount', '1262.50');
+  const quantity = `<cbc:${kind === 'Invoice' ? 'Invoiced' : 'Credited'}Quantity unitCode="EA">1.00</cbc:${kind === 'Invoice' ? 'Invoiced' : 'Credited'}Quantity>`;
+  const lineAmount = amount('LineExtensionAmount', '5000.00');
   const factor = '<cbc:OrderableUnitFactorRate>1</cbc:OrderableUnitFactorRate>';
+  const prepaid =
+    kind === 'Invoice'
+      ? `<cac:PrepaidPayment><cbc:ID>1</cbc:ID>${amount('PaidAmount', '100.00')}<cbc:ReceivedDate>2005-11-10</cbc:ReceivedDate></cac:PrepaidPayment>`
+      : '';
+  const charges = `${allowance('1', true, '0.10', '10.00', '100.00')}${allowance('2', false, '0.10', '10.00', '100.00')}`;
+  const rates = `${rate('TaxExchangeRate')}${rate('PaymentExchangeRate')}`;
+  // An invoice pays 100.00 in advance: 6312.50 with 0.50 rounding is 6313.00, 6213.00 to pay.
+  const payable = kind === 'Invoice' ? '6213.00' : '6313.00';
   const edits: readonly (readonly [string, string, number?])[] = [
     [
       currency,
-      `<cbc:Note languageID="da">note</cbc:Note>${currency}<cbc:TaxCurrencyCode>EUR</cbc:TaxCurrencyCode><cbc:PricingCurrencyCode>EUR</cbc:PricingCurrencyCode><cbc:PaymentCurrencyCode>EUR</cbc:PaymentCurrencyCode><cbc:LineCountNumeric>2</cbc:LineCountNumeric><cac:InvoicePeriod><cbc:StartDate>2005-11-01</cbc:StartDate><cbc:EndDate>2005-11-30</cbc:EndDate></cac:InvoicePeriod>`,
+      `<cbc:Note languageID="da">note</cbc:Note>${currency}<cbc:TaxCurrencyCode>EUR</cbc:TaxCurrencyCode><cbc:PaymentCurrencyCode>EUR</cbc:PaymentCurrencyCode>`,
+    ],
+    [
+      cost,
+      `${cost}<cbc:LineCountNumeric>2</cbc:LineCountNumeric><cac:InvoicePeriod><cbc:StartDate>2005-11-01</cbc:StartDate><cbc:EndDate>2005-11-30</cbc:EndDate></cac:InvoicePeriod>`,
     ],
     [
       '<cac:TaxTotal>',
-      `<cac:PrepaidPayment><cbc:ID>1</cbc:ID><cbc:PaidAmount currencyID="DKK">100.00</cbc:PaidAmount><cbc:ReceivedDate>2005-11-10</cbc:ReceivedDate></cac:PrepaidPayment>${allowance('1', true, '0.10', '10.00', '100.00')}${allowance('2', false, '0.10', '5.00', '50.00')}${rate('TaxExchangeRate')}${rate('PricingExchangeRate')}${rate('PaymentExchangeRate')}<cac:TaxTotal>`,
+      `${kind === 'Invoice' ? `${prepaid}${charges}${rates}` : `${rates}${charges}`}<cac:TaxTotal>`,
     ],
-    [taxAmount, `${taxAmount}<cbc:RoundingAmount currencyID="DKK">0.50</cbc:RoundingAmount>`],
+    [taxAmount, `${taxAmount}${amount('RoundingAmount', '0.50')}`],
     [
       taxAmount,
       `${taxAmount}<cbc:CalculationSequenceNumeric>1</cbc:CalculationSequenceNumeric><cbc:TransactionCurrencyTaxAmount currencyID="EUR">169.46</cbc:TransactionCurrencyTaxAmount>`,
       2,
     ],
     [
-      taxInclusive,
-      `${taxInclusive}<cbc:AllowanceTotalAmount currencyID="DKK">5.00</cbc:AllowanceTotalAmount><cbc:ChargeTotalAmount currencyID="DKK">10.00</cbc:ChargeTotalAmount><cbc:PrepaidAmount currencyID="DKK">100.00</cbc:PrepaidAmount><cbc:PayableRoundingAmount currencyID="DKK">0.25</cbc:PayableRoundingAmount>`,
+      amount('TaxInclusiveAmount', '6312.50'),
+      `${amount('TaxInclusiveAmount', '6313.00')}${amount('AllowanceTotalAmount', '10.00')}${amount('ChargeTotalAmount', '10.00')}${kind === 'Invoice' ? amount('PrepaidAmount', '100.00') : ''}${amount('PayableRoundingAmount', '0.50')}`,
     ],
+    [amount('PayableAmount', '6312.50'), amount('PayableAmount', payable)],
+    [quantity, `<cbc:Note>line note</cbc:Note>${quantity}`],
     [lineAmount, `${lineAmount}<cbc:FreeOfChargeIndicator>false</cbc:FreeOfChargeIndicator>`],
-    ['<cac:TaxTotal>', `${allowance('3', false, '0.02', '100.00', '5000.00')}<cac:TaxTotal>`, 2],
-    [factor, `${factor}${allowance('4', false, '0.01', '50.00', '5000.00')}`],
+    [factor, `${factor}${allowance('4', false, '0.01', '50.00', '5000.00', '')}`],
+    // A line allowance goes before the line's tax total on an invoice line, after it on a credit
+    // note line.
+    kind === 'Invoice'
+      ? ['<cac:TaxTotal>', `${allowance('3', false, '0.02', '100.00', '5000.00')}<cac:TaxTotal>`, 2]
+      : ['<cac:Item>', `${allowance('3', false, '0.02', '100.00', '5000.00')}<cac:Item>`],
+    ...(kind === 'Invoice'
+      ? [[amount('Amount', '6312.50'), amount('Amount', payable)] as const]
+      : []),
   ];
   return edits.reduce((text, [from, to, occurrence = 1]) => {
     const parts = text.split(from);
-    /* v8 ignore next 3 -- @preserve: the pinned invoice example has every anchor. */
+    /* v8 ignore next 3 -- @preserve: the pinned examples have every anchor. */
     if (parts.length <= occurrence) {
       throw new Error(
-        `The invoice example has ${String(parts.length - 1)} ${from}, not ${String(occurrence)}.`,
+        `The ${kind} example has ${String(parts.length - 1)} ${from}, not ${String(occurrence)}.`,
       );
     }
     return `${parts.slice(0, occurrence).join(from)}${to}${parts.slice(occurrence).join(from)}`;
@@ -730,13 +777,27 @@ async function main(kinds: readonly string[]): Promise<number> {
   const runtime = { classpath: artifacts.classpath, java: java.java };
   const stylesheets = oioublStylesheets(artifacts.digest);
   const bases = oioublMutantBases();
+  // A mutant of a base the official pipeline rejects cannot show a verdict that differs.
+  const baseSchema = await xsdErrors(bases);
+  const rejected = saxonOutcomes(bases, runtime, stylesheets).flatMap((outcome, index) => {
+    const name = bases[index]?.name ?? '';
+    const fatal =
+      'code' in outcome
+        ? [outcome.code]
+        : outcome.asserts.filter((entry) => entry.flag === 'fatal');
+    return (baseSchema.get(name)?.length ?? 0) > 0 || fatal.length > 0 ? [name] : [];
+  });
+  if (rejected.length > 0) {
+    console.error(`The official pipeline rejects the bases ${rejected.join(', ')}.`);
+    return 2;
+  }
   let differing = 0;
   for (const kind of kinds.length === 0 ? MUTANT_KINDS : (kinds as readonly MutantKind[])) {
     const mutants = bases.flatMap((base) => oioublMutants(kind, base));
     const schema = await xsdErrors(
       mutants.map((mutant, index) => ({ name: String(index), xml: mutant.xml })),
     );
-    const { differences, outside, stopped } = compareMutants(
+    const { differences, outside, refused, stopped } = compareMutants(
       mutants,
       saxonOutcomes(mutants, runtime, stylesheets),
       mutants.map((_mutant, index) => schema.get(String(index)) ?? []),
@@ -748,7 +809,7 @@ async function main(kinds: readonly string[]): Promise<number> {
       `${JSON.stringify(differences, null, 1)}\n`,
     );
     console.log(
-      `${kind}: ${String(mutants.length)} mutants of ${String(bases.length)} bases, xmllint rejected ${String([...schema.values()].filter((errors) => errors.length > 0).length)} (${String(outside)} only for an extension's content under the signature schemas), Saxon stopped on ${String(stopped)}, ${String(differences.length)} differ`,
+      `${kind}: ${String(mutants.length)} mutants of ${String(bases.length)} bases, xmllint rejected ${String([...schema.values()].filter((errors) => errors.length > 0).length)} (${String(outside)} only for what the signature schemas declare, ${String(refused)} refused as not namespace-well-formed), Saxon stopped on ${String(stopped)}, ${String(differences.length)} differ`,
     );
     const bySignature = new Map<string, MutantDifference[]>();
     for (const difference of differences) {

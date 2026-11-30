@@ -11,12 +11,13 @@ import { runRuleTable } from '../../packages/validator/src/oioubl/run.ts';
 import { runOioublValidate } from './oioubl-evaluator.ts';
 import {
   compareMutants,
+  insideSignatures,
   MUTANT_KINDS,
   oioublMutantBases,
   oioublMutants,
-  outsideUbl,
   saxonFailures,
 } from './oioubl-mutants.ts';
+import { xsdErrors } from './xsd.ts';
 
 const bases = oioublMutantBases();
 
@@ -27,13 +28,25 @@ const SMALL = {
 };
 
 describe('oioublMutantBases', () => {
-  it('adds an enriched invoice to the examples, with more for the rules to check', () => {
-    expect(bases.map((base) => base.name)).toContain('Enriched invoice');
-    const plain = bases.find((base) => base.name.endsWith('OIOUBL_Invoice_v2p2.xml'));
-    const checks = (xml: string) => runRuleTable(OIOUBL_RULES, 'Invoice', parseTree(xml)).checks;
-    const enriched = bases.at(-1)?.xml ?? '';
-    expect(runOioublValidate(enriched).errors).toEqual([]);
-    expect(checks(enriched)).toBeGreaterThan(checks(plain?.xml ?? ''));
+  it('adds an enriched invoice and credit note, valid UBL 2.1 that passes every rule, with more for the rules to check', async () => {
+    const enriched = bases.filter((base) => base.name.startsWith('Enriched'));
+    const checks = (xml: string, kind: 'CreditNote' | 'Invoice') =>
+      runRuleTable(OIOUBL_RULES, kind, parseTree(xml)).checks;
+    const example = (suffix: string) => bases.find((base) => base.name.endsWith(suffix))?.xml ?? '';
+    const schema = await xsdErrors(enriched);
+
+    expect(enriched.map((base) => base.name)).toEqual(['Enriched invoice', 'Enriched credit note']);
+    expect(enriched.map((base) => schema.get(base.name))).toEqual([[], []]);
+    expect(enriched.map((base) => runOioublValidate(base.xml))).toEqual([
+      { asserts: [], errors: [], ok: true, structure: [] },
+      { asserts: [], errors: [], ok: true, structure: [] },
+    ]);
+    expect(checks(enriched[0]?.xml ?? '', 'Invoice')).toBeGreaterThan(
+      checks(example('OIOUBL_Invoice_v2p2.xml'), 'Invoice'),
+    );
+    expect(checks(enriched[1]?.xml ?? '', 'CreditNote')).toBeGreaterThan(
+      checks(example('OIOUBL_CreditNote_v2p2.xml'), 'CreditNote'),
+    );
   });
 });
 
@@ -112,7 +125,7 @@ describe('compareMutants', () => {
         [{ asserts: run.asserts }, { code: 'FORG0001', message: '' }],
         [[], lexical],
       ),
-    ).toEqual({ differences: [], outside: 0, stopped: 1 });
+    ).toEqual({ differences: [], outside: 0, refused: 0, stopped: 1 });
   });
 
   it('names each kind of difference', () => {
@@ -177,6 +190,23 @@ describe('compareMutants', () => {
     ]);
   });
 
+  it('counts apart a mutant validate() refuses as not namespace-well-formed where xmllint rejects it too', () => {
+    const unbound = { name: 'unbound', xml: xml.replace('</cbc:ID>', '</cbc:ID><y:Foo/>') };
+    const namespace = ['namespace error : Namespace prefix y on Foo is not defined'];
+    const { differences, refused } = compareMutants(
+      [unbound, unbound],
+      [
+        { code: 'SXXP0003', message: '' },
+        { code: 'SXXP0003', message: '' },
+      ],
+      [namespace, []],
+    );
+    expect(refused).toBe(1);
+    expect(differences.map((difference) => difference.signature)).toEqual([
+      'validate() refuses the document',
+    ]);
+  });
+
   it('counts apart a mutant xmllint rejects only under the signature schemas, and still compares its rules', () => {
     const signature = [
       "Schemas validity error : Element '{http://www.w3.org/2000/09/xmldsig#}DigestValue': 'x' is not a valid value of the atomic type '{http://www.w3.org/2000/09/xmldsig#}DigestValueType'.",
@@ -196,15 +226,17 @@ describe('compareMutants', () => {
   });
 });
 
-describe('outsideUbl', () => {
-  it('holds when every schema error names an element outside the UBL namespaces', () => {
+describe('insideSignatures', () => {
+  it('holds when every schema error names an element of a signature namespace', () => {
     const ds =
       "Element '{http://www.w3.org/2000/09/xmldsig#}SignedInfo': Missing child element(s).";
     const cbc =
       "Element '{urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2}IssueDate': 'x' is not a valid value.";
-    expect(outsideUbl([ds])).toBe(true);
-    expect(outsideUbl([ds, cbc])).toBe(false);
-    expect(outsideUbl(["Element 'foo': This element is not expected."])).toBe(false);
-    expect(outsideUbl([])).toBe(false);
+    const foreign = "Element '{urn:x}Foo': This element is not expected.";
+    expect(insideSignatures([ds])).toBe(true);
+    expect(insideSignatures([ds, cbc])).toBe(false);
+    expect(insideSignatures([foreign])).toBe(false);
+    expect(insideSignatures(["Element 'foo': This element is not expected."])).toBe(false);
+    expect(insideSignatures([])).toBe(false);
   });
 });
