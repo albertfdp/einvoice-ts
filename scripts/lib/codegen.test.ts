@@ -23,6 +23,7 @@ import {
 import {
   DOCS_GENERATED_DIR,
   NEVER_COMMIT_MARK,
+  OIOUBL_RULES_PATH,
   RULE_COVERAGE_PATH,
   UNCOMMITTED_GENERATED_FILES,
 } from './generated-paths.ts';
@@ -389,6 +390,49 @@ describe('runGenerators in a directory of its own', () => {
       expect(printed).toContain('+new b');
       expect(printed).not.toContain('secret table');
       expect(printed).not.toContain('gen/a.ts');
+    });
+
+    it('never prints the diff of a file holding text of the table without its mark', async () => {
+      // A made-up table on disk, as `pnpm spec:fetch` writes the real one: no OIOUBL text here.
+      const context = 't:made-up-root/t:made-up-party/t:made-up-identifier';
+      const tables = {
+        checks: [],
+        documents: {
+          Invoice: {
+            globals: [],
+            namespaces: {},
+            patterns: [[{ checks: [], context, lets: [] }]],
+            unapplied: [],
+          },
+        },
+        ruleset: 'made-up@0.0.1',
+      };
+      await mkdir(dirname(`${root}${OIOUBL_RULES_PATH}`), { recursive: true });
+      await writeFile(
+        `${root}${OIOUBL_RULES_PATH}`,
+        `export const OIOUBL_RULES = ${JSON.stringify(tables)};\n`,
+      );
+      await writeFile(`${root}.gitignore`, `local/\n${OIOUBL_RULES_PATH}\n`);
+      await mkdir(`${root}gen`);
+      await writeFile(`${root}gen/stale.ts`, `export const C = '${context}';\n`);
+      await writeFile(`${root}gen/b.ts`, 'old b\n');
+      await writeFile(`${root}gen/copy.ts`, 'old copy\n');
+      commitAll();
+      const committed = writing(
+        { 'gen/b.ts': 'new b\n', 'gen/copy.ts': `export const C = ${JSON.stringify(context)};\n` },
+        { outputs: ['gen'] },
+      );
+
+      await expect(runGenerators([committed], { check: true, root })).rejects.toThrow(
+        [
+          'These hold a generated file that is never committed, so their diff is not shown:',
+          '  - gen/copy.ts',
+          '  - gen/stale.ts',
+        ].join('\n'),
+      );
+      const printed = error.mock.calls.flat().join('\n');
+      expect(printed).toContain('+new b');
+      expect(printed).not.toContain('made-up');
     });
 
     it('prints no diff at all when every changed file holds the mark', async () => {

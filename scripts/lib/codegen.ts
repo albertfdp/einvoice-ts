@@ -19,8 +19,10 @@ import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path';
 
 import { formatFile } from './format.ts';
-import { holdsNeverCommitMark, indexFilesWithMark } from './generated-guard.ts';
+import { indexFilesWithMark, indexFilesWithTableText } from './generated-guard.ts';
+import { NEVER_COMMIT_MARK } from './generated-paths.ts';
 import { REPO_ROOT } from './spec-lock.ts';
+import { findTableText, loadTableStrings } from './table-text.ts';
 
 /** A code generator, as `scripts/codegen.ts` runs it. */
 export interface Generator {
@@ -248,20 +250,24 @@ export async function readOutputs(
 }
 
 /**
- * The files whose staged or working-tree content holds the mark of a generated file that is never
- * committed: the two sides of `git diff`.
+ * The files whose staged or working-tree content, the two sides of `git diff`, holds a generated
+ * file that is never committed: its mark, or text of the OIOUBL rule table when the table is on
+ * disk (a copy without the mark).
  *
  * @param paths - Repository-relative files.
  * @param root - The repository root, ending with `/`.
  * @returns Those that hold it, in the given order.
  */
 async function markedFiles(paths: readonly string[], root: string): Promise<string[]> {
-  const staged = new Set(indexFilesWithMark(paths, root));
+  const strings = (await loadTableStrings(root)) ?? [
+    { label: 'the never-commit mark', text: NEVER_COMMIT_MARK },
+  ];
+  const staged = new Set(indexFilesWithTableText(paths, strings, root).map(({ file }) => file));
   const marked = await Promise.all(
     paths.map(
       async (path) =>
         staged.has(path) ||
-        holdsNeverCommitMark(await readFile(`${root}${path}`, 'utf8').catch(() => '')),
+        findTableText(await readFile(`${root}${path}`, 'utf8').catch(() => ''), strings).length > 0,
     ),
   );
   return paths.filter((_path, index) => marked[index]);

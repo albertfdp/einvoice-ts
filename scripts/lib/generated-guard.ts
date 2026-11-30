@@ -15,13 +15,23 @@
  * A few generated files are never committed at all (`UNCOMMITTED_GENERATED_FILES`): they reproduce
  * a source whose licence does not allow it yet (#92). The guard rejects them whatever else is
  * staged, and `ALLOW_GENERATED=1` does not override that. It also rejects any staged file holding
- * their mark (`NEVER_COMMIT_MARK`), whatever it is called, such as an editor's backup of the table:
- * {@link indexFilesWithMark} is the one helper here that reads git rather than a list of paths.
+ * their mark (`NEVER_COMMIT_MARK`), whatever it is called, such as an editor's backup of the table
+ * ({@link indexFilesWithMark}), and any staged file holding the table's text without the mark
+ * ({@link indexFilesWithTableText}): a copy with the mark lines removed, part of the table, a JSON
+ * dump of its data or a vitest snapshot of its checks. Those two helpers read git rather than a list
+ * of paths.
+ *
+ * The text is found as text, in the forms `scripts/lib/table-text.ts` knows (as written, escaped in
+ * a JavaScript or JSON string, inside HTML). An encoded copy, gzipped or in base64, holds none of
+ * the table's strings, so nothing here finds it, and nothing tries to.
  */
 import { execFileSync } from 'node:child_process';
 
+import type { TableString } from './table-text.ts';
+
 import { NEVER_COMMIT_MARK, UNCOMMITTED_GENERATED_FILES } from './generated-paths.ts';
 import { REPO_ROOT } from './spec-lock.ts';
+import { findTableText } from './table-text.ts';
 
 const GENERATED_FILE = /\.generated\.[^/]+$/;
 const GENERATED_DIRECTORIES: readonly RegExp[] = [
@@ -164,4 +174,67 @@ export function indexFilesWithMark(paths?: readonly string[], cwd = REPO_ROOT): 
     }
     throw error;
   }
+}
+
+/**
+ * The files whose staged content, the git index, holds strings of the OIOUBL rule table, with or
+ * without its mark: a copy of the table, a part of it, its data dumped as JSON, a snapshot of its
+ * checks. An encoded copy (gzip, base64) is not found: it holds none of the strings as text.
+ *
+ * @param paths - Repository-relative paths to look at; one that is not staged (a deletion) is
+ *   skipped.
+ * @param strings - The table's strings (`loadTableStrings()`), without those this repository
+ *   shares with it.
+ * @param cwd - The repository; this one by default.
+ * @returns Each file holding any of them, with how many it holds, sorted by path; empty when none
+ *   does or no path is given. Never the strings themselves.
+ * @throws {Error} When git cannot read the index.
+ * @example
+ * ```ts
+ * const strings = await loadTableStrings();
+ * indexFilesWithTableText(['tools/oracle/__snapshots__/a.test.ts.snap'], strings ?? []); // []
+ * ```
+ */
+export function indexFilesWithTableText(
+  paths: readonly string[],
+  strings: readonly TableString[],
+  cwd = REPO_ROOT,
+): { count: number; file: string }[] {
+  if (paths.length === 0) {
+    return [];
+  }
+  const git = (args: readonly string[], input?: string): Buffer =>
+    execFileSync('git', args, {
+      cwd,
+      maxBuffer: Number.POSITIVE_INFINITY,
+      stdio: ['pipe', 'pipe', 'pipe'],
+      ...(input === undefined ? {} : { input }),
+    });
+  // `<mode> <object> <stage>\t<path>`; a submodule (mode 160000) has no blob to read.
+  const staged = git(['--literal-pathspecs', 'ls-files', '--stage', '-z', '--', ...paths])
+    .toString('utf8')
+    .split('\0')
+    .filter((entry) => entry !== '' && !entry.startsWith('160000 '))
+    .map((entry) => {
+      const [info = '', file = ''] = entry.split('\t');
+      return { file, object: info.split(' ')[1] ?? '' };
+    });
+  if (staged.length === 0) {
+    return [];
+  }
+  // `git cat-file --batch` writes each blob as `<object> blob <size>\n<content>\n`.
+  const batch = git(['cat-file', '--batch'], `${staged.map(({ object }) => object).join('\n')}\n`);
+  const found: { count: number; file: string }[] = [];
+  let offset = 0;
+  for (const { file } of staged) {
+    const header = batch.indexOf(0x0a, offset);
+    const size = Number(batch.toString('utf8', offset, header).split(' ')[2]);
+    const content = batch.toString('utf8', header + 1, header + 1 + size);
+    offset = header + 1 + size + 1;
+    const count = findTableText(content, strings).length;
+    if (count > 0) {
+      found.push({ count, file });
+    }
+  }
+  return found.toSorted((a, b) => (a.file < b.file ? -1 : 1));
 }

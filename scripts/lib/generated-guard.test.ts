@@ -4,11 +4,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { TableString } from './table-text.ts';
+
 import {
   findUncommittedGeneratedFiles,
   findUnjustifiedGeneratedFiles,
   holdsNeverCommitMark,
   indexFilesWithMark,
+  indexFilesWithTableText,
   isGeneratedFile,
   isGeneratorSource,
 } from './generated-guard.ts';
@@ -247,5 +250,89 @@ describe('indexFilesWithMark', () => {
 
   it('finds no committed file of this repository holding it', () => {
     expect(indexFilesWithMark()).toEqual([]);
+  });
+});
+
+describe('indexFilesWithTableText', () => {
+  // Made-up strings standing for the table's: no OIOUBL text is kept here.
+  const TEST = 'count(t:made-up-element) = 1 and t:another-made-up-element';
+  const CONTEXT = 't:made-up-root/t:made-up-party/t:made-up-identifier';
+  const strings: TableString[] = [
+    { label: 'the never-commit mark', text: NEVER_COMMIT_MARK },
+    { label: 'the test of F-X001', text: TEST },
+    { label: 'the context of Invoice rule 1.1 (F-X001)', text: CONTEXT },
+  ];
+  let repo: string;
+  const git = (...args: string[]): string =>
+    execFileSync('git', args, { cwd: repo, encoding: 'utf8' });
+
+  beforeEach(() => {
+    repo = mkdtempSync(join(tmpdir(), 'einvoice-guard-text-'));
+    git('init', '--quiet');
+  });
+
+  afterEach(() => {
+    rmSync(repo, { force: true, recursive: true });
+  });
+
+  it('counts the strings each staged file holds, in a copy without the mark, a JSON dump or a snapshot', () => {
+    mkdirSync(join(repo, 'tools/__snapshots__'), { recursive: true });
+    writeFileSync(
+      join(repo, 'rules-copy.ts'),
+      `export const T = { context: '${CONTEXT}', test: '${TEST}' };\n`,
+    );
+    writeFileSync(
+      join(repo, 'rules.json'),
+      JSON.stringify({ test: TEST.replace(' and ', '\n and ') }),
+    );
+    writeFileSync(
+      join(repo, 'tools/__snapshots__/snap.test.ts.snap'),
+      `exports[\`keeps the checks 1\`] = \`\n[\n  {\n    "test": "${TEST}",\n  },\n]\n\`;\n`,
+    );
+    writeFileSync(join(repo, 'plain.ts'), 'export {};\n');
+    git('add', '--all');
+
+    expect(
+      indexFilesWithTableText(
+        ['plain.ts', 'rules-copy.ts', 'rules.json', 'tools/__snapshots__/snap.test.ts.snap'],
+        strings,
+        repo,
+      ),
+    ).toEqual([
+      { count: 2, file: 'rules-copy.ts' },
+      { count: 1, file: 'rules.json' },
+      { count: 1, file: 'tools/__snapshots__/snap.test.ts.snap' },
+    ]);
+  });
+
+  it('reads what is staged, not the working tree, and only the files it is given', () => {
+    writeFileSync(join(repo, 'a.ts'), `// ${TEST}\n`);
+    writeFileSync(join(repo, 'b.ts'), 'export {};\n');
+    writeFileSync(join(repo, 'c.ts'), `// ${TEST}\n`);
+    git('add', '--all');
+    writeFileSync(join(repo, 'a.ts'), 'export {};\n');
+    writeFileSync(join(repo, 'b.ts'), `// ${CONTEXT}\n`);
+
+    expect(indexFilesWithTableText(['a.ts', 'b.ts', 'gone.ts'], strings, repo)).toEqual([
+      { count: 1, file: 'a.ts' },
+    ]);
+    expect(indexFilesWithTableText([], strings, repo)).toEqual([]);
+  });
+
+  it('does not decode what is encoded: a base64 copy holds none of the strings', () => {
+    writeFileSync(join(repo, 'table.b64'), Buffer.from(TEST).toString('base64'));
+    git('add', '--all');
+
+    expect(indexFilesWithTableText(['table.b64'], strings, repo)).toEqual([]);
+  });
+
+  it('fails when git cannot read the directory, rather than finding nothing', () => {
+    rmSync(join(repo, '.git'), { force: true, recursive: true });
+    vi.stubEnv('GIT_CEILING_DIRECTORIES', tmpdir());
+
+    expect(() => indexFilesWithTableText(['plain.ts'], strings, repo)).toThrow(
+      'not a git repository',
+    );
+    vi.unstubAllEnvs();
   });
 });

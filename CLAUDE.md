@@ -81,8 +81,10 @@ check, such as the demo in a browser.
   pre-commit guard rejects `*.generated.*` staged without a generator or `spec/spec.lock.json`
   change (`ALLOW_GENERATED=1` overrides, deliberately). It always rejects the uncommitted files
   of `scripts/lib/generated-paths.ts` (`UNCOMMITTED_GENERATED_FILES`), and any staged file
-  holding their mark (`NEVER_COMMIT_MARK`, whatever the file is called), with no override, and
-  `pnpm codegen` fails when one is tracked or not ignored. Never put their OIOUBL test or message
+  holding their mark (`NEVER_COMMIT_MARK`, whatever the file is called) or, while the table is on
+  disk, its text without the mark (a copy, a JSON dump, a snapshot), with no override, and
+  `pnpm codegen` fails when one is tracked or not ignored. No text search finds an encoded
+  (gzip, base64) copy. Never put their OIOUBL test or message
   text in a fixture, snapshot, log line or test message: assert counts, ids and shapes (a
   failing `toEqual` prints both sides), or read `spec/vendor` at test time. CI runs the steps
   that load the table through `scripts/table-text.ts run`, which withholds each output line
