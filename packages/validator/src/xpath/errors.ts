@@ -46,6 +46,7 @@ export type XPathDynamicErrorCode =
   | 'FOAR0001'
   | 'FOCA0002'
   | 'FODF1310'
+  | 'FODT0001'
   | 'FORG0001'
   | 'FORG0006'
   | 'FORX0002'

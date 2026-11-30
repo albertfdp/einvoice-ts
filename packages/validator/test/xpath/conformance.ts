@@ -2309,6 +2309,20 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
   c('string(badThird[xs:decimal(.) > 0])', 'error XPTY0004', NUMBERS),
   c('number(badThird[xs:decimal(.) > 0])', 'error FORG0001', NUMBERS),
 
+  // An xs:date year beyond 2147483647 either way overflows (FODT0001), checked before the day.
+  c('string(xs:date("2147483647-01-01"))', 'xs:string 2147483647-01-01', NUMBERS),
+  c('string(xs:date("2147483648-01-01"))', 'error FODT0001', NUMBERS),
+  c('string(xs:date("-2147483647-01-01"))', 'xs:string -2147483647-01-01', NUMBERS),
+  c('string(xs:date("-2147483648-01-01"))', 'error FODT0001', NUMBERS),
+  c('string(xs:date("99999999999-01-01"))', 'error FODT0001', NUMBERS),
+  c('string(xs:date("25252734927766555-06-07"))', 'error FODT0001', NUMBERS),
+  c('xs:date("2147483648-01-01") > xs:date("2026-01-01")', 'error FODT0001', NUMBERS),
+  c('xs:date("2147483648-02-30")', 'error FODT0001', NUMBERS),
+  c('xs:date("2147483648-13-01")', 'error FODT0001', NUMBERS),
+  c('xs:date("02147483648-01-01")', 'error FORG0001', NUMBERS),
+  c('string(xs:date("-0000-01-01"))', 'xs:string 0000-01-01', NUMBERS),
+  c('string(xs:date("0000-01-01"))', 'xs:string 0000-01-01', NUMBERS),
+
   // What Saxon knows of an operand: numeric types through arithmetic, rounding and sequences of one
   // numeric type, merged node tests, the order of a sequence of steps, and the values min() and max()
   // cannot compare.

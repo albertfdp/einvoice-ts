@@ -99,6 +99,9 @@ const LEXICAL_INTEGER = /^[+-]?\d+$/u;
  */
 const LEXICAL_DATE = /^(-?)(\d{4}|[1-9]\d{4,})-(\d{2})-(\d{2})(Z|[+-](?:0\d|1[0-4]):[0-5]\d)?$/u;
 
+/** The largest year an `xs:date` holds, either way: Saxon keeps it in a 32-bit integer. */
+const MAX_YEAR = 2_147_483_647;
+
 /** The range of `xs:int`. */
 const INT_MIN = Decimal.from(-2_147_483_648);
 const INT_MAX = Decimal.from(2_147_483_647);
@@ -580,12 +583,14 @@ export function toBoolean(value: AtomicValue): boolean {
 }
 
 /**
- * Casts an atomic value to `xs:date`.
+ * Casts an atomic value to `xs:date`. A year Saxon cannot hold in a 32-bit integer (beyond
+ * 2147483647 either way, -2147483648 included) overflows, as in Saxon.
  *
  * @param value - The value.
  * @returns The date.
  * @throws {XPathDynamicError} `FORG0001` when a string is not a lexical date or names a day the
- *   month does not have, `XPTY0004` for a value of another type.
+ *   month does not have, `FODT0001` for a year beyond 2147483647 either way, `XPTY0004` for a
+ *   value of another type.
  * @example
  * ```ts
  * toDate({ type: 'xs:untypedAtomic', value: ' 2026-11-30Z ' }); // { year: 2026, month: 11, day: 30, timezone: 0 }
@@ -608,6 +613,13 @@ export function toDate(value: AtomicValue): XsDate {
     // -0000 is year 0, as Saxon reads it.
     year: Number(digits) * (sign === '-' && digits !== '0000' ? -1 : 1),
   };
+  // Saxon reads the year before it checks the month and the day.
+  if (digits.length > 10 || Math.abs(date.year) > MAX_YEAR) {
+    throw new XPathDynamicError(
+      'FODT0001',
+      `The year of ${JSON.stringify(value.value)} is beyond what an xs:date holds.`,
+    );
+  }
   if (date.month < 1 || date.month > 12 || date.day < 1 || date.day > daysIn(date)) {
     throw cannotCast(value.value, 'xs:date');
   }
