@@ -81,6 +81,16 @@ export const DOCUMENTS = {
   <plain>no namespace</plain>
 </ubl:Invoice>
 `,
+  /** Untyped zeros of both signs, NaN and the infinities, which Saxon compares with numbers. */
+  signed: `<Invoice xmlns="${NS.invoice}" xmlns:cbc="${NS.cbc}">
+  <cbc:Zero>-0.00</cbc:Zero>
+  <cbc:Zero>0.00</cbc:Zero>
+  <cbc:Exponent>-0e0</cbc:Exponent>
+  <cbc:NaN>NaN</cbc:NaN>
+  <cbc:Infinity>INF</cbc:Infinity>
+  <cbc:Infinity>-INF</cbc:Infinity>
+</Invoice>
+`,
 } as const;
 
 /**
@@ -136,6 +146,9 @@ const LINE = (n: number): { context: string } => ({ context: `/*/cac:InvoiceLine
 
 /** The prefixed document, as the context of a case. */
 const PREFIXED = { document: 'prefixed' } as const;
+
+/** The document of signed zeros, NaN and infinities, as the context of a case. */
+const SIGNED = { document: 'signed' } as const;
 
 /** The locations the cases select, as the official Schematron writes them. */
 const AT = {
@@ -262,6 +275,61 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
   c('() = ()', 'xs:boolean false'),
   c("/doc:Invoice/cbc:Note[2] < '\u{1D11E}'", 'xs:boolean true', PREFIXED),
   c("'\uFFFD' < '\u{1D11E}'", 'xs:boolean true'),
+
+  // An untyped value against a number: Saxon casts it to xs:double and orders the two as Java's
+  // Double.compare does, so a negative zero is below zero and not equal to it, and NaN is above
+  // every number; a NaN number satisfies only !=. Typed doubles compare as IEEE 754 says.
+  c('cbc:Zero[1] >= 0', 'xs:boolean false', SIGNED),
+  c('cbc:Zero[1] >= 0.0', 'xs:boolean false', SIGNED),
+  c('cbc:Zero[1] >= 0e0', 'xs:boolean false', SIGNED),
+  c('cbc:Zero[1] = 0', 'xs:boolean false', SIGNED),
+  c('cbc:Zero[1] != 0', 'xs:boolean true', SIGNED),
+  c('cbc:Zero[1] <= 0', 'xs:boolean true', SIGNED),
+  c('cbc:Zero[1] < 0', 'xs:boolean true', SIGNED),
+  c('cbc:Zero[1] > 0', 'xs:boolean false', SIGNED),
+  c('cbc:Zero[1] < xs:int(0)', 'xs:boolean true', SIGNED),
+  c('cbc:Zero[1] = -0.0', 'xs:boolean false', SIGNED),
+  c('cbc:Zero[1] = -0e0', 'xs:boolean true', SIGNED),
+  c('cbc:Zero[1] > -0e0', 'xs:boolean false', SIGNED),
+  c('cbc:Zero[1] >= -1', 'xs:boolean true', SIGNED),
+  c('cbc:Zero[1] <= -0.000001', 'xs:boolean false', SIGNED),
+  c('0 <= cbc:Zero[1]', 'xs:boolean false', SIGNED),
+  c('0 > cbc:Zero[1]', 'xs:boolean true', SIGNED),
+  c('-0e0 = cbc:Zero[1]', 'xs:boolean true', SIGNED),
+  c('cbc:Zero[2] = 0', 'xs:boolean true', SIGNED),
+  c('cbc:Zero[2] = -0e0', 'xs:boolean false', SIGNED),
+  c('cbc:Zero[2] <= -0e0', 'xs:boolean false', SIGNED),
+  c('cbc:Zero[2] > -0e0', 'xs:boolean true', SIGNED),
+  c('cbc:Zero = 0', 'xs:boolean true', SIGNED),
+  c('cbc:Zero[1] = cbc:Zero[2]', 'xs:boolean false', SIGNED),
+  c('cbc:Zero[1] < cbc:Zero[2]', 'xs:boolean true', SIGNED),
+  c("cbc:Zero[1] = '-0.00'", 'xs:boolean true', SIGNED),
+  c('cbc:Exponent >= 0', 'xs:boolean false', SIGNED),
+  c('cbc:Exponent < 0', 'xs:boolean true', SIGNED),
+  c('xs:double(cbc:Zero[1]) >= 0', 'xs:boolean true', SIGNED),
+  c('xs:double(cbc:Zero[1]) < 0', 'xs:boolean false', SIGNED),
+  c('number(cbc:Zero[1]) < 0', 'xs:boolean false', SIGNED),
+  c('sum(cbc:Zero[1]) >= 0', 'xs:boolean true', SIGNED),
+  c('-0e0 < 0', 'xs:boolean false'),
+  c('-0e0 = 0', 'xs:boolean true'),
+  c('cbc:NaN > 1', 'xs:boolean true', SIGNED),
+  c('cbc:NaN >= 1', 'xs:boolean true', SIGNED),
+  c('cbc:NaN < 1', 'xs:boolean false', SIGNED),
+  c('cbc:NaN = 1', 'xs:boolean false', SIGNED),
+  c('cbc:NaN != 1', 'xs:boolean true', SIGNED),
+  c('1 < cbc:NaN', 'xs:boolean true', SIGNED),
+  c("cbc:NaN > xs:double('INF')", 'xs:boolean true', SIGNED),
+  c("cbc:NaN <= xs:double('INF')", 'xs:boolean false', SIGNED),
+  c("cbc:NaN = xs:double('NaN')", 'xs:boolean false', SIGNED),
+  c("cbc:NaN != xs:double('NaN')", 'xs:boolean true', SIGNED),
+  c("xs:double('NaN') = cbc:NaN", 'xs:boolean false', SIGNED),
+  c("xs:double('NaN') >= cbc:NaN", 'xs:boolean false', SIGNED),
+  c("cbc:Infinity[1] < xs:double('NaN')", 'xs:boolean false', SIGNED),
+  c("cbc:Infinity[1] != xs:double('NaN')", 'xs:boolean true', SIGNED),
+  c("cbc:Infinity[1] = xs:double('INF')", 'xs:boolean true', SIGNED),
+  c('cbc:Infinity[2] < -1e308', 'xs:boolean true', SIGNED),
+  c('cbc:NaN = cbc:NaN', 'xs:boolean true', SIGNED),
+  c('cbc:NaN >= cbc:Infinity[1]', 'xs:boolean true', SIGNED),
 
   // and, or and the effective boolean value.
   c('true() and false()', 'xs:boolean false'),

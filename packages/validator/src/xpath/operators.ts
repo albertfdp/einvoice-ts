@@ -181,9 +181,9 @@ export function numericFunction(
  * Whether a general comparison holds: whether some pair of the two sequences' atomic values
  * compares true, trying the pairs in order and failing at the first pair that cannot be compared.
  *
- * An untyped value is cast to the other value's type: to `xs:double` against a number, to
- * `xs:boolean` against a boolean, to `xs:date` against a date, to `xs:string` against a string or
- * another untyped value.
+ * An untyped value is cast to the other value's type: to `xs:double` against a number (ordered
+ * as Saxon orders it, see {@link untypedWithNumber}), to `xs:boolean` against a boolean, to
+ * `xs:date` against a date, to `xs:string` against a string or another untyped value.
  *
  * @param operator - The operator.
  * @param left - The left operand's atomic values.
@@ -245,9 +245,51 @@ export function valueComparison(
  * @returns Whether the comparison holds.
  */
 function comparePair(operator: ComparisonOperator, left: AtomicValue, right: AtomicValue): boolean {
+  if (left.type === 'xs:untypedAtomic' && isNumeric(right)) {
+    return untypedWithNumber(operator, left, right, 1);
+  }
+  if (right.type === 'xs:untypedAtomic' && isNumeric(left)) {
+    return untypedWithNumber(operator, right, left, -1);
+  }
   const a = left.type === 'xs:untypedAtomic' ? castLike(left.value, right) : left;
   const b = right.type === 'xs:untypedAtomic' ? castLike(right.value, a) : right;
   return compareAtomic(operator, a, b);
+}
+
+/**
+ * Compares an untyped value with a number as Saxon-HE does: the untyped value is cast to
+ * `xs:double`, and the two are ordered as Java's `Double.compare` orders them, so a negative zero
+ * is below zero and not equal to it, and NaN is above every number. A NaN number satisfies only
+ * `!=`. Typed doubles compare as IEEE 754 says (`-0e0 = 0`), which is the general path.
+ *
+ * @param operator - The operator.
+ * @param untyped - The untyped operand.
+ * @param number - The numeric operand.
+ * @param sign - `1` when the untyped operand is on the left, `-1` when it is on the right.
+ * @returns Whether the comparison holds.
+ * @throws {XPathDynamicError} `FORG0001` when the untyped value is not a number.
+ */
+function untypedWithNumber(
+  operator: ComparisonOperator,
+  untyped: AtomicValue,
+  number: NumericValue,
+  sign: -1 | 1,
+): boolean {
+  const x = toDouble(untyped);
+  const y = toDouble(number);
+  if (Number.isNaN(y)) {
+    return operator === '!=';
+  }
+  let order: number;
+  if (x < y) {
+    order = -1;
+  } else if (x > y || Number.isNaN(x)) {
+    order = 1;
+  } else {
+    // Equal numbers: Java orders a negative zero below a positive one.
+    order = Number(Object.is(y, -0)) - Number(Object.is(x, -0));
+  }
+  return holds(operator, sign * order);
 }
 
 /**
@@ -309,18 +351,15 @@ function holds(operator: ComparisonOperator, order: number): boolean {
 }
 
 /**
- * Casts an untyped value for comparison with another value.
+ * Casts an untyped value for comparison with a value that is not a number (an untyped value
+ * against a number is {@link untypedWithNumber}'s).
  *
  * @param text - The untyped value.
  * @param other - The value it is compared with.
- * @returns A double against a number, a boolean against a boolean, a date against a date, a
- *   string otherwise.
+ * @returns A boolean against a boolean, a date against a date, a string otherwise.
  */
 function castLike(text: string, other: AtomicValue): AtomicValue {
   const untyped: AtomicValue = { type: 'xs:untypedAtomic', value: text };
-  if (isNumeric(other)) {
-    return { type: 'xs:double', value: toDouble(untyped) };
-  }
   switch (other.type) {
     case 'xs:boolean': {
       return { type: 'xs:boolean', value: toBoolean(untyped) };
