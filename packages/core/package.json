@@ -25,6 +25,7 @@
     ".": "./src/index.ts",
     "./codelists": "./src/codelists/index.ts",
     "./schema": "./src/schema/index.ts",
+    "./ubl": "./src/ubl/index.ts",
     "./package.json": "./package.json",
     "./codelists/*": "./src/codelists/*.ts"
   },
@@ -44,6 +45,7 @@
       ".": "./dist/index.js",
       "./codelists": "./dist/codelists/index.js",
       "./schema": "./dist/schema/index.js",
+      "./ubl": "./dist/ubl/index.js",
       "./package.json": "./package.json",
       "./codelists/*": "./dist/codelists/*.js"
     }

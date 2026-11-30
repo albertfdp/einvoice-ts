@@ -27,6 +27,7 @@
     ".": "./src/index.ts",
     "./codelists": "./src/codelists.ts",
     "./schema": "./src/schema.ts",
+    "./ubl": "./src/ubl.ts",
     "./package.json": "./package.json"
   },
   "files": [
@@ -51,6 +52,7 @@
       ".": "./dist/index.js",
       "./codelists": "./dist/codelists.js",
       "./schema": "./dist/schema.js",
+      "./ubl": "./dist/ubl.js",
       "./package.json": "./package.json"
     }
   }
