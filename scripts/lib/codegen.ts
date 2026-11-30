@@ -12,7 +12,7 @@
  * spec fetch), and since git cannot compare it with a committed copy, `pnpm codegen:check`
  * compares it with what was there before the run. Such output carries `NEVER_COMMIT_MARK`: every
  * run fails while git tracks or stages a file holding it, and `pnpm codegen:check` never prints
- * one.
+ * one. Outside a git checkout (a source archive), `pnpm codegen` skips the git checks and says so.
  */
 import { execFileSync } from 'node:child_process';
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
@@ -181,6 +181,25 @@ function git(args: readonly string[], root: string): string {
 }
 
 /**
+ * Whether a directory is inside a git checkout that git can read: not so for a source archive,
+ * or where git is not installed.
+ *
+ * @param root - The directory; this repository by default.
+ * @returns `true` inside a git work tree.
+ * @example
+ * ```ts
+ * isGitCheckout(); // true in a clone, false in an unpacked source archive
+ * ```
+ */
+export function isGitCheckout(root = REPO_ROOT): boolean {
+  try {
+    return git(['rev-parse', '--is-inside-work-tree'], root) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+/**
  * The outputs of a list of generators that must stay out of git but are tracked or not ignored.
  *
  * @param outputs - Repository-relative files or directories.
@@ -259,7 +278,8 @@ async function markedFiles(paths: readonly string[], root: string): Promise<stri
  * @param options.uncommitted - Run only the generators whose outputs stay out of git.
  * @returns Nothing.
  * @throws {Error} Before running anything, when an uncommitted output is tracked or not ignored,
- *   or when git tracks or stages a file holding the never-commit mark; in check mode, when
+ *   when git tracks or stages a file holding the never-commit mark, or when check mode has
+ *   committed outputs to compare and no git checkout to compare them with; in check mode, when
  *   regeneration changed a committed file or an existing uncommitted one.
  * @example
  * ```ts
@@ -281,7 +301,18 @@ export async function runGenerators(
       selected.flatMap((generator) => (generator.uncommitted === true ? generator.outputs : [])),
     ),
   ];
-  assertOutOfGit(local, root);
+  if (isGitCheckout(root)) {
+    assertOutOfGit(local, root);
+  } else if (options.check && selected.some((generator) => generator.uncommitted !== true)) {
+    throw new Error(
+      '`pnpm codegen:check` compares the generated files with git, so it needs a git checkout. `pnpm codegen` runs without one.',
+    );
+  } else {
+    // A source archive: nothing there can be committed, so the checks below have nothing to guard.
+    console.warn(
+      'Not a git checkout: skipped the check that git neither tracks nor stages a generated file that is never committed.',
+    );
+  }
   const before = options.check ? await readOutputs(local, root) : new Map<string, string>();
 
   const written: string[] = [];

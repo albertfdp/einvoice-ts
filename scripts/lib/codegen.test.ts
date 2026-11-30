@@ -1,7 +1,7 @@
 import type { MockInstance } from 'vitest';
 
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readFileSync } from 'node:fs';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -263,6 +263,7 @@ describe('runGenerators', () => {
 
 describe('runGenerators in a directory of its own', () => {
   let root: string;
+  let warn: MockInstance<typeof console.warn>;
   let error: MockInstance<typeof console.error>;
   const git = (...args: string[]): string =>
     execFileSync('git', args, { cwd: root, encoding: 'utf8' });
@@ -313,6 +314,7 @@ describe('runGenerators in a directory of its own', () => {
     // Keeps git from taking a repository around the temporary directory for this one.
     vi.stubEnv('GIT_CEILING_DIRECTORIES', dirname(root.slice(0, -1)));
     vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
   });
 
@@ -320,6 +322,29 @@ describe('runGenerators in a directory of its own', () => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
     await rm(root, { force: true, recursive: true });
+  });
+
+  describe('outside a git checkout', () => {
+    it('runs the generators, saying it skipped the check that needs git', async () => {
+      const table = writing({ 'local/table.ts': 'x' }, { uncommitted: true });
+
+      await runGenerators([table], { check: false, root });
+      expect(readFileSync(`${root}local/table.ts`, 'utf8')).toBe('x');
+      expect(warn).toHaveBeenCalledWith(
+        'Not a git checkout: skipped the check that git neither tracks nor stages a generated file that is never committed.',
+      );
+
+      await runGenerators([table], { check: true, root, uncommitted: true });
+    });
+
+    it('explains that checking committed outputs needs one', async () => {
+      const committed = writing({ 'gen/a.ts': 'a' });
+
+      await expect(runGenerators([committed], { check: true, root })).rejects.toThrow(
+        '`pnpm codegen:check` compares the generated files with git, so it needs a git checkout.',
+      );
+      expect(committed.run).not.toHaveBeenCalled();
+    });
   });
 
   describe('in a git checkout', () => {
