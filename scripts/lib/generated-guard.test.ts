@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { TableString } from './table-text.ts';
 
+import { isGitCheckout } from './codegen.ts';
 import {
   findUncommittedGeneratedFiles,
   findUnjustifiedGeneratedFiles,
@@ -248,7 +249,8 @@ describe('indexFilesWithMark', () => {
     vi.unstubAllEnvs();
   });
 
-  it('finds no committed file of this repository holding it', () => {
+  it('finds no committed file of this repository holding it', ({ skip }) => {
+    skip(!isGitCheckout(), 'needs a git checkout to read its index');
     expect(indexFilesWithMark()).toEqual([]);
   });
 });

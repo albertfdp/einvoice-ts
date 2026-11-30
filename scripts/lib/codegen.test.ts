@@ -14,6 +14,7 @@ import {
   assertGeneratorOrder,
   exposedOutputs,
   formatGenerated,
+  isGitCheckout,
   listOutputFiles,
   readOutputs,
   runGenerators,
@@ -28,6 +29,10 @@ import {
   UNCOMMITTED_GENERATED_FILES,
 } from './generated-paths.ts';
 import { REPO_ROOT } from './spec-lock.ts';
+
+/** Why a test that asks this repository's git skips in a source archive, as `pnpm codegen` does. */
+const NEEDS_GIT = 'needs a git checkout of this repository';
+const NOT_A_CHECKOUT = !isGitCheckout();
 
 describe('listOutputFiles', () => {
   it('lists a single file output as itself', async () => {
@@ -143,7 +148,10 @@ describe('assertGeneratorOrder', () => {
 });
 
 describe('the generators whose output stays out of git', () => {
-  it('are the ones listed as never committed, and git ignores and does not track their outputs', () => {
+  it('are the ones listed as never committed, and git ignores and does not track their outputs', ({
+    skip,
+  }) => {
+    skip(NOT_A_CHECKOUT, NEEDS_GIT);
     const outputs = generators
       .filter((generator) => generator.uncommitted === true)
       .flatMap((generator) => generator.outputs);
@@ -154,7 +162,8 @@ describe('the generators whose output stays out of git', () => {
 });
 
 describe('exposedOutputs', () => {
-  it('names the outputs git tracks or does not ignore', () => {
+  it('names the outputs git tracks or does not ignore', ({ skip }) => {
+    skip(NOT_A_CHECKOUT, NEEDS_GIT);
     expect(
       exposedOutputs(['package.json', 'node_modules/.cache/x.ts', 'scripts/lib/not-there.ts']),
     ).toEqual(['package.json', 'scripts/lib/not-there.ts']);
@@ -223,7 +232,8 @@ describe('runGenerators', () => {
     expect(local.run).toHaveBeenCalledTimes(2);
   });
 
-  it('prunes what no generator wrote, and checks committed outputs with git', async () => {
+  it('prunes what no generator wrote, and checks committed outputs with git', async ({ skip }) => {
+    skip(NOT_A_CHECKOUT, NEEDS_GIT);
     const committed = writing({ contents: ['a', 'a'], output: `${dir}/kept.txt` });
     const generator: Generator = { ...committed.generator, outputs: [dir] };
     await runGenerators([generator], { check: false });
@@ -248,7 +258,10 @@ describe('runGenerators', () => {
     expect(await readOutputs([file, `${dir}/missing.txt`])).toEqual(new Map([[file, 'b']]));
   });
 
-  it('fails before running anything when an uncommitted output is tracked or not ignored', async () => {
+  it('fails before running anything when an uncommitted output is tracked or not ignored', async ({
+    skip,
+  }) => {
+    skip(NOT_A_CHECKOUT, NEEDS_GIT);
     const exposed = writing({
       contents: ['a'],
       output: 'scripts/lib/not-there.txt',

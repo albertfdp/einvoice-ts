@@ -14,6 +14,7 @@ import type { RuleTable, RuleTables } from '../../packages/validator/src/rule-ta
 
 import { OIOUBL_RULES } from '../../packages/validator/src/generated/oioubl.rules.generated.ts';
 import rootConfig from '../../vitest.config.ts';
+import { isGitCheckout } from './codegen.ts';
 import { NEVER_COMMIT_MARK, UNCOMMITTED_GENERATED_FILES } from './generated-paths.ts';
 import { REPO_ROOT } from './spec-lock.ts';
 import {
@@ -235,7 +236,10 @@ describe('the OIOUBL rule table and what CI publishes', () => {
     expect(await loadTableStrings(`${tmpdir()}/`)).toBeUndefined();
   });
 
-  it('has no string in any committed file, except those this repository shares with it', async () => {
+  it('has no string in any committed file, except those this repository shares with it', async ({
+    skip,
+  }) => {
+    skip(!isGitCheckout(), 'needs a git checkout to list the committed files');
     const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: REPO_ROOT, encoding: 'utf8' })
       .split('\0')
       .filter((path) => path !== '')
