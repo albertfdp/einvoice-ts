@@ -14,3 +14,10 @@ export const MODEL_NOTICE =
 /** Code lists taken from the Peppol code-list files. */
 export const CODELIST_NOTICE =
   'Licence: code lists of Peppol BIS Billing 3.0 (OpenPeppol AISBL); see NOTICE.';
+
+/**
+ * Rule text taken from the OIOUBL 2.1 Schematron. Its licence is open (#92), so the file that
+ * holds it is never committed or published.
+ */
+export const OIOUBL_NOTICE =
+  'Licence: rule text from the OIOUBL 2.1 Schematron (Danish Business Authority), not settled for redistribution (#92): never commit or publish this file.';

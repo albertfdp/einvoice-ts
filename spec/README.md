@@ -35,7 +35,9 @@ headers name a "Common Creative License" without a version or terms, so nothing 
 redistributed either. Only what the oracle needs is extracted: the Invoice and CreditNote
 Schematron sources with the `OIOUBL_Common_Schematron.xml` and `OIOUBL_Codelist_Schematron.xml`
 they include, the compiled `OIOUBL_{Invoice,CreditNote}_Schematron.xsl` the official validation
-runs, and the Invoice and CreditNote examples of `Eksempelfiler/`.
+runs, and the Invoice and CreditNote examples of `Eksempelfiler/`. The rule table `pnpm codegen`
+reads from the compiled stylesheets reproduces their tests and messages, so it stays out of git
+too (`scripts/codegen/generate-oioubl-rules.ts`).
 
 ## How the pin works
 

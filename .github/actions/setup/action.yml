@@ -1,8 +1,9 @@
 name: Setup
 description: >-
   pnpm (version from the root packageManager field), Node (version from .nvmrc) with the pnpm
-  store cached, frozen install, spec/vendor cache keyed by spec/spec.lock.json, and spec fetch.
-  Run actions/checkout before this action: a local composite action cannot check itself out.
+  store cached, frozen install, spec/vendor cache keyed by spec/spec.lock.json, spec fetch, and the
+  generated files that are never committed. Run actions/checkout before this action: a local
+  composite action cannot check itself out.
 
 runs:
   using: composite
@@ -30,3 +31,9 @@ runs:
     - name: Fetch spec artefacts
       shell: bash
       run: pnpm spec:fetch
+
+    # The OIOUBL rule table reproduces a Schematron this public repository may not redistribute
+    # yet (#92), so it is gitignored like spec/vendor and every job generates it here.
+    - name: Generate the uncommitted tables
+      shell: bash
+      run: pnpm codegen --uncommitted

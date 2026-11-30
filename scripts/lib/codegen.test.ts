@@ -1,10 +1,25 @@
-import { describe, expect, it } from 'vitest';
+import { readFile, rm, writeFile } from 'node:fs/promises';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Generator } from './codegen.ts';
 
 import { generators } from '../codegen/generators.ts';
-import { assertGeneratorOrder, formatGenerated, listOutputFiles, staleOutputs } from './codegen.ts';
-import { DOCS_GENERATED_DIR, RULE_COVERAGE_PATH } from './generated-paths.ts';
+import {
+  assertGeneratorOrder,
+  exposedOutputs,
+  formatGenerated,
+  listOutputFiles,
+  readOutputs,
+  runGenerators,
+  staleOutputs,
+  writeGenerated,
+} from './codegen.ts';
+import {
+  DOCS_GENERATED_DIR,
+  RULE_COVERAGE_PATH,
+  UNCOMMITTED_GENERATED_FILES,
+} from './generated-paths.ts';
+import { REPO_ROOT } from './spec-lock.ts';
 
 describe('listOutputFiles', () => {
   it('lists a single file output as itself', async () => {
@@ -116,5 +131,125 @@ describe('assertGeneratorOrder', () => {
     expect(() => {
       assertGeneratorOrder(swapped);
     }).toThrow(`Generator "docs" reads ${RULE_COVERAGE_PATH}, which "rule-coverage" writes`);
+  });
+});
+
+describe('the generators whose output stays out of git', () => {
+  it('are the ones listed as never committed, and git ignores and does not track their outputs', () => {
+    const outputs = generators
+      .filter((generator) => generator.uncommitted === true)
+      .flatMap((generator) => generator.outputs);
+
+    expect(outputs).toEqual(UNCOMMITTED_GENERATED_FILES);
+    expect(exposedOutputs(outputs)).toEqual([]);
+  });
+});
+
+describe('exposedOutputs', () => {
+  it('names the outputs git tracks or does not ignore', () => {
+    expect(
+      exposedOutputs(['package.json', 'node_modules/.cache/x.ts', 'scripts/lib/not-there.ts']),
+    ).toEqual(['package.json', 'scripts/lib/not-there.ts']);
+  });
+});
+
+describe('runGenerators', () => {
+  // An ignored scratch directory, so the runs below never touch what git sees.
+  const dir = `node_modules/.cache/codegen-test-${String(process.pid)}`;
+  const file = `${dir}/out.txt`;
+
+  /**
+   * A generator writing one file, its contents from a counter, so a test can make a second run
+   * differ from the first.
+   *
+   * @param options - What to write and where.
+   * @param options.contents - The contents of each run, in turn.
+   * @param options.output - The repository-relative path.
+   * @param options.uncommitted - Whether the output stays out of git.
+   * @returns The generator and the spy on its run.
+   */
+  const writing = (options: {
+    contents: readonly string[];
+    output: string;
+    uncommitted?: boolean;
+  }) => {
+    let runs = 0;
+    const run = vi.fn(async () => {
+      await writeGenerated(options.output, options.contents[runs] ?? '');
+      runs += 1;
+      return [options.output];
+    });
+    const generator: Generator = {
+      name: 'test',
+      outputs: [options.output],
+      run,
+      ...(options.uncommitted === undefined ? {} : { uncommitted: options.uncommitted }),
+    };
+    return { generator, run };
+  };
+
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+  });
+
+  afterEach(async () => {
+    vi.restoreAllMocks();
+    await rm(`${REPO_ROOT}${dir}`, { force: true, recursive: true });
+  });
+
+  it('runs only the uncommitted generators when asked to', async () => {
+    const local = writing({ contents: ['a'], output: file, uncommitted: true });
+    const committed = writing({ contents: ['b'], output: `${dir}/committed.txt` });
+
+    await runGenerators([committed.generator, local.generator], {
+      check: false,
+      uncommitted: true,
+    });
+
+    expect(committed.run).not.toHaveBeenCalled();
+    expect(local.run).toHaveBeenCalledOnce();
+    expect(await readFile(`${REPO_ROOT}${file}`, 'utf8')).toBe('a');
+
+    await runGenerators([committed.generator, local.generator], { check: false });
+    expect(committed.run).toHaveBeenCalledOnce();
+    expect(local.run).toHaveBeenCalledTimes(2);
+  });
+
+  it('prunes what no generator wrote, and checks committed outputs with git', async () => {
+    const committed = writing({ contents: ['a', 'a'], output: `${dir}/kept.txt` });
+    const generator: Generator = { ...committed.generator, outputs: [dir] };
+    await runGenerators([generator], { check: false });
+    await writeFile(`${REPO_ROOT}${dir}/gone.txt`, 'stale');
+
+    // The scratch directory is ignored, so git reports nothing there: the check passes.
+    await runGenerators([generator], { check: true });
+    expect(await listOutputFiles(dir)).toEqual([`${dir}/kept.txt`]);
+  });
+
+  it('checks an uncommitted output against what the previous run left', async () => {
+    const stable = writing({ contents: ['a', 'a', 'a'], output: file, uncommitted: true });
+    await runGenerators([stable.generator], { check: true });
+    await runGenerators([stable.generator], { check: true });
+
+    const drifting = writing({ contents: ['a', 'b'], output: file, uncommitted: true });
+    await runGenerators([drifting.generator], { check: false });
+
+    await expect(runGenerators([drifting.generator], { check: true })).rejects.toThrow(
+      `Generated files that stay out of git changed when regenerated:\n  - ${file}`,
+    );
+    expect(await readOutputs([file, `${dir}/missing.txt`])).toEqual(new Map([[file, 'b']]));
+  });
+
+  it('fails before running anything when an uncommitted output is tracked or not ignored', async () => {
+    const exposed = writing({
+      contents: ['a'],
+      output: 'scripts/lib/not-there.txt',
+      uncommitted: true,
+    });
+
+    await expect(runGenerators([exposed.generator], { check: false })).rejects.toThrow(
+      'Generated files that must stay out of git are tracked or not ignored:\n  - scripts/lib/not-there.txt',
+    );
+    expect(exposed.run).not.toHaveBeenCalled();
   });
 });

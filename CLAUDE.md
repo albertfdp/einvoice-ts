@@ -47,7 +47,10 @@ See `apps/demo/README.md`.
   (gitignored, never redistributed); `pnpm spec:fetch --update [--source x --ref y]` re-pins,
   `pnpm spec:drift` reports what the moving upstream refs would change
 - `pnpm codegen` / `pnpm codegen:check` - run the generators in `scripts/codegen/` (needs
-  `pnpm spec:fetch` first); `:check` asserts regeneration is byte-stable
+  `pnpm spec:fetch` first); `:check` asserts regeneration is byte-stable. The OIOUBL rule table
+  (`packages/validator/src/generated/oioubl.rules.generated.ts`) is gitignored and never
+  committed (its licence is open, #92), so run `pnpm codegen` after `pnpm spec:fetch` before
+  `pnpm typecheck` or the tests; `pnpm codegen --uncommitted` writes only it, as CI's setup does
 - `pnpm test:oracle` / `pnpm test:mutation` - Schematron oracle parity and its mutation suite
   (`tools/oracle`; needs Java 17+, and says why it did not run without it); `pnpm test:oracle -u`
   refreshes `tools/oracle/parity-summary.json`, then run `pnpm codegen`
@@ -74,7 +77,10 @@ check, such as the demo in a browser.
   every `*.generated.ts` / `*.generated.json`) comes from a generator under `scripts/codegen/`.
   Change the generator and run `pnpm codegen`; `pnpm codegen:check` guards this in CI, and the
   pre-commit guard rejects `*.generated.*` staged without a generator or `spec/spec.lock.json`
-  change (`ALLOW_GENERATED=1` overrides, deliberately).
+  change (`ALLOW_GENERATED=1` overrides, deliberately). It always rejects the uncommitted files
+  of `scripts/lib/generated-paths.ts` (`UNCOMMITTED_GENERATED_FILES`), with no override, and
+  `pnpm codegen` fails when one is tracked or not ignored. Never put their OIOUBL test or message
+  text in a fixture or snapshot: assert counts and shapes, or read `spec/vendor` at test time.
 - `packages/*/src` is isomorphic: no `node:` imports, `process`, `Buffer`, `window`, `document`
   or `parseFloat` (oxlint, `types: []` in `tsconfig.base.json` and tsdown `platform: 'neutral'`
   enforce it). Tests, scripts and tools may use Node (`tsconfig.dev.json`).

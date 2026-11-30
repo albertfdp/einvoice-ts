@@ -1,0 +1,735 @@
+/**
+ * The OIOUBL rule-table generator: unit tests over small stylesheets in the skeleton's shape, with
+ * made-up rules (no OIOUBL test or message text is kept here), then the counts and shapes of the
+ * pinned release, read from `spec/vendor` at test time.
+ */
+import { brotliCompressSync, constants } from 'node:zlib';
+import { describe, expect, it, vi } from 'vitest';
+
+import type { RuleTables } from '../../packages/validator/src/rule-table.ts';
+import type * as Codegen from '../lib/codegen.ts';
+import type { StylesheetRules } from './generate-oioubl-rules.ts';
+
+import { formatGenerated, writeGenerated } from '../lib/codegen.ts';
+import { OIOUBL_RULES_PATH } from '../lib/generated-paths.ts';
+import { readSpecFile, specProvenance } from '../lib/spec-files.ts';
+import {
+  generateOioublRules,
+  OIOUBL_STYLESHEETS,
+  oioublRuleTables,
+  poolChecks,
+  readCompiledSchematron,
+  renderOioublRules,
+  selfCheck,
+  tableSize,
+} from './generate-oioubl-rules.ts';
+
+// The generator's run is tested without writing the table, which other test files read.
+vi.mock('../lib/codegen.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof Codegen>()),
+  writeGenerated: vi.fn(() => Promise.resolve()),
+}));
+
+const NS = 'xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:t="urn:test"';
+
+/** The `<Xpath>` the skeleton writes into every `<Error>`. */
+const LOCATION =
+  '<Xpath><xsl:for-each select="ancestor-or-self::*">/<xsl:value-of select="name()"/>[<xsl:value-of select="count(preceding-sibling::*[name(.)=name(current())])+1"/>]</xsl:for-each></Xpath>';
+
+/**
+ * An `<Error>` as the skeleton writes it.
+ *
+ * @param description - The `<Description>` content.
+ * @param location - The `<Xpath>` element.
+ * @returns The markup.
+ */
+const error = (description: string, location = LOCATION): string =>
+  `<Error><xsl:attribute name="context"><xsl:value-of select="concat(name(parent::*),'/',name())"/></xsl:attribute><Pattern>x</Pattern><Description>${description}</Description>${location}</Error>`;
+
+/**
+ * An assert as the skeleton compiles it.
+ *
+ * @param test - The test.
+ * @param description - The message.
+ * @returns The markup.
+ */
+const assert = (test: string, description: string): string =>
+  `<xsl:choose><xsl:when test="${test}"/><xsl:otherwise>${error(description)}</xsl:otherwise></xsl:choose>`;
+
+/**
+ * A report as the skeleton compiles it.
+ *
+ * @param test - The test.
+ * @param description - The message.
+ * @returns The markup.
+ */
+const report = (test: string, description: string): string =>
+  `<xsl:if test="${test}">${error(description)}</xsl:if>`;
+
+/**
+ * A rule template, ending with the skeleton's traversal.
+ *
+ * @param mode - Its mode.
+ * @param match - Its pattern.
+ * @param priority - Its priority.
+ * @param body - Its variables and checks.
+ * @returns The markup.
+ */
+const rule = (mode: string, match: string, priority: number, body: string): string =>
+  `<xsl:template match="${match}" priority="${String(priority)}" mode="${mode}">${body}<xsl:apply-templates select="@*|*|comment()|processing-instruction()" mode="${mode}"/></xsl:template>`;
+
+/**
+ * The skeleton's default templates of a mode.
+ *
+ * @param mode - The mode.
+ * @returns The markup.
+ */
+const defaults = (mode: string): string =>
+  `<xsl:template match="text()" priority="-1" mode="${mode}"/><xsl:template match="@*|node()" priority="-2" mode="${mode}"><xsl:apply-templates select="@*|node()" mode="${mode}"/></xsl:template>`;
+
+/**
+ * A compiled stylesheet applying the given modes from its root template.
+ *
+ * @param modes - The modes the root template applies, in order.
+ * @param body - The rest of the stylesheet.
+ * @returns The stylesheet.
+ */
+const stylesheet = (modes: readonly string[], body: string): string =>
+  `<?xml version="1.0"?><xsl:stylesheet ${NS} version="2.0"><xsl:output method="xml"/><xsl:template match="*" mode="schematron-get-full-path"><xsl:text>/</xsl:text></xsl:template><xsl:template match="text()" priority="-1"/><xsl:template match="/"><Report>${modes.map((mode) => `<xsl:apply-templates select="/" mode="${mode}"/>`).join('')}</Report></xsl:template>${body}</xsl:stylesheet>`;
+
+/**
+ * Reads a stylesheet with one rule in mode M1.
+ *
+ * @param body - The rule's variables and checks.
+ * @returns What the stylesheet holds.
+ */
+const oneRule = (body: string): StylesheetRules =>
+  readCompiledSchematron(stylesheet(['M1'], rule('M1', 't:a', 10, body)), 'test.xsl');
+
+describe('readCompiledSchematron', () => {
+  it('reads namespaces, globals, patterns in run order and rules by priority', () => {
+    const rules = readCompiledSchematron(
+      stylesheet(
+        ['M3', 'M1', 'M2'],
+        [
+          `<xsl:variable name="Codes" select="',A,B,'"/>`,
+          rule('M1', 't:a', 3998, report('t:b', '[F-X002] Second')),
+          rule('M1', '/', 3999, assert('t:a', '[F-X001] First')),
+          defaults('M1'),
+          defaults('M2'),
+          `<xsl:variable name="Late" select="1"/>`,
+          rule('M3', '@t:c', 3999, assert('. = 1', '[W-X003] Third')),
+        ].join(''),
+      ),
+      'test.xsl',
+    );
+    expect(rules.namespaces).toEqual({
+      t: 'urn:test',
+      xsl: 'http://www.w3.org/1999/XSL/Transform',
+    });
+    expect(rules.globals).toEqual([
+      { name: 'Codes', select: "',A,B,'" },
+      { name: 'Late', select: '1' },
+    ]);
+    expect(rules.patterns.map((pattern) => pattern.map((entry) => entry.context))).toEqual([
+      ['@t:c'],
+      ['/', 't:a'],
+      [],
+    ]);
+    expect(rules.patterns[1]?.[0]?.checks).toEqual([
+      { id: 'F-X001', kind: 'assert', message: ['First'], severity: 'fatal', test: 't:a' },
+    ]);
+    expect(rules.patterns[1]?.[1]?.checks).toEqual([
+      { id: 'F-X002', kind: 'report', message: ['Second'], severity: 'fatal', test: 't:b' },
+    ]);
+    expect(rules.patterns[0]?.[0]?.checks[0]?.severity).toBe('warning');
+    expect(rules.errorSites).toBe(3);
+    expect(rules.unapplied).toEqual([]);
+  });
+
+  it('keeps the rules of a mode the root template never applies apart', () => {
+    const rules = readCompiledSchematron(
+      stylesheet(
+        ['M1'],
+        rule('M1', 't:a', 10, assert('t:b', '[F-X001] One')) +
+          rule('M0', 't:c', 10, assert('t:d', '[F-X002] Two')),
+      ),
+      'test.xsl',
+    );
+    expect(rules.patterns.flat().map((entry) => entry.context)).toEqual(['t:a']);
+    expect(rules.unapplied.map((entry) => entry.context)).toEqual(['t:c']);
+    expect(rules.errorSites).toBe(2);
+  });
+
+  it('reads the message parts as XSLT writes them, without the id prefix', () => {
+    const rules = oneRule(
+      assert(
+        't:b',
+        `
+          [F-X001]   Value '<xsl:text/>
+            <xsl:value-of select="@t:c"/>
+            <xsl:text/>' and '<xsl:value-of select="t:d"/>'<xsl:text>  kept </xsl:text>
+          end
+        `,
+      ) +
+        assert('t:b', '[F-X002] <xsl:value-of select="t:e"/><?pi ignored?>') +
+        assert('t:b', '[OIOUBL-Common-GP99] Plain'),
+    );
+    expect(rules.patterns[0]?.[0]?.checks.map((check) => [check.id, check.message])).toEqual([
+      ['F-X001', ["Value '", { select: '@t:c' }, "' and '", { select: 't:d' }, "' kept end"]],
+      ['F-X002', [{ select: 't:e' }]],
+      ['OIOUBL-Common-GP99', ['Plain']],
+    ]);
+    expect(rules.patterns[0]?.[0]?.checks[2]?.severity).toBe('fatal');
+  });
+
+  it('reads the variables of a rule, the xsl:choose ones included', () => {
+    const rules = oneRule(
+      [
+        '<xsl:variable name="v" select="t:b"/>',
+        '<xsl:variable xmlns:x="urn:x" name="w"><xsl:choose><xsl:when test="$v = 0">zero</xsl:when><xsl:when test="$v = 1"><xsl:value-of select="$v"/></xsl:when><xsl:otherwise><xsl:value-of select="$v + 1"/></xsl:otherwise></xsl:choose></xsl:variable>',
+        assert('$w', '[F-X001] One'),
+      ].join(''),
+    );
+    expect(rules.patterns[0]?.[0]?.lets).toEqual([
+      { name: 'v', select: 't:b' },
+      {
+        choose: [
+          { test: '$v = 0', value: ['zero'] },
+          { test: '$v = 1', value: [{ select: '$v' }] },
+          { value: [{ select: '$v + 1' }] },
+        ],
+        name: 'w',
+      },
+    ]);
+  });
+
+  it('reads the xsl:for-each-group check, and a report that also writes a stray Description', () => {
+    const rules = oneRule(
+      `<xsl:for-each-group xmlns:sch="urn:sch" select="t:b" group-by="@t:lang"><xsl:if test="count(current-group()) &gt; 1">${error('[W-X001] Twice: \'<xsl:value-of select="@t:lang"/>\'')}</xsl:if></xsl:for-each-group>` +
+        `<xsl:if test="t:c"><Description>[F-X002] Stray</Description>${error('[F-X002] Stray')}</xsl:if>`,
+    );
+    expect(rules.patterns[0]?.[0]?.checks).toEqual([
+      {
+        groupBy: '@t:lang',
+        id: 'W-X001',
+        kind: 'group',
+        message: ["Twice: '", { select: '@t:lang' }, "'"],
+        select: 't:b',
+        severity: 'warning',
+      },
+      { id: 'F-X002', kind: 'report', message: ['Stray'], severity: 'fatal', test: 't:c' },
+    ]);
+  });
+
+  it.each([
+    [
+      'a top-level instruction it does not know',
+      stylesheet(['M1'], '<xsl:key name="k" match="a" use="b"/>'),
+      'test.xsl: unsupported top-level <xsl:key>.',
+    ],
+    [
+      'a stylesheet without a root template',
+      `<xsl:stylesheet ${NS}/>`,
+      'test.xsl: no root template',
+    ],
+    [
+      'a root template applying a mode to something other than the document',
+      `<xsl:stylesheet ${NS}><xsl:template match="/"><xsl:apply-templates select="*" mode="M1"/></xsl:template></xsl:stylesheet>`,
+      'test.xsl: unsupported <xsl:apply-templates select="*" mode="M1"> in the root template.',
+    ],
+    [
+      'a root template applying templates without a mode',
+      `<xsl:stylesheet ${NS}><xsl:template match="/"><xsl:apply-templates select="/"/></xsl:template></xsl:stylesheet>`,
+      'test.xsl: unsupported <xsl:apply-templates select="/" mode="undefined"> in the root template.',
+    ],
+    [
+      'a template of a pattern without a match pattern',
+      stylesheet(['M1'], '<xsl:template name="x" mode="M1"/>'),
+      'test.xsl: a template of mode M1 without a match pattern.',
+    ],
+    [
+      'a global of another shape',
+      stylesheet(['M1'], '<xsl:variable name="g"><xsl:copy-of select="1"/></xsl:variable>'),
+      'test.xsl: unsupported content of $g in the globals.',
+    ],
+    [
+      'a root template applying a mode twice',
+      stylesheet(['M1', 'M1'], ''),
+      'test.xsl: the root template applies mode M1 twice.',
+    ],
+    [
+      'a default template it does not know',
+      stylesheet(['M1'], '<xsl:template match="t:a" priority="-1" mode="M1"/>'),
+      'test.xsl: unsupported default template t:a in mode M1.',
+    ],
+    [
+      'two rules of a mode with one priority',
+      stylesheet(['M1'], rule('M1', 't:a', 10, '') + rule('M1', 't:b', 10, '')),
+      'test.xsl: the rules for t:a and t:b of mode M1 share priority 10.',
+    ],
+    [
+      'a duplicate global',
+      stylesheet(['M1'], '<xsl:variable name="g" select="1"/><xsl:variable name="g" select="2"/>'),
+      'test.xsl: the global $g is declared twice.',
+    ],
+    ['not a stylesheet', '<!-- nothing --><a/>', 'test.xsl: not an XSLT stylesheet: <a>.'],
+  ])('rejects %s', (_name, xsl, message) => {
+    expect(() => readCompiledSchematron(xsl, 'test.xsl')).toThrow(message);
+  });
+
+  it.each([
+    [
+      'an instruction it does not know',
+      '<xsl:for-each select="t:b"/>',
+      'unsupported <xsl:for-each>',
+    ],
+    [
+      'an assert without its xsl:otherwise',
+      '<xsl:choose><xsl:when test="t:b"/></xsl:choose>',
+      'unsupported <xsl:choose>',
+    ],
+    [
+      'an assert without an <Error>',
+      '<xsl:choose><xsl:when test="t:b"/><xsl:otherwise><Other/></xsl:otherwise></xsl:choose>',
+      'unsupported <xsl:choose>',
+    ],
+    [
+      'an assert without a test',
+      `<xsl:choose><xsl:when/><xsl:otherwise>${error('[F-X001] One')}</xsl:otherwise></xsl:choose>`,
+      '<xsl:when> without @test',
+    ],
+    [
+      'a report without a test',
+      `<xsl:if>${error('[F-X001] One')}</xsl:if>`,
+      '<xsl:if> without @test',
+    ],
+    [
+      'a group check without its xsl:if',
+      '<xsl:for-each-group select="t:b" group-by="."/>',
+      'unsupported <xsl:for-each-group>',
+    ],
+    [
+      'a group check without an <Error>',
+      '<xsl:for-each-group select="t:b" group-by="."><xsl:if test="count(current-group()) &gt; 1"/></xsl:for-each-group>',
+      'unsupported <xsl:for-each-group>',
+    ],
+    [
+      'a group check without a key',
+      `<xsl:for-each-group select="t:b"><xsl:if test="count(current-group()) &gt; 1">${error('[W-X001] One')}</xsl:if></xsl:for-each-group>`,
+      '<xsl:for-each-group> without @group-by',
+    ],
+    [
+      'a value without a selection',
+      assert('t:b', '[F-X001] <xsl:value-of/>'),
+      '<xsl:value-of> without @select',
+    ],
+    ['a variable without a name', '<xsl:variable select="1"/>', '<xsl:variable> without @name'],
+    [
+      'a variable with both a selection and content',
+      '<xsl:variable name="v" select="1">x</xsl:variable>',
+      'unsupported content of $v',
+    ],
+    [
+      'a variable of text alone',
+      '<xsl:variable name="v">x</xsl:variable>',
+      'unsupported content of $v',
+    ],
+    [
+      'a variable branch without a test',
+      '<xsl:variable name="v"><xsl:choose><xsl:when>x</xsl:when></xsl:choose></xsl:variable>',
+      'unsupported <xsl:when> in $v',
+    ],
+    [
+      'a report whose <Error> has no message',
+      `<xsl:if test="t:b"><Error>${LOCATION}</Error></xsl:if>`,
+      'a message without a bracketed rule id: ""',
+    ],
+    [
+      'an <Error> without a location',
+      '<xsl:if test="t:b"><Error><Description>[F-X001] One</Description></Error></xsl:if>',
+      'F-X001 does not locate its node as the skeleton does',
+    ],
+    [
+      'an <Error> located by other instructions',
+      `<xsl:if test="t:b">${error('[F-X001] One', '<Xpath><xsl:text>/</xsl:text><?pi x?></Xpath>')}</xsl:if>`,
+      'F-X001 does not locate its node as the skeleton does',
+    ],
+    [
+      'an assert of another shape',
+      `<xsl:choose><xsl:when test="t:b">${error('[F-X001] One')}</xsl:when><xsl:otherwise/></xsl:choose>`,
+      'unsupported <xsl:choose>',
+    ],
+    ['a report without an <Error>', '<xsl:if test="t:b"><Other/></xsl:if>', 'unsupported <xsl:if>'],
+    [
+      'a group check whose test is not a duplicate count',
+      `<xsl:for-each-group select="t:b" group-by="@t:c"><xsl:if test="count(current-group()) &gt; 2">${error('[F-X001] One')}</xsl:if></xsl:for-each-group>`,
+      'unsupported <xsl:for-each-group>',
+    ],
+    [
+      'a variable of another shape',
+      '<xsl:variable name="v"><xsl:copy-of select="t:b"/></xsl:variable>',
+      'unsupported content of $v',
+    ],
+    [
+      'a variable branch of another shape',
+      '<xsl:variable name="v"><xsl:choose><xsl:when test="1"><xsl:copy-of select="t:b"/></xsl:when></xsl:choose></xsl:variable>',
+      'unsupported <xsl:copy-of> in $v',
+    ],
+    [
+      'a variable branch that is not a branch',
+      '<xsl:variable name="v"><xsl:choose><xsl:if test="1">x</xsl:if></xsl:choose></xsl:variable>',
+      'unsupported <xsl:if> in $v',
+    ],
+    [
+      'a variable that shadows a global',
+      '<xsl:variable name="Codes" select="1"/>',
+      '$Codes shadows another variable',
+    ],
+    [
+      'a variable declared twice',
+      '<xsl:variable name="v" select="1"/><xsl:variable name="v" select="2"/>',
+      '$v shadows another variable',
+    ],
+    [
+      'a message without an id',
+      assert('t:b', 'No id'),
+      'a message without a bracketed rule id: "No id"',
+    ],
+    [
+      'a message starting with a value',
+      assert('t:b', '<xsl:value-of select="t:c"/>[F-X001] One'),
+      'a message without a bracketed rule id: ""',
+    ],
+    [
+      'an id of a family it does not know',
+      assert('t:b', '[I-X001] Info'),
+      'rule id I-X001 is neither F-, W- nor OIOUBL-Common-GP',
+    ],
+    [
+      'a message with an element it does not know',
+      assert('t:b', '[F-X001] <b>bold</b>'),
+      'unsupported <b> in the message of F-X001',
+    ],
+    [
+      'an <Error> with another location',
+      `<xsl:if test="t:b">${error('[F-X001] One', '<Xpath><xsl:value-of select="path()"/></Xpath>')}</xsl:if>`,
+      'F-X001 does not locate its node as the skeleton does',
+    ],
+  ])('rejects a rule with %s, naming the rule', (_name, body, message) => {
+    expect(() =>
+      readCompiledSchematron(
+        stylesheet(['M1'], `<xsl:variable name="Codes" select="1"/>${rule('M1', 't:a', 10, body)}`),
+        'test.xsl',
+      ),
+    ).toThrow(`test.xsl: ${message} in the rule for t:a.`);
+  });
+
+  it('rejects a rule template that does not end with the traversal of its mode', () => {
+    const broken = (tail: string): string =>
+      stylesheet(
+        ['M1'],
+        `<xsl:template match="t:a" priority="10" mode="M1">${tail}</xsl:template>`,
+      );
+    const message = 'test.xsl: the rule for t:a does not end with the traversal of mode M1.';
+    expect(() => readCompiledSchematron(broken(''), 'test.xsl')).toThrow(message);
+    expect(() =>
+      readCompiledSchematron(broken('<xsl:apply-templates select="*" mode="M1"/>'), 'test.xsl'),
+    ).toThrow(message);
+    const traversal =
+      '<xsl:apply-templates select="@*|*|comment()|processing-instruction()" mode="M1"/>';
+    expect(() =>
+      readCompiledSchematron(broken(`${assert('t:b', '[F-X001] One')}${traversal}`), 'test.xsl'),
+    ).not.toThrow();
+    expect(() => readCompiledSchematron(broken(`${traversal}${traversal}`), 'test.xsl')).toThrow(
+      'test.xsl: unsupported <xsl:apply-templates> in the rule for t:a.',
+    );
+  });
+});
+
+describe('selfCheck', () => {
+  it('accepts rules with one check per <Error> site whose every XPath compiles', () => {
+    expect(() => {
+      selfCheck(
+        oneRule(
+          '<xsl:variable name="v" select="t:b"/>' +
+            assert('$v = $Codes', '[F-X001] <xsl:value-of select="$v"/>'),
+        ),
+        'test.xsl',
+      );
+    }).not.toThrow();
+  });
+
+  it('fails when the checks are fewer than the <Error> sites', () => {
+    const rules = readCompiledSchematron(
+      stylesheet(
+        ['M1'],
+        `<xsl:template match="*" mode="other">${error('[F-X009] Elsewhere')}</xsl:template>${rule('M1', 't:a', 10, assert('t:b', '[F-X001] One'))}`,
+      ),
+      'test.xsl',
+    );
+    expect(() => {
+      selfCheck(rules, 'test.xsl');
+    }).toThrow('test.xsl: 1 checks read, but the stylesheet has 2 <Error> sites.');
+  });
+
+  it.each([
+    ['the context', rule('M1', 't:a[', 10, ''), 'the context of the rule for t:a['],
+    ['a global', '<xsl:variable name="g" select="upper-case(1)"/>', 'the global $g'],
+    [
+      'a variable',
+      rule('M1', 't:a', 10, '<xsl:variable name="v" select="for $x in 1 return $x"/>'),
+      '$v of the rule for t:a',
+    ],
+    [
+      'a branch test',
+      rule(
+        'M1',
+        't:a',
+        10,
+        '<xsl:variable name="v"><xsl:choose><xsl:when test="x:y">1</xsl:when></xsl:choose></xsl:variable>',
+      ),
+      '$v of the rule for t:a',
+    ],
+    [
+      'a branch value',
+      rule(
+        'M1',
+        't:a',
+        10,
+        '<xsl:variable name="v"><xsl:choose><xsl:otherwise><xsl:value-of select="x:y"/></xsl:otherwise></xsl:choose></xsl:variable>',
+      ),
+      '$v of the rule for t:a',
+    ],
+    [
+      'a test',
+      rule('M1', 't:a', 10, assert('if (1) then 2 else 3', '[F-X001] One')),
+      'F-X001 of the rule for t:a',
+    ],
+    [
+      'a message value',
+      rule('M1', 't:a', 10, assert('1', '[F-X001] <xsl:value-of select="upper-case(.)"/>')),
+      'F-X001 of the rule for t:a',
+    ],
+    [
+      'a group selection',
+      rule(
+        'M1',
+        't:a',
+        10,
+        `<xsl:for-each-group select="x:b" group-by="1"><xsl:if test="count(current-group()) &gt; 1">${error('[W-X001] One')}</xsl:if></xsl:for-each-group>`,
+      ),
+      'W-X001 of the rule for t:a',
+    ],
+    [
+      'an unapplied rule',
+      rule('M7', 't:z', 10, assert('x:y', '[F-X001] One')),
+      'F-X001 of the rule for t:z',
+    ],
+  ])('fails when %s is outside the XPath subset, naming the construct', (_name, body, where) => {
+    const rules = readCompiledSchematron(stylesheet(['M1'], body), 'test.xsl');
+    expect(() => {
+      selfCheck(rules, 'test.xsl');
+    }).toThrow(
+      new RegExp(
+        `^test\\.xsl: ${where.replaceAll(/[$[.]/gu, '\\$&')} does not compile: .+ \\((?:XPST0003|XPST0017|XPST0081)\\)$`,
+        'u',
+      ),
+    );
+  });
+
+  it('names the construct the evaluator lacks', () => {
+    const rules = oneRule(assert('upper-case(t:b) = 1', '[F-X001] One'));
+    expect(() => {
+      selfCheck(rules, 'test.xsl');
+    }).toThrow(
+      'test.xsl: F-X001 of the rule for t:a does not compile: The function upper-case() is outside the XPath subset this evaluator implements. (XPST0017)',
+    );
+  });
+});
+
+describe('poolChecks', () => {
+  it('holds each distinct check once, shared by rules and documents, in id order', () => {
+    const one = assert('t:b', '[F-X002] Two');
+    const other = report('t:c', '[F-X001] One');
+    const a = readCompiledSchematron(
+      stylesheet(['M1'], rule('M1', 't:a', 10, one + other) + rule('M1', 't:z', 9, one)),
+      'a.xsl',
+    );
+    const b = readCompiledSchematron(
+      stylesheet(['M1'], rule('M1', 't:b', 10, other) + rule('M2', 't:y', 10, one)),
+      'b.xsl',
+    );
+    const tables = poolChecks({ A: a, B: b }, 'test@1');
+    expect(tables.checks.map((check) => check.id)).toEqual(['F-X001', 'F-X002']);
+    expect(tables.ruleset).toBe('test@1');
+    expect(tables.documents.A.patterns).toEqual([
+      [
+        { checks: [1, 0], context: 't:a', lets: [] },
+        { checks: [1], context: 't:z', lets: [] },
+      ],
+    ]);
+    expect(tables.documents.B.patterns).toEqual([[{ checks: [0], context: 't:b', lets: [] }]]);
+    expect(tables.documents.B.unapplied).toEqual([{ checks: [1], context: 't:y', lets: [] }]);
+    expect(tables.documents.A.namespaces).toEqual(a.namespaces);
+  });
+
+  it('keeps checks of one id with different tests apart, ordered by their content', () => {
+    const tables = poolChecks(
+      {
+        A: oneRule(assert('t:c', '[F-X001] One') + assert('t:b', '[F-X001] One')),
+      },
+      'test@1',
+    );
+    expect(tables.checks.map((check) => (check.kind === 'group' ? '' : check.test))).toEqual([
+      't:b',
+      't:c',
+    ]);
+    expect(tables.documents.A.patterns[0]?.[0]?.checks).toEqual([1, 0]);
+  });
+});
+
+describe('renderOioublRules', () => {
+  const tables: RuleTables<'CreditNote' | 'Invoice'> = poolChecks(
+    {
+      CreditNote: oneRule(assert('t:b', "[F-X001] It's")),
+      Invoice: oneRule(report('t:c', '[W-X002] Two')),
+    },
+    'oioubl@0.0.1',
+  );
+
+  it('renders a module that lint accepts as it is, with a header naming its source', async () => {
+    const source = renderOioublRules(tables, {
+      provenance: 'owner/repo@abc (0.0.1)',
+      sources: 'Stylesheets/a.xsl, Stylesheets/b.xsl',
+    });
+    expect(source.split('\n').slice(0, 2)).toEqual([
+      '// AUTO-GENERATED from owner/repo@abc (0.0.1) by scripts/codegen/generate-oioubl-rules.ts — do not edit.',
+      '// Source: Stylesheets/a.xsl, Stylesheets/b.xsl.',
+    ]);
+    expect(source).toContain("import type { RuleTables } from '../rule-table';");
+    expect(source).toContain("export const OIOUBL_RULES: RuleTables<'CreditNote' | 'Invoice'> = {");
+    const formatted = await formatGenerated(OIOUBL_RULES_PATH, source);
+    expect(formatted).toContain(`message: ["It's"],`);
+    const data = /= (\{[\s\S]*\});\n$/u.exec(source)?.[1] ?? '';
+    expect(JSON.parse(data)).toEqual(tables);
+  });
+
+  it('writes every object with its keys in natural order', () => {
+    const source = renderOioublRules(tables, { provenance: 'p', sources: 's' });
+    const data = /= (\{[\s\S]*\});\n$/u.exec(source)?.[1] ?? '';
+    const keys: string[][] = [];
+    JSON.parse(data, function collect(this: unknown, _key: string, value: unknown) {
+      if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
+        keys.push(Object.keys(value));
+      }
+      return value;
+    });
+    for (const list of keys) {
+      expect(list).toEqual(list.toSorted((x, y) => x.localeCompare(y, 'en', { numeric: true })));
+    }
+  });
+});
+
+describe('tableSize', () => {
+  it('measures a module raw and brotli-compressed at the highest quality', () => {
+    const source = 'export const a = 1;\n'.repeat(100);
+    expect(tableSize(source)).toEqual({
+      brotli: brotliCompressSync(source, {
+        params: { [constants.BROTLI_PARAM_QUALITY]: constants.BROTLI_MAX_QUALITY },
+      }).length,
+      raw: 2000,
+    });
+  });
+});
+
+describe('the pinned OIOUBL 2.1 stylesheets', () => {
+  const read = {
+    CreditNote: readCompiledSchematron(
+      readSpecFile('oioubl', OIOUBL_STYLESHEETS.CreditNote),
+      OIOUBL_STYLESHEETS.CreditNote,
+    ),
+    Invoice: readCompiledSchematron(
+      readSpecFile('oioubl', OIOUBL_STYLESHEETS.Invoice),
+      OIOUBL_STYLESHEETS.Invoice,
+    ),
+  };
+  const sites = (rules: StylesheetRules) =>
+    [...rules.patterns.flat(), ...rules.unapplied].flatMap((entry) => entry.checks);
+  const kinds = (rules: StylesheetRules): Record<string, number> => {
+    const counts: Record<string, number> = {};
+    for (const check of sites(rules)) {
+      counts[check.kind] = (counts[check.kind] ?? 0) + 1;
+    }
+    return counts;
+  };
+
+  it('holds one check per <Error> site of each stylesheet, and passes the self-check', () => {
+    expect(read.Invoice.errorSites).toBe(2298);
+    expect(read.CreditNote.errorSites).toBe(1600);
+    expect(sites(read.Invoice)).toHaveLength(2298);
+    expect(sites(read.CreditNote)).toHaveLength(1600);
+    expect(() => {
+      selfCheck(read.Invoice, 'Invoice');
+      selfCheck(read.CreditNote, 'CreditNote');
+    }).not.toThrow();
+  });
+
+  it('has the patterns, globals and check kinds of release 1.17.2', () => {
+    expect([read.Invoice.patterns.length, read.CreditNote.patterns.length]).toEqual([33, 26]);
+    expect([read.Invoice.globals.length, read.CreditNote.globals.length]).toEqual([221, 221]);
+    expect([read.Invoice, read.CreditNote].map(kinds)).toEqual([
+      { assert: 927, group: 28, report: 1343 },
+      { assert: 690, group: 22, report: 888 },
+    ]);
+  });
+
+  it('keeps apart the Invoice rule outside any pattern, which the stylesheet never applies', () => {
+    expect(read.Invoice.unapplied.map((entry) => entry.checks.map((check) => check.id))).toEqual([
+      ['F-LIB013', 'F-LIB014'],
+    ]);
+    expect(read.CreditNote.unapplied).toEqual([]);
+  });
+
+  it('pools the checks of both stylesheets into one table, every expression compiling', () => {
+    const tables = oioublRuleTables();
+    const referenced = Object.values(tables.documents)
+      .flatMap((table) => [...table.patterns.flat(), ...table.unapplied])
+      .flatMap((entry) => entry.checks);
+    expect(referenced).toHaveLength(2298 + 1600);
+    expect(new Set(referenced).size).toBe(tables.checks.length);
+    expect(tables.checks).toHaveLength(609);
+    expect(tables.ruleset).toBe('oioubl@1.17.2');
+  });
+});
+
+describe('generateOioublRules', () => {
+  it('writes the table to its gitignored path, outside what is committed', () => {
+    expect(generateOioublRules.outputs).toEqual([OIOUBL_RULES_PATH]);
+    expect(generateOioublRules.uncommitted).toBe(true);
+    expect(OIOUBL_RULES_PATH).toBe('packages/validator/src/generated/oioubl.rules.generated.ts');
+  });
+
+  it('writes the formatted module of the pinned release, and prints its size', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    expect(await generateOioublRules.run()).toEqual([OIOUBL_RULES_PATH]);
+    expect(vi.mocked(writeGenerated).mock.calls).toEqual([
+      [
+        OIOUBL_RULES_PATH,
+        await formatGenerated(
+          OIOUBL_RULES_PATH,
+          renderOioublRules(oioublRuleTables(), {
+            provenance: specProvenance('oioubl'),
+            sources: `${OIOUBL_STYLESHEETS.CreditNote}, ${OIOUBL_STYLESHEETS.Invoice}`,
+          }),
+        ),
+      ],
+    ]);
+    expect(log).toHaveBeenCalledWith(
+      expect.stringMatching(
+        /^packages\/validator\/src\/generated\/oioubl\.rules\.generated\.ts: 609 distinct checks; module [\d.]+ kB, [\d.]+ kB brotli; data as compact JSON [\d.]+ kB, [\d.]+ kB brotli$/u,
+      ),
+    );
+    log.mockRestore();
+  });
+});

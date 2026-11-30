@@ -5,9 +5,15 @@
  * Generated code is **committed**, so a spec bump shows up as a reviewable diff instead of as a
  * surprise at build time. That only works if regeneration is byte-stable, which is what
  * `pnpm codegen:check` verifies in CI: run every generator, then ask git whether anything moved.
+ *
+ * The exception is output that reproduces a source this repository does not redistribute (the
+ * OIOUBL rule table, #92). Its generator is `uncommitted`: the output is gitignored like
+ * `spec/vendor`, `pnpm codegen --uncommitted` regenerates it alone (CI's setup does, after the
+ * spec fetch), and since git cannot compare it with a committed copy, `pnpm codegen:check`
+ * compares it with what was there before the run.
  */
 import { execFileSync } from 'node:child_process';
-import { mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 
 import { formatFile } from './format.ts';
@@ -36,6 +42,11 @@ export interface Generator {
    * @returns The repository-relative paths that were written.
    */
   run: () => Promise<readonly string[]>;
+  /**
+   * Whether the outputs stay out of git. Every run fails before writing anything when one of them
+   * is tracked or not gitignored.
+   */
+  readonly uncommitted?: boolean;
 }
 
 /**
@@ -161,14 +172,59 @@ function git(args: readonly string[]): string {
 }
 
 /**
+ * The outputs of a list of generators that must stay out of git but are tracked or not ignored.
+ *
+ * @param outputs - Repository-relative files or directories.
+ * @returns Those that git tracks or does not ignore, in the given order.
+ * @example
+ * ```ts
+ * exposedOutputs(['spec/vendor/oioubl', 'package.json']); // ['package.json']
+ * ```
+ */
+export function exposedOutputs(outputs: readonly string[]): string[] {
+  return outputs.filter((output) => {
+    if (git(['ls-files', '--', output]) !== '') {
+      return true;
+    }
+    try {
+      git(['check-ignore', '--quiet', '--', output]);
+      return false;
+    } catch {
+      return true;
+    }
+  });
+}
+
+/**
+ * Reads every file an output entry covers.
+ *
+ * @param outputs - Repository-relative files or directories.
+ * @returns The contents by repository-relative path; a missing entry contributes nothing.
+ * @example
+ * ```ts
+ * await readOutputs(['packages/validator/src/generated/oioubl.rules.generated.ts']);
+ * ```
+ */
+export async function readOutputs(outputs: readonly string[]): Promise<Map<string, string>> {
+  const files = (await Promise.all(outputs.map(listOutputFiles))).flat();
+  return new Map(
+    await Promise.all(
+      files.map(async (path) => [path, await readFile(`${REPO_ROOT}${path}`, 'utf8')] as const),
+    ),
+  );
+}
+
+/**
  * Runs every generator, prunes what they no longer produce and, in check mode, fails when the
- * result differs from what is committed.
+ * result differs from what is committed, or for an uncommitted output from what was there.
  *
  * @param generators - The generators to run, in order.
  * @param options - Run options.
  * @param options.check - Fail instead of leaving the regenerated files in the working tree.
+ * @param options.uncommitted - Run only the generators whose outputs stay out of git.
  * @returns Nothing.
- * @throws {Error} In check mode, when regeneration changed a committed file.
+ * @throws {Error} Before running anything, when an uncommitted output is tracked or not ignored;
+ *   in check mode, when regeneration changed a committed file or an existing uncommitted one.
  * @example
  * ```ts
  * await runGenerators([generateCodeLists], { check: process.argv.includes('--check') });
@@ -176,11 +232,33 @@ function git(args: readonly string[]): string {
  */
 export async function runGenerators(
   generators: readonly Generator[],
-  options: { check: boolean },
+  options: { check: boolean; uncommitted?: boolean },
 ): Promise<void> {
-  assertGeneratorOrder(generators);
+  const selected =
+    options.uncommitted === true
+      ? generators.filter((generator) => generator.uncommitted === true)
+      : generators;
+  assertGeneratorOrder(selected);
+  const local = [
+    ...new Set(
+      selected.flatMap((generator) => (generator.uncommitted === true ? generator.outputs : [])),
+    ),
+  ];
+  const exposed = exposedOutputs(local);
+  if (exposed.length > 0) {
+    throw new Error(
+      [
+        'Generated files that must stay out of git are tracked or not ignored:',
+        ...exposed.map((path) => `  - ${path}`),
+        '',
+        'List them in .gitignore, and `git rm --cached` any that were committed.',
+      ].join('\n'),
+    );
+  }
+  const before = options.check ? await readOutputs(local) : new Map<string, string>();
+
   const written: string[] = [];
-  for (const generator of generators) {
+  for (const generator of selected) {
     const files = await generator.run();
     written.push(...files);
     console.log(`${generator.name}: ${String(files.length)} file(s)`);
@@ -189,7 +267,7 @@ export async function runGenerators(
   // Pruning happens once, over everything: two generators may own the same directory (the
   // validator's `generated/` holds both the rule index and the code-list sets), and pruning per
   // generator would have the first one delete the second one's output.
-  const outputs = [...new Set(generators.flatMap((generator) => [...generator.outputs]))];
+  const outputs = [...new Set(selected.flatMap((generator) => [...generator.outputs]))];
   const existing = (await Promise.all(outputs.map(listOutputFiles))).flat();
   const stale = staleOutputs(existing, written);
   await Promise.all(stale.map((path) => rm(`${REPO_ROOT}${path}`)));
@@ -201,9 +279,31 @@ export async function runGenerators(
     return;
   }
 
-  const status = git(['status', '--porcelain', '--untracked-files=all', '--', ...outputs]);
+  // Git cannot compare an uncommitted output with a committed copy, so it is compared with what
+  // the previous run left: in CI, the setup's run, which makes this a determinism check.
+  const after = await readOutputs(local);
+  const changed = [...before]
+    .filter(([path, contents]) => after.get(path) !== contents)
+    .map(([path]) => path);
+  if (changed.length > 0) {
+    throw new Error(
+      [
+        'Generated files that stay out of git changed when regenerated:',
+        ...changed.map((path) => `  - ${path}`),
+        '',
+        'They are rewritten now. If none of their inputs changed since the last run, a generator',
+        'is not deterministic.',
+      ].join('\n'),
+    );
+  }
+
+  const committed = outputs.filter((output) => !local.includes(output));
+  const status =
+    committed.length === 0
+      ? ''
+      : git(['status', '--porcelain', '--untracked-files=all', '--', ...committed]);
   if (status !== '') {
-    console.error(git(['diff', '--', ...outputs]));
+    console.error(git(['diff', '--', ...committed]));
     throw new Error(
       [
         'Generated files are out of date:',

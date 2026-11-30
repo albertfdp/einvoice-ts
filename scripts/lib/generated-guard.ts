@@ -11,7 +11,12 @@
  *   `tax-category.generated`) or documentation pages (`docs/reference/generated/rules-index.md`,
  *   `docs/reference/generated/codelists/unit.md`). Every file in such a directory carries an
  *   `AUTO-GENERATED` header, `codelists/code-list.ts` and `codelists/index.ts` included.
+ *
+ * A few generated files are never committed at all (`UNCOMMITTED_GENERATED_FILES`): they reproduce
+ * a source whose licence does not allow it yet (#92). The guard rejects them whatever else is
+ * staged, and `ALLOW_GENERATED=1` does not override that.
  */
+import { UNCOMMITTED_GENERATED_FILES } from './generated-paths.ts';
 
 const GENERATED_FILE = /\.generated\.[^/]+$/;
 const GENERATED_DIRECTORIES: readonly RegExp[] = [
@@ -91,4 +96,15 @@ export function findUnjustifiedGeneratedFiles(stagedFiles: readonly string[]): s
           stagedFiles.some((staged) => inputs.some((input) => input.test(staged))),
       ),
   );
+}
+
+/**
+ * Finds the staged files that are generated but never committed (`UNCOMMITTED_GENERATED_FILES`),
+ * which no generator change justifies.
+ *
+ * @param stagedFiles - Paths of all staged files, relative to the repository root.
+ * @returns The files to reject; empty when the commit is fine.
+ */
+export function findUncommittedGeneratedFiles(stagedFiles: readonly string[]): string[] {
+  return stagedFiles.filter((path) => UNCOMMITTED_GENERATED_FILES.includes(path));
 }

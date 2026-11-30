@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  findUncommittedGeneratedFiles,
   findUnjustifiedGeneratedFiles,
   isGeneratedFile,
   isGeneratorSource,
 } from './generated-guard.ts';
+import { OIOUBL_RULES_PATH } from './generated-paths.ts';
 
 describe('isGeneratedFile', () => {
   it('matches the *.generated.<ext> naming convention', () => {
@@ -140,5 +142,27 @@ describe('findUnjustifiedGeneratedFiles', () => {
         'tools/oracle/parity-summary.json',
       ]),
     ).toEqual(['docs/reference/generated/codelists/unit.md']);
+  });
+});
+
+describe('findUncommittedGeneratedFiles', () => {
+  it('rejects a generated file that is never committed, whatever else is staged', () => {
+    expect(
+      findUncommittedGeneratedFiles([
+        OIOUBL_RULES_PATH,
+        'scripts/codegen/generate-oioubl-rules.ts',
+        'spec/spec.lock.json',
+      ]),
+    ).toEqual([OIOUBL_RULES_PATH]);
+    expect(findUnjustifiedGeneratedFiles([OIOUBL_RULES_PATH, 'spec/spec.lock.json'])).toEqual([]);
+  });
+
+  it('accepts every other file, generated or not', () => {
+    expect(
+      findUncommittedGeneratedFiles([
+        'packages/validator/src/generated/spec-messages.generated.ts',
+        'packages/validator/src/rule-table.ts',
+      ]),
+    ).toEqual([]);
   });
 });
