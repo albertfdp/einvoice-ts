@@ -117,7 +117,7 @@ interface Walk {
   /** Offset to line and column of the source text. */
   readonly locate: Locator;
   /** The model path of every element the walk visits. */
-  readonly paths: Map<UblElement, ModelPath>;
+  readonly paths: Map<UblElement, PathLink>;
   /** The namespace declarations in scope on each element. */
   readonly scopes: ReadonlyMap<UblElement, Scope>;
 }
@@ -136,7 +136,7 @@ export interface StructureReading {
   /** The issues, in document order. */
   readonly issues: readonly Issue[];
   /** The model path of every element the walk visited. */
-  readonly paths: ReadonlyMap<UblElement, ModelPath>;
+  readonly paths: ReadonlyMap<UblElement, PathLink>;
 }
 
 /**
@@ -164,17 +164,127 @@ export function readStructure(
     document: own,
     issues: [],
     locate,
-    paths: new Map([[root, []]]),
+    paths: new Map([[root, ROOT_PATH]]),
     scopes,
   };
   const type = { local: `${kind}Type`, namespace: root.namespace };
-  const document = readAggregate(root, own, type, [], true, walk);
+  const document = readAggregate(root, own, type, ROOT_PATH, true, walk);
   return { document, issues: walk.issues, paths: walk.paths };
 }
 
 /**
+ * A model path, as a link to the path of the element above it: an element the view holds adds its
+ * property, and its index where UBL 2.1 lets it repeat, to its parent's path, and any other
+ * shares its parent's. A link costs the same at any depth; {@link modelPath} and {@link pathText}
+ * write it out where an issue or a place needs it.
+ *
+ * @example
+ * ```ts
+ * const line: PathLink = { index: 0, outer: ROOT_PATH, prop: 'invoiceLine' };
+ * modelPath({ index: undefined, outer: line, prop: 'id' }); // ['invoiceLine', 0, 'id']
+ * ```
+ */
+export interface PathLink {
+  /** Its index among the elements of its property, for a property that is a list. */
+  readonly index: number | undefined;
+  /** The path it extends; `undefined` for the document element's. */
+  readonly outer: PathLink | undefined;
+  /** The property it adds; `''` for the document element's path. */
+  readonly prop: string;
+}
+
+/**
+ * The model path of the document element: the empty path.
+ *
+ * @example
+ * ```ts
+ * modelPath(ROOT_PATH); // []
+ * ```
+ */
+export const ROOT_PATH: PathLink = { index: undefined, outer: undefined, prop: '' };
+
+/** The model path of each link, once written out. */
+const modelPaths = new WeakMap<PathLink, ModelPath>();
+
+/**
+ * The model path a link stands for, written out once per link: the issues and places of one
+ * element share it.
+ *
+ * @param link - The link.
+ * @returns The path, its segments from the document element down.
+ * @example
+ * ```ts
+ * modelPath(ROOT_PATH); // []
+ * ```
+ */
+export function modelPath(link: PathLink): ModelPath {
+  let path = modelPaths.get(link);
+  if (path === undefined) {
+    const segments: (number | string)[] = [];
+    // The document element's link, the last, adds nothing.
+    for (let step = link; step.outer !== undefined; step = step.outer) {
+      if (step.index !== undefined) {
+        segments.push(step.index);
+      }
+      segments.push(step.prop);
+    }
+    path = segments.reverse();
+    modelPaths.set(link, path);
+  }
+  return path;
+}
+
+/** The model path of each link as text, once written. */
+const pathTexts = new WeakMap<PathLink, string>();
+
+/**
+ * The model path a link stands for, as `pathToString()` of `@einvoice-ts/core` writes it, built
+ * on the text of the path it extends, so that the texts of nested paths share their common part
+ * (JavaScript engines keep a concatenation as a reference to its parts).
+ *
+ * @param link - The link.
+ * @returns The text: `invoiceLine[2].price.priceAmount`; `''` for the document element's path.
+ * @example
+ * ```ts
+ * pathText({ index: 2, outer: ROOT_PATH, prop: 'invoiceLine' }); // 'invoiceLine[2]'
+ * ```
+ */
+export function pathText(link: PathLink): string {
+  const known = pathTexts.get(link);
+  if (known !== undefined) {
+    return known;
+  }
+  // The links above it that have no text yet, nearest first.
+  const pending: PathLink[] = [];
+  let text = '';
+  for (let step: PathLink | undefined = link; step !== undefined; step = step.outer) {
+    const above = pathTexts.get(step);
+    if (above !== undefined) {
+      text = above;
+      break;
+    }
+    pending.push(step);
+  }
+  for (const step of pending.reverse()) {
+    if (step.outer !== undefined) {
+      text = text === '' ? step.prop : `${text}.${step.prop}`;
+      text = step.index === undefined ? text : `${text}[${String(step.index)}]`;
+    }
+    pathTexts.set(step, text);
+  }
+  return text;
+}
+
+/** The location of each element, once written. */
+const locations = new WeakMap<UblElement, string>();
+
+/**
  * The location of a node as the OIOUBL stylesheets write it: each element ancestor-or-self as
- * `/name[position among the siblings of that name]`, names as written.
+ * `/name[position among the siblings of that name]`, names as written. Each element's location
+ * is written once, on its parent's, so that the locations of nested elements share their common
+ * part (JavaScript engines keep a concatenation as a reference to its parts): the locations of
+ * many elements deep in a document take memory in proportion to their number, not to their
+ * depth.
  *
  * @param node - The node.
  * @returns The location; an attribute or a text is located at its element, the document node
@@ -185,13 +295,31 @@ export function readStructure(
  * ```
  */
 export function stylesheetLocation(node: UblNode): string {
-  const steps: string[] = [];
-  for (let step: UblNode | undefined = node; step !== undefined; step = step.parent) {
-    if (step.kind === 'element') {
-      steps.push(`/${step.name}[${String(positionOf(step))}]`);
-    }
+  const element =
+    node.kind === 'element'
+      ? node
+      : node.kind === 'document' || node.parent.kind === 'document'
+        ? undefined
+        : node.parent;
+  if (element === undefined) {
+    return '';
   }
-  return steps.reverse().join('');
+  // The element and its ancestors that have no location yet, nearest first.
+  const pending: UblElement[] = [];
+  let location = '';
+  for (let step: UblNode = element; step.kind === 'element'; step = step.parent) {
+    const above = locations.get(step);
+    if (above !== undefined) {
+      location = above;
+      break;
+    }
+    pending.push(step);
+  }
+  for (const step of pending.reverse()) {
+    location = `${location}/${step.name}[${String(positionOf(step))}]`;
+    locations.set(step, location);
+  }
+  return location;
 }
 
 /** The position of each element among its parent's children of the same name, once counted. */
@@ -251,7 +379,7 @@ interface Report {
   /** The node it is about: an element, an attribute or a text. */
   readonly node: UblNode;
   /** Its model path. */
-  readonly path: ModelPath;
+  readonly path: PathLink;
   /** Its XPath, when it is not the node's location. */
   readonly xpath?: string;
 }
@@ -272,7 +400,8 @@ function emit(walk: Walk, report: Report): void {
       id: report.id,
       location: walk.locate(node.kind === 'text' ? node.start : element.start),
       message: report.message,
-      path: report.path,
+      path: modelPath(report.path),
+      pathString: pathText(report.path),
       severity: 'fatal',
       source: 'structure',
       xpath: report.xpath ?? stylesheetLocation(node),
@@ -312,7 +441,7 @@ function readAggregate(
   element: UblElement,
   of: { readonly type: UblTypeName; readonly wildcard?: string },
   type: TypeName,
-  path: ModelPath,
+  path: PathLink,
   inView: boolean,
   walk: Walk,
 ): Record<string, unknown> {
@@ -354,8 +483,8 @@ function readAggregate(
     values.set(particle, list);
     // What an `ext:` element holds follows the extension's own schema, which the view cannot type.
     const held = inView && particle.prefix !== 'ext';
-    const childPath = held
-      ? [...path, particle.prop, ...(particle.repeats ? [list.length] : [])]
+    const childPath: PathLink = held
+      ? { index: particle.repeats ? list.length : undefined, outer: path, prop: particle.prop }
       : path;
     walk.paths.set(child, childPath);
     if (index < highest) {
@@ -419,7 +548,7 @@ function readAggregate(
 function readParticle(
   element: UblElement,
   particle: UblParticle,
-  path: ModelPath,
+  path: PathLink,
   inView: boolean,
   walk: Walk,
 ): unknown {
@@ -438,7 +567,7 @@ function readParticle(
  * @param path - Its model path, which its content shares.
  * @param walk - The walk.
  */
-function readWildcard(element: UblElement, name: string, path: ModelPath, walk: Walk): void {
+function readWildcard(element: UblElement, name: string, path: PathLink, walk: Walk): void {
   const children = element.children.filter(
     (child): child is UblElement => child.kind === 'element',
   );
@@ -488,7 +617,7 @@ function readWildcard(element: UblElement, name: string, path: ModelPath, walk: 
  * @param path - The model path of the extension, which its content shares.
  * @param walk - The walk.
  */
-function readLax(element: UblElement, path: ModelPath, walk: Walk): void {
+function readLax(element: UblElement, path: PathLink, walk: Walk): void {
   walk.paths.set(element, path);
   if (signatureElements().get(element.namespace)?.has(element.local) === true) {
     return;
@@ -560,7 +689,7 @@ function readLax(element: UblElement, path: ModelPath, walk: Walk): void {
  * @param path - The model path of the extension.
  * @param walk - The walk.
  */
-function readLaxChildren(element: UblElement, path: ModelPath, walk: Walk): void {
+function readLaxChildren(element: UblElement, path: PathLink, walk: Walk): void {
   for (const child of element.children) {
     if (child.kind === 'element') {
       readLax(child, path, walk);
@@ -721,7 +850,7 @@ function readLeaf(
   element: UblElement,
   particle: Exclude<UblParticle, { readonly kind: 'aggregate' }>,
   type: TypeName,
-  path: ModelPath,
+  path: PathLink,
   walk: Walk,
 ): unknown {
   const { term } = particle;
@@ -759,7 +888,7 @@ function readLeaf(
 function readText(
   element: UblElement,
   name: string,
-  path: ModelPath,
+  path: PathLink,
   walk: Walk,
   check: (text: string) => void,
 ): string {
@@ -792,13 +921,7 @@ function readText(
  * @param path - The model path.
  * @returns The report.
  */
-function lexical(
-  node: UblNode,
-  name: string,
-  type: string,
-  value: string,
-  path: ModelPath,
-): Report {
+function lexical(node: UblNode, name: string, type: string, value: string, path: PathLink): Report {
   return {
     data: { expected: `xs:${type}`, value },
     family: 'xsd',
@@ -827,7 +950,7 @@ function checkAttributes(
   element: UblElement,
   term: UblTerm | undefined,
   type: TypeName,
-  path: ModelPath,
+  path: PathLink,
   walk: Walk,
 ): Map<string, string> {
   const name = qualified(element);
@@ -909,7 +1032,7 @@ function allowedXsi(
  * @param path - Its model path.
  * @param walk - The walk.
  */
-function checkText(element: UblElement, name: string, path: ModelPath, walk: Walk): void {
+function checkText(element: UblElement, name: string, path: PathLink, walk: Walk): void {
   const text = element.children.find((child) => child.kind === 'text' && CONTENT.test(child.value));
   if (text !== undefined || walk.cdata.has(element)) {
     emit(walk, {

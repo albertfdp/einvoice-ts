@@ -7,19 +7,19 @@
  *
  * @module
  */
-import type { ModelPath } from '@einvoice-ts/core';
 import type { UblParseResult } from '@einvoice-ts/core/ubl';
 
 import { isFatal, NS, UnsupportedDocumentError } from '@einvoice-ts/core';
 
 import type { UblElement, UblNode } from '../../../core/src/tree';
 import type { UblPlace, UblReading } from '../../../core/src/ubl/parsed';
+import type { PathLink } from './structure';
 
 import { createLocator } from '../locations';
 import { parseTree } from '../tree';
 import { withoutBom } from '../xml';
 import { READING } from './reading';
-import { readStructure, stylesheetLocation } from './structure';
+import { modelPath, pathText, readStructure, stylesheetLocation } from './structure';
 
 /** The document element of each kind, matched on the namespace URI. */
 const KINDS = [
@@ -89,9 +89,11 @@ export function parse(xml: string): UblParseResult {
         : node.kind === 'document' || node.parent.kind === 'document'
           ? root
           : node.parent;
+    const link = pathOf(element, paths);
     return {
       location: locate(element.start),
-      path: pathOf(element, paths),
+      path: modelPath(link),
+      pathString: pathText(link),
       xpath: stylesheetLocation(node),
     };
   };
@@ -113,7 +115,7 @@ export function parse(xml: string): UblParseResult {
  * @param paths - The paths the walk gave.
  * @returns The path.
  */
-function pathOf(element: UblElement, paths: ReadonlyMap<UblElement, ModelPath>): ModelPath {
+function pathOf(element: UblElement, paths: ReadonlyMap<UblElement, PathLink>): PathLink {
   // The walk gives the document element a path, so the walk up stops at an element.
   return paths.get(element) ?? pathOf(element.parent as UblElement, paths);
 }

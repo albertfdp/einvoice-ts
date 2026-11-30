@@ -120,12 +120,13 @@ export function validateParsed(parsed: UblParseResult): OioublValidationResult {
  */
 function issueOf(finding: TableFinding, reading: UblReading): Issue {
   const { check, error, node, rule } = finding;
-  const { location, path, xpath } = reading.place(node);
+  const { location, path, pathString, xpath } = reading.place(node);
   const shared = {
     contextXPath: rule.context,
     definedBy: OIOUBL_RULESET.id,
     location,
     path,
+    pathString,
     ruleset: OIOUBL_RULESET,
     source: 'rule',
     xpath,

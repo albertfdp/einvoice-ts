@@ -5,6 +5,8 @@
  */
 import { NS, UnsupportedDocumentError, XmlSyntaxError } from '@einvoice-ts/core';
 import { parse } from '@einvoice-ts/parser/oioubl';
+import { setFlagsFromString } from 'node:v8';
+import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 
 import type { UblReading } from '../../core/src/ubl/parsed.ts';
@@ -41,22 +43,62 @@ function withNotes(xml: string, count: number): string {
 }
 
 /**
- * A valid UBL 2.1 invoice whose line holds sub-lines nested to a depth, the innermost holding
- * notes.
+ * A UBL 2.1 invoice whose line holds sub-lines nested to a depth, the innermost holding what is
+ * given; valid when that is.
  *
  * @param depth - How many `cac:SubInvoiceLine` are nested.
- * @param count - How many notes the innermost holds.
+ * @param inner - What the innermost holds after its `cbc:ID`.
  * @returns The invoice.
  */
-function nestedNotes(depth: number, count: number): string {
-  const line = (inner: string, sub: string): string =>
-    `<cbc:ID>1</cbc:ID>${inner}<cbc:LineExtensionAmount currencyID="DKK">1</cbc:LineExtensionAmount><cac:Item/>${sub}`;
+function nested(depth: number, inner: string): string {
+  const line = (content: string, sub: string): string =>
+    `<cbc:ID>1</cbc:ID>${content}<cbc:LineExtensionAmount currencyID="DKK">1</cbc:LineExtensionAmount><cac:Item/>${sub}`;
   let sub = '';
   for (let level = 0; level < depth; level += 1) {
-    const notes = level === 0 ? '<cbc:Note>n</cbc:Note>'.repeat(count) : '';
-    sub = `<cac:SubInvoiceLine>${line(notes, sub)}</cac:SubInvoiceLine>`;
+    sub = `<cac:SubInvoiceLine>${line(level === 0 ? inner : '', sub)}</cac:SubInvoiceLine>`;
   }
   return `<Invoice xmlns="${NS.invoice}" xmlns:cac="${NS.cac}" xmlns:cbc="${NS.cbc}"><cbc:ID>1</cbc:ID><cbc:IssueDate>2020-01-01</cbc:IssueDate><cac:AccountingSupplierParty/><cac:AccountingCustomerParty/><cac:LegalMonetaryTotal><cbc:PayableAmount currencyID="DKK">1</cbc:PayableAmount></cac:LegalMonetaryTotal><cac:InvoiceLine>${line('', sub)}</cac:InvoiceLine></Invoice>`;
+}
+
+/**
+ * The invoice example with an extension whose content is one element of a name, holding what is
+ * given.
+ *
+ * @param name - The local name of the element.
+ * @param inner - What it holds.
+ * @returns The invoice.
+ */
+function extended(name: string, inner: string): string {
+  return INVOICE.replace(
+    '<cbc:UBLVersionID>',
+    `<ext:UBLExtensions xmlns:ext="${EXT}"><ext:UBLExtension><ext:ExtensionContent><x:${name} xmlns:x="urn:x">${inner}</x:${name}></ext:ExtensionContent></ext:UBLExtension></ext:UBLExtensions><cbc:UBLVersionID>`,
+  );
+}
+
+/** The namespace of UBL's extension elements. */
+const EXT = 'urn:oasis:names:specification:ubl:schema:xsd:CommonExtensionComponents-2';
+
+/**
+ * Collects garbage; the flag that exposes it is set where the tests run, not in the code tested.
+ */
+const collect = (() => {
+  setFlagsFromString('--expose-gc');
+  return runInNewContext('gc') as () => void;
+})();
+
+/**
+ * The heap `parse()`'s result holds once garbage is collected.
+ *
+ * @param xml - The document.
+ * @returns The megabytes held, and how many issues the result has.
+ */
+function heldBy(xml: string): { issues: number; megabytes: number } {
+  collect();
+  const before = process.memoryUsage().heapUsed;
+  const result = parse(xml);
+  collect();
+  const megabytes = (process.memoryUsage().heapUsed - before) / 1_048_576;
+  return { issues: result.issues.length, megabytes };
 }
 
 describe('parse', () => {
@@ -208,11 +250,13 @@ describe('parse', () => {
         offset: xml.indexOf('<Invoice'),
       },
       path: [],
+      pathString: '',
       xpath: '/Invoice[1]',
     });
     expect(place(tree.document)).toMatchObject({ path: [], xpath: '' });
     expect(quantity && place(quantity)).toMatchObject({
       path: ['invoiceLine', 0, 'invoicedQuantity'],
+      pathString: 'invoiceLine[0].invoicedQuantity',
       xpath: '/Invoice[1]/cac:InvoiceLine[1]/cbc:InvoicedQuantity[1]',
     });
     expect(unit && place(unit)).toEqual(quantity && place(quantity));
@@ -435,13 +479,39 @@ describe('parse', () => {
       '130,000 comments in the document element',
       INVOICE.replace('<cbc:UBLVersionID>', `${'<!--c-->'.repeat(130_000)}<cbc:UBLVersionID>`),
     ],
-    ['100,000 notes under 990 nested lines', nestedNotes(990, 100_000)],
+    ['100,000 notes under 990 nested lines', nested(990, '<cbc:Note>n</cbc:Note>'.repeat(100_000))],
   ])('reads %s without overflowing the stack', { timeout: 60_000 }, (_what, xml) => {
     const result = parse(xml);
 
     expect(result.issues).toEqual([]);
     expect(result.ok).toBe(true);
   });
+
+  // Each issue's XPath was written from the document element, its model path rendered whole, and
+  // each element the view holds copied its parent's model path: a 578 KB valid invoice held
+  // 524 MB, and 618 KB of unknown elements 990 levels down ran the heap out.
+  it.each([
+    [
+      '20,000 notes and 5,000 unknown elements 990 levels down',
+      nested(990, `${'<cbc:Note>n</cbc:Note>'.repeat(20_000)}${'<cbc:Bogus/>'.repeat(5000)}`),
+      nested(2, `${'<cbc:Note>n</cbc:Note>'.repeat(20_000)}${'<cbc:Bogus/>'.repeat(5000)}`),
+    ],
+    [
+      '2,000 invalid dates in an extension element of a 100,000-character name',
+      extended('A'.repeat(100_000), '<cbc:IssueDate>bad</cbc:IssueDate>'.repeat(2000)),
+      extended('A', '<cbc:IssueDate>bad</cbc:IssueDate>'.repeat(2000)),
+    ],
+  ])(
+    'holds memory in proportion to the document with %s, not to its issues times their depth',
+    { timeout: 60_000 },
+    (_what, deep, shallow) => {
+      const near = heldBy(shallow);
+      const far = heldBy(deep);
+
+      expect(far.issues).toBe(near.issues);
+      expect(far.megabytes).toBeLessThan(2 * near.megabytes + 3 * (deep.length / 1_048_576) + 16);
+    },
+  );
 
   it('throws on a document element that is not a UBL Invoice or CreditNote', () => {
     expect(() => parse(`<Order xmlns="${NS.invoice}"/>`)).toThrow(UnsupportedDocumentError);

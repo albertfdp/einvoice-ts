@@ -50,6 +50,7 @@ export interface UblParseResult {
  * const place: UblPlace = {
  *   location: { column: 5, line: 12, offset: 480 },
  *   path: ['invoiceLine', 0, 'id'],
+ *   pathString: 'invoiceLine[0].id',
  *   xpath: '/Invoice[1]/cac:InvoiceLine[1]/cbc:ID[1]',
  * };
  * ```
@@ -63,6 +64,8 @@ export interface UblPlace {
    * there, an extension's content).
    */
   readonly path: ModelPath;
+  /** {@link UblPlace.path} as text, as `pathToString()` writes it: `invoiceLine[0].id`. */
+  readonly pathString: string;
   /**
    * Its element as the OIOUBL Schematron writes a location: every step its name as written with
    * its position among the siblings of that name, `/Invoice[1]/cac:InvoiceLine[2]/cbc:ID[1]`. An
