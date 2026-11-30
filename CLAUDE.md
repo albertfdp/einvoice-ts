@@ -51,7 +51,8 @@ See `apps/demo/README.md`.
   `pnpm spec:fetch` first); `:check` asserts regeneration is byte-stable. The OIOUBL rule table
   (`packages/validator/src/generated/oioubl.rules.generated.ts`) is gitignored and never
   committed (its licence is open, #92). `pnpm spec:fetch` writes it (`typecheck`, `lint` and the
-  tests need it), and `pnpm codegen --uncommitted` writes only it
+  tests need it), and `pnpm codegen --uncommitted` writes only it. Its text never leaves the
+  machine: not in a commit, a CI log, an artifact or a coverage report (see Conventions)
 - `pnpm test:oracle` / `pnpm test:mutation` - Schematron oracle parity and its mutation suite
   (`tools/oracle`; needs Java 17+, and says why it did not run without it); `pnpm test:oracle -u`
   refreshes `tools/oracle/parity-summary.json`, then run `pnpm codegen`
@@ -82,8 +83,12 @@ check, such as the demo in a browser.
   of `scripts/lib/generated-paths.ts` (`UNCOMMITTED_GENERATED_FILES`), and any staged file
   holding their mark (`NEVER_COMMIT_MARK`, whatever the file is called), with no override, and
   `pnpm codegen` fails when one is tracked or not ignored. Never put their OIOUBL test or message
-  text in a fixture, snapshot, log line or test message: assert counts, ids and shapes, or read
-  `spec/vendor` at test time.
+  text in a fixture, snapshot, log line or test message: assert counts, ids and shapes (a
+  failing `toEqual` prints both sides), or read `spec/vendor` at test time. CI runs the steps
+  that load the table through `scripts/table-text.ts run`, which withholds each output line
+  holding its text, and scans every report and artifact before uploading it with
+  `scripts/table-text.ts scan`; `scripts/lib/table-text.test.ts` fails when a committed file
+  holds its text.
 - `packages/*/src` is isomorphic: no `node:` imports, `process`, `Buffer`, `window`, `document`
   or `parseFloat` (oxlint, `types: []` in `tsconfig.base.json` and tsdown `platform: 'neutral'`
   enforce it). Tests, scripts and tools may use Node (`tsconfig.dev.json`).

@@ -33,4 +33,4 @@ runs:
     # is gitignored like spec/vendor and every job generates it here.
     - name: Fetch spec artefacts and generate the uncommitted tables
       shell: bash
-      run: pnpm spec:fetch
+      run: pnpm exec tsx scripts/table-text.ts run -- pnpm spec:fetch
