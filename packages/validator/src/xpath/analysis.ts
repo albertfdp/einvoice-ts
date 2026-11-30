@@ -140,6 +140,26 @@ const positionReads = new WeakMap<Expr, boolean>();
 const shapes = new WeakMap<Step, StepShape>();
 const plans = new WeakMap<readonly Step[], readonly Step[]>();
 const unions = new WeakMap<UnionExpr, Expr | null>();
+const paths = new WeakMap<readonly Step[], readonly PlannedStep[]>();
+
+/**
+ * An analysis computed once for each expression, as the evaluator asks it again for each item.
+ *
+ * @param compute - The analysis.
+ * @returns The analysis, remembering its answers.
+ */
+function memo<K extends object, V>(compute: (key: K) => V): (key: K) => V {
+  const answers = new WeakMap<K, { readonly value: V }>();
+  return (key) => {
+    const known = answers.get(key);
+    if (known !== undefined) {
+      return known.value;
+    }
+    const value = compute(key);
+    answers.set(key, { value });
+    return value;
+  };
+}
 
 /** A union expression. */
 type UnionExpr = Extract<Expr, { kind: 'and' | 'or' | 'union' }>;
@@ -190,12 +210,14 @@ export function isPositional(predicate: Expr): boolean {
  * positionAt(compileXPath('position() = 1', {})); // 1
  * ```
  */
-export function positionAt(predicate: Expr): number | undefined {
-  if (isNumberLiteral(predicate)) {
-    return toDouble(predicate.value);
-  }
-  return positionBound(predicate, '=');
-}
+export const positionAt: (predicate: Expr) => number | undefined = memo(
+  (predicate: Expr): number | undefined => {
+    if (isNumberLiteral(predicate)) {
+      return toDouble(predicate.value);
+    }
+    return positionBound(predicate, '=');
+  },
+);
 
 /**
  * The last position a predicate keeps when it keeps every position up to one, as Saxon reads
@@ -209,24 +231,26 @@ export function positionAt(predicate: Expr): number | undefined {
  * positionLimit(compileXPath('position() < 3', {})); // 2
  * ```
  */
-export function positionLimit(predicate: Expr): number | undefined {
-  if (predicate.kind === 'call' && predicate.fn.name === 'not') {
-    const [operand] = predicate.args;
-    // not(position() > n) keeps up to n, not(position() >= n) up to n - 1.
-    const above = positionBound(operand, '>');
-    if (above !== undefined) {
-      return Math.floor(above);
+export const positionLimit: (predicate: Expr) => number | undefined = memo(
+  (predicate: Expr): number | undefined => {
+    if (predicate.kind === 'call' && predicate.fn.name === 'not') {
+      const [operand] = predicate.args;
+      // not(position() > n) keeps up to n, not(position() >= n) up to n - 1.
+      const above = positionBound(operand, '>');
+      if (above !== undefined) {
+        return Math.floor(above);
+      }
+      const from = positionBound(operand, '>=');
+      return from === undefined ? undefined : Math.ceil(from) - 1;
     }
-    const from = positionBound(operand, '>=');
-    return from === undefined ? undefined : Math.ceil(from) - 1;
-  }
-  const below = positionBound(predicate, '<');
-  if (below !== undefined) {
-    return Math.ceil(below) - 1;
-  }
-  const upTo = positionBound(predicate, '<=');
-  return upTo === undefined ? undefined : Math.floor(upTo);
-}
+    const below = positionBound(predicate, '<');
+    if (below !== undefined) {
+      return Math.ceil(below) - 1;
+    }
+    const upTo = positionBound(predicate, '<=');
+    return upTo === undefined ? undefined : Math.floor(upTo);
+  },
+);
 
 /**
  * The number a predicate compares `position()` with, by an operator, either way round.
@@ -273,7 +297,7 @@ function isPosition(expr: Expr): boolean {
  * valueKind(compileXPath('count(cbc:Note)', { cbc: NS.cbc })); // 'numeric'
  * ```
  */
-export function valueKind(expr: Expr): ValueKind {
+export const valueKind: (expr: Expr) => ValueKind = memo((expr: Expr): ValueKind => {
   switch (expr.kind) {
     case 'and':
     case 'comparison':
@@ -318,7 +342,7 @@ export function valueKind(expr: Expr): ValueKind {
       return 'nodes';
     }
   }
-}
+});
 
 /**
  * Whether an expression's static type is numeric, as Saxon infers it: a number literal, a
@@ -334,9 +358,9 @@ export function valueKind(expr: Expr): ValueKind {
  * isNumericType(compileXPath('cac:Line/xs:decimal(cbc:Amount)', ns)); // true
  * ```
  */
-export function isNumericType(expr: Expr): boolean {
+export const isNumericType: (expr: Expr) => boolean = memo((expr: Expr): boolean => {
   return numericType(expr) !== undefined;
-}
+});
 
 /**
  * The numeric type of an expression, as far as Saxon's comparison needs it.
@@ -442,7 +466,7 @@ export function isOrdered(expr: Expr): boolean {
  * isEmptySequence(compileXPath('cbc:Note[0]', { cbc: NS.cbc })); // true
  * ```
  */
-export function isEmptySequence(expr: Expr): boolean {
+export const isEmptySequence: (expr: Expr) => boolean = memo((expr: Expr): boolean => {
   switch (expr.kind) {
     case 'filter': {
       return isEmptySequence(expr.base) || expr.predicates.some(keepsNothing);
@@ -457,7 +481,7 @@ export function isEmptySequence(expr: Expr): boolean {
       return false;
     }
   }
-}
+});
 
 /**
  * Whether a predicate keeps no item by its form: `false()`, or a position that is no positive
@@ -470,13 +494,13 @@ export function isEmptySequence(expr: Expr): boolean {
  * keepsNothing(compileXPath('0', {})); // true
  * ```
  */
-export function keepsNothing(predicate: Expr): boolean {
+export const keepsNothing: (predicate: Expr) => boolean = memo((predicate: Expr): boolean => {
   if (predicate.kind === 'call' && predicate.fn.name === 'false') {
     return true;
   }
   const at = positionAt(predicate);
   return at !== undefined && !(Number.isInteger(at) && at >= 1);
-}
+});
 
 /**
  * Whether an expression returns at most one item, as Saxon infers it before evaluating: a
@@ -492,7 +516,7 @@ export function keepsNothing(predicate: Expr): boolean {
  * atMostOne(compileXPath('@currencyID', {})); // true
  * ```
  */
-export function atMostOne(expr: Expr): boolean {
+export const atMostOne: (expr: Expr) => boolean = memo((expr: Expr): boolean => {
   switch (expr.kind) {
     case 'filter': {
       // Saxon does not count a number predicate on a sequence of nodes and values as one item.
@@ -521,7 +545,7 @@ export function atMostOne(expr: Expr): boolean {
       return true;
     }
   }
-}
+});
 
 /**
  * Whether an expression is a number literal.
@@ -619,49 +643,51 @@ function matchesElements(test: NodeTest): boolean {
  * nodeOrder(compileXPath('cbc:Note', { cbc: NS.cbc })); // many, ordered, peers
  * ```
  */
-export function nodeOrder(expr: Expr): NodeOrder | undefined {
-  switch (expr.kind) {
-    case 'call': {
-      return expr.fn.name === 'current' ? ONE : undefined;
-    }
-    case 'context': {
-      return CONTEXT_ITEM;
-    }
-    case 'filter': {
-      const order = nodeOrder(expr.base);
-      return order === undefined ? undefined : { ...order, many: !atMostOne(expr) };
-    }
-    case 'path': {
-      let order = startOrder(expr.start);
-      for (const step of planned(expr.start, expr.steps)) {
-        const shape = stepShape(step);
-        if (shape.kind !== 'nodes') {
-          return undefined;
+export const nodeOrder: (expr: Expr) => NodeOrder | undefined = memo(
+  (expr: Expr): NodeOrder | undefined => {
+    switch (expr.kind) {
+      case 'call': {
+        return expr.fn.name === 'current' ? ONE : undefined;
+      }
+      case 'context': {
+        return CONTEXT_ITEM;
+      }
+      case 'filter': {
+        const order = nodeOrder(expr.base);
+        return order === undefined ? undefined : { ...order, many: !atMostOne(expr) };
+      }
+      case 'path': {
+        let order = startOrder(expr.start);
+        for (const step of planned(expr.start, expr.steps)) {
+          const shape = stepShape(step);
+          if (shape.kind !== 'nodes') {
+            return undefined;
+          }
+          order = slash(order, shape.order);
         }
-        order = slash(order, shape.order);
+        // A path's nodes are sorted where its steps need it.
+        return { ...order, ordered: true };
       }
-      // A path's nodes are sorted where its steps need it.
-      return { ...order, ordered: true };
-    }
-    case 'sequence': {
-      return sequenceOrder(expr.items);
-    }
-    case 'union': {
-      const merged = mergedUnion(expr);
-      if (merged !== undefined) {
-        return nodeOrder(merged);
+      case 'sequence': {
+        return sequenceOrder(expr.items);
       }
-      const subtree = [expr.left, expr.right].every((side) => nodeOrder(side)?.subtree === true);
-      return { attributes: false, many: true, ordered: true, peer: false, subtree };
+      case 'union': {
+        const merged = mergedUnion(expr);
+        if (merged !== undefined) {
+          return nodeOrder(merged);
+        }
+        const subtree = [expr.left, expr.right].every((side) => nodeOrder(side)?.subtree === true);
+        return { attributes: false, many: true, ordered: true, peer: false, subtree };
+      }
+      case 'variable': {
+        return expr.range === true ? ONE : undefined;
+      }
+      default: {
+        return undefined;
+      }
     }
-    case 'variable': {
-      return expr.range === true ? ONE : undefined;
-    }
-    default: {
-      return undefined;
-    }
-  }
-}
+  },
+);
 
 /**
  * How the nodes of a sequence expression of several items are ordered, as Saxon says of one: for
@@ -774,6 +800,57 @@ export function slash(start: NodeOrder, step: NodeOrder): NodeOrder {
  */
 function promote(order: NodeOrder): NodeOrder {
   return order.many ? order : { ...order, ordered: true, peer: true };
+}
+
+/** A path step as the evaluator reads it. */
+export interface PlannedStep {
+  /** What the step selects from one node. */
+  readonly shape: StepShape;
+  /** Whether Saxon sorts the step's nodes, which reads them all, for a consumer of their order. */
+  readonly sorts: boolean;
+  /** The step. */
+  readonly step: Step;
+}
+
+/** The nodes of a step whose nodes are known only when it is evaluated, sorted. */
+const SORTED: NodeOrder = { ...UNKNOWN, ordered: true };
+
+/**
+ * How the evaluator reads each step of a path: Saxon's steps (see {@link planned}), what each
+ * selects, and whether Saxon sorts it, from the order of the path so far, decided once for the
+ * path.
+ *
+ * @param start - Where the path starts.
+ * @param steps - Its steps.
+ * @returns The steps, with what each selects and whether it is sorted.
+ * @example
+ * ```ts
+ * pathPlan('context', compileXPath('../cbc:ID', ns).steps); // the parent step, then a child step
+ * ```
+ */
+export function pathPlan(
+  start: 'context' | 'root' | Expr,
+  steps: readonly Step[],
+): readonly PlannedStep[] {
+  let plan = paths.get(steps);
+  if (plan === undefined) {
+    let order = startOrder(start);
+    plan = planned(start, steps).map((step): PlannedStep => {
+      const shape = stepShape(step);
+      if (shape.kind !== 'nodes') {
+        // Atomic values need no sort; nodes known only when evaluated are sorted.
+        const sorts = shape.kind === 'unknown';
+        order = sorts ? SORTED : order;
+        return { shape, sorts, step };
+      }
+      const sorts = !naturallySorted(order, shape.order);
+      const next = slash(order, shape.order);
+      order = sorts ? { ...next, ordered: true } : next;
+      return { shape, sorts, step };
+    });
+    paths.set(steps, plan);
+  }
+  return plan;
 }
 
 /**

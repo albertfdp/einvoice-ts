@@ -66,11 +66,16 @@ describe('the XPath conformance table', () => {
           entry,
         ] as const,
     ),
-  )('%s', (_name, entry) => {
-    expect(run(entry.xpath, trees[entry.document], entry.context, entry.test === true)).toEqual(
-      entry.evaluator ?? entry.expected,
-    );
-  });
+  )(
+    '%s',
+    (_name, entry) => {
+      expect(run(entry.xpath, trees[entry.document], entry.context, entry.test === true)).toEqual(
+        entry.evaluator ?? entry.expected,
+      );
+    },
+    // A pattern that reaches Saxon's backtracking limit takes 10,000,000 steps.
+    60_000,
+  );
 
   it('says why each known difference differs, and it differs', () => {
     const differences = CONFORMANCE.filter(

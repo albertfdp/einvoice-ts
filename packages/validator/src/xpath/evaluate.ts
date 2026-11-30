@@ -16,7 +16,7 @@
  * which the tree does not have.
  */
 import type { UblNode } from '../../../core/src/tree';
-import type { NodeOrder } from './analysis';
+import type { PlannedStep } from './analysis';
 import type { ComparisonOperator } from './operators';
 import type { Expr, Step } from './syntax';
 import type { AtomicValue, Item, Sequence } from './values';
@@ -29,14 +29,10 @@ import {
   isPositional,
   keepsNothing,
   mergedUnion,
-  naturallySorted,
-  planned,
+  pathPlan,
   positionAt,
   positionLimit,
   readsSize,
-  slash,
-  startOrder,
-  stepShape,
   valueKind,
 } from './analysis';
 import { axisNodes, documentOrder, isReverseAxis, matchesNodeTest, rootOf } from './axes';
@@ -680,54 +676,41 @@ function* path(
   } else {
     items = iterate(start, focus, unordered);
   }
-  let order = startOrder(start);
-  for (const step of planned(start, steps)) {
-    [items, order] = applyStep(step, items, order, focus, unordered);
+  for (const step of pathPlan(start, steps)) {
+    items = applyStep(step, items, focus, unordered);
   }
   yield* items;
 }
 
 /**
- * Applies a step to the items the previous step selected: lazily when Saxon reads it in order,
- * otherwise to every item at once, with the nodes sorted.
+ * Applies a step to the items the previous step selected: lazily when Saxon reads it in order
+ * (or the consumer ignores the order), otherwise to every item at once, with the nodes sorted.
  *
- * @param step - The step.
+ * @param planned - The step, as the path's plan reads it.
  * @param items - What the previous step selected.
- * @param order - How those items are ordered.
  * @param focus - The focus of the path expression, for `current()` and the variables.
  * @param unordered - Whether the consumer ignores the order of nodes.
- * @returns What the step selects, and how it is ordered.
+ * @returns What the step selects.
  * @throws {XPathDynamicError} `XPTY0019` when an item is atomic, `XPTY0018` when the results mix
  *   nodes and atomic values.
  */
 function applyStep(
-  step: Step,
+  planned: PlannedStep,
   items: Iterable<Item>,
-  order: NodeOrder,
   focus: Focus,
   unordered: Reading,
-): [Iterable<Item>, NodeOrder] {
-  const shape = stepShape(step);
+): Iterable<Item> {
+  const { shape, sorts, step } = planned;
   // A step that reads last() reads every item first, to know their number.
   const input = step.kind === 'expression' && readsSize(step.expression) ? [...items] : items;
   const size = Array.isArray(input) ? input.length : Number.NaN;
-  if (shape.kind === 'atomic') {
-    return [stepItems(step, input, size, focus, unordered), order];
-  }
-  let sorted: NodeOrder;
-  if (shape.kind === 'nodes') {
-    const next = slash(order, shape.order);
-    if (unordered || naturallySorted(order, shape.order)) {
-      return [stepItems(step, input, size, focus, unordered), next];
-    }
-    sorted = { ...next, ordered: true };
-  } else {
-    sorted = { attributes: false, many: true, ordered: true, peer: false, subtree: false };
+  if (!sorts || (shape.kind === 'nodes' && unordered !== false)) {
+    return stepItems(step, input, size, focus, unordered);
   }
   const all = [...input];
   const results = [...stepItems(step, all, all.length, focus, false)];
   if (results.every(isNode)) {
-    return [documentOrder(results), sorted];
+    return documentOrder(results);
   }
   if (results.some(isNode)) {
     throw new XPathDynamicError(
@@ -735,7 +718,7 @@ function applyStep(
       'The last step of a path selects both nodes and atomic values.',
     );
   }
-  return [results, order];
+  return results;
 }
 
 /**
