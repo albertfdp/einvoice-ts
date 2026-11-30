@@ -7,13 +7,26 @@ import { NS, UnsupportedDocumentError, XmlSyntaxError } from '@einvoice-ts/core'
 import { parse } from '@einvoice-ts/parser/oioubl';
 import { describe, expect, it } from 'vitest';
 
+import type { UblReading } from '../../core/src/ubl/parsed.ts';
+
 import { listSpecFiles, readSpecFile } from '../../../scripts/lib/spec-files.ts';
+import { READING } from '../src/oioubl/reading.ts';
 import { stylesheetLocation } from '../src/oioubl/structure.ts';
 import { parseTree } from '../src/tree.ts';
 import { STRUCTURE_CASES } from './structure-cases.ts';
 
 /** The invoice example of the pinned OIOUBL release. */
 const INVOICE = readSpecFile('oioubl', 'Eksempelfiler/OIOUBL_Invoice_v2p2.xml');
+
+/**
+ * What `parse()` read a document from, which it keeps for `validateParsed()`.
+ *
+ * @param xml - The document.
+ * @returns The tree and where each node of it is.
+ */
+function readingOf(xml: string): UblReading {
+  return Reflect.get(parse(xml), READING) as UblReading;
+}
 
 describe('parse', () => {
   it.each(listSpecFiles('oioubl', 'Eksempelfiler/*.xml'))(
@@ -126,12 +139,26 @@ describe('parse', () => {
     expect(Object.keys(document)[0]).toBe('kind');
   });
 
+  it('returns plain data, which JSON and structured cloning keep whole', () => {
+    const result = parse(INVOICE.replace('</cbc:ID>', '</cbc:ID><cbc:Foo/>'));
+    const plain = { document: result.document, issues: result.issues, ok: result.ok };
+
+    expect(Object.keys(result).sort()).toEqual(['document', 'issues', 'ok']);
+    expect(JSON.parse(JSON.stringify(result))).toEqual(JSON.parse(JSON.stringify(plain)));
+    expect(structuredClone(result)).toEqual(plain);
+    expect(Object.getOwnPropertySymbols(result)).toEqual([READING]);
+    expect(Object.getOwnPropertyDescriptor(result, READING)).toMatchObject({
+      enumerable: false,
+      writable: false,
+    });
+  });
+
   it('places each node: its element’s location, model path and stylesheet XPath', () => {
     const xml = INVOICE.replace(
       '<cbc:ID>A00095678</cbc:ID>',
       '<cbc:ID>A00095678</cbc:ID><cbc:Foo><cbc:Bar/></cbc:Foo>',
     );
-    const { place, tree } = parse(xml);
+    const { place, tree } = readingOf(xml);
     const elements = (node: { readonly children: readonly unknown[] }) =>
       node.children.filter(
         (child): child is (typeof tree)['root'] => (child as { kind?: string }).kind === 'element',
@@ -168,7 +195,7 @@ describe('parse', () => {
   });
 
   it('places a comment before the document element at the document element', () => {
-    const { place, tree } = parse(`<!-- c -->${INVOICE.replace(/^<\?xml[^>]*>\s*/u, '')}`);
+    const { place, tree } = readingOf(`<!-- c -->${INVOICE.replace(/^<\?xml[^>]*>\s*/u, '')}`);
     const [comment] = tree.document.children;
 
     expect(comment && place(comment)).toMatchObject({ path: [], xpath: '' });
@@ -176,7 +203,7 @@ describe('parse', () => {
   });
 
   it('places the content of an extension at the document', () => {
-    const { place, tree } = parse(
+    const { place, tree } = readingOf(
       readSpecFile('oioubl', 'Eksempelfiler/OIOUBL_Invoice_UBLExtensions_v2p2.xml'),
     );
     let deepest = tree.root;

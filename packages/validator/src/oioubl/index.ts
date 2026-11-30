@@ -12,10 +12,12 @@ import type { UblDocument, UblParseResult } from '@einvoice-ts/core/ubl';
 
 import { createIssue, isFatal } from '@einvoice-ts/core';
 
+import type { UblReading } from '../../../core/src/ubl/parsed';
 import type { TableFinding } from './run';
 
 import { RULE_ERROR_ID } from '../engine/issue';
 import { OIOUBL_RULES } from '../generated/oioubl.rules.generated';
+import { READING } from './reading';
 import { runRuleTable } from './run';
 
 /** The ruleset id, the release after `@`: `oioubl@1.17.2`. */
@@ -77,8 +79,11 @@ export interface OioublValidationResult {
  * the document: it is a fatal `EINV-RULE-ERROR` naming the check and the XPath error code in
  * `data`, and the other checks still run.
  *
- * @param parsed - The document, read by `parse()` of `@einvoice-ts/parser/oioubl`.
+ * @param parsed - The document, read by `parse()` of `@einvoice-ts/parser/oioubl`: the object it
+ *   returned, which carries the tree it read, not a copy (JSON, `structuredClone()` and object
+ *   spread keep only its data).
  * @returns The verdict, the document and every issue: the structure step's, then the rules'.
+ * @throws {TypeError} When `parsed` is not what `parse()` returned, such as a copy of it.
  * @example
  * ```ts
  * import { parse } from '@einvoice-ts/parser/oioubl';
@@ -90,8 +95,14 @@ export interface OioublValidationResult {
  * ```
  */
 export function validateParsed(parsed: UblParseResult): OioublValidationResult {
-  const { findings } = runRuleTable(OIOUBL_RULES, parsed.document.kind, parsed.tree);
-  const issues = [...parsed.issues, ...findings.map((finding) => issueOf(finding, parsed))];
+  const reading = Reflect.get(parsed, READING) as UblReading | undefined;
+  if (reading === undefined) {
+    throw new TypeError(
+      'validateParsed() reads the result of parse() from @einvoice-ts/parser/oioubl as it was returned; a copy of it lacks the tree it was read from.',
+    );
+  }
+  const { findings } = runRuleTable(OIOUBL_RULES, parsed.document.kind, reading.tree);
+  const issues = [...parsed.issues, ...findings.map((finding) => issueOf(finding, reading))];
   return {
     document: parsed.document,
     issues,
@@ -104,12 +115,12 @@ export function validateParsed(parsed: UblParseResult): OioublValidationResult {
  * The issue of a finding.
  *
  * @param finding - The failed check, or the dynamic error it raised.
- * @param parsed - The document, which places the node.
+ * @param reading - What the document was read from, which places the node.
  * @returns The issue.
  */
-function issueOf(finding: TableFinding, parsed: UblParseResult): Issue {
+function issueOf(finding: TableFinding, reading: UblReading): Issue {
   const { check, error, node, rule } = finding;
-  const { location, path, xpath } = parsed.place(node);
+  const { location, path, xpath } = reading.place(node);
   const shared = {
     contextXPath: rule.context,
     definedBy: OIOUBL_RULESET.id,

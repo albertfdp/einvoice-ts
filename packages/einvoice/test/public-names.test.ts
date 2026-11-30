@@ -145,6 +145,29 @@ describe('the public names of einvoice-ts', () => {
     },
   );
 
+  it('of ./ubl leave out the XML tree and the grammar’s types, which only the packages share', () => {
+    const names = publicNames(UMBRELLA['./ubl']!);
+
+    expect(
+      ['UblDocument', 'UblOf', 'UblParseResult', 'UblSource', 'childrenOf', 'readUbl'].filter(
+        (name) => !names.has(name),
+      ),
+    ).toEqual([]);
+    expect(
+      [
+        'UBL_NAMESPACE_URIS',
+        'UblElement',
+        'UblNode',
+        'UblParticle',
+        'UblPlace',
+        'UblTerm',
+        'UblTree',
+        'UblTypeName',
+        'wildcardOf',
+      ].filter((name) => names.has(name)),
+    ).toEqual([]);
+  });
+
   it('of the ./oioubl subpath are parse, validate, the validator’s names and the view’s types', () => {
     const own = publicNames(UMBRELLA['./oioubl']!);
     const ubl = publicNames(SUBPATHS['./ubl']!);
@@ -156,7 +179,6 @@ describe('the public names of einvoice-ts', () => {
       'UblDocument',
       'UblInvoice',
       'UblParseResult',
-      'UblPlace',
       'parse',
       'validate',
     ]);
@@ -175,9 +197,10 @@ describe('the public names of einvoice-ts', () => {
       differences(
         own,
         new Map(
-          ['UblCreditNote', 'UblDocument', 'UblInvoice', 'UblParseResult', 'UblPlace'].map(
-            (name) => [name, ubl.get(name)!],
-          ),
+          ['UblCreditNote', 'UblDocument', 'UblInvoice', 'UblParseResult'].map((name) => [
+            name,
+            ubl.get(name)!,
+          ]),
         ),
       ),
     ).toEqual([]);

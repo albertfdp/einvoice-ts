@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 import type { PeppolElement, UblXsd, UblXsdChild } from './generate-ubl.ts';
 
-import { childrenOf, wildcardOf } from '../../packages/core/src/ubl/grammar.ts';
+import { childrenOf } from '../../packages/core/src/ubl/grammar.ts';
 import { formatGenerated } from '../lib/codegen.ts';
 import { readSpecFile } from '../lib/spec-files.ts';
 import {
@@ -357,8 +357,25 @@ describe('renderGrammar', () => {
         }),
       );
     }
-    expect(wildcardOf('ExtensionContent')).toBe('##other');
-    expect(wildcardOf('Invoice')).toBeUndefined();
+    const aggregates = [...pinned.types.keys()].flatMap((type) =>
+      childrenOf(type as Parameters<typeof childrenOf>[0]).filter(
+        (child) => child.kind === 'aggregate',
+      ),
+    );
+    expect([
+      ...new Set(
+        aggregates.flatMap((child) =>
+          child.wildcard === undefined ? [] : [`${child.name} ${child.wildcard}`],
+        ),
+      ),
+    ]).toEqual(['ext:ExtensionContent ##other']);
+    expect(
+      [...pinned.types.keys()].flatMap((type) =>
+        childrenOf(type as Parameters<typeof childrenOf>[0]).filter(
+          (child) => child.namespace !== pinned.namespaces[child.prefix],
+        ),
+      ),
+    ).toEqual([]);
   });
 
   it('writes how often each child occurs after its name', () => {

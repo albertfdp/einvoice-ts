@@ -1,3 +1,5 @@
+import { Decimal } from '@einvoice-ts/core';
+
 /**
  * The values the XPath evaluator computes with: sequences of nodes and atomic values, with the
  * casts, canonical strings and effective boolean value XPath 2.0 defines for an untyped
@@ -11,9 +13,7 @@
  * is outside the subset. Where XPath leaves a conversion to the implementation, the rule here is
  * the one Saxon applies, which the conformance table checks.
  */
-import type { UblNode } from '@einvoice-ts/core/ubl';
-
-import { Decimal } from '@einvoice-ts/core';
+import type { UblNode } from '../../../core/src/tree';
 
 import { XPathDynamicError } from './errors';
 

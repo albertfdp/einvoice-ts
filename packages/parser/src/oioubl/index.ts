@@ -8,13 +8,17 @@
  * @module
  */
 import type { ModelPath } from '@einvoice-ts/core';
-import type { UblElement, UblNode, UblParseResult, UblPlace } from '@einvoice-ts/core/ubl';
+import type { UblParseResult } from '@einvoice-ts/core/ubl';
 
 import { isFatal, NS, UnsupportedDocumentError } from '@einvoice-ts/core';
+
+import type { UblElement, UblNode } from '../../../core/src/tree';
+import type { UblPlace, UblReading } from '../../../core/src/ubl/parsed';
 
 import { createLocator } from '../locations';
 import { parseTree } from '../tree';
 import { withoutBom } from '../xml';
+import { READING } from './reading';
 import { readStructure, stylesheetLocation } from './structure';
 
 /** The document element of each kind, matched on the namespace URI. */
@@ -46,8 +50,12 @@ const KINDS = [
  * `@einvoice-ts/parser` does. The content of an extension is checked only where UBL 2.1's own
  * grammar declares its element: the signature schemas UBL 2.1 imports are not part of it.
  *
+ * The result is plain data (`document`, `issues`, `ok`), which JSON and structured cloning keep
+ * whole. It also carries, on a property that is neither enumerable nor copied, the tree it was read
+ * from, which `validateParsed()` of `@einvoice-ts/validator/oioubl` runs the OIOUBL rules over.
+ *
  * @param xml - The document, as text.
- * @returns The view, the issues, whether none is fatal, and the tree with where each node is.
+ * @returns The view, the issues and whether none is fatal.
  * @throws {XmlSyntaxError} When the document is not well-formed XML, or its elements nest deeper
  *   than 1,000 levels.
  * @throws {UnsupportedDocumentError} When the document element is neither a UBL Invoice nor a UBL
@@ -87,13 +95,13 @@ export function parse(xml: string): UblParseResult {
       xpath: stylesheetLocation(node),
     };
   };
-  return {
+  const result: UblParseResult = {
     document: { kind, ...document },
     issues,
     ok: !issues.some(isFatal),
-    place,
-    tree,
   };
+  const reading: UblReading = { place, tree };
+  return Object.defineProperty(result, READING, { value: reading });
 }
 
 /**

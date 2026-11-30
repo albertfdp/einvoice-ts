@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { parse } from '../../packages/parser/src/oioubl/index.ts';
+import { parseTree } from '../../packages/parser/src/tree.ts';
 import { OIOUBL_RULES } from '../../packages/validator/src/generated/oioubl.rules.generated.ts';
 import { runRuleTable } from '../../packages/validator/src/oioubl/run.ts';
 import { runOioublValidate } from './oioubl-evaluator.ts';
@@ -30,7 +30,7 @@ describe('oioublMutantBases', () => {
   it('adds an enriched invoice to the examples, with more for the rules to check', () => {
     expect(bases.map((base) => base.name)).toContain('Enriched invoice');
     const plain = bases.find((base) => base.name.endsWith('OIOUBL_Invoice_v2p2.xml'));
-    const checks = (xml: string) => runRuleTable(OIOUBL_RULES, 'Invoice', parse(xml).tree).checks;
+    const checks = (xml: string) => runRuleTable(OIOUBL_RULES, 'Invoice', parseTree(xml)).checks;
     const enriched = bases.at(-1)?.xml ?? '';
     expect(runOioublValidate(enriched).errors).toEqual([]);
     expect(checks(enriched)).toBeGreaterThan(checks(plain?.xml ?? ''));

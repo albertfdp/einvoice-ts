@@ -1,3 +1,8 @@
+import type { XmlNode } from '@rgrove/parse-xml';
+
+import { XmlSyntaxError } from '@einvoice-ts/core';
+import { XmlComment, XmlElement, XmlProcessingInstruction, XmlText } from '@rgrove/parse-xml';
+
 /**
  * Building the `UblTree` the XPath evaluator reads: the document as an XSLT processor sees it,
  * with names resolved against the namespace declarations in scope and every node numbered in
@@ -11,12 +16,7 @@ import type {
   UblDocumentNode,
   UblElement,
   UblTree,
-} from '@einvoice-ts/core/ubl';
-import type { XmlNode } from '@rgrove/parse-xml';
-
-import { XmlSyntaxError } from '@einvoice-ts/core';
-import { XmlComment, XmlElement, XmlProcessingInstruction, XmlText } from '@rgrove/parse-xml';
-
+} from '../../core/src/tree';
 import type { NamespaceScope } from './namespaces';
 
 import {

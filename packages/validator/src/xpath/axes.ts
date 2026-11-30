@@ -2,7 +2,7 @@
  * Navigating the tree along XPath's axes, testing nodes against node tests, and putting nodes in
  * document order.
  */
-import type { UblElement, UblNode } from '@einvoice-ts/core/ubl';
+import type { UblElement, UblNode } from '../../../core/src/tree';
 
 /**
  * An axis of the subset: every XPath 1.0 axis except `namespace`.

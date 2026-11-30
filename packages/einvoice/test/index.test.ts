@@ -64,12 +64,7 @@ describe('the subpaths of einvoice-ts', () => {
   });
 
   it('re-expose @einvoice-ts/core/ubl as ./ubl', () => {
-    expect(Object.keys(umbrellaUbl).sort()).toEqual([
-      'UBL_NAMESPACE_URIS',
-      'childrenOf',
-      'readUbl',
-      'wildcardOf',
-    ]);
+    expect(Object.keys(umbrellaUbl).sort()).toEqual(['childrenOf', 'readUbl']);
     expect(differences(umbrellaUbl, ubl)).toEqual([]);
   });
 

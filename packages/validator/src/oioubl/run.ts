@@ -15,8 +15,7 @@
  * the official verdict rejects the document. The run here goes on, and returns each error as a
  * finding of the check that raised it, so that the caller reports it and the other checks too.
  */
-import type { UblDocumentNode, UblElement, UblNode, UblTree } from '@einvoice-ts/core/ubl';
-
+import type { UblDocumentNode, UblElement, UblNode, UblTree } from '../../../core/src/tree';
 import type { MessagePart, RuleTables, TableCheck, TableRule, TableVariable } from '../rule-table';
 import type { XPathDynamicError } from '../xpath/errors';
 import type { XPathResult } from '../xpath/evaluate';

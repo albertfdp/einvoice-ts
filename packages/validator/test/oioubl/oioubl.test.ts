@@ -7,9 +7,12 @@
 import { parse } from '@einvoice-ts/parser/oioubl';
 import { describe, expect, it } from 'vitest';
 
+import type { UblTree } from '../../../core/src/tree.ts';
+
 import { listSpecFiles, readSpecFile } from '../../../../scripts/lib/spec-files.ts';
 import { OIOUBL_RULES } from '../../src/generated/oioubl.rules.generated.ts';
 import { OIOUBL_RULESET, validateParsed } from '../../src/oioubl/index.ts';
+import { READING } from '../../src/oioubl/reading.ts';
 import { runRuleTable } from '../../src/oioubl/run.ts';
 
 /** The invoice example of the pinned release. */
@@ -52,9 +55,8 @@ describe('validateParsed', () => {
         ok: true,
         ruleset: OIOUBL_RULESET,
       });
-      expect(runRuleTable(OIOUBL_RULES, parsed.document.kind, parsed.tree).checks).toBeGreaterThan(
-        300,
-      );
+      const { tree } = Reflect.get(parsed, READING) as { readonly tree: UblTree };
+      expect(runRuleTable(OIOUBL_RULES, parsed.document.kind, tree).checks).toBeGreaterThan(300);
     },
   );
 
@@ -142,5 +144,17 @@ describe('validateParsed', () => {
     expect(validateParsed(parse(xml)).issues.map((issue) => `${issue.id} ${issue.xpath}`)).toEqual([
       'F-LIB180 /CreditNote[1]/cac:AccountingSupplierParty[1]/cac:Party[1]',
     ]);
+  });
+
+  it('reads the tree parse() keeps under a registered symbol, and refuses a copy without it', () => {
+    const parsed = parse(INVOICE);
+
+    expect(READING).toBe(Symbol.for('einvoice-ts.oioubl.reading'));
+    expect(() => validateParsed(structuredClone(parsed))).toThrow(
+      new TypeError(
+        'validateParsed() reads the result of parse() from @einvoice-ts/parser/oioubl as it was returned; a copy of it lacks the tree it was read from.',
+      ),
+    );
+    expect(() => validateParsed({ ...parsed })).toThrow(TypeError);
   });
 });

@@ -26,14 +26,15 @@
  * UBL 2.1 imports for `sig:UBLDocumentSignatures` are not part of the grammar.
  */
 import type { Issue, ModelPath } from '@einvoice-ts/core';
-import type { UblElement, UblNode, UblParticle, UblTerm, UblTypeName } from '@einvoice-ts/core/ubl';
 
 import { createIssue } from '@einvoice-ts/core';
-import { childrenOf, UBL_NAMESPACE_URIS, wildcardOf } from '@einvoice-ts/core/ubl';
+import { childrenOf } from '@einvoice-ts/core/ubl';
 
+import type { UblElement, UblNode } from '../../../core/src/tree';
+import type { UblParticle, UblTerm, UblTypeName } from '../../../core/src/ubl/grammar';
 import type { Locator } from '../locations';
 
-import { qualify, XSI_NAMESPACE } from '../namespaces';
+import { EXT_NAMESPACE, qualify, XSI_NAMESPACE } from '../namespaces';
 import { inLexicalSpace } from './lexical';
 
 /** The ids of the structure step's issues. */
@@ -98,7 +99,7 @@ export function readStructure(
   locate: Locator,
 ): StructureReading {
   const walk: Walk = { issues: [], locate, paths: new Map([[root, []]]) };
-  const document = readAggregate(root, kind, [], true, walk);
+  const document = readAggregate(root, { type: kind }, [], true, walk);
   return { document, issues: walk.issues, paths: walk.paths };
 }
 
@@ -214,7 +215,10 @@ function emit(walk: Walk, report: Report): void {
  * Reads an aggregate, checking its attributes, its text and its children against its type.
  *
  * @param element - The aggregate.
- * @param type - Its UBL 2.1 type.
+ * @param of - Its UBL 2.1 type, and the namespaces of the one element it holds instead of
+ *   children, for `ext:ExtensionContent`.
+ * @param of.type - The type.
+ * @param of.wildcard - The namespaces, `##other`; absent for a type with children.
  * @param path - Its model path.
  * @param inView - Whether the view holds it; its content shares its path when not.
  * @param walk - The walk.
@@ -222,15 +226,16 @@ function emit(walk: Walk, report: Report): void {
  */
 function readAggregate(
   element: UblElement,
-  type: UblTypeName,
+  of: { readonly type: UblTypeName; readonly wildcard?: string },
   path: ModelPath,
   inView: boolean,
   walk: Walk,
 ): Record<string, unknown> {
+  const { type } = of;
   const name = qualified(element);
   checkAttributes(element, undefined, path, walk);
   checkText(element, name, path, walk);
-  if (wildcardOf(type) !== undefined) {
+  if (of.wildcard !== undefined) {
     readWildcard(element, name, path, walk);
     return {};
   }
@@ -245,8 +250,7 @@ function readAggregate(
       continue;
     }
     const index = particles.findIndex(
-      (particle) =>
-        particle.local === child.local && UBL_NAMESPACE_URIS[particle.prefix] === child.namespace,
+      (particle) => particle.local === child.local && particle.namespace === child.namespace,
     );
     const particle = particles[index];
     if (particle === undefined) {
@@ -336,7 +340,7 @@ function readParticle(
   walk: Walk,
 ): unknown {
   return particle.kind === 'aggregate'
-    ? readAggregate(element, particle.type, path, inView, walk)
+    ? readAggregate(element, particle, path, inView, walk)
     : readLeaf(element, particle, path, walk);
 }
 
@@ -368,7 +372,7 @@ function readWildcard(element: UblElement, name: string, path: ModelPath, walk: 
   for (const child of children) {
     walk.paths.set(child, path);
   }
-  if (first.namespace === '' || first.namespace === UBL_NAMESPACE_URIS.ext) {
+  if (first.namespace === '' || first.namespace === EXT_NAMESPACE) {
     emit(walk, {
       data: { element: qualified(first), parent: name },
       id: CODES.unknownElement,
@@ -409,7 +413,7 @@ function declaredElement(element: UblElement): UblParticle | undefined {
     const types: UblTypeName[] = ['Invoice', 'CreditNote'];
     for (const type of types) {
       for (const particle of childrenOf(type)) {
-        const key = `${UBL_NAMESPACE_URIS[particle.prefix]} ${particle.local}`;
+        const key = `${particle.namespace} ${particle.local}`;
         if (!declared.has(key)) {
           declared.set(key, particle);
           if (particle.kind === 'aggregate' && !types.includes(particle.type)) {

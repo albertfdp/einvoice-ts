@@ -15,13 +15,7 @@ import type { OioublValidationResult } from '@einvoice-ts/validator/oioubl';
 import { parse } from '@einvoice-ts/parser/oioubl';
 import { validateParsed } from '@einvoice-ts/validator/oioubl';
 
-export type {
-  UblCreditNote,
-  UblDocument,
-  UblInvoice,
-  UblParseResult,
-  UblPlace,
-} from '@einvoice-ts/core/ubl';
+export type { UblCreditNote, UblDocument, UblInvoice, UblParseResult } from '@einvoice-ts/core/ubl';
 export { parse } from '@einvoice-ts/parser/oioubl';
 export type { OioublValidationResult } from '@einvoice-ts/validator/oioubl';
 export { OIOUBL_RULESET } from '@einvoice-ts/validator/oioubl';
