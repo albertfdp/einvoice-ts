@@ -8,6 +8,8 @@
  * accepts a string or an untyped value and rejects a number (`XPTY0004`), a numeric parameter
  * casts an untyped value to `xs:double` (`FORG0001` when it is not a number).
  */
+import { Decimal } from '@einvoice-ts/core';
+
 import type { UblNode } from '../../../core/src/tree';
 import type { AtomicValue, Item, NumericValue, Sequence } from './values';
 
@@ -63,6 +65,17 @@ export interface FunctionContext {
 }
 
 /**
+ * What a function returns, as the compiler sees it: one boolean, string or `xs:anyURI`, one
+ * number, at most one number (`optional`), or one item of any type (`item`).
+ *
+ * @example
+ * ```ts
+ * const returns: Returns = 'string';
+ * ```
+ */
+export type Returns = 'boolean' | 'item' | 'number' | 'optional' | 'string' | 'uri';
+
+/**
  * A function of the library.
  *
  * @example
@@ -83,7 +96,13 @@ export interface XPathFunction {
    * then evaluates no more, and passes that item, or that boolean as an `xs:boolean`.
    */
   readonly reads?: 'boolean' | 'first';
+  /** What it returns, which the compiler checks an arithmetic operand against. */
+  readonly returns: Returns;
 }
+
+/** The range of a Java `long`, in which Saxon holds an integer as one. */
+const LONG_MIN = Decimal.from(-(2n ** 63n));
+const LONG_MAX = Decimal.from(2n ** 63n - 1n);
 
 /** Parsed pictures of `format-number()`, by picture string. */
 const pictures = new Map<string, ReturnType<typeof parsePicture>>();
@@ -98,37 +117,46 @@ const pictures = new Map<string, ReturnType<typeof parsePicture>>();
  */
 export const FUNCTIONS: ReadonlyMap<string, XPathFunction> = new Map(
   [
-    fn('abs', 1, 1, (args) => numeric(argument(args, 0), 'abs')),
-    fn('boolean', 1, 1, (args) => [boolean(effectiveBooleanValue(argument(args, 0)))], 'boolean'),
-    fn('ceiling', 1, 1, (args) => numeric(argument(args, 0), 'ceiling')),
-    fn('concat', 2, Infinity, (args) => [
+    fn('abs', 1, 1, 'optional', (args) => numeric(argument(args, 0), 'abs')),
+    fn(
+      'boolean',
+      1,
+      1,
+      'boolean',
+      (args) => [boolean(effectiveBooleanValue(argument(args, 0)))],
+      'boolean',
+    ),
+    fn('ceiling', 1, 1, 'optional', (args) => numeric(argument(args, 0), 'ceiling')),
+    fn('concat', 2, Infinity, 'string', (args) => [
       string(args.map((arg) => optionalString(arg, 'concat()', true)).join('')),
     ]),
-    fn('contains', 2, 2, (args) => [
+    fn('contains', 2, 2, 'boolean', (args) => [
       boolean(
         stringArgument(args, 0, 'contains()').includes(stringArgument(args, 1, 'contains()')),
       ),
     ]),
-    fn('count', 1, 1, (args) => [integer(argument(args, 0).length)]),
-    fn('current', 0, 0, (_args, context) => [context.current]),
-    fn('ends-with', 2, 2, (args) => [
+    fn('count', 1, 1, 'number', (args) => [integer(argument(args, 0).length)]),
+    fn('current', 0, 0, 'item', (_args, context) => [context.current]),
+    fn('ends-with', 2, 2, 'boolean', (args) => [
       boolean(
         stringArgument(args, 0, 'ends-with()').endsWith(stringArgument(args, 1, 'ends-with()')),
       ),
     ]),
-    fn('exists', 1, 1, (args) => [boolean(argument(args, 0).length > 0)], 'first'),
-    fn('false', 0, 0, () => [boolean(false)]),
-    fn('floor', 1, 1, (args) => numeric(argument(args, 0), 'floor')),
-    fn('format-number', 2, 2, (args) => {
+    fn('exists', 1, 1, 'boolean', (args) => [boolean(argument(args, 0).length > 0)], 'first'),
+    fn('false', 0, 0, 'boolean', () => [boolean(false)]),
+    fn('floor', 1, 1, 'optional', (args) => numeric(argument(args, 0), 'floor')),
+    fn('format-number', 2, 2, 'string', (args) => {
+      // The number first: Saxon casts it before it reads the picture.
+      const number = numericArgument(argument(args, 0), 'format-number()');
       const text = requiredString(argument(args, 1), 'format-number()');
       let parsed = pictures.get(text);
       if (parsed === undefined) {
         parsed = parsePicture(text);
         pictures.set(text, parsed);
       }
-      return [string(formatNumber(numericArgument(argument(args, 0), 'format-number()'), parsed))];
+      return [string(formatNumber(number, parsed))];
     }),
-    fn('lang', 1, 1, (args, context) => {
+    fn('lang', 1, 1, 'boolean', (args, context) => {
       const wanted = stringArgument(args, 0, 'lang()').toLowerCase();
       let node: UblNode | undefined = contextNode(context, 'lang()');
       while (node !== undefined) {
@@ -144,23 +172,23 @@ export const FUNCTIONS: ReadonlyMap<string, XPathFunction> = new Map(
       }
       return [boolean(false)];
     }),
-    fn('last', 0, 0, (_args, context) => [integer(context.size)]),
-    fn('local-name', 0, 1, (args, context) => {
+    fn('last', 0, 0, 'number', (_args, context) => [integer(context.size)]),
+    fn('local-name', 0, 1, 'string', (args, context) => {
       const node = nodeArgument(args, context, 'local-name()');
       return [string(node === undefined ? '' : nodeName(node, 'local'))];
     }),
-    fn('matches', 2, 2, (args) => [
+    fn('matches', 2, 2, 'boolean', (args) => [
       boolean(
         xpathRegex(requiredString(argument(args, 1), 'matches()')).test(
           stringArgument(args, 0, 'matches()'),
         ),
       ),
     ]),
-    fn('name', 0, 1, (args, context) => {
+    fn('name', 0, 1, 'string', (args, context) => {
       const node = nodeArgument(args, context, 'name()');
       return [string(node === undefined ? '' : nodeName(node, 'name'))];
     }),
-    fn('namespace-uri', 0, 1, (args, context) => {
+    fn('namespace-uri', 0, 1, 'uri', (args, context) => {
       const node = nodeArgument(args, context, 'namespace-uri()');
       return [
         {
@@ -169,28 +197,35 @@ export const FUNCTIONS: ReadonlyMap<string, XPathFunction> = new Map(
         },
       ];
     }),
-    fn('normalize-space', 0, 1, (args, context) => [
+    fn('normalize-space', 0, 1, 'string', (args, context) => [
       string(
         stringArgumentOrContext(args, context, 'normalize-space()')
           .replaceAll(/[\t\n\r ]+/gu, ' ')
           .replace(/^ | $/gu, ''),
       ),
     ]),
-    fn('not', 1, 1, (args) => [boolean(!effectiveBooleanValue(argument(args, 0)))], 'boolean'),
-    fn('number', 0, 1, (args, context) => {
+    fn(
+      'not',
+      1,
+      1,
+      'boolean',
+      (args) => [boolean(!effectiveBooleanValue(argument(args, 0)))],
+      'boolean',
+    ),
+    fn('number', 0, 1, 'number', (args, context) => {
       const value = atomizeOne(args.length === 0 ? [context.item] : argument(args, 0), 'number()');
       return [{ type: 'xs:double', value: value === undefined ? Number.NaN : toNumber(value) }];
     }),
-    fn('position', 0, 0, (_args, context) => [integer(context.position)]),
-    fn('round', 1, 1, (args) => numeric(argument(args, 0), 'round')),
-    fn('starts-with', 2, 2, (args) => [
+    fn('position', 0, 0, 'number', (_args, context) => [integer(context.position)]),
+    fn('round', 1, 1, 'optional', (args) => numeric(argument(args, 0), 'round')),
+    fn('starts-with', 2, 2, 'boolean', (args) => [
       boolean(
         stringArgument(args, 0, 'starts-with()').startsWith(
           stringArgument(args, 1, 'starts-with()'),
         ),
       ),
     ]),
-    fn('string', 0, 1, (args, context) => {
+    fn('string', 0, 1, 'string', (args, context) => {
       const value = args.length === 0 ? [context.item] : argument(args, 0);
       const [item, extra] = value;
       if (extra !== undefined) {
@@ -198,48 +233,49 @@ export const FUNCTIONS: ReadonlyMap<string, XPathFunction> = new Map(
       }
       return [string(item === undefined ? '' : itemString(item))];
     }),
-    fn('string-length', 0, 1, (args, context) => [
+    fn('string-length', 0, 1, 'number', (args, context) => [
       integer(Array.from(stringArgumentOrContext(args, context, 'string-length()')).length),
     ]),
-    fn('substring', 2, 3, (args) => {
+    fn('substring', 2, 3, 'string', (args) => {
       const chars = Array.from(stringArgument(args, 0, 'substring()'));
-      const from = Math.round(requiredDouble(argument(args, 1), 'substring()'));
-      const to =
-        args.length === 2
-          ? Infinity
-          : from + Math.round(requiredDouble(argument(args, 2), 'substring()'));
-      return [string(chars.filter((_char, index) => index + 1 >= from && index + 1 < to).join(''))];
+      const start = requiredNumber(argument(args, 1), 'substring()');
+      const length =
+        args.length === 2 ? undefined : requiredNumber(argument(args, 2), 'substring()');
+      return [string(substring(chars, start, length))];
     }),
-    fn('substring-after', 2, 2, (args) => {
+    fn('substring-after', 2, 2, 'string', (args) => {
       const text = stringArgument(args, 0, 'substring-after()');
       const separator = stringArgument(args, 1, 'substring-after()');
       const index = text.indexOf(separator);
       return [string(index === -1 ? '' : text.slice(index + separator.length))];
     }),
-    fn('substring-before', 2, 2, (args) => {
+    fn('substring-before', 2, 2, 'string', (args) => {
       const text = stringArgument(args, 0, 'substring-before()');
       const index = text.indexOf(stringArgument(args, 1, 'substring-before()'));
       return [string(index === -1 ? '' : text.slice(0, index))];
     }),
-    fn('sum', 1, 1, (args) => {
+    fn('sum', 1, 1, 'item', (args) => {
       const values = atomize(argument(args, 0));
-      let total: AtomicValue = integer(0);
+      let total: NumericValue = { type: 'xs:integer', value: Decimal.ZERO };
       for (const [index, item] of values.entries()) {
-        if (!isNumeric(item) && item.type !== 'xs:untypedAtomic') {
+        let addend: NumericValue;
+        if (item.type === 'xs:untypedAtomic') {
+          addend = { type: 'xs:double', value: toDouble(item) };
+        } else if (isNumeric(item)) {
+          addend = item;
+        } else {
           throw new XPathDynamicError(
             'FORG0006',
             `sum() cannot add ${item.type} ${JSON.stringify(stringOf(item))}.`,
           );
         }
-        const addend: AtomicValue =
-          item.type === 'xs:untypedAtomic' ? { type: 'xs:double', value: toDouble(item) } : item;
         total = index === 0 ? addend : arithmetic('+', total, addend);
       }
       return [total];
     }),
-    fn('translate', 3, 3, (args) => {
-      const map = Array.from(stringArgument(args, 1, 'translate()'));
-      const replacements = Array.from(stringArgument(args, 2, 'translate()'));
+    fn('translate', 3, 3, 'string', (args) => {
+      const map = Array.from(requiredString(argument(args, 1), 'translate()'));
+      const replacements = Array.from(requiredString(argument(args, 2), 'translate()'));
       return [
         string(
           Array.from(stringArgument(args, 0, 'translate()'))
@@ -251,9 +287,9 @@ export const FUNCTIONS: ReadonlyMap<string, XPathFunction> = new Map(
         ),
       ];
     }),
-    fn('true', 0, 0, () => [boolean(true)]),
+    fn('true', 0, 0, 'boolean', () => [boolean(true)]),
     // Unicode's full case mapping, as Java's toUpperCase() applies it: 'ß' becomes 'SS'.
-    fn('upper-case', 1, 1, (args) => [
+    fn('upper-case', 1, 1, 'string', (args) => [
       string(stringArgument(args, 0, 'upper-case()').toUpperCase()),
     ]),
     constructor('date', (value) => ({ type: 'xs:date', value: toDate(value) })),
@@ -297,6 +333,7 @@ function stringArgument(args: readonly Sequence[], index: number, what: string):
  * @param name - Its local name.
  * @param min - The fewest arguments it takes.
  * @param max - The most arguments it takes.
+ * @param returns - What it returns.
  * @param call - Its implementation.
  * @param reads - How much of its argument it reads, when not all of it.
  * @returns The library entry.
@@ -305,14 +342,15 @@ function fn(
   name: string,
   min: number,
   max: number,
+  returns: Returns,
   call: XPathFunction['call'],
   reads?: XPathFunction['reads'],
 ): { fn: XPathFunction; key: string } {
   return {
     fn:
       reads === undefined
-        ? { arity: [min, max], call, name }
-        : { arity: [min, max], call, name, reads },
+        ? { arity: [min, max], call, name, returns }
+        : { arity: [min, max], call, name, reads, returns },
     key: `Q{${FN_NAMESPACE}}${name}`,
   };
 }
@@ -338,6 +376,7 @@ function constructor(
         return atomic === undefined ? [] : [cast(atomic)];
       },
       name,
+      returns: 'optional',
     },
     key: `Q{${XS_NAMESPACE}}${type}`,
   };
@@ -356,7 +395,9 @@ function numeric(value: Sequence, name: 'abs' | 'ceiling' | 'floor' | 'round'): 
 }
 
 /**
- * A numeric argument: an untyped value is cast to `xs:double`.
+ * A numeric argument: an untyped value is cast to `xs:double`. As in Saxon, the first two items
+ * are cast before the argument is found to hold more than one, so a second item that is not a
+ * number raises `FORG0001` rather than `XPTY0004`.
  *
  * @param value - The argument.
  * @param what - The function, for error messages.
@@ -365,8 +406,26 @@ function numeric(value: Sequence, name: 'abs' | 'ceiling' | 'floor' | 'round'): 
  *   string, a boolean or several items.
  */
 function numericArgument(value: Sequence, what: string): NumericValue | undefined {
-  const atomic = atomizeOne(value, what);
-  if (atomic === undefined || isNumeric(atomic)) {
+  const [first, second] = atomize(value.slice(0, 2));
+  const number = first === undefined ? undefined : toNumeric(first, what);
+  if (second !== undefined) {
+    toNumeric(second, what);
+    throw tooMany(what, value.length);
+  }
+  return number;
+}
+
+/**
+ * An atomic value as a number: an untyped value cast to `xs:double`.
+ *
+ * @param atomic - The value.
+ * @param what - The function, for error messages.
+ * @returns The number.
+ * @throws {XPathDynamicError} `FORG0001` when an untyped value is not a number, `XPTY0004` for a
+ *   string or a boolean.
+ */
+function toNumeric(atomic: AtomicValue, what: string): NumericValue {
+  if (isNumeric(atomic)) {
     return atomic;
   }
   if (atomic.type === 'xs:untypedAtomic') {
@@ -374,25 +433,124 @@ function numericArgument(value: Sequence, what: string): NumericValue | undefine
   }
   throw new XPathDynamicError(
     'XPTY0004',
-    `${what} takes a number, not ${atomic.type} ${JSON.stringify(atomic.value)}.`,
+    `${what} takes a number, not ${atomic.type} ${JSON.stringify(stringOf(atomic))}.`,
   );
 }
 
 /**
- * A required `xs:double` argument, as `substring()` takes its positions.
+ * A required numeric argument, as `substring()` takes its positions.
  *
  * @param value - The argument.
  * @param what - The function, for error messages.
- * @returns The double.
+ * @returns The number.
  * @throws {XPathDynamicError} `XPTY0004` for the empty sequence, a string, a boolean or several
  *   items; `FORG0001` when an untyped value is not a number.
  */
-function requiredDouble(value: Sequence, what: string): number {
+function requiredNumber(value: Sequence, what: string): NumericValue {
   const number = numericArgument(value, what);
   if (number === undefined) {
     throw new XPathDynamicError('XPTY0004', `${what} takes a number, not the empty sequence.`);
   }
-  return toDouble(number);
+  return number;
+}
+
+/**
+ * The characters `substring()` keeps, as Saxon-HE 12 computes them, which is the
+ * specification's answer for every start and length below 2^31. Positions are rounded to 64-bit
+ * integers (a start past the length gives the empty string before any rounding, so `5.4` keeps
+ * nothing of five characters), an infinite start counts as -2^31 + 1 and an infinite length as
+ * 2^31 - 1, and the end is their 64-bit sum (an overflow keeps nothing), cut to 32 bits. Where
+ * Saxon then fails with an internal error, the end falling before the start, the rest of the
+ * string is kept, as the specification would.
+ *
+ * @param chars - The string, by code point.
+ * @param start - The position of the first character, from 1.
+ * @param length - How many characters to keep; to the end when absent.
+ * @returns The characters kept.
+ */
+function substring(
+  chars: readonly string[],
+  start: NumericValue,
+  length: NumericValue | undefined,
+): string {
+  const size = chars.length;
+  let first: bigint;
+  if (isLong(start)) {
+    first = BigInt(start.value.toString());
+    if (first > size) {
+      return '';
+    }
+  } else {
+    const number = toDouble(start);
+    if (
+      Number.isNaN(number) ||
+      (start.type === 'xs:double' ? number > size : start.value.gt(Decimal.from(size)))
+    ) {
+      return '';
+    }
+    if (length === undefined && number <= 0) {
+      return chars.join('');
+    }
+    first = Number.isFinite(number) ? javaRound(number) : -2_147_483_647n;
+  }
+  if (length === undefined) {
+    return chars.slice(Math.max(Number(first), 1) - 1).join('');
+  }
+  let count: bigint;
+  if (isLong(length)) {
+    count = BigInt(length.value.toString());
+  } else {
+    const number = toDouble(length);
+    if (!(number > 0)) {
+      return '';
+    }
+    count = Number.isFinite(number) ? javaRound(number) : 2_147_483_647n;
+  }
+  const end = BigInt.asIntN(64, first + count);
+  if (count <= 0n || end < first) {
+    return '';
+  }
+  let from = (Number(BigInt.asIntN(32, first)) - 1) | 0;
+  if (from >= size) {
+    return '';
+  }
+  const to = Math.min(size, (Number(BigInt.asIntN(32, end)) - 1) | 0);
+  if (from < 0) {
+    if (to < 0) {
+      return '';
+    }
+    from = 0;
+  }
+  return chars.slice(from, to < from ? undefined : to).join('');
+}
+
+/**
+ * Whether a number is an integer Saxon holds in a 64-bit `long`.
+ *
+ * @param value - The number.
+ * @returns `true` for an `xs:integer` or `xs:int` from -2^63 to 2^63 - 1.
+ */
+function isLong(value: NumericValue): boolean {
+  return (
+    (value.type === 'xs:int' || value.type === 'xs:integer') &&
+    value.value.ge(LONG_MIN) &&
+    value.value.le(LONG_MAX)
+  );
+}
+
+/**
+ * Rounds a double as Java's `Math.round()` does: halves towards positive infinity, to a 64-bit
+ * integer that saturates at its range.
+ *
+ * @param number - The double, not NaN.
+ * @returns The rounded integer.
+ */
+function javaRound(number: number): bigint {
+  const rounded = Math.round(number);
+  if (rounded >= 2 ** 63) {
+    return 2n ** 63n - 1n;
+  }
+  return rounded <= -(2 ** 63) ? -(2n ** 63n) : BigInt(rounded);
 }
 
 /**

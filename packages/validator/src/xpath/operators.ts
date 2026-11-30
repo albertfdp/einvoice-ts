@@ -3,18 +3,22 @@
  * comparisons (`=`, `!=`, `<`, `<=`, `>`, `>=`) and the value comparisons (`eq`, `ne`, `lt`,
  * `le`, `gt`, `ge`), with the conversions XPath 2.0 applies to `xs:untypedAtomic` operands.
  *
- * Arithmetic follows the operand types: two integers give an integer (and a decimal for `div`),
- * an integer or decimal gives an exact decimal, anything with a double gives a double. An untyped
- * operand is cast to `xs:double`, so a node holding `1.50` adds as a double, while
- * `xs:decimal(cbc:Amount)` adds exactly.
+ * Arithmetic follows the operand types: two integers give an integer (and a decimal for most
+ * `div`s), an integer or decimal gives an exact decimal, anything with a double gives a double. An
+ * untyped operand is cast to `xs:double`, so a node holding `1.50` adds as a double, while
+ * `xs:decimal(cbc:Amount)` adds exactly. Where Saxon's answer depends on how it computes, as in
+ * the decimals a quotient keeps and the order of an untyped value against a number, the rule here
+ * is Saxon-HE 12's, which the conformance table pins.
  */
-import type { Decimal } from '@einvoice-ts/core';
+import { Decimal } from '@einvoice-ts/core';
 
-import type { AtomicValue, NumericValue } from './values';
+import type { AtomicValue, NumericValue, Sequence } from './values';
 
 import { XPathDynamicError } from './errors';
 import {
+  atomizeOne,
   ceiling,
+  collapse,
   compareDates,
   compareStrings,
   floor,
@@ -47,21 +51,62 @@ export type ArithmeticOperator = '*' | '+' | '-' | 'div' | 'mod';
  */
 export type ComparisonOperator = '!=' | '<' | '<=' | '=' | '>' | '>=';
 
-/** The decimals a quotient keeps, Saxon's convention (more when an operand has more). */
+/** The decimals a quotient keeps beyond the dividend's over the divisor's, Saxon's convention. */
 const DIVIDE_SCALE = 18;
 
 /** The widest scale `Decimal` divides with. */
 const MAX_SCALE = 1000;
 
+/** 2^31: Saxon divides two integers below it, neither negative, as integers. */
+const SMALL_INTEGER = Decimal.from(2_147_483_648);
+
+/** The range of a Java `long`, in which Saxon compares an untyped integer with an integer exactly. */
+const LONG_MIN = Decimal.from(-(2n ** 63n));
+const LONG_MAX = Decimal.from(2n ** 63n - 1n);
+
+/** An untyped integer Saxon compares exactly with an integer: at most 15 digits. */
+const SHORT_INTEGER = /^-?\d{1,15}$/u;
+
+/** The operator that holds with the operands swapped. */
+const SWAPPED: Readonly<Record<ComparisonOperator, ComparisonOperator>> = {
+  '!=': '!=',
+  '<': '>',
+  '<=': '>=',
+  '=': '=',
+  '>': '<',
+  '>=': '<=',
+};
+
+/** A number computed with exactly: an `xs:decimal`, `xs:integer` or `xs:int`. */
+type ExactValue = Exclude<NumericValue, { readonly type: 'xs:double' }>;
+
 /**
- * Applies an arithmetic operator to two atomic values.
+ * An operand of an arithmetic operator, as Saxon takes one: atomized, checked for one item, then
+ * cast. The evaluator takes the left operand this way before it evaluates the right one.
+ *
+ * @param sequence - The operand's value.
+ * @param operator - The operator, for error messages.
+ * @returns The number, or `undefined` for the empty sequence.
+ * @throws {XPathDynamicError} `XPTY0004` for several items, a string or a boolean, `FORG0001` when
+ *   an untyped value is not a number.
+ * @example
+ * ```ts
+ * arithmeticOperand([{ type: 'xs:untypedAtomic', value: '1.50' }], '+'); // xs:double 1.5
+ * ```
+ */
+export function arithmeticOperand(sequence: Sequence, operator: string): NumericValue | undefined {
+  const value = atomizeOne(sequence, `Operator ${operator}`);
+  return value === undefined ? undefined : numericOperand(value, operator);
+}
+
+/**
+ * Applies an arithmetic operator to two numbers.
  *
  * @param operator - The operator.
- * @param left - The left operand.
- * @param right - The right operand.
+ * @param a - The left operand.
+ * @param b - The right operand.
  * @returns The result, typed by numeric promotion.
- * @throws {XPathDynamicError} `FORG0001` when an untyped operand is not a number, `XPTY0004` when
- *   an operand is a string or boolean, `FOAR0001` for an integer or decimal division by zero.
+ * @throws {XPathDynamicError} `FOAR0001` for an integer or decimal division by zero.
  * @example
  * ```ts
  * arithmetic('+', integer(1), integer(2)); // { type: 'xs:integer', value: 3 }
@@ -69,11 +114,9 @@ const MAX_SCALE = 1000;
  */
 export function arithmetic(
   operator: ArithmeticOperator,
-  left: AtomicValue,
-  right: AtomicValue,
-): AtomicValue {
-  const a = numericOperand(left, operator);
-  const b = numericOperand(right, operator);
+  a: NumericValue,
+  b: NumericValue,
+): NumericValue {
   if (a.type === 'xs:double' || b.type === 'xs:double') {
     return { type: 'xs:double', value: doubleArithmetic(operator, toDouble(a), toDouble(b)) };
   }
@@ -92,10 +135,7 @@ export function arithmetic(
     }
     case 'div': {
       nonZero(y, operator);
-      return {
-        type: 'xs:decimal',
-        value: x.div(y, Math.min(MAX_SCALE, Math.max(DIVIDE_SCALE, x.scale(), y.scale()))),
-      };
+      return quotient(a, b);
     }
     case 'mod': {
       nonZero(y, operator);
@@ -182,7 +222,7 @@ export function numericFunction(
  * compares true, trying the pairs in order and failing at the first pair that cannot be compared.
  *
  * An untyped value is cast to the other value's type: to `xs:double` against a number (ordered
- * as Saxon orders it, see {@link untypedWithNumber}), to `xs:boolean` against a boolean, to
+ * as Saxon orders it, see {@link untypedNumberComparison}), to `xs:boolean` against a boolean, to
  * `xs:date` against a date, to `xs:string` against a string or another untyped value.
  *
  * @param operator - The operator.
@@ -246,50 +286,14 @@ export function valueComparison(
  */
 function comparePair(operator: ComparisonOperator, left: AtomicValue, right: AtomicValue): boolean {
   if (left.type === 'xs:untypedAtomic' && isNumeric(right)) {
-    return untypedWithNumber(operator, left, right, 1);
+    return untypedNumberComparison(operator, left.value, right);
   }
   if (right.type === 'xs:untypedAtomic' && isNumeric(left)) {
-    return untypedWithNumber(operator, right, left, -1);
+    return untypedNumberComparison(SWAPPED[operator], right.value, left);
   }
   const a = left.type === 'xs:untypedAtomic' ? castLike(left.value, right) : left;
   const b = right.type === 'xs:untypedAtomic' ? castLike(right.value, a) : right;
   return compareAtomic(operator, a, b);
-}
-
-/**
- * Compares an untyped value with a number as Saxon-HE does: the untyped value is cast to
- * `xs:double`, and the two are ordered as Java's `Double.compare` orders them, so a negative zero
- * is below zero and not equal to it, and NaN is above every number. A NaN number satisfies only
- * `!=`. Typed doubles compare as IEEE 754 says (`-0e0 = 0`), which is the general path.
- *
- * @param operator - The operator.
- * @param untyped - The untyped operand.
- * @param number - The numeric operand.
- * @param sign - `1` when the untyped operand is on the left, `-1` when it is on the right.
- * @returns Whether the comparison holds.
- * @throws {XPathDynamicError} `FORG0001` when the untyped value is not a number.
- */
-function untypedWithNumber(
-  operator: ComparisonOperator,
-  untyped: AtomicValue,
-  number: NumericValue,
-  sign: -1 | 1,
-): boolean {
-  const x = toDouble(untyped);
-  const y = toDouble(number);
-  if (Number.isNaN(y)) {
-    return operator === '!=';
-  }
-  let order: number;
-  if (x < y) {
-    order = -1;
-  } else if (x > y || Number.isNaN(x)) {
-    order = 1;
-  } else {
-    // Equal numbers: Java orders a negative zero below a positive one.
-    order = Number(Object.is(y, -0)) - Number(Object.is(x, -0));
-  }
-  return holds(operator, sign * order);
 }
 
 /**
@@ -321,11 +325,11 @@ function compareAtomic(operator: ComparisonOperator, a: AtomicValue, b: AtomicVa
 }
 
 /**
- * Whether a comparison holds, given how its operands are ordered.
+ * Whether a comparison holds for an order.
  *
  * @param operator - The operator.
- * @param order - Negative, zero or positive; NaN satisfies only `!=`.
- * @returns Whether the comparison holds.
+ * @param order - Negative, zero or positive; NaN when neither is less, equal or greater.
+ * @returns Whether the operator holds.
  */
 function holds(operator: ComparisonOperator, order: number): boolean {
   switch (operator) {
@@ -351,8 +355,62 @@ function holds(operator: ComparisonOperator, order: number): boolean {
 }
 
 /**
- * Casts an untyped value for comparison with a value that is not a number (an untyped value
- * against a number is {@link untypedWithNumber}'s).
+ * Compares an untyped value with a number as Saxon-HE 12 does, which is not quite casting it to
+ * `xs:double` first. Against NaN only `!=` holds, and the value is not cast at all. An integer of
+ * up to 15 digits is compared exactly with an integer, so ` -0 ` equals `0`. Anything else is
+ * cast and compared in the order of Java's `Double.compare()`: a negative zero below zero
+ * (`-0.00` is less than `0`), NaN above every number (`NaN` is greater than `INF`).
+ *
+ * @param operator - The operator, the untyped value on its left.
+ * @param text - The untyped value.
+ * @param number - The number.
+ * @returns Whether the comparison holds.
+ * @throws {XPathDynamicError} `FORG0001` when the value is not a number.
+ */
+function untypedNumberComparison(
+  operator: ComparisonOperator,
+  text: string,
+  number: NumericValue,
+): boolean {
+  if (number.type === 'xs:double' && Number.isNaN(number.value)) {
+    return operator === '!=';
+  }
+  const trimmed = collapse(text);
+  if (
+    number.type !== 'xs:decimal' &&
+    number.type !== 'xs:double' &&
+    number.value.ge(LONG_MIN) &&
+    number.value.le(LONG_MAX) &&
+    SHORT_INTEGER.test(trimmed)
+  ) {
+    return holds(operator, Decimal.from(trimmed).cmp(number.value));
+  }
+  return holds(
+    operator,
+    javaCompare(toDouble({ type: 'xs:untypedAtomic', value: text }), toDouble(number)),
+  );
+}
+
+/**
+ * Orders a double against another, not NaN, as Java's `Double.compare()` does: numerically, with
+ * a negative zero below zero and NaN above every other double.
+ *
+ * @param a - The first double.
+ * @param b - The second double, not NaN.
+ * @returns `-1`, `0` or `1`.
+ */
+function javaCompare(a: number, b: number): -1 | 0 | 1 {
+  if (Number.isNaN(a) || a > b) {
+    return 1;
+  }
+  if (a < b) {
+    return -1;
+  }
+  return Object.is(a, b) ? 0 : Object.is(a, -0) ? -1 : 1;
+}
+
+/**
+ * Casts an untyped value for comparison with a value that is not a number.
  *
  * @param text - The untyped value.
  * @param other - The value it is compared with.
@@ -447,8 +505,65 @@ function doubleArithmetic(operator: ArithmeticOperator, x: number, y: number): n
  * @param value - The result.
  * @returns An `xs:integer` or an `xs:decimal`.
  */
-function exact(integral: boolean, value: Decimal): AtomicValue {
+function exact(integral: boolean, value: Decimal): NumericValue {
   return { type: integral ? 'xs:integer' : 'xs:decimal', value };
+}
+
+/**
+ * Divides two exact numbers as Saxon does. Two integers from 0 to 2^31 - 1 that divide exactly
+ * give an `xs:integer`. Any other quotient is an `xs:decimal` with
+ * `max(18, scale(a) - scale(b) + 18)` decimals, rounded half down, where the scale of a decimal is
+ * that of its significant digits (`300.0` has scale -2) and that of an integer is 0, unless one of
+ * the two integers is negative or 2^31 or more (Saxon then divides them as decimals too).
+ *
+ * @param a - The dividend.
+ * @param b - The divisor, not zero.
+ * @returns The quotient.
+ */
+function quotient(a: ExactValue, b: ExactValue): NumericValue {
+  const integral = a.type !== 'xs:decimal' && b.type !== 'xs:decimal';
+  const small = integral && isSmall(a.value) && isSmall(b.value);
+  if (small) {
+    const whole = a.value.div(b.value, 0);
+    if (whole.mul(b.value).eq(a.value)) {
+      return { type: 'xs:integer', value: whole };
+    }
+  }
+  const scale = (value: ExactValue): number =>
+    small || (value.type !== 'xs:decimal' && !integral) ? 0 : significantScale(value.value);
+  return {
+    type: 'xs:decimal',
+    value: a.value.div(
+      b.value,
+      Math.min(MAX_SCALE, Math.max(DIVIDE_SCALE, scale(a) - scale(b) + DIVIDE_SCALE)),
+    ),
+  };
+}
+
+/**
+ * Whether an integer is one Saxon divides as an integer: from 0 to 2^31 - 1.
+ *
+ * @param value - The integer.
+ * @returns `true` when it is in that range.
+ */
+function isSmall(value: Decimal): boolean {
+  return value.sign() >= 0 && value.lt(SMALL_INTEGER);
+}
+
+/**
+ * The scale of a decimal without its trailing zeros, as Java's `stripTrailingZeros()` leaves it:
+ * negative for trailing zeros before the point.
+ *
+ * @param value - The decimal.
+ * @returns `2` for `1.50`, `0` for `1.0`, `-2` for `300`, `0` for zero.
+ */
+function significantScale(value: Decimal): number {
+  if (value.isZero()) {
+    return 0;
+  }
+  const [whole = '', fraction = ''] = value.abs().toString().split('.');
+  const digits = fraction.replace(/0+$/u, '');
+  return digits === '' ? whole.replace(/0+$/u, '').length - whole.length : digits.length;
 }
 
 /**

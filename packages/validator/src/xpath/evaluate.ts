@@ -7,6 +7,10 @@
  * Items are evaluated as Saxon pulls them: a test, `exists()`, a predicate, `[1]`, a general
  * comparison or a quantifier stops at the item that decides it, so an error in a later item is
  * never raised, where Saxon does not raise it either.
+ *
+ * The tree is the document without its document type declaration, so a document with an internal
+ * DTD subset is outside what the evaluator models: Saxon applies the subset's attribute defaults,
+ * which the tree does not have.
  */
 import type { UblNode } from '../../../core/src/tree';
 import type { Expr, Step } from './syntax';
@@ -22,7 +26,13 @@ import {
 } from './analysis';
 import { axisNodes, documentOrder, matchesNodeTest, rootOf } from './axes';
 import { XPathDynamicError } from './errors';
-import { arithmetic, generalComparison, negate, valueComparison } from './operators';
+import {
+  arithmetic,
+  arithmeticOperand,
+  generalComparison,
+  negate,
+  valueComparison,
+} from './operators';
 import {
   atomize,
   atomizeOne,
@@ -160,11 +170,13 @@ function evaluate(expr: Expr, focus: Focus): Sequence {
       return [boolean(logical(expr.kind, expr.left, expr.right, focus))];
     }
     case 'arithmetic': {
-      const left = atomizeOne(evaluate(expr.left, focus), `Operator ${expr.operator}`);
-      const right = atomizeOne(evaluate(expr.right, focus), `Operator ${expr.operator}`);
-      return left === undefined || right === undefined
-        ? []
-        : [arithmetic(expr.operator, left, right)];
+      // As Saxon: the left operand checked and cast first, the right one only when it is needed.
+      const left = arithmeticOperand(evaluate(expr.left, focus), expr.operator);
+      if (left === undefined) {
+        return [];
+      }
+      const right = arithmeticOperand(evaluate(expr.right, focus), expr.operator);
+      return right === undefined ? [] : [arithmetic(expr.operator, left, right)];
     }
     case 'call': {
       const { reads } = expr.fn;

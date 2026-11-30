@@ -101,8 +101,17 @@ Saxon:
   Java, in `pnpm test`.
 
 `pnpm exec tsx tools/oracle/oioubl-evaluator.ts [<file.xml>...]` prints what the evaluator finds
-on the official examples, or on the given files; `pnpm exec tsx tools/oracle/cen-evaluator.ts
-<file.xml>...` does the same with the CEN Schematron.
+on the official examples, or on the given files. It refuses a document with an internal DTD
+subset: the evaluator's tree drops it, while Saxon applies its attribute defaults.
+`pnpm exec tsx tools/oracle/cen-evaluator.ts <file.xml>...` prints what the evaluator finds with
+the CEN Schematron.
+
+`pnpm exec tsx tools/oracle/oioubl-mutants.ts [values|dupgarbage|structure|attributes ...]` is the
+same comparison on mutants (`oioubl-mutants.ts`): 22,456 edits of the examples and of an
+enriched invoice, one value, element or attribute at a time, made in memory and never written to
+the repository. It is opt-in and takes some minutes for each kind. It prints how many mutants
+differ, by signature, writes each difference to `.cache/reports/oioubl-mutants-<kind>.json`, and
+exits with 1 when any mutant differs. `oioubl-mutants.test.ts` covers its parts without Java.
 
 ## What is compared
 

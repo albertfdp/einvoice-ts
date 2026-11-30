@@ -7,6 +7,11 @@
  * text and the validator's XPath evaluator reads it, so both see the document the way an XSLT
  * processor does: the document node, elements, attributes, text, comments and processing
  * instructions, with namespace declarations kept out of the attributes.
+ *
+ * A document type declaration is not part of the tree: the XML reader drops it, and never
+ * expands an entity it defines, for safety. A document with an internal DTD subset is therefore
+ * outside what the tree models: an XSLT processor applies the subset's attribute defaults and
+ * normalizes its tokenized attribute values, and the tree has neither.
  */
 
 /**

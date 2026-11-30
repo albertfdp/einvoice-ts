@@ -103,6 +103,9 @@ const LEXICAL_DATE = /^(-?)(\d{4}|[1-9]\d{4,})-(\d{2})-(\d{2})(Z|[+-](?:0\d|1[0-
 const INT_MIN = Decimal.from(-2_147_483_648);
 const INT_MAX = Decimal.from(2_147_483_647);
 
+/** The smallest normal double, 2^-1022; below it a double is subnormal. */
+const MIN_NORMAL = 2 ** -1022;
+
 /**
  * Whether an item is a node.
  *
@@ -321,9 +324,15 @@ export function decimalToString(value: Decimal): string {
 }
 
 /**
- * The canonical string of a double, as Saxon writes it: the shortest digits that read back as the
- * same double, in plain notation from one millionth up to one million and in scientific notation
- * (`1.0E6`, `1.5E-7`) outside that range.
+ * The canonical string of a double, as Saxon writes it: in plain notation from one millionth up to
+ * one million and in scientific notation (`1.0E6`, `1.5E-7`) outside that range.
+ *
+ * The digits are those of Steele and White's free-format algorithm as Saxon runs it, which are
+ * the shortest that read back as the same double but for two differences: an estimate of the
+ * exponent that can be one too large, which gives a leading zero (`1e23` is
+ * `0.9999999999999999E23`), and digits that stop at the first that identifies the double, not
+ * always the closest such (`9.098490274283277E14`). A subnormal double (below 2^-1022) is written
+ * as Java's `Double.toString()` writes it.
  *
  * @param value - The double.
  * @returns Its canonical string; `NaN`, `INF`, `-INF`, `0` and `-0` for the special values.
@@ -342,12 +351,21 @@ export function doubleToString(value: number): string {
   if (value === 0) {
     return Object.is(value, -0) ? '-0' : '0';
   }
+  const sign = value < 0 ? '-' : '';
   const magnitude = Math.abs(value);
-  if (magnitude >= 1e-6 && magnitude < 1e6) {
-    return String(value);
+  if (magnitude < MIN_NORMAL) {
+    return `${sign}${subnormalToString(magnitude)}`;
   }
-  const [mantissa = '', exponent = ''] = value.toExponential().split('e');
-  return `${mantissa.includes('.') ? mantissa : `${mantissa}.0`}E${exponent.replace('+', '')}`;
+  const { digits, point } = freeFormatDigits(magnitude);
+  if (magnitude >= 1e-6 && magnitude < 1e6) {
+    if (point <= 0) {
+      return `${sign}0.${'0'.repeat(-point)}${digits}`;
+    }
+    return digits.length <= point
+      ? `${sign}${digits.padEnd(point, '0')}`
+      : `${sign}${digits.slice(0, point)}.${digits.slice(point)}`;
+  }
+  return `${sign}${digits.charAt(0)}.${digits.length === 1 ? '0' : digits.slice(1)}E${String(point - 1)}`;
 }
 
 /**
@@ -780,6 +798,70 @@ export function decimalOfDouble(value: number): Decimal {
   const scale = -exponent;
   const digits = String(mantissa * 5n ** BigInt(scale)).padStart(scale + 1, '0');
   return Decimal.from(`${sign}${digits.slice(0, -scale)}.${digits.slice(-scale)}`);
+}
+
+/**
+ * The decimal digits of a normal double, by Steele and White's free-format algorithm (FPP²) as
+ * Saxon runs it: exact arithmetic on the binary value, digits generated until the remainder lies
+ * within half a gap of either neighbour, and the last digit rounded up when the remainder is
+ * nearer the next one. Saxon treats the gap below a power of two as equal to the gap above
+ * (its test for the narrower gap compares the mantissa with 2^51, which a normal double's never
+ * equals), and it does here too.
+ *
+ * @param magnitude - A positive normal double.
+ * @returns The digits, and the position of the decimal point: the value is `0.digits × 10^point`.
+ */
+function freeFormatDigits(magnitude: number): { digits: string; point: number } {
+  const view = new DataView(new ArrayBuffer(8));
+  view.setFloat64(0, magnitude);
+  const bits = view.getBigUint64(0);
+  // magnitude = mantissa × 2^shift, with the mantissa's hidden bit.
+  const shift = Number(bits >> 52n) - 1075;
+  const mantissa = (bits & 0xf_ffff_ffff_ffffn) | (1n << 52n);
+  let remainder = shift > 0 ? mantissa << BigInt(shift) : mantissa;
+  let scale = shift > 0 ? 1n : 1n << BigInt(-shift);
+  let gap = shift > 0 ? 1n << BigInt(shift) : 1n;
+  let point = 0;
+  while (remainder < (scale + 9n) / 10n) {
+    point -= 1;
+    remainder *= 10n;
+    gap *= 10n;
+  }
+  while (2n * remainder + gap >= 2n * scale) {
+    scale *= 10n;
+    point += 1;
+  }
+  let digits = '';
+  for (;;) {
+    remainder *= 10n;
+    gap *= 10n;
+    const digit = remainder / scale;
+    remainder %= scale;
+    const low = 2n * remainder < gap;
+    const high = 2n * remainder > 2n * scale - gap;
+    if (low || high) {
+      const up = high && (!low || 2n * remainder > scale);
+      return { digits: `${digits}${String(up ? digit + 1n : digit)}`, point };
+    }
+    digits += String(digit);
+  }
+}
+
+/**
+ * A subnormal double as Java's `Double.toString()` writes it, since Java 19: in scientific
+ * notation, with the shortest digits that read back as the double, or, when one digit is enough,
+ * the closest decimal of one or two digits that does (`4.9E-324`, not `5.0E-324`).
+ *
+ * @param magnitude - A positive subnormal double.
+ * @returns Its string.
+ */
+function subnormalToString(magnitude: number): string {
+  const shortest = magnitude.toExponential();
+  // One digit: of the decimals of one or two digits, the closest is the closest of two digits.
+  const [mantissa = '', exponent = ''] = (
+    shortest.includes('.') ? shortest : magnitude.toExponential(1)
+  ).split('e');
+  return `${mantissa}E${exponent}`;
 }
 
 /**
