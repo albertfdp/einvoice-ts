@@ -41,9 +41,16 @@ returns the UBL 2.1 check's issues and the document in the `Ubl*` types that `re
 
 <<< @/snippets/oioubl/validate.ts#parse
 
-Two limits apply. The content of an extension (`ext:UBLExtensions`) is checked only where the UBL
-2.1 grammar declares its element, and not against the signature schemas. A document type
-declaration is dropped, so its attribute defaults do not apply.
+XML that is not namespace-well-formed, such as an element with an undeclared prefix, throws
+`XmlSyntaxError`: the official pipeline cannot read it either. The result of `parse()` is plain
+data, so it can be logged as JSON or posted to a worker.
+
+The content of an extension (`ext:UBLExtensions`) is read as the schemas' lax processing reads it:
+a UBL element there is checked wherever it stands, and an `xsi:type` as the type it names. Two
+limits apply. What the signature schemas UBL 2.1 imports declare (`ds:Signature`, XAdES and the
+UBL signature elements) is not checked, with its content, and neither is a `cac:` or `cbc:`
+element that no invoice or credit note holds, beyond its children. A document type declaration is
+dropped, so its attribute defaults do not apply.
 
 ## Read an OIOUBL 2.0x document as UBL 2.1
 

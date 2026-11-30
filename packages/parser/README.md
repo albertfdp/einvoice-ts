@@ -116,13 +116,24 @@ xmllint rejects it on the same schemas, under the library's own ids: `EINV-XML-U
 element or attribute missing), `EINV-XML-UNKNOWN-ATTRIBUTE`, `EINV-XML-MIXED-CONTENT` and
 `EINV-XSD-LEXICAL`. It reports no Peppol BIS diagnostic, and every element UBL 2.1 defines is in
 the view. Each issue's `xpath` is written as the OIOUBL Schematron writes a location
-(`/Invoice[1]/cac:InvoiceLine[2]/cbc:ID[1]`).
+(`/Invoice[1]/cac:InvoiceLine[2]/cbc:ID[1]`). XML that is not namespace-well-formed (an undeclared
+prefix, a prefix declared empty) throws `XmlSyntaxError`, as the official pipeline cannot read it.
+
+An extension's content is read as the schema's lax processing reads it: an element the grammar
+declares is checked wherever it stands in the content, an `xsi:type` is checked as the type it
+names, and any other element is passed through to its children. What the signature schemas UBL
+2.1 imports declare (`sig:UBLDocumentSignatures`, `sac:SignatureInformation`, `ds:Signature`,
+XAdES) is not checked, with its content, and neither is a `cac:` or `cbc:` element of the common
+libraries that no invoice or credit note holds, beyond its children.
+
+The result is plain data, which JSON and structured cloning keep whole. The tree it was read from
+travels with it, out of sight, for `validateParsed()` of `@einvoice-ts/validator/oioubl`.
 
 ```ts
 import { parse } from '@einvoice-ts/parser/oioubl';
 
-const { document, issues, ok, place, tree } = parse(xml);
-place(tree.root); // { location: { line: 2, column: 1, offset: 39 }, path: [], xpath: '/Invoice[1]' }
+const { document, issues, ok } = parse(xml);
+JSON.stringify(parse(xml)); // the view and the issues
 ```
 
 ## Also exported

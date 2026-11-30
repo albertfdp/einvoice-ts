@@ -187,7 +187,9 @@ Each failed check is an issue with its official id (`F-INV133`), `warning` for a
 `fatal` otherwise, its message with the values filled in, the stylesheet's XPath, the rule's
 context, the line and column, and `ruleset` `OIOUBL_RULESET`. A check the stylesheet cannot
 evaluate on the document is a fatal `EINV-RULE-ERROR`. `einvoice-ts/oioubl` composes the two into
-`validate(xml)`.
+`validate(xml)`. `validateParsed()` reads the tree the very result of `parse()` carries, so it
+takes that object, not a copy of it: a copy (JSON, `structuredClone()`, spread) throws a
+`TypeError`.
 
 ```ts
 import { parse } from '@einvoice-ts/parser/oioubl';

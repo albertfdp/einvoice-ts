@@ -130,14 +130,16 @@ subset: the tree drops it, while Saxon and xmllint apply its attribute defaults.
 the CEN Schematron.
 
 `pnpm exec tsx tools/oracle/oioubl-mutants.ts [values|dupgarbage|structure|attributes ...]` is the
-same comparison, through `validate()`, on mutants (`oioubl-mutants.ts`): 22,456 edits of the
-examples and of an enriched invoice, one value, element or attribute at a time, made in memory and
-never written to the repository. Each mutant also runs through xmllint, and the structure step
-must reject exactly the mutants xmllint rejects, with the official verdict. A mutant xmllint
-rejects only for what an extension holds under the signature schemas UBL 2.1 imports
-(`ds:Signature` in `ext:ExtensionContent`), which the structure step does not check, is counted
-apart, and its rules are still compared. The command is opt-in and takes some minutes for each
-kind. It prints how many mutants differ, by signature, writes each difference to
+same comparison, through `validate()`, on mutants (`oioubl-mutants.ts`): edits of the examples
+and of an enriched invoice and credit note, one value, element or attribute at a time, made in
+memory and never written to the repository. Every base is valid: the command first runs the bases
+through xmllint and Saxon, and stops when the official pipeline rejects one. Each mutant also runs
+through xmllint, and the structure step must reject exactly the mutants xmllint rejects, with the
+official verdict. A mutant xmllint rejects only for elements the signature schemas UBL 2.1 imports
+declare (`ds:Signature` in `ext:ExtensionContent`), which the structure step does not check, is
+counted apart, and its rules are still compared; so is one `validate()` refuses as XML that is not
+namespace-well-formed where xmllint rejects it too. The command is opt-in and takes some minutes
+for each kind. It prints how many mutants differ, by signature, writes each difference to
 `.cache/reports/oioubl-mutants-<kind>.json`, and exits with 1 when any mutant differs.
 `oioubl-mutants.test.ts` covers its parts without Java.
 
