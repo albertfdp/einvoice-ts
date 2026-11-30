@@ -1,6 +1,6 @@
 {
   "name": "@einvoice-ts/validator",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Rule engine and EN16931 / Peppol BIS Billing 3.0 rulesets for validating invoices and credit notes",
   "keywords": [
     "peppol",
