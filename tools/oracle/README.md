@@ -90,7 +90,17 @@ Saxon:
   the same without Java, in `pnpm test`, and fails when that file is stale.
 
 `pnpm exec tsx tools/oracle/oioubl-evaluator.ts [<file.xml>...]` prints what the evaluator finds
-on the official examples, or on the given files, with each failed check's message.
+on the official examples, or on the given files, with each failed check's message. It refuses a
+document with an internal DTD subset: the evaluator's tree drops it, while Saxon applies its
+attribute defaults.
+
+`pnpm exec tsx tools/oracle/oioubl-mutants.ts [values|dupgarbage|structure|attributes ...]` is the
+same comparison, through the generated table, on mutants (`oioubl-mutants.ts`): 22,456 edits of
+the examples and of an enriched invoice, one value, element or attribute at a time, made in memory
+and never written to the repository. It is opt-in and takes some minutes for each kind. It prints
+how many mutants differ, by signature, writes each difference to
+`.cache/reports/oioubl-mutants-<kind>.json`, and exits with 1 when any mutant differs.
+`oioubl-mutants.test.ts` covers its parts without Java.
 
 ## What is compared
 

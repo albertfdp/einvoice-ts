@@ -81,6 +81,27 @@ export const DOCUMENTS = {
   <plain>no namespace</plain>
 </ubl:Invoice>
 `,
+  /** Untyped numbers at the edges: negative zeros, NaN, values that are not numbers, pairs. */
+  numbers: `<numbers>
+  <negativeZero>-0.00</negativeZero>
+  <zero>0.00</zero>
+  <integerNegativeZero> -0 </integerNegativeZero>
+  <nan>NaN</nan>
+  <infinity>INF</infinity>
+  <bad>abc</bad>
+  <good>5</good>
+  <large>9007199254740993</large>
+  <pair>1</pair>
+  <pair>2</pair>
+  <badSecond>1</badSecond>
+  <badSecond>abc</badSecond>
+  <badFirst>abc</badFirst>
+  <badFirst>1</badFirst>
+  <badThird>1</badThird>
+  <badThird>2</badThird>
+  <badThird>abc</badThird>
+</numbers>
+`,
 } as const;
 
 /**
@@ -137,6 +158,9 @@ const LINE = (n: number): { context: string } => ({ context: `/*/cac:InvoiceLine
 /** The prefixed document, as the context of a case. */
 const PREFIXED = { document: 'prefixed' } as const;
 
+/** The document of untyped numbers, as the context of a case. */
+const NUMBERS = { document: 'numbers' } as const;
+
 /** The locations the cases select, as the official Schematron writes them. */
 const AT = {
   amount2: 'element /Invoice[1]/cac:AllowanceCharge[2]/cbc:Amount[1]',
@@ -167,6 +191,21 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
   c('1e-7', 'xs:double 1.0E-7'),
   c('-1.5e-7', 'xs:double -1.5E-7'),
   c('12345678901234567890e0', 'xs:double 1.2345678901234567E19'),
+  // Saxon's digits are Steele and White's free-format ones, which are not always the shortest:
+  // 1e23 has a leading zero, and a 17-digit value can end in another digit. Saxon writes the
+  // smallest subnormal double as Java does.
+  c('1e23', 'xs:double 0.9999999999999999E23'),
+  c('7.97e21', 'xs:double 7.969999999999999E21'),
+  c('9.09849027428327745e14', 'xs:double 9.098490274283277E14'),
+  c('1e21', 'xs:double 1.0E21'),
+  c('-4.35e21', 'xs:double -4.35E21'),
+  c('1.7976931348623157e308', 'xs:double 1.7976931348623157E308'),
+  c('2.2250738585072014e-308', 'xs:double 2.2250738585072014E-308'),
+  c('5e-324', 'xs:double 4.9E-324'),
+  c('999999.9999999999e0', 'xs:double 999999.9999999999'),
+  c('0.0100000000000000002e0', 'xs:double 0.01'),
+  c('0.00999e0', 'xs:double 0.00999'),
+  c('1e16 div 3', 'xs:double 3.3333333333333335E15'),
   c('-0e0', 'xs:double -0'),
   c("'it''s'", "xs:string it's"),
   c('"say ""hi"""', 'xs:string say "hi"'),
@@ -220,6 +259,83 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
   c('cbc:LineExtensionAmount + 1', 'error FORG0001', LINE(1)),
   c('-cbc:ID', 'error FORG0001'),
   c('cac:InvoiceLine/cbc:ID + 1', 'error XPTY0004'),
+  // A decimal quotient keeps max(18, scale(a) - scale(b) + 18) decimals, rounded half down, as
+  // Saxon divides. A decimal's scale ignores its trailing zeros (300.0 has scale -2); an integer's
+  // is 0, unless one of the two integers is negative or 2^31 or more.
+  c('0.1 div 3', 'xs:decimal 0.0333333333333333333'),
+  c("xs:decimal('1') div xs:decimal('300')", 'xs:decimal 0.00333333333333333333'),
+  c('1 div 300.0', 'xs:decimal 0.00333333333333333333'),
+  c('1 div 300', 'xs:decimal 0.003333333333333333'),
+  c('-1 div 300', 'xs:decimal -0.00333333333333333333'),
+  c('1 div 3000000000', 'xs:decimal 0.000000000333333333333333333'),
+  c('1 div 100000000000000000000', 'xs:decimal 0.00000000000000000001'),
+  c('0.5 div 1000000000000000000', 'xs:decimal 0.0000000000000000005'),
+  c('1 div 3.0000000000000000000000', 'xs:decimal 0.333333333333333333'),
+  c('(1 div 4) div 3', 'xs:decimal 0.08333333333333333333'),
+  c("xs:decimal('-0.5') div 3", 'xs:decimal -0.1666666666666666667'),
+  c('0.000003 div 524288', 'xs:decimal 0.000000000005722045898437'),
+  c('-3 div 524288', 'xs:decimal -0.000005722045898437'),
+  c('round(0.01 * 49.99999999999999995 div 100 * 100)', 'xs:decimal 0'),
+  // Two integers from 0 to 2^31 - 1 that divide exactly give an xs:integer.
+  c('6 div 3', 'xs:integer 2'),
+  c('0 div 5', 'xs:integer 0'),
+  c("xs:int('6') div xs:int('3')", 'xs:integer 2'),
+  c('2147483646 div 2', 'xs:integer 1073741823'),
+  c('count(cbc:Note) div 2', 'xs:integer 1'),
+  c('(6 div 3) + 1', 'xs:integer 3'),
+  c("xs:decimal('0.00') div 3", 'xs:decimal 0'),
+  c('2147483648 div 2', 'xs:decimal 1073741824'),
+  c('-6 div 3', 'xs:decimal -2'),
+  c('6 div -3', 'xs:decimal -2'),
+  // The operands one at a time, as Saxon takes them: the left one is atomized, checked for one
+  // item and cast, then the right one, which is not evaluated when the left one is empty. An
+  // operand that is a string, a boolean or several items by its form fails at compile time.
+  c('bad * missing', 'error FORG0001', NUMBERS),
+  c('missing * xs:decimal(bad)', [], NUMBERS),
+  c('missing - (good * bad)', [], NUMBERS),
+  c('missing * (1 div 0)', [], NUMBERS),
+  c('missing + pair', [], NUMBERS),
+  c('bad + pair', 'error FORG0001', NUMBERS),
+  c('pair + bad', 'error XPTY0004', NUMBERS),
+  c('pair + missing', 'error XPTY0004', NUMBERS),
+  c('badSecond + 1', 'error XPTY0004', NUMBERS),
+  c('bad - (missing * good) < -1.00', 'error FORG0001', NUMBERS),
+  c('missing - (good * bad) < -1.00', 'xs:boolean false', NUMBERS),
+  c("bad + 'a'", 'error XPTY0004', NUMBERS),
+  c("missing + 'a'", 'error XPTY0004', NUMBERS),
+  c("'a' + missing", 'error XPTY0004', NUMBERS),
+  c("bad + ('a')", 'error XPTY0004', NUMBERS),
+  c("bad + 'a'[1]", 'error XPTY0004', NUMBERS),
+  c('missing + (1, 2)', 'error XPTY0004', NUMBERS),
+  c("missing + ('a', 'b')", 'error XPTY0004', NUMBERS),
+  c('//comment() + 1', 'error XPTY0004'),
+  c('-(//comment())', 'error XPTY0004'),
+  c('. * 2', 'xs:double 2000', { context: '/*/cac:InvoiceLine[2]/cbc:InvoicedQuantity' }),
+  c("missing + -'a'", 'error XPTY0004', NUMBERS),
+  c('bad + true()', 'error XPTY0004', NUMBERS),
+  c('bad + (1 = 1)', 'error XPTY0004', NUMBERS),
+  c('bad + (good and good)', 'error XPTY0004', NUMBERS),
+  c('bad + (good or good)', 'error XPTY0004', NUMBERS),
+  c('bad + (1, 2)[1]', 'error FORG0001', NUMBERS),
+  c('good + (1, 2)[2]', 'xs:double 7', NUMBERS),
+  c("bad + concat('a', 'b')", 'error XPTY0004', NUMBERS),
+  c('bad + namespace-uri()', 'error XPTY0004', NUMBERS),
+  c('bad + count(pair)', 'error FORG0001', NUMBERS),
+  c('bad + sum(pair)', 'error FORG0001', NUMBERS),
+  c('bad + current()', 'error FORG0001', NUMBERS),
+  // A numeric argument casts its first two items before it checks that there is one.
+  c("format-number(badSecond, '0')", 'error FORG0001', NUMBERS),
+  c("format-number(badFirst, '0')", 'error FORG0001', NUMBERS),
+  c("format-number(badThird, '0')", 'error XPTY0004', NUMBERS),
+  c('format-number(badSecond, missing)', 'error FORG0001', NUMBERS),
+  c('format-number(good, missing)', 'error XPTY0004', NUMBERS),
+  c('abs(badSecond)', 'error FORG0001', NUMBERS),
+  c('round(badFirst)', 'error FORG0001', NUMBERS),
+  c('ceiling(badThird)', 'error XPTY0004', NUMBERS),
+  c("substring('abcd', badSecond)", 'error FORG0001', NUMBERS),
+  c("substring('abcd', 1, badSecond)", 'error FORG0001', NUMBERS),
+  c('xs:decimal(badSecond)', 'error XPTY0004', NUMBERS),
+  c('number(badSecond)', 'error XPTY0004', NUMBERS),
 
   // General comparisons, with the untyped conversions.
   c("cbc:ID = 'INV-1'", 'xs:boolean true'),
@@ -260,8 +376,43 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
   c('(1, 2) = (2, 3)', 'xs:boolean true'),
   c('(1, 2) != (1, 2)', 'xs:boolean true'),
   c('() = ()', 'xs:boolean false'),
-  c("/doc:Invoice/cbc:Note[2] < '\u{1D11E}'", 'xs:boolean true', PREFIXED),
+  c("/doc:Invoice/child::cbc:Note[2] < '\u{1D11E}'", 'xs:boolean true', PREFIXED),
   c("'\uFFFD' < '\u{1D11E}'", 'xs:boolean true'),
+  // An untyped value against a number, as Saxon compares them: as doubles in the order of Java's
+  // Double.compare (a negative zero below zero, NaN above every number), an integer of up to 15
+  // digits exactly against an integer, and against NaN only != holds, without a cast.
+  c('negativeZero = 0', 'xs:boolean false', NUMBERS),
+  c('negativeZero != 0', 'xs:boolean true', NUMBERS),
+  c('negativeZero < 0', 'xs:boolean true', NUMBERS),
+  c('negativeZero >= 0', 'xs:boolean false', NUMBERS),
+  c('0 > negativeZero', 'xs:boolean true', NUMBERS),
+  c('negativeZero = 0e0', 'xs:boolean false', NUMBERS),
+  c('negativeZero = -0e0', 'xs:boolean true', NUMBERS),
+  c('negativeZero <= 0.0', 'xs:boolean true', NUMBERS),
+  c('negativeZero < 1.5', 'xs:boolean true', NUMBERS),
+  c('zero = 0', 'xs:boolean true', NUMBERS),
+  c('zero > -0e0', 'xs:boolean true', NUMBERS),
+  c('integerNegativeZero = 0', 'xs:boolean true', NUMBERS),
+  c("integerNegativeZero = xs:int('0')", 'xs:boolean true', NUMBERS),
+  c('integerNegativeZero < 0.0', 'xs:boolean true', NUMBERS),
+  c('integerNegativeZero = 0e0', 'xs:boolean false', NUMBERS),
+  c('xs:decimal(negativeZero) = 0', 'xs:boolean true', NUMBERS),
+  c('number(negativeZero) = 0', 'xs:boolean true', NUMBERS),
+  c('count((negativeZero, zero, integerNegativeZero)[. = 0])', 'xs:integer 2', NUMBERS),
+  c('nan > 0', 'xs:boolean true', NUMBERS),
+  c('0 < nan', 'xs:boolean true', NUMBERS),
+  c('nan >= 1.5', 'xs:boolean true', NUMBERS),
+  c("nan > xs:double('INF')", 'xs:boolean true', NUMBERS),
+  c('nan = 0', 'xs:boolean false', NUMBERS),
+  c('nan != 0', 'xs:boolean true', NUMBERS),
+  c('number(nan) > 0', 'xs:boolean false', NUMBERS),
+  c("nan = number('x')", 'xs:boolean false', NUMBERS),
+  c("bad != number('x')", 'xs:boolean true', NUMBERS),
+  c("bad = xs:double('NaN')", 'xs:boolean false', NUMBERS),
+  c('bad < 0', 'error FORG0001', NUMBERS),
+  c('infinity > 1e308', 'xs:boolean true', NUMBERS),
+  c('large = 9007199254740992', 'xs:boolean true', NUMBERS),
+  c('large > 9007199254740992', 'xs:boolean false', NUMBERS),
 
   // and, or and the effective boolean value.
   c('true() and false()', 'xs:boolean false'),
@@ -301,6 +452,18 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
   c('count(cbc:Note)', 'xs:integer 2'),
   c('count(())', 'xs:integer 0'),
   c('count((cbc:ID, cbc:ID))', 'xs:integer 2'),
+  // An operand of and or or, or a predicate, that is a sequence of several literals has no
+  // effective boolean value, which Saxon reports at compile time; the other operand cannot win.
+  c('(1, 2) or true()', 'error FORG0006'),
+  c('true() or (1, 2)', 'error FORG0006'),
+  c("('a', 1) and false()", 'error FORG0006'),
+  c('(-1, 2) or true()', 'error FORG0006'),
+  c('(true(), false()) or true()', 'error FORG0006'),
+  c('cbc:Nothing[(1, 2)]', 'error FORG0006'),
+  c('(1 + 1, 2) or true()', 'xs:boolean true'),
+  c('((1, 2), 3) or true()', 'xs:boolean true'),
+  c('not((1, 2)) or true()', 'xs:boolean true'),
+  c("('a', 'b')[2] or true()", 'xs:boolean true'),
 
   // Paths, axes and predicates.
   c('/', 'document /'),
@@ -443,10 +606,12 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
       context: '/*/cac:TaxTotal/cac:TaxSubtotal[2]',
     },
   ),
-  c('count(preceding-sibling::*[name(.) = name(current())]) + 1', 'xs:integer 2', {
-    context: '/*/cbc:Note[2]',
+  c('count(following-sibling::*[local-name() = local-name(current())])', 'xs:integer 1', {
+    context: '/*/cbc:Note[1]',
   }),
-  c("concat(name(parent::*), '/', name())", 'xs:string Invoice/cbc:ID', { context: '/*/cbc:ID' }),
+  c("concat(local-name(..), ' > ', name(.))", 'xs:string Invoice > cbc:ID', {
+    context: '/*/cbc:ID',
+  }),
 
   // String functions.
   c('string()', 'xs:string   first   note  ', { context: '/*/cbc:Note[1]' }),
@@ -493,6 +658,29 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
   c("substring('12345', 1, 1 div 0e0)", 'xs:string 12345'),
   c("substring('12345', -42, 1 div 0e0)", 'xs:string 12345'),
   c("substring('12345', -1 div 0e0, 1 div 0e0)", 'xs:string '),
+  // Positions as Saxon computes them, in 64- and 32-bit integers: a start past the length
+  // (5.4 for a length of 5) gives the empty string, and so does an end past 2^63.
+  c("substring('12345', 2, 1e300)", 'xs:string '),
+  c("substring('12345', 2, 9223372036854775807)", 'xs:string '),
+  c("substring('12345', 1, 99999999999999999999)", 'xs:string '),
+  c("substring('12345', 2, 4294967296)", 'xs:string '),
+  c("substring('12345', 2, 4294967300)", 'xs:string 2345'),
+  c("substring('12345', -2147483648, 2147483650)", 'xs:string '),
+  c("substring('12345', -4294967296, 4294967298)", 'xs:string 1'),
+  c("substring('12345', 2, 2147483646)", 'xs:string 2345'),
+  c("substring('12345', 5.4)", 'xs:string '),
+  c("substring('12345', xs:decimal('5.4'))", 'xs:string '),
+  c("substring('12345', 5.4, 1)", 'xs:string '),
+  c("substring('12345', 4.6, 1)", 'xs:string 5'),
+  c("substring('12345', 99999999999999999999)", 'xs:string '),
+  c("substring('12345', -99999999999999999999)", 'xs:string 12345'),
+  c("substring('12345', 1, 0.4)", 'xs:string '),
+  c("substring('12345', 2.5, 1)", 'xs:string 3'),
+  c("substring('12345', 6)", 'xs:string '),
+  c("substring('12345', 6, 1)", 'xs:string '),
+  c("substring('12345', 1, number('x'))", 'xs:string '),
+  c("substring('12345', 2.4, -0.4)", 'xs:string '),
+  c("substring('12345', -1e300, 1e300)", 'xs:string '),
   c("substring('abc', '1')", 'error XPTY0004'),
   c("substring('abc', ())", 'error XPTY0004'),
   c('substring(/doc:Invoice/cbc:ID, 2, 1)', 'xs:string \u{1D11E}', PREFIXED),
@@ -505,6 +693,10 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
   c("translate('abcabc', 'abc', 'AB')", 'xs:string ABAB'),
   c("translate('aaa', 'aa', 'xy')", 'xs:string xxx'),
   c("translate('X\u{1D11E}Y', '\u{1D11E}', '-')", 'xs:string X-Y'),
+  c("translate((), 'b', 'c')", 'xs:string '),
+  c("translate('abc', (), 'b')", 'error XPTY0004'),
+  c("translate('abc', 'b', ())", 'error XPTY0004'),
+  c("translate('abc', cbc:Nothing, 'b')", 'error XPTY0004'),
 
   // Numeric functions.
   c('number(cbc:ID)', 'xs:double NaN'),
@@ -552,8 +744,8 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
   c('round(1.005 * 100) div 100', 'xs:decimal 1.01'),
   c('round(1.005e0 * 100) div 100', 'xs:double 1'),
   c(
-    'round((xs:decimal(../cbc:TaxableAmount) * xs:decimal(cbc:Percent) div 100) * 100) div 100',
-    'xs:decimal 25.13',
+    'round(xs:decimal(cbc:Percent) * xs:decimal(../cbc:TaxableAmount) div 10) div 10',
+    'xs:decimal 25.1',
     { context: '/*/cac:TaxTotal/cac:TaxSubtotal[1]/cac:TaxCategory' },
   ),
   c('floor(-1.5)', 'xs:decimal -2'),
@@ -569,7 +761,7 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
   c('abs(cbc:InvoicedQuantity)', 'xs:double 0.5', LINE(3)),
   c("abs(xs:int('-5'))", 'xs:integer 5'),
   c(
-    'abs(xs:decimal(cbc:TaxAmount) - sum(cac:TaxSubtotal/xs:decimal(cbc:TaxAmount)))',
+    'abs(sum(cac:TaxSubtotal/cbc:TaxAmount/xs:decimal(.)) - xs:decimal(cbc:TaxAmount))',
     'xs:decimal 0.005',
     { context: '/*/cac:TaxTotal' },
   ),
@@ -627,7 +819,7 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
   c('xs:int(cbc:InvoicedQuantity)', 'xs:int 2', LINE(1)),
   c('xs:int(3) + 1', 'xs:integer 4'),
   c(
-    'count(cbc:Note) > 1 and not(xs:int(count(cbc:Note) = xs:int(count(cbc:Note/@languageID))))',
+    '2 <= count(cbc:Note) and not(xs:int(xs:int(count(cbc:Note/@languageID)) = count(cbc:Note)))',
     'xs:boolean true',
   ),
 
@@ -675,9 +867,9 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
     context: '/*/cac:AllowanceCharge[2]',
   }),
   c("format-number(sum(cac:AllowanceCharge/cbc:Amount), '#0.00')", 'xs:string 12.50'),
-  c("format-number(cbc:LineExtensionAmount, '#.00')", 'error FORG0001', LINE(1)),
-  c("format-number(cbc:LineExtensionAmount, '#.00')", 'xs:string 1.00', LINE(2)),
-  c("format-number(xs:decimal(cbc:LineExtensionAmount), '#.00')", 'xs:string 1.00', LINE(2)),
+  c("format-number(cbc:LineExtensionAmount, '#,##0.00')", 'error FORG0001', LINE(1)),
+  c("format-number(cbc:LineExtensionAmount, '#,##0.00')", 'xs:string 1.00', LINE(2)),
+  c("format-number(xs:decimal(cbc:LineExtensionAmount), '#,##0.00')", 'xs:string 1.00', LINE(2)),
   c("format-number('1', '0')", 'error XPTY0004'),
   c("format-number(12, '#,')", 'error FODF1310'),
   c("format-number(12, '#.,##')", 'error FODF1310'),
@@ -689,13 +881,39 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
   c("format-number(12, '#%%')", 'error FODF1310'),
   c("format-number(12, '#a#')", 'error FODF1310'),
   c("format-number(12, '#,,#')", 'error FODF1310'),
+  c("format-number(12, '0a0')", 'error FODF1310'),
+  // A negative sub-picture formats with its own digits and grouping, and no minus sign.
+  c("format-number(-1234.5, '#.#;#')", 'xs:string 1234'),
+  c("format-number(-1234.56, '#,##0.0;-#')", 'xs:string -1235'),
+  c("format-number(-1234.5, '0;0.000')", 'xs:string 1234.500'),
+  c("format-number(-1234567, '#,##0;(#,##,##0)')", 'xs:string (12,34,567)'),
+  c("format-number(-12, '000;0')", 'xs:string 12'),
+  c("format-number(-1234.5, '#.##;#%')", 'xs:string 123450%'),
+  // Grouping repeats only when the picture has no room for a separator it does not show.
+  c("format-number(1234567, '#####,0')", 'xs:string 123456,7'),
+  c("format-number(1234567, '#######,##0')", 'xs:string 1234,567'),
+  c("format-number(1234567, '##,##0')", 'xs:string 1,234,567'),
+  c("format-number(1234567, '#,0,00')", 'xs:string 1234,5,67'),
+  // An exponent separator with no exponent digit after it is dropped; before a passive
+  // character it is passive too.
+  c("format-number(1234.5, '0e')", 'xs:string 1234'),
+  c("format-number(1234.5, '0.00e')", 'xs:string 1234.50'),
+  c("format-number(-1234.5, '0;0e')", 'xs:string 1234'),
+  c("format-number(1234.5, '%0e')", 'xs:string %123450'),
+  c("format-number(1234.5, '0ee')", 'xs:string 1234e'),
+  c("format-number(1234.5, '0ex')", 'xs:string 1234ex'),
+  c("format-number(1234.5, 'e0')", 'xs:string e1234'),
+  c("format-number(1234.5, '0e#')", 'error FODF1310'),
+  c("format-number(1234.5, '0e%')", 'error FODF1310'),
+  c("format-number(1234.5, '0e.')", 'error FODF1310'),
+  c("format-number(1234.5, '0e,')", 'error FODF1310'),
   c('format-number(12, string(cbc:Nothing))', 'error FODF1310'),
 
   // matches(), with XPath's character classes.
   c("matches('abc', '[^\\d]+')", 'xs:boolean true'),
   c("matches('123', '[^\\d]+')", 'xs:boolean false'),
   c("matches('\u0661\u0662\u0663', '[^\\d]+')", 'xs:boolean false'),
-  c("matches(/doc:Invoice/cbc:Note[1], '^\\d+$')", 'xs:boolean true', PREFIXED),
+  c("matches(/doc:Invoice/child::cbc:Note[1], '^\\d+$')", 'xs:boolean true', PREFIXED),
   c("matches('1a', '^\\d')", 'xs:boolean true'),
   c("matches('a1', '^\\d')", 'xs:boolean false'),
   c("matches('a1', '\\D\\d')", 'xs:boolean true'),
@@ -797,4 +1015,18 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
   c('foo:bar()', 'error XPST0081'),
   c('foo:ID', 'error XPST0081'),
   c('$undeclared', 'error XPST0008'),
+  // An undeclared variable fails the compilation, so no operand can decide around it.
+  c('$undeclared or count(cbc:Note) = 2', 'error XPST0008'),
+  c('true() or $undeclared', 'error XPST0008'),
+  c('false() and $undeclared', 'error XPST0008'),
+  // A numeric literal may not run into a name.
+  c('5div 2', 'error XPST0003'),
+  c('5.div 2', 'error XPST0003'),
+  c('1.5E1div 1', 'error XPST0003'),
+  c('5mod 2', 'error XPST0003'),
+  c('5and true()', 'error XPST0003'),
+  c('5x', 'error XPST0003'),
+  c('5.', 'xs:decimal 5'),
+  c('1.e2', 'xs:double 100'),
+  c('(5)div 2', 'xs:decimal 2.5'),
 ];

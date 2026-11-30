@@ -629,13 +629,39 @@ describe('selfCheck', () => {
   it('accepts rules with one check per <Error> site whose every XPath compiles', () => {
     expect(() => {
       selfCheck(
-        oneRule(
-          '<xsl:variable name="v" select="t:b"/>' +
-            assert('$v = $Codes', '[F-X001] <xsl:value-of select="$v"/>'),
+        readCompiledSchematron(
+          stylesheet(
+            ['M1'],
+            `<xsl:variable name="Codes" select="$Later"/><xsl:variable name="Later" select="1"/>${rule(
+              'M1',
+              't:a',
+              10,
+              '<xsl:variable name="v" select="t:b"/><xsl:variable name="w" select="$v"/>' +
+                assert('$w = $Codes', '[F-X001] <xsl:value-of select="$v"/>'),
+            )}`,
+          ),
+          'test.xsl',
         ),
         'test.xsl',
       );
     }).not.toThrow();
+  });
+
+  it.each([
+    [
+      'a check',
+      assert('$missing', '[F-X001] One'),
+      'F-X001 of the rule for t:a does not compile: The variable $missing is not declared. (XPST0008)',
+    ],
+    [
+      'a variable of a rule, which sees only the variables before it',
+      '<xsl:variable name="w" select="$v"/><xsl:variable name="v" select="1"/>',
+      '$w of the rule for t:a does not compile: The variable $v is not declared. (XPST0008)',
+    ],
+  ])('fails when %s refers to a variable not in scope', (_name, body, message) => {
+    expect(() => {
+      selfCheck(oneRule(body), 'test.xsl');
+    }).toThrow(`test.xsl: ${message}`);
   });
 
   it('fails when the checks are fewer than the <Error> sites', () => {

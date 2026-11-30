@@ -213,10 +213,6 @@ describe('the OIOUBL rule table and what CI publishes', () => {
         file: 'packages/validator/src/rules/en16931/co.ts',
         labels: ['a message value of F-LIB385', 'the test of F-LIB385'],
       },
-      {
-        file: 'packages/validator/test/xpath/conformance.ts',
-        labels: ['a message value of F-LIB385', 'a message value of F-LIB401'],
-      },
     ]);
     expect([...new Set(hits.flatMap(({ labels }) => labels))].sort()).toEqual([
       ...SHARED_TABLE_STRINGS,

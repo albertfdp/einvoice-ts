@@ -39,17 +39,12 @@ export const MIN_TABLE_STRING = 40;
  * The strings of the table that committed files of this repository hold too, so their presence
  * shows nothing:
  *
- * - F-LIB385's test and message value, and F-LIB404's message values, are EN 16931's (BR-CO-14
- *   and its kin), which `rules/en16931/co.ts`, the generated spec index and the XPath conformance
- *   table of the validator hold;
- * - F-LIB401's message value, a rounding of a tax amount, is one case of that conformance table
- *   (`packages/validator/test/xpath/conformance.ts`).
- *
+ * F-LIB385's test and message value, and F-LIB404's message values, are EN 16931's (BR-CO-14 and
+ * its kin), which `rules/en16931/co.ts` and the generated spec index of the validator hold.
  * `table-text.test.ts` fails when a committed file holds any other string of the table.
  */
 export const SHARED_TABLE_STRINGS: readonly string[] = [
   'a message value of F-LIB385',
-  'a message value of F-LIB401',
   'a message value of F-LIB404',
   'the test of F-LIB385',
 ];

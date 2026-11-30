@@ -303,6 +303,9 @@ function checkConstructs(
   if (namespaces['xsl'] !== XSLT) {
     throw new Error(`${file}: the stylesheet does not bind xsl to the XSLT namespace.`);
   }
+  const variables = descendants(root)
+    .filter((element) => element.name === 'xsl:variable')
+    .map((element) => element.attributes['name'] ?? '');
   const visit = (
     element: XmlElement,
     where: string,
@@ -346,7 +349,7 @@ function checkConstructs(
         const prefix =
           source === undefined
             ? undefined
-            : [...scope].find((candidate) => usesPrefix(source, candidate, namespaces));
+            : [...scope].find((candidate) => usesPrefix(source, candidate, namespaces, variables));
         if (prefix !== undefined) {
           fail(
             `the @${name} of <${element.name}> uses the prefix ${prefix}, which it binds to another namespace than the stylesheet does`,
@@ -398,6 +401,7 @@ function placeOf(element: XmlElement): string {
  * @param source - The XPath or match pattern.
  * @param prefix - The prefix.
  * @param namespaces - The stylesheet's prefixes.
+ * @param variables - Every variable the stylesheet declares, so that none hides the prefix.
  * @returns `true` when the expression refers to the prefix. An expression that fails to compile
  *   for another reason counts as not using it: the self-check reports it.
  */
@@ -405,11 +409,13 @@ function usesPrefix(
   source: string,
   prefix: string,
   namespaces: Readonly<Record<string, string>>,
+  variables: readonly string[],
 ): boolean {
   try {
     compileXPath(
       source,
       Object.fromEntries(Object.entries(namespaces).filter(([name]) => name !== prefix)),
+      variables,
     );
     return false;
   } catch (error) {
@@ -699,7 +705,8 @@ function readVariable(element: XmlElement, fail: Fail): TableVariable {
 /**
  * Checks what a stylesheet was read as: one check per `<Error>` site, and every XPath (contexts,
  * variables, tests, group selections and keys, message values) compiling with the validator's
- * evaluator.
+ * evaluator, with the variables in scope where it is: every global, then for a variable of a rule
+ * the rule's variables before it, and for a check all of the rule's variables.
  *
  * @param rules - What the stylesheet holds.
  * @param file - Its name, for errors.
@@ -718,10 +725,15 @@ export function selfCheck(rules: StylesheetRules, file: string): void {
       `${file}: ${String(sites)} checks read, but the stylesheet has ${String(rules.errorSites)} <Error> sites.`,
     );
   }
-  const compile = (where: string, sources: readonly string[]): void => {
+  const globals = rules.globals.map((global) => global.name);
+  const compile = (
+    where: string,
+    sources: readonly string[],
+    variables: readonly string[] = globals,
+  ): void => {
     for (const source of sources) {
       try {
-        compileXPath(source, rules.namespaces);
+        compileXPath(source, rules.namespaces, variables);
       } catch (error) {
         /* v8 ignore next 3 -- @preserve: compileXPath throws only XPathStaticError. */
         if (!(error instanceof XPathStaticError)) {
@@ -742,11 +754,15 @@ export function selfCheck(rules: StylesheetRules, file: string): void {
   for (const rule of all) {
     const where = `of the rule for ${rule.context}`;
     compile(`the context ${where}`, [rule.context]);
-    for (const variable of rule.lets) {
-      compile(`$${variable.name} ${where}`, expressions(variable));
+    const lets = rule.lets.map((variable) => variable.name);
+    for (const [index, variable] of rule.lets.entries()) {
+      compile(`$${variable.name} ${where}`, expressions(variable), [
+        ...globals,
+        ...lets.slice(0, index),
+      ]);
     }
     for (const check of rule.checks) {
-      compile(`${check.id} ${where}`, expressions(check));
+      compile(`${check.id} ${where}`, expressions(check), [...globals, ...lets]);
     }
   }
 }

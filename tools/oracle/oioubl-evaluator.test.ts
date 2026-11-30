@@ -36,6 +36,19 @@ describe('the generated OIOUBL rule table', () => {
 });
 
 describe('runOioublRules', () => {
+  it('refuses a document with an internal DTD subset, which the tree does not model', () => {
+    const invoice = '<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"/>';
+    expect(() =>
+      runOioublRules('Invoice', `<!DOCTYPE Invoice [<!ATTLIST Invoice a CDATA "b">]>${invoice}`),
+    ).toThrow('internal DTD subset');
+    expect(() => runOioublRules('Invoice', `<!DOCTYPE Invoice []>${invoice}`)).toThrow(
+      'internal DTD subset',
+    );
+    expect(runOioublRules('Invoice', `<!DOCTYPE Invoice SYSTEM "x.dtd">${invoice}`).checks).toBe(
+      runOioublRules('Invoice', invoice).checks,
+    );
+  });
+
   it.each(oioublExamples().map((example) => [example.name, example] as const))(
     'passes every check on %s',
     (_name, example) => {

@@ -8,7 +8,9 @@
  * every element and attribute in document order, checked by the highest-priority rule whose
  * context matches it; an assert fails when its test is false, a report when it is true, and the
  * `xsl:for-each-group` check (W-LIB223) once per group of more than one node. Failed checks come
- * back as the oracle reads Saxon's reports, with their messages, so the two can be compared.
+ * back as the oracle reads Saxon's reports, with their messages, so the two can be compared. A
+ * document with an internal DTD subset is refused rather than run: the tree the evaluator reads
+ * drops it, while Saxon applies its attribute defaults, so the two would differ.
  *
  * A message is the text Saxon writes for it with the stylesheet's own whitespace collapsed: each
  * run of whitespace the stylesheet writes is one space, none at either end of the message, and a
@@ -22,6 +24,7 @@
  * command, prints what it finds on the official examples, or on the XML files it is given:
  * `pnpm exec tsx tools/oracle/oioubl-evaluator.ts [<file.xml>...]`.
  */
+import { parseXml, XmlDocumentType } from '@rgrove/parse-xml';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
@@ -83,20 +86,32 @@ export interface OioublRun {
  * @param xml - The document.
  * @param tables - The rule tables; the generated OIOUBL tables by default.
  * @returns The failed checks, the number of checks evaluated and the dynamic errors.
- * @throws {Error} When a rule's context cannot be evaluated, or refers to a check the table lacks.
+ * @throws {Error} When the document has an internal DTD subset, which the tree does not model,
+ *   or a rule's context cannot be evaluated, or refers to a check the table lacks.
  */
 export function runOioublRules(
   type: OioublDocumentType,
   xml: string,
   tables: RuleTables<OioublDocumentType> = OIOUBL_RULES,
 ): OioublRun {
+  if (hasInternalSubset(xml)) {
+    throw new Error(
+      "The document has an internal DTD subset, which the evaluator's tree does not model: Saxon applies its attribute defaults, the tree drops it.",
+    );
+  }
   const table = tables.documents[type];
   const tree = parseTree(xml);
   const compiled = new Map<string, Expr>();
+  // Every variable the stylesheet declares is in scope: Saxon compiled it, so it refers to none
+  // that is not.
+  const variables = [
+    ...table.globals,
+    ...[...table.patterns.flat(), ...table.unapplied].flatMap((rule) => rule.lets),
+  ].map((definition) => definition.name);
   const compile = (source: string): Expr => {
     let expr = compiled.get(source);
     if (expr === undefined) {
-      expr = compileXPath(source, table.namespaces);
+      expr = compileXPath(source, table.namespaces, variables);
       compiled.set(source, expr);
     }
     return expr;
@@ -155,6 +170,21 @@ export function runOioublRules(
     }
   }
   return { asserts, checks, errors };
+}
+
+/**
+ * Whether a document's type declaration has an internal subset.
+ *
+ * @param xml - The document.
+ * @returns `true` when it declares one, even an empty one.
+ */
+function hasInternalSubset(xml: string): boolean {
+  return (
+    xml.includes('<!DOCTYPE') &&
+    parseXml(xml.replace(/^\uFEFF/u, ''), { preserveDocumentType: true }).children.some(
+      (node) => node instanceof XmlDocumentType && node.internalSubset !== null,
+    )
+  );
 }
 
 /**
