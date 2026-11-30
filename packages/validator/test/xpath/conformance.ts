@@ -137,6 +137,12 @@ export const DOCUMENTS = {
   </cac:Group>
 </Invoice>
 `,
+  /** Three lines whose last amount is not a number, among elements before and after them. */
+  ending: `<r><good>5</good><bad>abc</bad><line><id>1</id><amount>10</amount></line><line><id>2</id><amount>20</amount></line><line><id>3</id><amount>abc</amount></line><n>1</n><n>2</n><e/></r>
+`,
+  /** The same, the first amount not a number. */
+  leading: `<r><good>5</good><bad>abc</bad><line><id>1</id><amount>abc</amount></line><line><id>2</id><amount>10</amount></line><line><id>3</id><amount>20</amount></line><n>1</n><n>2</n><e/></r>
+`,
   /** Untyped zeros of both signs, NaN and the infinities, which Saxon compares with numbers. */
   signed: `<Invoice xmlns="${NS.invoice}" xmlns:cbc="${NS.cbc}">
   <cbc:Zero>-0.00</cbc:Zero>
@@ -260,6 +266,15 @@ const AMBIGUOUS = outside(
   'A repeat whose repetitions can divide one text in more than one way',
   'on long values Saxon gives up with XXXX9999, and JavaScript takes exponential time',
 );
+
+/** The document of lines whose last amount is not a number, as the context of a case. */
+const ENDING = { document: 'ending' } as const;
+
+/** The same, for a case evaluated as a test. */
+const ENDING_TEST = { document: 'ending', test: true } as const;
+
+/** The document of lines whose first amount is not a number, for a case evaluated as a test. */
+const LEADING_TEST = { document: 'leading', test: true } as const;
 
 /** The document of signed zeros, NaN and infinities, as the context of a case. */
 const SIGNED = { document: 'signed' } as const;
@@ -2816,6 +2831,101 @@ export const CONFORMANCE: readonly ConformanceCase[] = [
     ],
     LATE,
   ),
+
+  // Shapes no pinned test has, where Saxon reads differently from the evaluator. A position range
+  // over a sequence constructor: Saxon reads the sequence whole.
+  c('(line/xs:decimal(amount), 5)[position() <= 1]', 'error FORG0001', {
+    ...ENDING,
+    difference:
+      'Saxon reads the sequence constructor whole before it keeps the positions up to one; the evaluator stops at the first item.',
+    evaluator: ['xs:decimal 10'],
+  }),
+  c('(5, line[xs:decimal(amount) > 5])[position() < 2]', 'error FORG0001', {
+    ...ENDING,
+    difference:
+      'Saxon reads the sequence constructor whole before it keeps the positions up to one; the evaluator stops at the first item.',
+    evaluator: ['xs:integer 5'],
+  }),
+  c('(line/xs:decimal(amount), 5)[position() = 1]', 'xs:decimal 10', ENDING),
+  // A path Saxon sorts, inside a sequence constructor that a test or exists() reads.
+  c('(line/amount/..[xs:decimal(amount) > 5], n)', 'error FORG0001', {
+    ...ENDING_TEST,
+    difference:
+      'Saxon sorts the path through .. in the sequence constructor, which reads it whole; the evaluator reads its first node and stops.',
+    evaluator: ['xs:boolean true'],
+  }),
+  c('boolean((descendant-or-self::*/amount[xs:decimal(.) > 5], line/id))', 'error FORG0001', {
+    ...ENDING,
+    difference:
+      'Saxon sorts the path in the sequence constructor, which reads it whole; the evaluator reads its first node and stops.',
+    evaluator: ['xs:boolean true'],
+  }),
+  // An inequality whose numeric side is a nested sequence constructor.
+  c('(5.5, (line/amount/xs:decimal(.), ())) > n', 'error FORG0001', {
+    ...ENDING_TEST,
+    difference:
+      'Saxon knows the left side is numeric through the nested sequence constructor and compares max() with min(), which reads it whole; the evaluator compares pairs and stops at the first that holds.',
+    evaluator: ['xs:boolean true'],
+  }),
+  // A union as a test, of three operands or with an operand Saxon does not read first.
+  c('line[xs:decimal(amount) > 100] | bad | good', 'xs:boolean true', {
+    ...ENDING_TEST,
+    difference:
+      'Saxon finds a node of the other operands without reading the lines; the evaluator reads the first operand first.',
+    evaluator: ['error FORG0001'],
+  }),
+  c('(line, n)[xs:decimal(amount) > 100] | good', 'xs:boolean true', {
+    ...ENDING_TEST,
+    difference:
+      'Saxon finds good without reading the filtered sequence; the evaluator reads the first operand first.',
+    evaluator: ['error FORG0001'],
+  }),
+  c('line/amount/..[xs:decimal(amount) > 5] | line/id', 'xs:boolean true', {
+    ...LEADING_TEST,
+    difference:
+      'Saxon finds an id without reading the path through ..; the evaluator reads the first operand first.',
+    evaluator: ['error FORG0001'],
+  }),
+  c('line[xs:decimal(amount) > 5] | line[1]', 'xs:boolean true', {
+    ...LEADING_TEST,
+    difference:
+      'Saxon finds the first line without testing its amount; the evaluator reads the first operand first.',
+    evaluator: ['error FORG0001'],
+  }),
+  c('not((line[xs:decimal(amount) > 15], line/amount) | good)', 'xs:boolean false', {
+    ...LEADING_TEST,
+    difference:
+      'Saxon finds a node of the other operands without testing the first amount; the evaluator reads the first operand first.',
+    evaluator: ['error FORG0001'],
+  }),
+  c('line[xs:decimal(amount) > 100] | good', 'error FORG0001', ENDING_TEST),
+  // not() of a reverse axis mapped to values.
+  c('not(e/preceding-sibling::line/xs:decimal(amount))', 'error FORG0006', {
+    ...ENDING_TEST,
+    difference:
+      'Saxon reads the two numbers first and fails on their effective boolean value (FORG0006); the evaluator reads the nearest line first, whose amount is not a number (FORG0001).',
+    evaluator: ['error FORG0001'],
+  }),
+  c('not(e/preceding::amount/xs:decimal(.))', 'error FORG0006', {
+    ...ENDING_TEST,
+    difference:
+      'Saxon reads the two numbers first and fails on their effective boolean value (FORG0006); the evaluator reads the nearest amount first, which is not a number (FORG0001).',
+    evaluator: ['error FORG0001'],
+  }),
+  c('not(line/xs:decimal(amount))', 'error FORG0006', ENDING_TEST),
+  // What Saxon's optimizer knows without reading the sequence.
+  c('exists((line/xs:decimal(amount), 0))', 'xs:boolean true', {
+    ...LEADING_TEST,
+    difference:
+      'Saxon knows the sequence holds the item 0 without reading it; the evaluator reads its first item.',
+    evaluator: ['error FORG0001'],
+  }),
+  c('every $x in line[xs:decimal(amount) > 100] satisfies exists($x)', 'xs:boolean true', {
+    ...ENDING_TEST,
+    difference:
+      'Saxon knows exists($x) holds for every binding without reading them; the evaluator reads them.',
+    evaluator: ['error FORG0001'],
+  }),
 
   // Characters Saxon's tables, of about Unicode 6, do not know: a category no pinned Schematron
   // reaches has no table of Saxon's, and follows the runtime; upper-case() follows the runtime but
