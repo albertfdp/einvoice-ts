@@ -118,20 +118,39 @@ export function stylesheetLocation(node: UblNode): string {
   const steps: string[] = [];
   for (let step: UblNode | undefined = node; step !== undefined; step = step.parent) {
     if (step.kind === 'element') {
-      const { name } = step;
-      let position = 1;
-      for (const sibling of step.parent.children) {
-        if (sibling === step) {
-          break;
-        }
-        if (sibling.kind === 'element' && sibling.name === name) {
-          position += 1;
-        }
-      }
-      steps.unshift(`/${name}[${String(position)}]`);
+      steps.push(`/${step.name}[${String(positionOf(step))}]`);
     }
   }
-  return steps.join('');
+  return steps.reverse().join('');
+}
+
+/** The position of each element among its parent's children of the same name, once counted. */
+const positions = new WeakMap<UblElement, number>();
+
+/**
+ * The position of an element among its parent's children of the same name, counting the
+ * positions of all of them the first time one is asked for, so that locating every child of an
+ * element takes time in proportion to their number.
+ *
+ * @param element - The element.
+ * @returns Its position, from 1.
+ */
+function positionOf(element: UblElement): number {
+  const known = positions.get(element);
+  if (known !== undefined) {
+    return known;
+  }
+  const counts = new Map<string, number>();
+  let position = 0;
+  for (const sibling of element.parent.children) {
+    if (sibling.kind === 'element') {
+      const count = (counts.get(sibling.name) ?? 0) + 1;
+      counts.set(sibling.name, count);
+      positions.set(sibling, count);
+      position = sibling === element ? count : position;
+    }
+  }
+  return position;
 }
 
 /**

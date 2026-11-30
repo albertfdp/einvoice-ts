@@ -192,6 +192,26 @@ describe('parse', () => {
     expect(place(deepest).xpath).toMatch(/^\/Invoice\[1\]\/ext:UBLExtensions\[1\]\//u);
   });
 
+  it.each([
+    ['unknown elements', '<cbc:Bogus/>', 'EINV-XML-UNKNOWN-ELEMENT /Invoice[1]/cbc:Bogus[80000]'],
+    [
+      'notes with an unknown attribute',
+      '<cbc:Note x="1">n</cbc:Note>',
+      'EINV-XML-UNKNOWN-ATTRIBUTE /Invoice[1]/cbc:Note[80000]/@x',
+    ],
+  ])('reports 80,000 sibling %s in linear time', (_what, sibling, last) => {
+    const xml = INVOICE.replace(
+      '<cbc:DocumentCurrencyCode>',
+      `${sibling.repeat(80_000)}<cbc:DocumentCurrencyCode>`,
+    );
+    const start = performance.now();
+    const { issues } = parse(xml);
+
+    expect(performance.now() - start).toBeLessThan(3000);
+    expect(issues).toHaveLength(80_000);
+    expect(`${issues.at(-1)?.id ?? ''} ${issues.at(-1)?.xpath ?? ''}`).toBe(last);
+  });
+
   it('reads a credit note, a byte order mark and all', () => {
     const creditNote = readSpecFile('oioubl', 'Eksempelfiler/OIOUBL_CreditNote_v2p2.xml');
 
