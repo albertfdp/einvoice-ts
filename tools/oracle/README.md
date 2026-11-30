@@ -75,7 +75,7 @@ they break. The OIOUBL rules of the library and their parity with this Schematro
 ## The XPath evaluator
 
 The validator's internal XPath 2.0-subset evaluator (`packages/validator/src/xpath`, not exported)
-is what will run the official Schematron as data. Two suites of `pnpm test:oracle` hold it to
+is what will run the official Schematron as data. Three suites of `pnpm test:oracle` hold it to
 Saxon:
 
 - `xpath-conformance.test.ts` runs every case of the evaluator's conformance table
@@ -86,9 +86,21 @@ Saxon:
   stylesheets by `oioubl-evaluator.ts`, through the evaluator, and compares the failed asserts and
   their locations with Saxon's on every example and every edit of `oioubl-edits.ts`.
   `oioubl-evaluator.test.ts` checks the same without Java, in `pnpm test`.
+- The shadow run of the CEN Schematron, in `parity.test.ts`: `cen-evaluator.ts` compiles the
+  pinned `CEN-EN16931-UBL.sch` into a rule table at test time (in memory only; nothing is written
+  or published) and runs it through the evaluator with the semantics of the stylesheet SchXslt2
+  compiles. `cen-shadow.ts` compares the result with Saxon's report of the same document, which
+  the parity run already has: per document and rule id, the same failed asserts with the same
+  flags at the same `fn:path()` locations, and where Saxon stops with a dynamic error, an error
+  with the same code. Every disagreement fails the test and is listed in
+  `.cache/reports/cen-evaluator.{json,md}` with both sides' findings, beside per-rule counts.
+  The mutation suite runs the same comparison over its mutations (`cen-evaluator-mutation.*`).
+  `cen-evaluator.test.ts` and `cen-shadow.test.ts` check the table and the comparison without
+  Java, in `pnpm test`.
 
 `pnpm exec tsx tools/oracle/oioubl-evaluator.ts [<file.xml>...]` prints what the evaluator finds
-on the official examples, or on the given files.
+on the official examples, or on the given files; `pnpm exec tsx tools/oracle/cen-evaluator.ts
+<file.xml>...` does the same with the CEN Schematron.
 
 ## What is compared
 

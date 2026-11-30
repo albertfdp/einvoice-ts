@@ -93,6 +93,8 @@ export interface ParityDocument {
   readonly oracle: ReadonlyMap<string, number>;
   /** How often the library reported each id. */
   readonly ours: ReadonlyMap<string, number>;
+  /** What each Schematron file said, CEN first: its failed asserts or why it could not run. */
+  readonly outcomes: readonly SchematronOutcome[];
   /** Where the document comes from. */
   readonly part: CorpusPart;
   /** The verdicts. */
@@ -249,6 +251,7 @@ export function compareOne(
     name: document.name,
     oracle: comparison.oracle,
     ours: comparison.ours,
+    outcomes,
     part: document.part,
     verdicts: { library, official, schematron, xsd, xsdStandIns },
     xml: document.xml,
