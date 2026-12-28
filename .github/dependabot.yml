@@ -40,11 +40,17 @@ updates:
           - eslint-plugin-perfectionist
           - oxlint
           - oxlint-tsgolint
+      # The release tooling, majors included: @changesets/cli calls the changelog formatter
+      # @changesets/changelog-github, so the two move together.
+      changesets:
+        patterns:
+          - '@changesets/*'
       # Everything else. Dependabot does not reliably give a dependency to the first group that
-      # matches it (a re-created group PR repeated the demo group's bumps), so the demo and lint
-      # patterns are excluded here explicitly.
+      # matches it (a re-created group PR repeated the demo group's bumps), so the demo, lint and
+      # changesets patterns are excluded here explicitly.
       minor-and-patch:
         exclude-patterns:
+          - '@changesets/*'
           - '@fontsource-variable/*'
           - '@formepdf/*'
           - '@hookform/resolvers'
@@ -88,5 +94,11 @@ updates:
       - /.github/actions/*
     schedule:
       interval: weekly
+    # All updates, majors included, arrive as one PR across the directories. Leave `group-by` out:
+    # `dependency-name` would open one PR per action instead.
+    groups:
+      actions:
+        patterns:
+          - '*'
     commit-message:
       prefix: chore(ci)
