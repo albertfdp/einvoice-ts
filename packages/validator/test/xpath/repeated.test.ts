@@ -103,6 +103,10 @@ describe('a rule evaluated from each of many siblings', () => {
         'not(/*/cac:AllowanceCharge[@id][@id != string(current()/..)])',
         '/*/cac:AllowanceCharge[@id != string(current())]',
         "sum(//cac:AllowanceCharge[cbc:ID != 'b']/cbc:Amount) = 0",
+        // No string of the first comparison is shared, so the second is never read.
+        'exists(../cac:TaxTotal[cbc:Name = current()/cbc:ID and following-sibling::*/cbc:ID = current()/cbc:ID])',
+        // The first string of current() decides, so the others are never read.
+        'exists(../cac:TaxTotal[@id = current()/../cac:AllowanceCharge/@id])',
       ].map((xpath): [string, (at: number) => string] => [xpath, pattern]),
     ),
   ])('%s reads each sibling once', (xpath, pattern) => {
@@ -253,6 +257,9 @@ describe('a path that leaves the context node, evaluated from another node', () 
     '/*/cac:InvoiceLine/cac:Item[cbc:ID = current()/cbc:ID and ../@id = current()/@id]',
     '//cac:Item[cbc:ID = current()/cbc:ID]',
     '//cac:InvoiceLine/cac:Item[cbc:ID = current()/cbc:ID]',
+    '../cac:InvoiceLine[8 = current()/ancestor-or-self::*/cbc:Amount]',
+    '../cac:InvoiceLine[cbc:Amount > current()/preceding-sibling::*/xs:decimal(cbc:Amount)]',
+    '../cac:InvoiceLine[following-sibling::*/cbc:ID = current()/cbc:ID]',
     'current()/../cac:InvoiceLine[cbc:ID = current()/cbc:ID]',
     'cac:Item[cbc:ID = current()/cbc:ID]',
     'following-sibling::cac:InvoiceLine[cbc:ID = current()/cbc:ID]',
@@ -293,6 +300,23 @@ describe('a path that leaves the context node, evaluated from another node', () 
         ]);
       }
     }
+  });
+
+  it('tells apart two current nodes whose strings are read in another order than the document’s', () => {
+    // Saxon reads ancestors nearest first here: 'bad' before 5 from the first line's item, which
+    // raises an error, and after it from the second's.
+    const { document: root } = parseTree(
+      `<Invoice xmlns="${NS.invoice}" xmlns:cac="${NS.cac}" xmlns:cbc="${NS.cbc}"><cbc:Note/><cac:InvoiceLine><cbc:ID>5</cbc:ID><cac:Item><cbc:ID>bad</cbc:ID><cac:Price/></cac:Item></cac:InvoiceLine><cac:InvoiceLine><cac:Item><cbc:ID>5</cbc:ID><cac:Price/></cac:Item><cbc:ID>bad</cbc:ID></cac:InvoiceLine></Invoice>`,
+    );
+    const prices = evaluateXPath(compile('//cac:Price'), { item: root });
+    const [first, second] = (prices.ok ? prices.value : []) as [UblNode, UblNode];
+    const from = (items: readonly UblNode[]): readonly (readonly string[])[] => {
+      const expr = compile('count(/*/cbc:Note[5 = current()/ancestor::*/cbc:ID])');
+      return items.map((item) => describeResult(evaluateXPath(expr, { item })));
+    };
+
+    expect(from([first, second])).toEqual([['error FORG0001'], ['xs:integer 1']]);
+    expect(from([second, first])).toEqual([['xs:integer 1'], ['error FORG0001']]);
   });
 
   it('tells apart two current nodes from one place, and a current item that is no node', () => {

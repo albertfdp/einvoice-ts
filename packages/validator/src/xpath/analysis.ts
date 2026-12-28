@@ -824,9 +824,9 @@ export interface PathPlan {
    */
   readonly origin: 'root' | number | undefined;
   /**
-   * The strings the path reads of `current()` (see {@link outerStrings}); `undefined` when it
-   * reads anything else of its outer focus. A path with an `origin` selects the same items from
-   * the same origin and strings, whatever node it is evaluated from.
+   * The strings a path with an `origin` reads of `current()` (see {@link outerStrings}): it
+   * selects the same items from the same origin and strings, whatever node it is evaluated from.
+   * `undefined` when it reads anything else of its outer focus, or has no `origin`.
    */
   readonly outer: readonly Expr[] | undefined;
   /** Its steps. */
@@ -897,7 +897,7 @@ export function pathPlan(start: 'context' | 'root' | Expr, steps: readonly Step[
     plan = {
       join: origin === undefined ? undefined : equalityJoin(read, up),
       origin,
-      outer: outerStrings({ kind: 'path', start, steps }),
+      outer: origin === undefined ? undefined : outerStrings({ kind: 'path', start, steps }),
       steps: read,
     };
     paths.set(steps, plan);
@@ -971,7 +971,7 @@ function joinedOn(expr: Expr): EqualityJoin['on'] {
   return [
     { inner: expr.left, outer: expr.right },
     { inner: expr.right, outer: expr.left },
-  ].filter(({ inner, outer }) => purePath(inner) && isOuterStrings(outer));
+  ].filter(({ inner, outer }) => purePath(inner) && goesDown(inner.steps) && isOuterStrings(outer));
 }
 
 /**
@@ -986,8 +986,8 @@ function isCurrent(expr: Expr | undefined): boolean {
 
 /**
  * Whether an expression, as an operand of a general comparison, holds strings of `current()` and
- * raises no error when that is a node: `current()`, a path from it of axis steps without
- * predicates, or `string(current())`.
+ * raises no error when that is a node: `current()`, a path from it that goes down (see
+ * {@link goesDown}), or `string(current())`.
  *
  * @param expr - The expression.
  * @returns `true` for such an operand.
@@ -999,7 +999,25 @@ function isOuterStrings(expr: Expr): boolean {
     (expr.kind === 'path' &&
       typeof expr.start !== 'string' &&
       isCurrent(expr.start) &&
-      expr.steps.every((step) => step.kind === 'axis' && step.predicates.length === 0))
+      goesDown(expr.steps))
+  );
+}
+
+/**
+ * Whether steps are child and attribute steps without predicates. Every reader then reads their
+ * nodes in document order, where along another axis a comparison reads them as they come, so that
+ * equal strings in document order may still raise different errors; and they stay within one
+ * node, so reading them from each of many nodes reads each part of the document once.
+ *
+ * @param steps - The steps.
+ * @returns `true` for `cac:TaxCategory/cbc:ID` and `cbc:Amount/@currencyID`.
+ */
+function goesDown(steps: readonly Step[]): boolean {
+  return steps.every(
+    (step) =>
+      step.kind === 'axis' &&
+      (step.axis === 'child' || step.axis === 'attribute') &&
+      step.predicates.length === 0,
   );
 }
 

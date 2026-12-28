@@ -920,12 +920,12 @@ function pathItems(
   }
   const plan = pathPlan(start, steps);
   const origin = plan.join === undefined ? undefined : originOf(plan, focus);
-  let next = 0;
+  let left = plan.steps;
   if (plan.join !== undefined && origin !== undefined) {
     items = joined(plan.join, origin, focus);
-    next = plan.join.next;
+    left = left.slice(plan.join.next);
   }
-  for (const step of plan.steps.slice(next)) {
+  for (const step of left) {
     items = applyStep(step, items, focus, unordered);
   }
   return items;
