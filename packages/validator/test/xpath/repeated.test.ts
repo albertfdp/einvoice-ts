@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { UblNode } from '../../../core/src/tree.ts';
 import type { XPathContext } from '../../src/xpath/evaluate.ts';
+import type { Item } from '../../src/xpath/values.ts';
 
 import { parseTree } from '../../../parser/src/tree.ts';
 import { selectNodes } from '../../src/xpath/axes.ts';
@@ -82,6 +83,12 @@ describe('a rule evaluated from each of many siblings', () => {
   const lines = (at: number): string =>
     `<cac:InvoiceLine><cbc:ID>${String(at)}</cbc:ID><cac:Item><cbc:ID>S</cbc:ID></cac:Item></cac:InvoiceLine>`;
 
+  // Two kinds of element repeated together: every one with the same ID, or each pair with its own.
+  const charges = (id: string): string =>
+    `<cac:TaxTotal id="S"><cbc:ID>${id}</cbc:ID></cac:TaxTotal><cac:AllowanceCharge id="S"><cbc:ID>${id}</cbc:ID><cac:Item><cbc:ID>S</cbc:ID></cac:Item><cbc:Amount>1</cbc:Amount></cac:AllowanceCharge>`;
+  const same = (): string => charges('a');
+  const distinct = (at: number): string => charges(String(at));
+
   // Each count is linear in the number of siblings: four times the siblings, about four times the
   // selections, where the quadratic evaluation made sixteen times as many.
   it.each([
@@ -89,6 +96,15 @@ describe('a rule evaluated from each of many siblings', () => {
     ['cbc:ID = ./following-sibling::*/cbc:ID', lines],
     ['cac:Item/cbc:ID != ./following-sibling::*/cac:Item/cbc:ID', lines],
     ['preceding-sibling::*/cbc:ID = self::*/cbc:ID', lines],
+    ...[same, distinct].flatMap((pattern) =>
+      [
+        'sum(../cac:AllowanceCharge[cbc:ID = current()/cbc:ID and cac:Item/cbc:ID = current()/@id]/cbc:Amount) = 0',
+        'exists(../cac:AllowanceCharge/cac:Item[current()/cbc:Name = cbc:ID])',
+        'not(/*/cac:AllowanceCharge[@id][@id != string(current()/..)])',
+        '/*/cac:AllowanceCharge[@id != string(current())]',
+        "sum(//cac:AllowanceCharge[cbc:ID != 'b']/cbc:Amount) = 0",
+      ].map((xpath): [string, (at: number) => string] => [xpath, pattern]),
+    ),
   ])('%s reads each sibling once', (xpath, pattern) => {
     const few = selections(xpath, pattern, 200);
     const many = selections(xpath, pattern, 800);
@@ -174,6 +190,129 @@ describe('the nodes a step keeps, read again', () => {
     expect(describeResult(evaluateXPath(variable, { item: one, variable: v('2') }))).toEqual([
       'element /Invoice[1]/cbc:Note[3]',
     ]);
+  });
+});
+
+describe('a path that leaves the context node, evaluated from another node', () => {
+  // Every line differs in what a predicate reads of it: no ID, one, several, repeated or empty, an
+  // amount or flag that does not cast, children of the same name under one parent or another.
+  const line = (id: string, ids: readonly string[], amount: string, flag: string): string =>
+    `<cac:InvoiceLine id="${id}">${ids.map((each) => `<cbc:ID>${each}</cbc:ID>`).join('')}<!--${id}--><cbc:Amount>${amount}</cbc:Amount><cbc:ChargeIndicator>${flag}</cbc:ChargeIndicator><cac:Item><cbc:ID>${id}</cbc:ID></cac:Item><cac:Item><cbc:ID>a</cbc:ID><cbc:Amount>${amount}</cbc:Amount></cac:Item></cac:InvoiceLine>`;
+  const { document } = parseTree(
+    `<Invoice xmlns="${NS.invoice}" xmlns:cac="${NS.cac}" xmlns:cbc="${NS.cbc}">${[
+      line('a', ['a'], '1', 'true'),
+      line('b', ['b', 'a'], '2.5', 'false'),
+      line('c', [], '4', 'true'),
+      line('a', ['a', 'a'], '8', 'maybe'),
+      line('d', ['', 'b'], 'x', 'true'),
+      line('', ['["a"]', 'a,b'], '16', 'false'),
+      line('b', ['b'], '32', 'true'),
+    ].join('')}<cbc:Note>a</cbc:Note><cbc:Note>b</cbc:Note></Invoice>`,
+  );
+  const nodes: UblNode[] = [];
+  const walk = (node: UblNode): void => {
+    nodes.push(node, ...(node.kind === 'element' ? node.attributes : []));
+    if (node.kind === 'element' || node.kind === 'document') {
+      node.children.forEach(walk);
+    }
+  };
+  walk(document);
+
+  const steps = [
+    '../cac:InvoiceLine[cbc:ID = current()/cbc:ID]',
+    '../cac:InvoiceLine[current()/cbc:ID = cbc:ID and @id = current()/@id]',
+    '../cac:InvoiceLine[cbc:ChargeIndicator = true() and cbc:ID = current()/cbc:ID]',
+    '../cac:InvoiceLine[cbc:ID = current()/cbc:ID and cbc:ChargeIndicator = true()]',
+    '../cac:InvoiceLine[cbc:ID = current()/cbc:ID and (xs:decimal(cbc:Amount) > 1 and @id = current()/@id)]',
+    '../cac:InvoiceLine[cbc:ID = current()/cbc:ID or @id = current()/@id]',
+    '../cac:InvoiceLine[not(cbc:ID = current()/cbc:ID)]',
+    '../cac:InvoiceLine[cbc:ID = current()/cbc:ID][2]',
+    '../cac:InvoiceLine[cbc:ID = current()/cbc:ID and position() < 4]',
+    '../cac:InvoiceLine[cbc:ID = current()/cbc:ID][last()]',
+    '../cac:InvoiceLine[cbc:ID = current()/cbc:ID][xs:decimal(cbc:Amount) > 1]',
+    '../cac:InvoiceLine[2][cbc:ID = current()/cbc:ID]',
+    '../cac:InvoiceLine[xs:decimal(cbc:Amount) > 1][cbc:ID = current()/cbc:ID]',
+    '../cac:InvoiceLine[cbc:ID != current()/cbc:ID]',
+    '../cac:InvoiceLine[cbc:Amount < current()/cbc:Amount]',
+    '../cac:InvoiceLine[cbc:Amount = xs:decimal(current()/cbc:Amount)]',
+    '../cac:InvoiceLine[@id = string(current())]',
+    '../cac:InvoiceLine[@id != string(current())]',
+    '../cac:InvoiceLine[comment() = current()/comment()]',
+    '../cac:InvoiceLine[starts-with(string(current()), @id)]',
+    '../cac:InvoiceLine[string-length(string(current())) > 1 and @id = string(current())]',
+    '../cac:InvoiceLine[cbc:ID = current()]',
+    '../cac:InvoiceLine[cbc:ID = local-name(current())]',
+    '../cac:InvoiceLine[cbc:ID = current()/cbc:ID[1]]',
+    '../cac:InvoiceLine[count(current()/cbc:ID) = count(cbc:ID)]',
+    '../cac:InvoiceLine[some $id in cbc:ID satisfies $id = current()/cbc:ID]',
+    '../*[cbc:ID = current()/cbc:ID]',
+    '../cac:InvoiceLine/cac:Item[cbc:ID = current()/cbc:ID]',
+    '../cac:InvoiceLine/cac:Item[cbc:ID = current()/cbc:ID][1]',
+    '../../cac:InvoiceLine/cac:Item[cbc:ID = current()/cbc:ID]',
+    './../cac:InvoiceLine[cbc:ID = current()/cbc:ID]',
+    '/*/cac:InvoiceLine/cac:Item[cbc:ID = current()/cbc:ID and ../@id = current()/@id]',
+    '//cac:Item[cbc:ID = current()/cbc:ID]',
+    '//cac:InvoiceLine/cac:Item[cbc:ID = current()/cbc:ID]',
+    'current()/../cac:InvoiceLine[cbc:ID = current()/cbc:ID]',
+    'cac:Item[cbc:ID = current()/cbc:ID]',
+    'following-sibling::cac:InvoiceLine[cbc:ID = current()/cbc:ID]',
+    'preceding-sibling::cac:InvoiceLine[cbc:ID = current()/cbc:ID]',
+    '../cac:InvoiceLine',
+  ];
+  const wraps = [
+    (path: string): string => path,
+    (path: string): string => `exists(${path})`,
+    (path: string): string => `not(${path})`,
+    (path: string): string => `boolean(count(${path}))`,
+    (path: string): string => `count(${path})`,
+    (path: string): string => `sum(${path}/cbc:Amount)`,
+    (path: string): string => `sum(${path}/xs:decimal(cbc:Amount))`,
+    (path: string): string => `exists(${path}/xs:decimal(cbc:Amount))`,
+    (path: string): string => `string(${path}/@id)`,
+    (path: string): string => `(${path})[1]`,
+    (path: string): string => `${path}/cbc:Amount = '8'`,
+  ];
+
+  const answer = (result: ReturnType<typeof evaluateXPath>): readonly string[] =>
+    result.ok ? describeResult(result) : [result.error.code, result.error.message];
+
+  // A variable that holds the current node stands for a fresh evaluation: a path that reads a
+  // variable is neither remembered nor joined.
+  it.each(steps)('%s gives what evaluating it afresh gives', (path) => {
+    for (const wrap of wraps) {
+      const compiled = compile(wrap(path));
+      const fresh = compile(wrap(path.replaceAll('current()', '$v')));
+      for (const item of [...nodes, ...[...nodes].reverse()]) {
+        const variable: XPathContext['variable'] = () => ({ ok: true, value: [item] });
+        const context = { current: item, item, variable };
+
+        expect([wrap(path), item.order, answer(evaluateXPath(compiled, context))]).toEqual([
+          wrap(path),
+          item.order,
+          answer(evaluateXPath(fresh, context)),
+        ]);
+      }
+    }
+  });
+
+  it('tells apart two current nodes from one place, and a current item that is no node', () => {
+    const expr = compile('count(../cac:InvoiceLine[cbc:ID = current()/cbc:ID])');
+    const flag = compile('exists(../cac:InvoiceLine[@id = string(current())])');
+    const [first, second, third] = nodes.filter(
+      (node): node is UblNode => node.kind === 'element' && node.local === 'InvoiceLine',
+    ) as [UblNode, UblNode, UblNode];
+    const from = (current: Item, xpath = expr): readonly string[] =>
+      describeResult(evaluateXPath(xpath, { current, item: first }));
+
+    expect([from(first), from(second), from(third), from(first)]).toEqual([
+      ['xs:integer 3'],
+      ['xs:integer 5'],
+      ['xs:integer 0'],
+      ['xs:integer 3'],
+    ]);
+    expect(from(string('b'))).toEqual(['error XPTY0019']);
+    expect(from(string('b'), flag)).toEqual(['xs:boolean true']);
+    expect(from(string('z'), flag)).toEqual(['xs:boolean false']);
   });
 });
 

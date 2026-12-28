@@ -140,7 +140,7 @@ const positionReads = new WeakMap<Expr, boolean>();
 const shapes = new WeakMap<Step, StepShape>();
 const plans = new WeakMap<readonly Step[], readonly Step[]>();
 const unions = new WeakMap<UnionExpr, Expr | null>();
-const paths = new WeakMap<readonly Step[], readonly PlannedStep[]>();
+const paths = new WeakMap<readonly Step[], PathPlan>();
 const outerReads = new WeakMap<Expr, boolean>();
 const siblingSides = new WeakMap<ComparisonExpr, null | SiblingComparison>();
 
@@ -814,30 +814,71 @@ export interface PlannedStep {
   readonly step: Step;
 }
 
+/** How the evaluator reads a path. */
+export interface PathPlan {
+  /** Its first step with predicates as a join with `current()`, when it is one. */
+  readonly join: EqualityJoin | undefined;
+  /**
+   * The one node the path starts from when it leaves the context node at once: how many parents
+   * up, or the root. `undefined` for any other path.
+   */
+  readonly origin: 'root' | number | undefined;
+  /**
+   * The strings the path reads of `current()` (see {@link outerStrings}); `undefined` when it
+   * reads anything else of its outer focus. A path with an `origin` selects the same items from
+   * the same origin and strings, whatever node it is evaluated from.
+   */
+  readonly outer: readonly Expr[] | undefined;
+  /** Its steps. */
+  readonly steps: readonly PlannedStep[];
+}
+
+/**
+ * A path from one node through child steps without predicates to a child step whose predicate
+ * compares strings of each node with strings of `current()`, as
+ * `../../cac:AllowanceCharge[cbc:ID = current()/cbc:ID and ...]` does: only the nodes that share a
+ * string can pass, so the predicates need testing on those alone.
+ */
+export interface EqualityJoin {
+  /** The position, in the plan's steps, of the step after the one with the predicates. */
+  readonly next: number;
+  /** The comparisons that every node the first predicate keeps passes. */
+  readonly on: readonly {
+    /** The strings of a node, read from it. */
+    readonly inner: Expr;
+    /** The strings of `current()`. */
+    readonly outer: Expr;
+  }[];
+  /** The child steps from the path's origin, the last one with the predicates. */
+  readonly path: readonly AxisStep[];
+  /** The predicates. */
+  readonly predicates: readonly Expr[];
+}
+
+/** An axis step. */
+type AxisStep = Extract<Step, { kind: 'axis' }>;
+
 /** The nodes of a step whose nodes are known only when it is evaluated, sorted. */
 const SORTED: NodeOrder = { ...UNKNOWN, ordered: true };
 
 /**
- * How the evaluator reads each step of a path: Saxon's steps (see {@link planned}), what each
- * selects, and whether Saxon sorts it, from the order of the path so far, decided once for the
- * path.
+ * How the evaluator reads a path: Saxon's steps (see {@link planned}), what each selects, and
+ * whether Saxon sorts it, from the order of the path so far; and what the path reads of the focus
+ * it is evaluated in. Decided once for the path.
  *
  * @param start - Where the path starts.
  * @param steps - Its steps.
- * @returns The steps, with what each selects and whether it is sorted.
+ * @returns The plan.
  * @example
  * ```ts
- * pathPlan('context', compileXPath('../cbc:ID', ns).steps); // the parent step, then a child step
+ * pathPlan('context', compileXPath('../cbc:ID', ns).steps).steps; // the parent step, then a child step
  * ```
  */
-export function pathPlan(
-  start: 'context' | 'root' | Expr,
-  steps: readonly Step[],
-): readonly PlannedStep[] {
+export function pathPlan(start: 'context' | 'root' | Expr, steps: readonly Step[]): PathPlan {
   let plan = paths.get(steps);
   if (plan === undefined) {
     let order = startOrder(start);
-    plan = planned(start, steps).map((step): PlannedStep => {
+    const read = planned(start, steps).map((step): PlannedStep => {
       const shape = stepShape(step);
       if (shape.kind !== 'nodes') {
         // Atomic values need no sort; nodes known only when evaluated are sorted.
@@ -850,9 +891,153 @@ export function pathPlan(
       order = sorts ? { ...next, ordered: true } : next;
       return { shape, sorts, step };
     });
+    const inner = read.findIndex(({ step }) => !isParentStep(step));
+    const up = fromContext(start) ? (inner === -1 ? read.length : inner) : 0;
+    const origin = start === 'root' ? start : up === 0 ? undefined : up;
+    plan = {
+      join: origin === undefined ? undefined : equalityJoin(read, up),
+      origin,
+      outer: outerStrings({ kind: 'path', start, steps }),
+      steps: read,
+    };
     paths.set(steps, plan);
   }
   return plan;
+}
+
+/**
+ * Whether a step is `..`.
+ *
+ * @param step - The step.
+ * @returns `true` for `parent::node()` without predicates.
+ */
+function isParentStep(step: Step): boolean {
+  return (
+    step.kind === 'axis' &&
+    step.axis === 'parent' &&
+    step.test.kind === 'node' &&
+    step.predicates.length === 0
+  );
+}
+
+/**
+ * The join a path makes with `current()` at its first step with predicates (see
+ * {@link EqualityJoin}). The step's predicates must not select by position, as a position counts
+ * the nodes the join leaves out. A node that fails one of the first predicate's comparisons fails
+ * the predicate, even when another part of the `and` raises an error: `and` is false when either
+ * operand is (see `logical()` in the evaluator).
+ *
+ * @param steps - The path's steps, as planned.
+ * @param from - The position of the first step after the path's origin.
+ * @returns The join, or `undefined` when the path makes none.
+ */
+function equalityJoin(steps: readonly PlannedStep[], from: number): EqualityJoin | undefined {
+  const path: AxisStep[] = [];
+  for (const { step } of steps.slice(from)) {
+    if (step.kind !== 'axis' || step.axis !== 'child') {
+      return undefined;
+    }
+    path.push(step);
+    const { predicates } = step;
+    const [first] = predicates;
+    if (first !== undefined) {
+      const on = predicates.some(isPositional) ? [] : conjuncts(first).flatMap(joinedOn);
+      return on.length === 0 ? undefined : { next: from + path.length, on, path, predicates };
+    }
+  }
+  return undefined;
+}
+
+/**
+ * The operands of an `and`, however nested.
+ *
+ * @param expr - The expression.
+ * @returns Its operands; the expression itself when it is no `and`.
+ */
+function conjuncts(expr: Expr): readonly Expr[] {
+  return expr.kind === 'and' ? [...conjuncts(expr.left), ...conjuncts(expr.right)] : [expr];
+}
+
+/**
+ * The sides of an `=` between strings of a node and strings of `current()`, either way round.
+ *
+ * @param expr - The expression.
+ * @returns The sides; none for any other expression.
+ */
+function joinedOn(expr: Expr): EqualityJoin['on'] {
+  if (expr.kind !== 'comparison' || expr.operator !== '=') {
+    return [];
+  }
+  return [
+    { inner: expr.left, outer: expr.right },
+    { inner: expr.right, outer: expr.left },
+  ].filter(({ inner, outer }) => purePath(inner) && isOuterStrings(outer));
+}
+
+/**
+ * Whether an expression is `current()`.
+ *
+ * @param expr - The expression.
+ * @returns `true` for a call of `current()`.
+ */
+function isCurrent(expr: Expr | undefined): boolean {
+  return expr?.kind === 'call' && expr.fn.name === 'current';
+}
+
+/**
+ * Whether an expression, as an operand of a general comparison, holds strings of `current()` and
+ * raises no error when that is a node: `current()`, a path from it of axis steps without
+ * predicates, or `string(current())`.
+ *
+ * @param expr - The expression.
+ * @returns `true` for such an operand.
+ */
+function isOuterStrings(expr: Expr): boolean {
+  return (
+    isCurrent(expr) ||
+    isStringOfCurrent(expr) ||
+    (expr.kind === 'path' &&
+      typeof expr.start !== 'string' &&
+      isCurrent(expr.start) &&
+      expr.steps.every((step) => step.kind === 'axis' && step.predicates.length === 0))
+  );
+}
+
+/**
+ * Whether an expression is `string(current())`.
+ *
+ * @param expr - The expression.
+ * @returns `true` for that call.
+ */
+function isStringOfCurrent(expr: Expr): boolean {
+  return expr.kind === 'call' && expr.fn.name === 'string' && isCurrent(expr.args[0]);
+}
+
+/**
+ * What an expression reads of `current()`, when it reads only strings of it: operands of general
+ * comparisons, which atomize them, and `string(current())`. Its value is then the same wherever
+ * those strings, and the item, position and size it is evaluated from, are the same.
+ *
+ * @param expr - The expression.
+ * @returns The expressions of those strings, in order; `undefined` when it reads a variable or
+ *   anything else of `current()`.
+ */
+function outerStrings(expr: Expr): readonly Expr[] | undefined {
+  if (isStringOfCurrent(expr)) {
+    return [expr];
+  }
+  if (isCurrent(expr) || expr.kind === 'variable') {
+    return undefined;
+  }
+  const found: Expr[] = [];
+  for (const sub of subexpressions(expr)) {
+    const strings = expr.kind === 'comparison' && isOuterStrings(sub) ? [sub] : outerStrings(sub);
+    if (strings === undefined) {
+      return undefined;
+    }
+    found.push(...strings);
+  }
+  return found;
 }
 
 /**

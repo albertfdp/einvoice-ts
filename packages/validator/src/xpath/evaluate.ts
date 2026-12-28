@@ -16,7 +16,7 @@
  * which the tree does not have.
  */
 import type { UblDocumentNode, UblElement, UblNode } from '../../../core/src/tree';
-import type { PlannedStep, SiblingComparison } from './analysis';
+import type { EqualityJoin, PathPlan, PlannedStep, SiblingComparison } from './analysis';
 import type { ComparisonOperator } from './operators';
 import type { Expr, Step } from './syntax';
 import type { AtomicValue, Item, Sequence } from './values';
@@ -194,32 +194,9 @@ function evaluate(expr: Expr, focus: Focus): Sequence {
       return right === undefined ? [] : [arithmetic(expr.operator, left, right)];
     }
     case 'call': {
-      const { reads } = expr.fn;
-      const args = expr.args.map((arg): Sequence => {
-        switch (reads) {
-          case 'all': {
-            return evaluate(arg, focus);
-          }
-          case 'any': {
-            return single(arg, focus, 4);
-          }
-          case 'boolean': {
-            // Saxon tests count(X) as exists(X) for boolean(), not for not().
-            return [boolean(booleanValue(arg, focus, expr.fn.name === 'boolean'))];
-          }
-          case 'first': {
-            return firstItem(arg, focus);
-          }
-          default: {
-            return single(arg, focus);
-          }
-        }
-      });
-      try {
-        return expr.fn.call(args, focus);
-      } catch (error) {
-        throw retyped(error, expr);
-      }
+      return expr.fn.reads === 'all'
+        ? remembered(expr, expr.args[0], focus, () => called(expr, focus))
+        : called(expr, focus);
     }
     case 'comparison': {
       return [boolean(comparison(expr, focus))];
@@ -272,6 +249,115 @@ function evaluate(expr: Expr, focus: Focus): Sequence {
       return value.value;
     }
   }
+}
+
+/**
+ * Calls a function with its arguments, each read as far as the function reads it.
+ *
+ * @param expr - The call.
+ * @param focus - The focus.
+ * @returns What the function returns.
+ * @throws {XPathDynamicError} When an argument or the function raises an error.
+ */
+function called(expr: Extract<Expr, { kind: 'call' }>, focus: Focus): Sequence {
+  const { reads } = expr.fn;
+  const args = expr.args.map((arg): Sequence => {
+    switch (reads) {
+      case 'all': {
+        return evaluate(arg, focus);
+      }
+      case 'any': {
+        return single(arg, focus, 4);
+      }
+      case 'boolean': {
+        // Saxon tests count(X) as exists(X) for boolean(), not for not().
+        return [boolean(booleanValue(arg, focus, expr.fn.name === 'boolean'))];
+      }
+      case 'first': {
+        return firstItem(arg, focus);
+      }
+      default: {
+        return single(arg, focus);
+      }
+    }
+  });
+  try {
+    return expr.fn.call(args, focus);
+  } catch (error) {
+    throw retyped(error, expr);
+  }
+}
+
+/** The answers of each expression, by the origin of its path and the strings it reads. */
+const answers = new WeakMap<Expr, WeakMap<UblNode, Map<string, XPathResult<Sequence>>>>();
+
+/**
+ * The value of an expression of at most one item that reads its focus only through one path, kept
+ * for the next evaluation the path answers alike: one from the same origin (`..`, `/`) with the
+ * same strings of `current()` (see {@link PathPlan}). So `sum(../cac:Line[cbc:ID =
+ * current()/cbc:ID]/cbc:Amount)` from each of a thousand siblings adds the lines of an ID once. A
+ * dynamic error is kept as a value is. Any other expression is evaluated afresh.
+ *
+ * @param expr - The expression.
+ * @param path - The path it reads, when it reads one.
+ * @param focus - The focus.
+ * @param compute - Evaluates the expression.
+ * @returns Its value.
+ * @throws {XPathDynamicError} When its evaluation fails.
+ */
+function remembered(
+  expr: Expr,
+  path: Expr | undefined,
+  focus: Focus,
+  compute: () => Sequence,
+): Sequence {
+  const plan = path?.kind === 'path' ? pathPlan(path.start, path.steps) : undefined;
+  const origin = plan === undefined ? undefined : originOf(plan, focus);
+  if (plan?.outer === undefined || origin === undefined) {
+    return compute();
+  }
+  let byOrigin = answers.get(expr);
+  if (byOrigin === undefined) {
+    byOrigin = new WeakMap();
+    answers.set(expr, byOrigin);
+  }
+  let byStrings = byOrigin.get(origin);
+  if (byStrings === undefined) {
+    byStrings = new Map();
+    byOrigin.set(origin, byStrings);
+  }
+  const strings = JSON.stringify(plan.outer.map((outer) => atomize(evaluate(outer, focus))));
+  let answer = byStrings.get(strings);
+  if (answer === undefined) {
+    answer = attempt(compute);
+    byStrings.set(strings, answer);
+  }
+  if (!answer.ok) {
+    throw answer.error;
+  }
+  return answer.value;
+}
+
+/**
+ * The node a path starts from when it leaves the context node at once.
+ *
+ * @param plan - The path's plan.
+ * @param focus - The focus of the path.
+ * @returns The node; `undefined` when the path does not, when there is no such node, and when the
+ *   context item or `current()` is no node.
+ */
+function originOf(plan: PathPlan, focus: Focus): UblNode | undefined {
+  if (plan.origin === undefined || !isNode(focus.item) || !isNode(focus.current)) {
+    return undefined;
+  }
+  if (plan.origin === 'root') {
+    return rootOf(focus.item);
+  }
+  let node: UblNode | undefined = focus.item;
+  for (let up = 0; up < plan.origin; up += 1) {
+    node = node?.parent;
+  }
+  return node;
 }
 
 /**
@@ -436,10 +522,7 @@ function* concatenated(
  * @returns The first item, or the empty sequence.
  */
 function firstItem(expr: Expr, focus: Focus): Sequence {
-  for (const item of iterate(expr, focus, true)) {
-    return [item];
-  }
-  return [];
+  return remembered(expr, expr, focus, () => take(iterate(expr, focus, true), 1));
 }
 
 /**
@@ -457,6 +540,9 @@ function booleanValue(expr: Expr, focus: Focus, counts = true): boolean {
   if (counts && expr.kind === 'call' && expr.fn.name === 'count') {
     // Saxon tests count(X) as exists(X).
     return expr.args.some((arg) => firstItem(arg, focus).length > 0);
+  }
+  if (expr.kind === 'path' && valueKind(expr) === 'nodes') {
+    return firstItem(expr, focus).length > 0;
   }
   const items = iterate(expr, focus, true)[Symbol.iterator]();
   const first = items.next();
@@ -832,10 +918,96 @@ function pathItems(
   } else {
     items = iterate(start, focus, unordered);
   }
-  for (const step of pathPlan(start, steps)) {
+  const plan = pathPlan(start, steps);
+  const origin = plan.join === undefined ? undefined : originOf(plan, focus);
+  let next = 0;
+  if (plan.join !== undefined && origin !== undefined) {
+    items = joined(plan.join, origin, focus);
+    next = plan.join.next;
+  }
+  for (const step of plan.steps.slice(next)) {
     items = applyStep(step, items, focus, unordered);
   }
   return items;
+}
+
+/** The nodes a join tests from one origin, and those of each string, by the join's comparisons. */
+interface JoinIndex {
+  /** For each comparison, the nodes that hold each string, in document order. */
+  readonly holding: readonly ReadonlyMap<string, readonly UblNode[]>[];
+  /** Every node, in document order. */
+  readonly nodes: readonly UblNode[];
+}
+
+/** The index of each join, by the origin of its path. */
+const joinIndexes = new WeakMap<EqualityJoin, WeakMap<UblNode, JoinIndex>>();
+
+/**
+ * What a path selects up to and with the step of its join: the predicates are tested, as any
+ * other step's are, on the nodes of the join's comparison that leaves the fewest, instead of on
+ * every node. The nodes left out fail the first predicate whatever else it holds, so the nodes
+ * kept, their order and the errors raised stay the same.
+ *
+ * @param join - The path's join.
+ * @param origin - The node the path starts from.
+ * @param focus - The focus of the path.
+ * @returns The nodes selected, in document order, each tested when it is pulled: child steps from
+ *   one node need no sort.
+ */
+function joined(join: EqualityJoin, origin: UblNode, focus: Focus): Iterable<Item> {
+  const { holding, nodes } = joinIndex(join, origin, focus);
+  let fewest = nodes;
+  for (const [at, { outer }] of join.on.entries()) {
+    const strings = new Set(atomize(evaluate(outer, focus)).map(stringOf));
+    const lists = [...strings].map((value) => holding[at]?.get(value) ?? []);
+    const [only = []] = lists;
+    if (lists.reduce((total, list) => total + list.length, 0) < fewest.length) {
+      fewest = lists.length > 1 ? documentOrder(lists.flat()) : only;
+    }
+  }
+  return filtered(fewest, join.predicates, focus);
+}
+
+/**
+ * The index of a join from one origin, built on first use.
+ *
+ * @param join - The path's join.
+ * @param origin - The node the path starts from.
+ * @param focus - A focus to evaluate the strings of each node in, which read only that node.
+ * @returns The index.
+ */
+function joinIndex(join: EqualityJoin, origin: UblNode, focus: Focus): JoinIndex {
+  let byOrigin = joinIndexes.get(join);
+  if (byOrigin === undefined) {
+    byOrigin = new WeakMap();
+    joinIndexes.set(join, byOrigin);
+  }
+  let index = byOrigin.get(origin);
+  if (index === undefined) {
+    let nodes: readonly UblNode[] = [origin];
+    for (const { axis, test } of join.path) {
+      nodes = nodes.flatMap((node) => selectNodes(axis, test, node));
+    }
+    const holding = join.on.map(({ inner }) => {
+      const byString = new Map<string, UblNode[]>();
+      for (const node of nodes) {
+        for (const value of new Set(
+          atomize(evaluate(inner, { ...focus, item: node })).map(stringOf),
+        )) {
+          const same = byString.get(value);
+          if (same === undefined) {
+            byString.set(value, [node]);
+          } else {
+            same.push(node);
+          }
+        }
+      }
+      return byString;
+    });
+    index = { holding, nodes };
+    byOrigin.set(origin, index);
+  }
+  return index;
 }
 
 /**
