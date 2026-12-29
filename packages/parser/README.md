@@ -70,6 +70,10 @@ as the Schematron's SVRL writes it, so `<cbc:Note xmlns:cbc="urn:x"/>` is
 in no namespace (`Q{}Note`) and one that forgets its prefix in a document whose default namespace
 is the invoice namespace (`Q{urn:oasis:names:specification:ubl:schema:xsd:Invoice-2}Note`).
 
+The model and the attribute rules match attributes in no namespace. Their XPath steps use
+`@local`. A namespaced attribute uses `@Q{uri}local`, including `xml:lang`, which becomes
+`@Q{http://www.w3.org/XML/1998/namespace}lang`.
+
 The EN 16931 UBL syntax rules that only the XML can show are reported under their own ids, with
 the specification's wording and severity, from the tables generated out of the Schematron:
 

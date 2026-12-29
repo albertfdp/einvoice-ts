@@ -669,7 +669,13 @@ function resolveAttributeOf(
   if (namespace === XSI_NAMESPACE) {
     return undefined;
   }
-  const declared = context.node?.attrs?.find((attribute) => attribute.name === local);
+  // UBL declares unqualified attributes. A prefixed attribute with the same local name
+  // must not overwrite a model property or inherit its path.
+  const declared =
+    namespace === ''
+      ? context.node?.attrs?.find((attribute) => attribute.name === local)
+      : undefined;
+  const step = namespace === '' ? local : `Q{${namespace}}${local}`;
   return {
     declared,
     local,
@@ -677,7 +683,7 @@ function resolveAttributeOf(
     namespace,
     path: declared === undefined ? context.path : [...context.path, declared.prop],
     value,
-    xpath: `${context.xpath}/@${name}`,
+    xpath: `${context.xpath}/@${step}`,
   };
 }
 
@@ -694,6 +700,10 @@ function checkAttribute(
   state: MapperState,
   attribute: ResolvedAttribute,
 ): boolean {
+  // Both the prohibitions and the occurrence caps select attributes in no namespace.
+  if (attribute.namespace !== '') {
+    return false;
+  }
   const match = matchForbiddenAttribute(context.segments, attribute.local, {
     documentTypeCode: (context.parentFrame?.facts ?? NO_FACTS).documentTypeCode,
     kind: state.kind,
