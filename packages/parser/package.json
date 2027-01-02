@@ -25,6 +25,7 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
+    "./oioubl": "./src/oioubl/index.ts",
     "./package.json": "./package.json"
   },
   "files": [
@@ -45,6 +46,7 @@
     "provenance": true,
     "exports": {
       ".": "./dist/index.js",
+      "./oioubl": "./dist/oioubl/index.js",
       "./package.json": "./package.json"
     }
   }

@@ -3,10 +3,12 @@
  * the document writes it, every node's parent and document order, and the source offsets of what
  * the text holds.
  *
- * Internal. Nothing here is exported from the package index. The parser builds the tree from
- * text and the validator's XPath evaluator reads it, so both see the document the way an XSLT
+ * Exported from `@einvoice-ts/core/ubl`, as the `tree` of a `UblParseResult`. The parser builds
+ * the tree from text (`parse()` of `@einvoice-ts/parser/oioubl`), and the UBL 2.1 structure step
+ * and the validator's XPath evaluator read it, so all of them see the document the way an XSLT
  * processor does: the document node, elements, attributes, text, comments and processing
- * instructions, with namespace declarations kept out of the attributes.
+ * instructions, with namespace declarations kept out of the attributes. In the examples, `parse`
+ * is `@einvoice-ts/parser/oioubl`'s.
  *
  * A document type declaration is not part of the tree: the XML reader drops it, and never
  * expands an entity it defines, for safety. A document with an internal DTD subset is therefore
@@ -20,13 +22,13 @@
  *
  * @example
  * ```ts
- * const tree = parseTree('<a/>');
- * tree.document.children[0] === tree.root; // true
+ * const { tree } = parse(xml);
+ * tree.document.children.includes(tree.root); // true
  * ```
  */
-export interface UblDocument {
+export interface UblDocumentNode {
   /** The document element, and the comments and processing instructions around it, in order. */
-  readonly children: readonly UblChild[];
+  readonly children: readonly UblChildNode[];
   /** Node kind. */
   readonly kind: 'document';
   /** Position in document order; the document node is first. */
@@ -40,15 +42,15 @@ export interface UblDocument {
  *
  * @example
  * ```ts
- * const { root } = parseTree('<Invoice xmlns="urn:x"><n:ID xmlns:n="urn:y">1</n:ID></Invoice>');
- * const id = root.children[0]; // { kind: 'element', local: 'ID', name: 'n:ID', namespace: 'urn:y', prefix: 'n', ... }
+ * // <Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:n="urn:...:CommonBasicComponents-2"><n:ID>1</n:ID>...
+ * const id = parse(xml).tree.root.children[0]; // { kind: 'element', local: 'ID', name: 'n:ID', prefix: 'n', ... }
  * ```
  */
 export interface UblElement {
   /** The attributes, in document order, without the namespace declarations. */
   readonly attributes: readonly UblAttribute[];
   /** The child nodes, in document order. */
-  readonly children: readonly UblChild[];
+  readonly children: readonly UblChildNode[];
   /** Offset just past the element's end tag (or past `/>`) in the source text. */
   readonly end: number;
   /** Node kind. */
@@ -62,7 +64,7 @@ export interface UblElement {
   /** Position in document order. */
   readonly order: number;
   /** The parent: the document node for the document element. */
-  readonly parent: UblDocument | UblElement;
+  readonly parent: UblDocumentNode | UblElement;
   /** The prefix as written; the empty string when the name has none. */
   readonly prefix: string;
   /** Offset of the start tag's `<` in the source text. */
@@ -74,8 +76,8 @@ export interface UblElement {
  *
  * @example
  * ```ts
- * const { root } = parseTree('<a currencyID="DKK"/>');
- * root.attributes[0]?.value; // 'DKK'
+ * // <cbc:PayableAmount currencyID="DKK">100.00</cbc:PayableAmount>
+ * amount.attributes[0]?.value; // 'DKK'
  * ```
  */
 export interface UblAttribute {
@@ -103,8 +105,8 @@ export interface UblAttribute {
  *
  * @example
  * ```ts
- * const { root } = parseTree('<a>x &amp; <![CDATA[y]]></a>');
- * root.children[0]; // { kind: 'text', value: 'x & y', ... }
+ * // <cbc:Note>x &amp; <![CDATA[y]]></cbc:Note>
+ * note.children[0]; // { kind: 'text', value: 'x & y', ... }
  * ```
  */
 export interface UblText {
@@ -115,7 +117,7 @@ export interface UblText {
   /** Position in document order. */
   readonly order: number;
   /** The element or document holding the text. */
-  readonly parent: UblDocument | UblElement;
+  readonly parent: UblDocumentNode | UblElement;
   /** Offset of the text's first character in the source. */
   readonly start: number;
   /** The characters. */
@@ -127,7 +129,8 @@ export interface UblText {
  *
  * @example
  * ```ts
- * parseTree('<a><!-- note --></a>').root.children[0]; // { kind: 'comment', value: ' note ', ... }
+ * // <cbc:Note><!-- note --></cbc:Note>
+ * note.children[0]; // { kind: 'comment', value: ' note ', ... }
  * ```
  */
 export interface UblComment {
@@ -138,7 +141,7 @@ export interface UblComment {
   /** Position in document order. */
   readonly order: number;
   /** The element or document holding the comment. */
-  readonly parent: UblDocument | UblElement;
+  readonly parent: UblDocumentNode | UblElement;
   /** Offset of `<!--` in the source. */
   readonly start: number;
   /** The comment's text, between `<!--` and `-->`. */
@@ -150,7 +153,8 @@ export interface UblComment {
  *
  * @example
  * ```ts
- * parseTree('<a><?pi data?></a>').root.children[0]; // { kind: 'processing-instruction', name: 'pi', value: 'data', ... }
+ * // <cbc:Note><?pi data?></cbc:Note>
+ * note.children[0]; // { kind: 'processing-instruction', name: 'pi', value: 'data', ... }
  * ```
  */
 export interface UblProcessingInstruction {
@@ -163,7 +167,7 @@ export interface UblProcessingInstruction {
   /** Position in document order. */
   readonly order: number;
   /** The element or document holding the instruction. */
-  readonly parent: UblDocument | UblElement;
+  readonly parent: UblDocumentNode | UblElement;
   /** Offset of `<?` in the source. */
   readonly start: number;
   /** The content after the target. */
@@ -175,10 +179,10 @@ export interface UblProcessingInstruction {
  *
  * @example
  * ```ts
- * const child: UblChild = tree.root.children[0];
+ * const child: UblChildNode = tree.root.children[0];
  * ```
  */
-export type UblChild = UblComment | UblElement | UblProcessingInstruction | UblText;
+export type UblChildNode = UblComment | UblElement | UblProcessingInstruction | UblText;
 
 /**
  * Any node of the tree.
@@ -188,20 +192,20 @@ export type UblChild = UblComment | UblElement | UblProcessingInstruction | UblT
  * const node: UblNode = tree.document;
  * ```
  */
-export type UblNode = UblAttribute | UblChild | UblDocument;
+export type UblNode = UblAttribute | UblChildNode | UblDocumentNode;
 
 /**
  * A parsed document: its document node and its document element.
  *
  * @example
  * ```ts
- * const tree: UblTree = parseTree(xml);
+ * const tree: UblTree = parse(xml).tree;
  * tree.root.local; // 'Invoice'
  * ```
  */
 export interface UblTree {
   /** The document node, the root of the tree. */
-  readonly document: UblDocument;
+  readonly document: UblDocumentNode;
   /** The document element. */
   readonly root: UblElement;
 }

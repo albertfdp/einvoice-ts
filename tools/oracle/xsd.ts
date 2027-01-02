@@ -78,16 +78,24 @@ export async function xsdErrors(
           fileName: `document-${String(index)}.xml`,
         })),
       });
+      let previous: undefined | XsdDocument;
       for (const error of result.errors) {
         // Schema errors carry a location; xmllint's closing `<file> fails to validate` line only
         // names the file.
         const fileName =
           error.loc?.fileName ?? /^(document-\d+\.xml)\s/.exec(error.rawMessage)?.[1] ?? '';
         const index = /^document-(\d+)\.xml$/.exec(fileName)?.[1];
+        if (index === undefined && previous !== undefined) {
+          // A message that quotes a value holding a line break goes on over the next lines.
+          const messages = errors.get(previous.name) ?? [];
+          messages.push(`${messages.pop() ?? ''}\n${error.rawMessage}`);
+          continue;
+        }
         const document = index === undefined ? undefined : batch[Number(index)];
         if (document === undefined) {
           throw new Error(`xmllint reported an error for no document: ${error.rawMessage}`);
         }
+        previous = document;
         errors
           .get(document.name)
           ?.push(
