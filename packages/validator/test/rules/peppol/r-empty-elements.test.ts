@@ -266,35 +266,50 @@ describe('PEPPOL-EN16931-R008 (no empty elements)', () => {
     },
   );
 
-  it.each(['element', 'attribute'])(
-    'takes as long for an %s whose namespace URI is all slashes as for one without any',
-    (kind) => {
-      // Compared with a URI of the same length on the same machine, so that the speed of the
-      // runner does not matter; the fastest of a few runs, so that a pause in one does not either.
-      const fastest = (char: string): number => {
-        const step = `${kind === 'element' ? '' : '@'}Q{${char.repeat(3000)}}foo`;
-        const diagnostics = Array.from({ length: 200 }, (_, index) =>
-          createIssue({
-            id: 'EINV-XML-UNKNOWN',
-            message: 'm',
-            path: ['invoiceLine', index],
-            severity: 'warning',
-            source: 'structure',
-            xpath: `/ubl:Invoice/cac:InvoiceLine[${String(index + 1)}]/${step}`,
-          }),
-        );
-        return Math.min(
-          ...Array.from({ length: 3 }, () => {
-            const start = performance.now();
-            validate({ kind: 'Invoice' }, { diagnostics, ruleset: PEPPOL });
-            return performance.now() - start;
-          }),
-        );
-      };
-      const plain = fastest('a');
+  describe('takes time in proportion to the diagnostics, whatever their namespace URI', () => {
+    /**
+     * How long a validation with many diagnostics takes: the fastest of a few runs, so that a
+     * pause in one does not matter.
+     *
+     * @param count - How many diagnostics.
+     * @param xpathAt - The XPath of each.
+     * @returns The time, in milliseconds.
+     */
+    const fastest = (count: number, xpathAt: (index: number) => string): number => {
+      const diagnostics = Array.from({ length: count }, (_, index) =>
+        createIssue({
+          data: { element: 'foo' },
+          id: 'EINV-XML-EMPTY',
+          message: 'm',
+          path: [],
+          severity: 'warning',
+          source: 'structure',
+          xpath: xpathAt(index + 1),
+        }),
+      );
+      return Math.min(
+        ...Array.from({ length: 3 }, () => {
+          const start = performance.now();
+          validate({ kind: 'Invoice' }, { diagnostics, ruleset: PEPPOL });
+          return performance.now() - start;
+        }),
+      );
+    };
 
-      expect(fastest('/')).toBeLessThan(10 * plain + 50);
-    },
-    60_000,
-  );
+    // Each limit is a multiple of what a plain URI takes on the same machine, so that the speed of
+    // the runner does not matter.
+    it.each(['', '@'])('when the URI is all slashes (%sQ{uri}foo)', { timeout: 60_000 }, (at) => {
+      const line = (char: string) => (index: number) =>
+        `/ubl:Invoice/cac:InvoiceLine[${String(index)}]/${at}Q{${char.repeat(3000)}}foo`;
+
+      expect(fastest(200, line('/'))).toBeLessThan(10 * fastest(200, line('a')) + 50);
+    });
+
+    it('when the URI is long', { timeout: 60_000 }, () => {
+      const sibling = (length: number) => (index: number) =>
+        `/ubl:Invoice/Q{${'a'.repeat(length)}}foo[${String(index)}]`;
+
+      expect(fastest(1500, sibling(20_000))).toBeLessThan(10 * fastest(1500, sibling(20)) + 50);
+    });
+  });
 });
