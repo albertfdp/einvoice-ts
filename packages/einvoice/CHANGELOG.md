@@ -1,5 +1,122 @@
 # einvoice-ts
 
+## 0.6.0
+
+### Minor Changes
+
+- [#78](https://github.com/albertfdp/einvoice-ts/pull/78) [`c386974`](https://github.com/albertfdp/einvoice-ts/commit/c386974e39c19a880d73dbbd1c74b13068c4a82a) [@albertfdp](https://github.com/albertfdp) - `validateXml()` rejects an invalid country code inside an element the Peppol syntax forbids, as the
+  official validator does. A seller `cac:RegistrationAddress` (`UBL-CR-185`, a warning) or an
+  `ext:UBLExtensions` that holds a `cac:Country/cbc:IdentificationCode` outside the code list now
+  gets a fatal `BR-CL-14` at that code's XPath, where `validateXml()` used to return `ok: true`.
+  
+  `parse()` returns `dropped`: every element the model has no place for, with its content, as
+  `DroppedRoot` records from `@einvoice-ts/core`. `validate()` takes it as `ValidateOptions.dropped`,
+  next to `diagnostics`, so pass both after `parse()`. A rule selects that content with
+  `DocumentView.match()`, which takes a Schematron context such as
+  `'cac:Country/cbc:IdentificationCode'` and returns the elements the model holds, then the dropped
+  ones in the model's shape. A dropped hit carries its XPath in `Hit.xpath` and, as `path`, the model
+  path of the held element it is in, and a verdict's `at` renders below that XPath.
+  
+  `ParseResult.dropped` and `DocumentView.match()` are required members. Code that builds a
+  `ParseResult` or implements `DocumentView` itself, such as a test double, must add them. Code that
+  only reads these types is unaffected, and `createDocumentView()` builds a view that has `match()`.
+
+- [#105](https://github.com/albertfdp/einvoice-ts/pull/105) [`df11a48`](https://github.com/albertfdp/einvoice-ts/commit/df11a486bebc3a1279fce345b090a5c8469518b7) [@albertfdp](https://github.com/albertfdp) - `einvoice-ts/oioubl` validates a Danish OIOUBL 2.1 invoice or credit note as the official pipeline
+  does: valid UBL 2.1 first, then the OIOUBL 2.1 Schematron of the Danish Business Authority
+  (release 1.17.2), with no EN 16931 or Peppol BIS rule. A valid OIOUBL 2.1 document is `ok`, where
+  `validateXml()` rejects it under the Peppol rules.
+  
+  ```ts
+  import { parse, validate } from 'einvoice-ts/oioubl';
+  
+  const result = validate(xml);
+  result.ok; // the official verdict
+  result.issues[0]; // { id: 'F-INV133', severity: 'fatal', xpath: '/Invoice[1]/cac:LegalMonetaryTotal[1]', ... }
+  parse(xml); // { document, issues, ok }: the document read as UBL 2.1, as plain data
+  ```
+  
+  Each rule issue has its official id (`W-` rules are warnings), its message with the values filled
+  in, the XPath the official stylesheet reports and the line and column. The UBL 2.1 check reports
+  under the library's `EINV-XML-*` and `EINV-XSD-LEXICAL` ids, and a rule the official run cannot
+  evaluate is a fatal `EINV-RULE-ERROR`. Both entry points use the library's `Issue` and throw its
+  `XmlSyntaxError` (also for XML that is not namespace-well-formed) and `UnsupportedDocumentError`.
+  Values of megabytes, such as an embedded attachment, are checked in time in proportion to their
+  length.
+  
+  The building blocks are subpaths too: `@einvoice-ts/parser/oioubl` (`parse()`, the UBL 2.1
+  structure step), `@einvoice-ts/validator/oioubl` (`validateParsed()`, `OIOUBL_RULESET`), and in
+  `@einvoice-ts/core/ubl` `UblParseResult` and the UBL 2.1 grammar the parser reads
+  (`childrenOf()`). The root `einvoice-ts` and `validateXml()` do not change.
+
+- [#94](https://github.com/albertfdp/einvoice-ts/pull/94) [`848f119`](https://github.com/albertfdp/einvoice-ts/commit/848f119f190f59ddf9c4cff2aad7e20de2e95157) [@albertfdp](https://github.com/albertfdp) - `parse()` keeps the attributes the Peppol model has no place for, and `readUbl()` reads them. On
+  an element the model holds, every attribute in no namespace that the Peppol syntax does not
+  declare there is in the new `droppedAttributes` of the parse result, a `DroppedAttribute` with the
+  model path of its element and the XPath its diagnostic reports. `readUbl()` puts each one back on
+  its leaf where UBL 2.1 gives the leaf's term that attribute, so OIOUBL's `schemeID="DK:SE"` on the
+  seller's VAT number is in the view:
+  
+  ```ts
+  import { parse } from 'einvoice-ts';
+  import { readUbl } from 'einvoice-ts/ubl';
+  
+  readUbl(parse(xml)).accountingSupplierParty?.party?.partyTaxScheme?.[0]?.companyId;
+  // { value: 'DK16356706', schemeId: 'DK:SE' }
+  ```
+  
+  `UblSource` takes the list as an optional `droppedAttributes`. The diagnostics, the model types,
+  `ok` and `validate()` do not change; the validator does not read the list.
+
+- [#90](https://github.com/albertfdp/einvoice-ts/pull/90) [`5126296`](https://github.com/albertfdp/einvoice-ts/commit/5126296125ee3321596bfd2cafe7e9f758da3c14) [@albertfdp](https://github.com/albertfdp) - `readUbl()` reads a parsed document, typed as UBL 2.1. It is in the new
+  `einvoice-ts/ubl` and `@einvoice-ts/core/ubl` subpaths. It puts each element `parse()` dropped
+  back on the element it belongs to, so that a document in another UBL customization, such as a
+  Danish OIOUBL 2.0x invoice, can be read whole:
+  
+  ```ts
+  import { parse } from 'einvoice-ts';
+  import { readUbl } from 'einvoice-ts/ubl';
+  
+  const ubl = readUbl(parse(xml));
+  ubl.paymentMeans?.[0]?.paymentDueDate; // '2026-12-01', which parse() drops under UBL-CR-412
+  ```
+  
+  A property is a list exactly where UBL 2.1 lets the element repeat. Amounts, quantities, measures,
+  identifiers, codes and binary objects are `{ value, ...attributes }`, and every other element is
+  its text. The `Ubl*` types are generated from the pinned OASIS UBL 2.1 schemas. `parse()` and
+  `validate()` do not change, and `ok` is still the Peppol verdict.
+
+### Patch Changes
+
+- [#125](https://github.com/albertfdp/einvoice-ts/pull/125) [`09adac3`](https://github.com/albertfdp/einvoice-ts/commit/09adac3d9398dc9b6ddb874cb937a81b40ee16c6) [@albertfdp](https://github.com/albertfdp) - `parse()` reports an attribute named like a member of every JavaScript object, such as
+  `constructor` or `toString`, as `EINV-XML-UNKNOWN-ATTRIBUTE`, as it does any other attribute the
+  Peppol syntax does not have. It used to throw a `TypeError`.
+  
+  `PEPPOL-EN16931-R008` no longer splits the XPath of an element in another namespace (`Q{uri}name`)
+  inside the URI, so the time it takes does not depend on what the URI holds. It also names such an
+  element correctly in `data.element` when the URI itself contains `Q{`.
+
+- [#76](https://github.com/albertfdp/einvoice-ts/pull/76) [`818f402`](https://github.com/albertfdp/einvoice-ts/commit/818f402c024b2b477ef4e718120a42cae8986a42) [@albertfdp](https://github.com/albertfdp) - `@einvoice-ts/parser` now writes an element below the document element that is not in the
+  `cac`, `cbc` or `ext` namespace as the EQName `Q{uri}local` in a diagnostic's `xpath`,
+  `data.element` and message, as the Schematron's SVRL does, whatever prefix the document gives it.
+  That includes an element in no namespace (`Q{}Note`) and an element in the invoice or credit note
+  namespace, such as a `Note` that forgets its `cbc:` prefix in a document whose default namespace
+  is the invoice namespace, which was `ubl:Note`.
+  
+  Before, an element in another namespace kept the prefix the document wrote, so
+  `<cbc:Note xmlns:cbc="urn:x"/>` had the XPath of a real `cbc:Note`. `validateXml()` then located
+  its `PEPPOL-EN16931-R008` at the real `cbc:Note`, and `ParseResult.locate()` could not find it.
+  Now that element is `/ubl:Invoice/Q{urn:x}Note`, and `locate()` and `validateXml()` locate it at
+  its own start tag. `PEPPOL-EN16931-R008` names such an element the same way in `data.element`,
+  also when the namespace URI holds a `/`. The verdict of such a document is unchanged, because the
+  element is already fatal through `EINV-XML-UNKNOWN-ELEMENT`.
+  
+  The message of `EINV-XML-UNKNOWN-ATTRIBUTE` now names the element that carries the attribute
+  (`Attribute made-up of cbc:ID`), where it repeated the attribute's name.
+- Updated dependencies [[`09adac3`](https://github.com/albertfdp/einvoice-ts/commit/09adac3d9398dc9b6ddb874cb937a81b40ee16c6), [`c386974`](https://github.com/albertfdp/einvoice-ts/commit/c386974e39c19a880d73dbbd1c74b13068c4a82a), [`818f402`](https://github.com/albertfdp/einvoice-ts/commit/818f402c024b2b477ef4e718120a42cae8986a42), [`df11a48`](https://github.com/albertfdp/einvoice-ts/commit/df11a486bebc3a1279fce345b090a5c8469518b7), [`848f119`](https://github.com/albertfdp/einvoice-ts/commit/848f119f190f59ddf9c4cff2aad7e20de2e95157), [`5126296`](https://github.com/albertfdp/einvoice-ts/commit/5126296125ee3321596bfd2cafe7e9f758da3c14)]:
+  - @einvoice-ts/core@0.6.0
+  - @einvoice-ts/parser@0.6.0
+  - @einvoice-ts/serializer@0.6.0
+  - @einvoice-ts/validator@0.6.0
+
 ## 0.5.1
 
 ### Patch Changes
