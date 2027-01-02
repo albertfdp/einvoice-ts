@@ -196,27 +196,31 @@ const rejectedOf = (replacements: readonly Replacement[]): Replacement[] =>
   replacements.filter(({ text }) => nonXmlChar(text) !== undefined);
 
 describe('serialize, then parse back, for generated text', () => {
-  it('refuses to write a character XML does not allow, which validate() reports', TIMEOUT, () => {
-    fc.assert(
-      fc.property(generated, ({ kind, replacements }) => {
-        const rejected = rejectedOf(replacements);
-        fc.pre(rejected.length > 0);
-        const document = replaced(FIXTURES[kind], replacements);
-        const lexical = validate(document)
-          .issues.filter((issue) => issue.id === XSD_LEXICAL_ID)
-          .map((issue) => issue.pathString);
+  it(
+    'refuses to write a character XML does not allow, which validate() reports',
+    TIMEOUT,
+    async () => {
+      await fc.assert(
+        fc.property(generated, ({ kind, replacements }) => {
+          const rejected = rejectedOf(replacements);
+          fc.pre(rejected.length > 0);
+          const document = replaced(FIXTURES[kind], replacements);
+          const lexical = validate(document)
+            .issues.filter((issue) => issue.id === XSD_LEXICAL_ID)
+            .map((issue) => issue.pathString);
 
-        expect(() => serialize(document)).toThrow(RangeError);
-        expect(lexical).toEqual(
-          expect.arrayContaining(rejected.map(({ slot }) => pathToString(slot.reported))),
-        );
-      }),
-      RUNS,
-    );
-  });
+          expect(() => serialize(document)).toThrow(RangeError);
+          expect(lexical).toEqual(
+            expect.arrayContaining(rejected.map(({ slot }) => pathToString(slot.reported))),
+          );
+        }),
+        RUNS,
+      );
+    },
+  );
 
-  it('writes everything else, and parses it back unchanged', TIMEOUT, () => {
-    fc.assert(
+  it('writes everything else, and parses it back unchanged', TIMEOUT, async () => {
+    await fc.assert(
       fc.property(generated, ({ kind, replacements }) => {
         fc.pre(rejectedOf(replacements).length === 0);
         const document = replaced(FIXTURES[kind], replacements);

@@ -191,21 +191,36 @@ export function problemsOf(drawn: BuilderInput): string[] {
  * @param options - Where to save a failure.
  * @param options.saveTo - The folder the shrunk input is written to; nothing is written without it.
  * @returns The report, or `undefined` when every input passes.
+ * @throws {Error} When the search fails without an input that fails.
  */
-export function propertyFailure(
+export async function propertyFailure(
   inputs: fc.Arbitrary<BuilderInput>,
   numRuns: number,
   options: { saveTo?: string } = {},
-): string | undefined {
+): Promise<string | undefined> {
   const { saveTo } = options;
   const path = process.env['BUILDER_VERIFY_PATH'];
-  const details = fc.check(
+  // In place of the default reporter, which would throw its own report of a failure.
+  const reported: fc.RunDetails<[BuilderInput]>[] = [];
+  await fc.assert(
     fc.property(inputs, (drawn) => problemsOf(drawn).length === 0),
-    { numRuns, seed: SEED, ...(path === undefined ? {} : { path }) },
+    {
+      noDefaultPlugins: true,
+      numRuns,
+      plugins: [() => ({ onAllRunsComplete: (details) => void reported.push(details) })],
+      seed: SEED,
+      ...(path === undefined ? {} : { path }),
+    },
   );
-  const drawn = details.counterexample?.[0];
-  if (!details.failed || drawn === undefined) {
+  const [details] = reported;
+  if (details?.failed === false) {
     return undefined;
+  }
+  const drawn = details?.counterexample?.[0];
+  if (details === undefined || drawn === undefined) {
+    throw new Error('The search ended without a verdict on the inputs.', {
+      cause: details?.errorInstance,
+    });
   }
   const saved = saveTo === undefined ? undefined : saveFailure(saveTo, 'counterexample', drawn);
   return [

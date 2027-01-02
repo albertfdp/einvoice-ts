@@ -34,13 +34,14 @@ const java = detectJava();
  * @returns `<input file or name>: <cen|peppol>: <rule id> (<flag>) at <location>` lines; empty
  * when every document passes.
  */
-function schematronFailures(
+async function schematronFailures(
   oracle: PreparedOracle,
   inputs: fc.Arbitrary<BuilderInput>,
   runs: number,
   saveTo?: string,
-): string[] {
-  const documents = fc.sample(inputs, { numRuns: runs, seed: SEED }).map((input, index) => ({
+): Promise<string[]> {
+  const drawn = await fc.sample(inputs, { numRuns: runs, seed: SEED });
+  const documents = drawn.map((input, index) => ({
     input,
     name: `${input.kind}-${String(index + 1)}`,
     xml: buildXml(input),
@@ -84,8 +85,8 @@ describe('the builder against the Schematron', () => {
     oracle = await prepareOracle(java.java);
   });
 
-  it('builds documents that fail no calculation assert', () => {
-    const failures = schematronFailures(oracle, builderInput(), RUNS, saveTo);
+  it('builds documents that fail no calculation assert', async () => {
+    const failures = await schematronFailures(oracle, builderInput(), RUNS, saveTo);
     // The first few say enough; every failing input is in `saveTo`.
     expect(failures.slice(0, 20), `${String(failures.length)} failed asserts`).toEqual([]);
   });

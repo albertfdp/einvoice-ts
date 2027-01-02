@@ -18,7 +18,7 @@ describe('the builder against the library validator', () => {
     failures = freshFailuresDir('totals');
   });
 
-  it('builds documents that pass every calculation rule', () => {
-    expect(propertyFailure(builderInput(), RUNS, { saveTo: failures })).toBeUndefined();
+  it('builds documents that pass every calculation rule', async () => {
+    expect(await propertyFailure(builderInput(), RUNS, { saveTo: failures })).toBeUndefined();
   });
 });
