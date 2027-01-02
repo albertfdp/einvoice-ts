@@ -1499,6 +1499,48 @@ describe('attributes', () => {
     });
   });
 
+  it('does not apply UBL-DT or UBL-CR rules to attributes in another namespace', () => {
+    const xml = doc(
+      '<cbc:CustomizationID xmlns:x="urn:x" x:schemeID="a">1</cbc:CustomizationID>' +
+        '<cbc:Note xmlns:x="urn:x" x:schemeName="s">n</cbc:Note>' +
+        '<cbc:UUID xmlns:x="urn:x" x:schemeName="t">2</cbc:UUID>',
+    );
+
+    expect(report(xml)).toEqual([
+      'EINV-XML-UNKNOWN-ATTRIBUTE /ubl:Invoice/cbc:CustomizationID/@Q{urn:x}schemeID',
+      'EINV-XML-UNKNOWN-ATTRIBUTE /ubl:Invoice/cbc:Note[1]/@Q{urn:x}schemeName',
+      'UBL-CR-005 /ubl:Invoice/cbc:UUID',
+    ]);
+  });
+
+  it('does not map or count x:name alongside the declared name', () => {
+    const result = parse(
+      doc(
+        '<cac:PaymentMeans><cbc:PaymentMeansCode xmlns:x="urn:x" name="Transfer" x:name="other">30</cbc:PaymentMeansCode></cac:PaymentMeans>',
+      ),
+    );
+
+    expect(ids(result.diagnostics)).toEqual(['EINV-XML-UNKNOWN-ATTRIBUTE']);
+    expect(only(result.diagnostics, 'EINV-XML-UNKNOWN-ATTRIBUTE')).toMatchObject({
+      data: { attribute: 'x:name', value: 'other' },
+      pathString: 'paymentMeans[0].paymentMeansCode',
+      xpath: '/ubl:Invoice/cac:PaymentMeans[1]/cbc:PaymentMeansCode/@Q{urn:x}name',
+    });
+    expect((result.document as UncheckedInvoice).paymentMeans).toEqual([
+      { paymentMeansCode: { name: 'Transfer', value: '30' } },
+    ]);
+    expect(result.droppedAttributes).toEqual([]);
+  });
+
+  it('locates xml:lang by its EQName at the element that carries it', () => {
+    const xml = doc('<cbc:Note xml:lang="en">n</cbc:Note>');
+    const result = parse(xml);
+    const xpath = '/ubl:Invoice/cbc:Note[1]/@Q{http://www.w3.org/XML/1998/namespace}lang';
+
+    expect(only(result.diagnostics, 'EINV-XML-UNKNOWN-ATTRIBUTE').xpath).toBe(xpath);
+    expect(result.locate(xpath)).toMatchObject({ offset: xml.indexOf('<cbc:Note') });
+  });
+
   it('keeps the name attribute UBL-DT-18 allows on a payment means code', () => {
     const result = parse(
       doc(

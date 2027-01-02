@@ -1,13 +1,13 @@
 {
   "corpus": {
-    "documents": 1892,
+    "documents": 1893,
     "excluded": 4,
     "parts": {
       "cen-testfile": 29,
       "example": 10,
       "fixture": 14,
       "national-example": 3,
-      "probe": 31,
+      "probe": 32,
       "testset": 1805
     }
   },
@@ -1175,9 +1175,9 @@
   },
   "verdicts": {
     "bothAccept": 75,
-    "bothReject": 1803,
+    "bothReject": 1804,
     "libraryAcceptsOfficialRejects": 13,
     "libraryRejectsOfficialAccepts": 1,
-    "rejectedOnlyByXsd": 1
+    "rejectedOnlyByXsd": 2
   }
 }

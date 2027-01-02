@@ -414,6 +414,16 @@ export const PROBES: readonly Probe[] = [
         `${FIRST_PRICE_AMOUNT}<x:AllowanceCharge xmlns:x="urn:x"><cbc:Amount currencyID="EUR">1.234</cbc:Amount></x:AllowanceCharge>`,
       ),
   },
+  {
+    about: 'UBL-DT-08 (#77): an extension note carries its own namespaced schemeName',
+    name: 'foreign-scheme-name',
+    xml: (base) =>
+      replaceOnce(
+        base,
+        '<cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>',
+        '<cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode><x:Note xmlns:x="urn:x" x:schemeName="s">n</x:Note>',
+      ),
+  },
 ];
 
 /**
