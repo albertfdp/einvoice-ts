@@ -133,6 +133,22 @@ describe('PEPPOL-EN16931-R008 (no empty elements)', () => {
     ]);
   });
 
+  it('names a foreign element by its XPath when the diagnostic does not name it', () => {
+    const xpath = '/ubl:Invoice/Q{http://example.test/a}Foo';
+    const unnamed = createIssue({
+      id: 'EINV-XML-EMPTY',
+      message: 'm',
+      path: [],
+      severity: 'warning',
+      source: 'structure',
+      xpath,
+    });
+
+    expect(reported({ kind: 'Invoice' }, { diagnostics: [unnamed] })).toEqual([
+      ['', 'Q{http://example.test/a}Foo', xpath],
+    ]);
+  });
+
   it('reports two diagnostics at one XPath once each, and cancels the earliest against the model', () => {
     // The parser gives every occurrence its own positional XPath, but `diagnostics` is caller
     // input: two reports of one element must still be two issues, and a model element that is
@@ -221,5 +237,95 @@ describe('PEPPOL-EN16931-R008 (no empty elements)', () => {
         ],
       ]),
     ]);
+  });
+
+  it.each([
+    'http://example.test/a/b',
+    'http://example.test/a/@b',
+    'urn:a}b/c',
+    'urn:{a/b}/cbc:ID',
+    'urn:a/Q{b',
+    'urn:Q{a}b/',
+    '/',
+  ])('finds the parents of an element of namespace %s, whatever its URI holds', (uri) => {
+    const { reconciled } = parsed(
+      `<cac:PaymentTerms><f:Foo xmlns:f="${uri}"><cbc:ID/></f:Foo><f:Bar xmlns:f="${uri}"/></cac:PaymentTerms><cac:Delivery/>`,
+    );
+    const terms = '/ubl:Invoice/cac:PaymentTerms';
+
+    // `cac:PaymentTerms` has content, which the model dropped; `cac:Delivery` has none.
+    expect(reconciled).toEqual([
+      ['delivery', 'cac:Delivery', '/ubl:Invoice/cac:Delivery'],
+      ['paymentTerms', 'cbc:ID', `${terms}/Q{${uri}}Foo/cbc:ID`],
+      ['paymentTerms', `Q{${uri}}Bar`, `${terms}/Q{${uri}}Bar`],
+    ]);
+  });
+
+  it.each(['@colour', '@Q{http://example.test/a/b}colour', '@Q{urn:a}b/cbc:ID/@c}colour'])(
+    'does not count the attribute %s as content of its element',
+    (step) => {
+      const terms = '/ubl:Invoice/cac:PaymentTerms';
+      const attribute = createIssue({
+        id: 'EINV-XML-UNKNOWN-ATTRIBUTE',
+        message: 'm',
+        path: ['paymentTerms'],
+        severity: 'warning',
+        source: 'structure',
+        xpath: `${terms}/${step}`,
+      });
+
+      // The attribute's element is empty; the document element, which holds that element, is not.
+      expect(reported({ kind: 'Invoice', paymentTerms: {} }, { diagnostics: [attribute] })).toEqual(
+        [['paymentTerms', 'cac:PaymentTerms', terms]],
+      );
+      expect(reported({ kind: 'Invoice' }, { diagnostics: [attribute] })).toEqual([]);
+    },
+  );
+
+  describe('takes time in proportion to the diagnostics, whatever their namespace URI', () => {
+    /**
+     * How long a validation with many diagnostics takes: the fastest of a few runs, so that a
+     * pause in one does not matter.
+     *
+     * @param count - How many diagnostics.
+     * @param xpathAt - The XPath of each.
+     * @returns The time, in milliseconds.
+     */
+    const fastest = (count: number, xpathAt: (index: number) => string): number => {
+      const diagnostics = Array.from({ length: count }, (_, index) =>
+        createIssue({
+          data: { element: 'foo' },
+          id: 'EINV-XML-EMPTY',
+          message: 'm',
+          path: [],
+          severity: 'warning',
+          source: 'structure',
+          xpath: xpathAt(index + 1),
+        }),
+      );
+      return Math.min(
+        ...Array.from({ length: 3 }, () => {
+          const start = performance.now();
+          validate({ kind: 'Invoice' }, { diagnostics, ruleset: PEPPOL });
+          return performance.now() - start;
+        }),
+      );
+    };
+
+    // Each limit is a multiple of what a plain URI takes on the same machine, so that the speed of
+    // the runner does not matter.
+    it.each(['', '@'])('when the URI holds separators (%sQ{uri}foo)', { timeout: 60_000 }, (at) => {
+      const line = (char: string) => (index: number) =>
+        `/ubl:Invoice/cac:InvoiceLine[${String(index)}]/${at}Q{${char.repeat(3000)}}foo`;
+
+      expect(fastest(200, line('/'))).toBeLessThan(10 * fastest(200, line('a')) + 50);
+    });
+
+    it('when the URI is long', { timeout: 60_000 }, () => {
+      const sibling = (length: number) => (index: number) =>
+        `/ubl:Invoice/Q{${'a'.repeat(length)}}foo[${String(index)}]`;
+
+      expect(fastest(1500, sibling(20_000))).toBeLessThan(10 * fastest(1500, sibling(20)) + 50);
+    });
   });
 });

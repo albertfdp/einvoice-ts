@@ -189,6 +189,9 @@ describe('ParseResult.locate', () => {
     expect(
       locate('/ubl:Invoice/Q{http://example.test/a/@b}Foo/Q{http://example.test/a/@b}Bar/@z'),
     ).toEqual(positionOf(xml, '<x:Bar'));
+    expect(
+      locate('/ubl:Invoice/Q{http://example.test/a/@b}Foo/@Q{http://example.test/a/@b}z'),
+    ).toEqual(positionOf(xml, '<x:Foo', 2));
     expect(locate('/ubl:Invoice/x:Foo')).toBeUndefined();
   });
 
