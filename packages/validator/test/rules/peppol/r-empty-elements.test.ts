@@ -222,4 +222,79 @@ describe('PEPPOL-EN16931-R008 (no empty elements)', () => {
       ]),
     ]);
   });
+
+  it.each([
+    'http://example.test/a/b',
+    'http://example.test/a/@b',
+    'urn:a}b/c',
+    'urn:{a/b}/cbc:ID',
+    'urn:a/Q{b',
+    'urn:Q{a}b/',
+    '/',
+  ])('finds the parents of an element of namespace %s, whatever its URI holds', (uri) => {
+    const { reconciled } = parsed(
+      `<cac:PaymentTerms><f:Foo xmlns:f="${uri}"><cbc:ID/></f:Foo><f:Bar xmlns:f="${uri}"/></cac:PaymentTerms><cac:Delivery/>`,
+    );
+    const terms = '/ubl:Invoice/cac:PaymentTerms';
+
+    // `cac:PaymentTerms` has content, which the model dropped; `cac:Delivery` has none.
+    expect(reconciled).toEqual([
+      ['delivery', 'cac:Delivery', '/ubl:Invoice/cac:Delivery'],
+      ['paymentTerms', 'cbc:ID', `${terms}/Q{${uri}}Foo/cbc:ID`],
+      ['paymentTerms', `Q{${uri}}Bar`, `${terms}/Q{${uri}}Bar`],
+    ]);
+  });
+
+  it.each(['@colour', '@Q{http://example.test/a/b}colour', '@Q{urn:a}b/cbc:ID/@c}colour'])(
+    'does not count the attribute %s as content of its element',
+    (step) => {
+      const terms = '/ubl:Invoice/cac:PaymentTerms';
+      const attribute = createIssue({
+        id: 'EINV-XML-UNKNOWN-ATTRIBUTE',
+        message: 'm',
+        path: ['paymentTerms'],
+        severity: 'warning',
+        source: 'structure',
+        xpath: `${terms}/${step}`,
+      });
+
+      // The attribute's element is empty; the document element, which holds that element, is not.
+      expect(reported({ kind: 'Invoice', paymentTerms: {} }, { diagnostics: [attribute] })).toEqual(
+        [['paymentTerms', 'cac:PaymentTerms', terms]],
+      );
+      expect(reported({ kind: 'Invoice' }, { diagnostics: [attribute] })).toEqual([]);
+    },
+  );
+
+  it.each(['element', 'attribute'])(
+    'takes as long for an %s whose namespace URI is all slashes as for one without any',
+    (kind) => {
+      // Compared with a URI of the same length on the same machine, so that the speed of the
+      // runner does not matter; the fastest of a few runs, so that a pause in one does not either.
+      const fastest = (char: string): number => {
+        const step = `${kind === 'element' ? '' : '@'}Q{${char.repeat(3000)}}foo`;
+        const diagnostics = Array.from({ length: 200 }, (_, index) =>
+          createIssue({
+            id: 'EINV-XML-UNKNOWN',
+            message: 'm',
+            path: ['invoiceLine', index],
+            severity: 'warning',
+            source: 'structure',
+            xpath: `/ubl:Invoice/cac:InvoiceLine[${String(index + 1)}]/${step}`,
+          }),
+        );
+        return Math.min(
+          ...Array.from({ length: 3 }, () => {
+            const start = performance.now();
+            validate({ kind: 'Invoice' }, { diagnostics, ruleset: PEPPOL });
+            return performance.now() - start;
+          }),
+        );
+      };
+      const plain = fastest('a');
+
+      expect(fastest('/')).toBeLessThan(10 * plain + 50);
+    },
+    60_000,
+  );
 });

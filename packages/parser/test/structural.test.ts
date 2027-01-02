@@ -154,6 +154,7 @@ describe('matchForbiddenAttribute', () => {
 
   it('has nothing to say about an attribute the rules never mention', () => {
     expect(matchForbiddenAttribute(['cbc:ID'], 'madeUp', invoice)).toBeUndefined();
+    expect(matchForbiddenAttribute(['cbc:ID'], 'constructor', invoice)).toBeUndefined();
   });
 });
 
