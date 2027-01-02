@@ -133,6 +133,22 @@ describe('PEPPOL-EN16931-R008 (no empty elements)', () => {
     ]);
   });
 
+  it('names a foreign element by its XPath when the diagnostic does not name it', () => {
+    const xpath = '/ubl:Invoice/Q{http://example.test/a}Foo';
+    const unnamed = createIssue({
+      id: 'EINV-XML-EMPTY',
+      message: 'm',
+      path: [],
+      severity: 'warning',
+      source: 'structure',
+      xpath,
+    });
+
+    expect(reported({ kind: 'Invoice' }, { diagnostics: [unnamed] })).toEqual([
+      ['', 'Q{http://example.test/a}Foo', xpath],
+    ]);
+  });
+
   it('reports two diagnostics at one XPath once each, and cancels the earliest against the model', () => {
     // The parser gives every occurrence its own positional XPath, but `diagnostics` is caller
     // input: two reports of one element must still be two issues, and a model element that is
@@ -298,7 +314,7 @@ describe('PEPPOL-EN16931-R008 (no empty elements)', () => {
 
     // Each limit is a multiple of what a plain URI takes on the same machine, so that the speed of
     // the runner does not matter.
-    it.each(['', '@'])('when the URI is all slashes (%sQ{uri}foo)', { timeout: 60_000 }, (at) => {
+    it.each(['', '@'])('when the URI holds separators (%sQ{uri}foo)', { timeout: 60_000 }, (at) => {
       const line = (char: string) => (index: number) =>
         `/ubl:Invoice/cac:InvoiceLine[${String(index)}]/${at}Q{${char.repeat(3000)}}foo`;
 
