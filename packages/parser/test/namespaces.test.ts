@@ -7,9 +7,11 @@ import {
   isNamespaceDeclaration,
   localNameOf,
   qualify,
+  qualifyAttribute,
   resolveAttribute,
   resolveElement,
   ROOT_SCOPE,
+  XML_NAMESPACE,
   XSI_NAMESPACE,
 } from '../src/namespaces.ts';
 
@@ -80,8 +82,29 @@ describe('resolveAttribute', () => {
     expect(resolveAttribute(scope, 'xsi:schemaLocation').namespace).toBe(XSI_NAMESPACE);
   });
 
-  it('leaves an unbound prefix without a namespace', () => {
-    expect(resolveAttribute(ROOT_SCOPE, 'foo:bar')).toEqual({ local: 'bar', namespace: '' });
+  it.each(['foo:bar', ':bar', 'empty:bar'])(
+    'keeps the whole name of %s, whose prefix is not bound, so it is never the attribute bar',
+    (name) => {
+      const scope = childScope(ROOT_SCOPE, { xmlns: NS.invoice, 'xmlns:empty': '' });
+
+      expect(resolveAttribute(scope, name)).toEqual({ local: name, namespace: '' });
+    },
+  );
+});
+
+describe('qualifyAttribute', () => {
+  it('spells an attribute in no namespace, or with an unbound prefix, by its name', () => {
+    expect(qualifyAttribute('', 'schemeID')).toBe('schemeID');
+    expect(qualifyAttribute('', 'zz:schemeID')).toBe('zz:schemeID');
+  });
+
+  it('spells an attribute in a namespace as an EQName, a UBL namespace included', () => {
+    expect(qualifyAttribute('http://example.test/a', 'b')).toBe('Q{http://example.test/a}b');
+    expect(qualifyAttribute(NS.cbc, 'schemeID')).toBe(`Q{${NS.cbc}}schemeID`);
+  });
+
+  it('keeps the reserved xml prefix', () => {
+    expect(qualifyAttribute(XML_NAMESPACE, 'lang')).toBe('xml:lang');
   });
 });
 

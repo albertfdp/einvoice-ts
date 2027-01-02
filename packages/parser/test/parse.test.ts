@@ -1524,6 +1524,116 @@ describe('attributes', () => {
     });
   });
 
+  describe('only an unprefixed attribute is the UBL one', () => {
+    const XSI = 'http://www.w3.org/2001/XMLSchema-instance';
+    const amount = '/ubl:Invoice/cac:LegalMonetaryTotal/cbc:PayableAmount';
+    const payable = (attributes: string) => {
+      const result = parse(
+        doc(
+          `<cac:LegalMonetaryTotal><cbc:PayableAmount ${attributes}>1</cbc:PayableAmount></cac:LegalMonetaryTotal>`,
+        ).replace('<Invoice ', `<Invoice xmlns:x="http://example.test/a" xmlns:xsi="${XSI}" `),
+      );
+      return {
+        amount: (result.document as UncheckedInvoice).legalMonetaryTotal?.payableAmount,
+        result,
+      };
+    };
+    const EUR = { currencyId: 'EUR', value: '1' };
+
+    it.each([
+      ['x:currencyID', 'Q{http://example.test/a}currencyID'],
+      ['zz:currencyID', 'zz:currencyID'],
+      [':currencyID', ':currencyID'],
+      ['xml:currencyID', 'xml:currencyID'],
+    ])('reads currencyID beside %s, in either order, and reports %s', (written, reported) => {
+      for (const attributes of [
+        `currencyID="EUR" ${written}="USD"`,
+        `${written}="USD" currencyID="EUR"`,
+      ]) {
+        const read = payable(attributes);
+
+        expect(read.amount).toEqual(EUR);
+        expect(read.result.diagnostics).toEqual([
+          expect.objectContaining({
+            data: { attribute: reported, value: 'USD' },
+            id: 'EINV-XML-UNKNOWN-ATTRIBUTE',
+            message: `Attribute ${reported} of cbc:PayableAmount is not part of the Peppol BIS Billing 3.0 syntax.`,
+            pathString: 'legalMonetaryTotal.payableAmount',
+            severity: 'warning',
+            xpath: `${amount}/@${reported}`,
+          }),
+        ]);
+        expect(read.result.locate(`${amount}/@${reported}`)).toEqual(read.result.locate(amount));
+      }
+    });
+
+    it.each(['x:currencyID', 'zz:currencyID', 'xml:currencyID'])(
+      'reads no currency from %s alone',
+      (written) => {
+        const read = payable(`${written}="EUR"`);
+
+        expect(read.amount).toEqual({ value: '1' });
+        expect(ids(read.result.diagnostics)).toEqual(['EINV-XML-UNKNOWN-ATTRIBUTE']);
+      },
+    );
+
+    it('ignores an XML Schema instance attribute and reports xml:lang, whatever their local name', () => {
+      const read = payable('currencyID="EUR" xsi:currencyID="USD" xsi:type="t" xml:lang="en"');
+
+      expect(read.amount).toEqual(EUR);
+      expect(
+        read.result.diagnostics.map((issue) => `${issue.id} ${issue.xpath.slice(amount.length)}`),
+      ).toEqual(['EINV-XML-UNKNOWN-ATTRIBUTE /@xml:lang']);
+    });
+
+    it('keeps an attribute with an undeclared prefix under its whole name, and no foreign one', () => {
+      const { result } = payable('currencyID="EUR" x:schemeID="a" zz:schemeID="b"');
+
+      expect(result.droppedAttributes).toEqual([
+        {
+          name: 'zz:schemeID',
+          path: ['legalMonetaryTotal', 'payableAmount'],
+          value: 'b',
+          xpath: `${amount}/@zz:schemeID`,
+        },
+      ]);
+    });
+
+    it('matches no rule that forbids or counts an attribute, on held and dropped elements', () => {
+      const note = (prefix: string) =>
+        report(
+          doc(
+            `<cbc:Note ${prefix}schemeName="s">n</cbc:Note><cac:Signature><cbc:ID ${prefix}schemeName="s">1</cbc:ID></cac:Signature>`,
+          ).replace('<Invoice ', '<Invoice xmlns:x="urn:x" '),
+        );
+
+      expect(note('')).toEqual([
+        'UBL-DT-08 /ubl:Invoice/cbc:Note[1]/@schemeName',
+        'UBL-CR-137 /ubl:Invoice/cac:Signature',
+        'UBL-DT-08 /ubl:Invoice/cac:Signature/cbc:ID/@schemeName',
+      ]);
+      expect(note('x:')).toEqual([
+        'EINV-XML-UNKNOWN-ATTRIBUTE /ubl:Invoice/cbc:Note[1]/@Q{urn:x}schemeName',
+        'UBL-CR-137 /ubl:Invoice/cac:Signature',
+      ]);
+      expect(note('zz:')).toEqual([
+        'EINV-XML-UNKNOWN-ATTRIBUTE /ubl:Invoice/cbc:Note[1]/@zz:schemeName',
+        'UBL-CR-137 /ubl:Invoice/cac:Signature',
+      ]);
+    });
+
+    it('records the attributes of a dropped element under the same names', () => {
+      const { dropped } = parse(
+        doc('<cbc:UUID schemeID="a" x:schemeID="b" zz:schemeID="c">1</cbc:UUID>').replace(
+          '<Invoice ',
+          '<Invoice xmlns:x="urn:x" ',
+        ),
+      );
+
+      expect(dropped[0]?.attributes).toEqual({ schemeID: 'a', 'zz:schemeID': 'c' });
+    });
+  });
+
   it.each(['constructor', '__proto__', 'toString', 'hasOwnProperty'])(
     'reports the attribute %s like any other the syntax does not have',
     (name) => {

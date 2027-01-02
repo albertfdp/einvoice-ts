@@ -93,6 +93,14 @@ describe('parseTree', () => {
     ]);
   });
 
+  it('never takes an attribute with an unbound prefix for the unprefixed one', () => {
+    const { root } = parseTree('<a currencyID="EUR" zz:currencyID="USD"/>');
+    expect(root.attributes.map(({ local, name, namespace }) => [name, namespace, local])).toEqual([
+      ['currencyID', '', 'currencyID'],
+      ['zz:currencyID', '', 'zz:currencyID'],
+    ]);
+  });
+
   it('keeps text, whitespace, CDATA, comments and processing instructions', () => {
     const { document, root } = parseTree(
       '<?pi before?><!--c0--><a>\n  x &amp; <![CDATA[<y>]]><!--c1--><?t data?><b/>\n</a>',
