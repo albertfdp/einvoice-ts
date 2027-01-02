@@ -381,7 +381,10 @@ export function matchForbiddenAttribute(
     return described(specific.id, holds(specific.special, conditions));
   }
 
-  const everywhere = UBL_DT_ATTRIBUTE_TABLE[attribute];
+  // The document chooses the name, which may be one every object has, such as `constructor`.
+  const everywhere = Object.hasOwn(UBL_DT_ATTRIBUTE_TABLE, attribute)
+    ? UBL_DT_ATTRIBUTE_TABLE[attribute]
+    : undefined;
   if (everywhere === undefined) {
     return undefined;
   }

@@ -76,7 +76,9 @@ function qualifiedName(xpath: string): string {
  * A diagnostic at `a/b/@c` puts `a` in the set (it sits under `a/`) but not `a/b`, whose step
  * below is an attribute: the set holds every prefix of a diagnostic's XPath that a `/` not
  * followed by `@` ends, which is exactly the XPaths `x` the diagnostic starts with `x/` but not
- * `x/@` for.
+ * `x/@` for. At the first step that names a namespace (`Q{uri}c`, `@Q{uri}c`) the XPath is cut:
+ * the set is only asked for the XPaths of model elements, which have no such step, and a `/` in
+ * the URI separates nothing.
  *
  * Every XPath in the set has its own such prefixes in the set too, so the prefixes of a diagnostic
  * are added from the longest and the first one already there ends the walk: siblings under one
@@ -88,8 +90,9 @@ function qualifiedName(xpath: string): string {
 function elementsWithContent(diagnostics: readonly Issue[]): Set<string> {
   const xpaths = new Set<string>();
   for (const { id, xpath } of diagnostics) {
+    const uri = xpath.indexOf('Q{');
     for (
-      let slash = xpath.lastIndexOf('/');
+      let slash = xpath.lastIndexOf('/', uri === -1 ? Infinity : uri);
       slash !== -1;
       slash = slash === 0 ? -1 : xpath.lastIndexOf('/', slash - 1)
     ) {
@@ -110,15 +113,26 @@ function elementsWithContent(diagnostics: readonly Issue[]): Set<string> {
 }
 
 /**
- * The positions of the parser's empty-element diagnostics, grouped by XPath. Each group runs
- * from the last position to the first, so that `pop()` hands out the earliest one not taken yet.
+ * The positions of the parser's diagnostics about the model's empty elements, grouped by XPath.
+ * Each group runs from the last position to the first, so that `pop()` hands out the earliest one
+ * not taken yet.
+ *
+ * The other diagnostics are never looked up, and their XPaths can be of any length, so they are
+ * left out.
  *
  * @param diagnostics - The `EINV-XML-EMPTY` diagnostics, in report order.
+ * @param held - The XPaths of the model's empty elements.
  * @returns The positions by XPath.
  */
-function positionsByXpath(diagnostics: readonly Issue[]): Map<string, number[]> {
+function positionsByXpath(
+  diagnostics: readonly Issue[],
+  held: ReadonlySet<string>,
+): Map<string, number[]> {
   const positions = new Map<string, number[]>();
   for (const [position, { xpath }] of diagnostics.entries()) {
+    if (!held.has(xpath)) {
+      continue;
+    }
     const group = positions.get(xpath);
     if (group === undefined) {
       positions.set(xpath, [position]);
@@ -143,11 +157,11 @@ function emptyElements(view: DocumentView, ctx: RuleContext): Hit<EmptyElementHi
   const hits: Hit<EmptyElementHit>[] = [];
   const parserEmpty = ctx.diagnostics.filter((diagnostic) => diagnostic.id === PARSER_EMPTY_ID);
   const withContent = elementsWithContent(ctx.diagnostics);
-  const twins = positionsByXpath(parserEmpty);
+  const elements = view.emptyElements().map(({ path }) => ({ path, xpath: ctx.xpath(path) }));
+  const twins = positionsByXpath(parserEmpty, new Set(elements.map(({ xpath }) => xpath)));
   const cancelled = new Set<number>();
 
-  for (const element of view.emptyElements()) {
-    const xpath = ctx.xpath(element.path);
+  for (const { path, xpath } of elements) {
     if (withContent.has(xpath)) {
       continue;
     }
@@ -155,13 +169,16 @@ function emptyElements(view: DocumentView, ctx: RuleContext): Hit<EmptyElementHi
     if (twin !== undefined) {
       cancelled.add(twin);
     }
-    hits.push({ node: { element: qualifiedName(xpath), xpath }, path: element.path });
+    hits.push({ node: { element: qualifiedName(xpath), xpath }, path });
   }
 
   for (const [position, diagnostic] of parserEmpty.entries()) {
     if (!cancelled.has(position)) {
       hits.push({
-        node: { element: qualifiedName(diagnostic.xpath), xpath: diagnostic.xpath },
+        node: {
+          element: diagnostic.data?.['element'] ?? qualifiedName(diagnostic.xpath),
+          xpath: diagnostic.xpath,
+        },
         path: diagnostic.path,
         xpath: diagnostic.xpath,
       });

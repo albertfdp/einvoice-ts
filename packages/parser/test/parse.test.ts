@@ -1524,6 +1524,40 @@ describe('attributes', () => {
     });
   });
 
+  it.each(['constructor', '__proto__', 'toString', 'hasOwnProperty'])(
+    'reports the attribute %s like any other the syntax does not have',
+    (name) => {
+      const xml = (attribute: string): string =>
+        doc(
+          `<cbc:ID ${attribute}="a">1</cbc:ID><cbc:Note xmlns:x="urn:x" x:${attribute}="b">n</cbc:Note><cbc:UUID ${attribute}="c">2</cbc:UUID>`,
+        ).replace('<Invoice ', `<Invoice ${attribute}="d" `);
+      const result = parse(xml(name));
+      // As long as the name, so that the locations are the same.
+      const ordinary = 'u'.repeat(name.length);
+
+      expect(JSON.stringify(result)).toBe(
+        JSON.stringify(parse(xml(ordinary))).replaceAll(ordinary, name),
+      );
+      expect(result.droppedAttributes.map((attribute) => attribute.name)).toEqual([name, name]);
+      expect(Object.entries(result.dropped[0]!.attributes)).toEqual([[name, 'c']]);
+    },
+  );
+
+  it.each(['constructor', '__proto__', 'toString', 'hasOwnProperty'])(
+    'reports the element %s like any other the syntax does not have',
+    (name) => {
+      const xml = (element: string): string =>
+        doc(
+          `<cbc:${element}/><cac:${element}><cbc:${element}>1</cbc:${element}></cac:${element}><${element}/><${element}:a xmlns:${element}="urn:x"/>`,
+        );
+      const ordinary = 'u'.repeat(name.length);
+
+      expect(JSON.stringify(parse(xml(name)))).toBe(
+        JSON.stringify(parse(xml(ordinary))).replaceAll(ordinary, name),
+      );
+    },
+  );
+
   it('forbids the scheme identifier of a document reference that is not an invoiced object', () => {
     const reference = (typeCode: string): string =>
       `<cac:AdditionalDocumentReference><cbc:ID schemeID="ABZ">1</cbc:ID><cbc:DocumentTypeCode>${typeCode}</cbc:DocumentTypeCode></cac:AdditionalDocumentReference>`;
