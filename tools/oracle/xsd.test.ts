@@ -52,4 +52,19 @@ describe('xsdErrors', () => {
     expect(errors.get('lexical')).toEqual([expect.stringContaining("'4E2'")]);
     expect([...errors.values()].filter((messages) => messages.length > 0)).toHaveLength(3);
   });
+
+  it('keeps a message that quotes a value with a line break whole, on its own document', async () => {
+    const broken = invoice.replace(
+      '<cbc:IssueDate>2017-11-13</cbc:IssueDate>',
+      '<cbc:IssueDate>2017-11-13\n</cbc:IssueDate>',
+    );
+
+    const errors = await xsdErrors([
+      { name: 'broken', xml: broken },
+      { name: 'valid', xml: invoice },
+    ]);
+
+    expect(errors.get('broken')).toEqual([expect.stringMatching(/'2017-11-13\n.*xs:date/su)]);
+    expect(errors.get('valid')).toEqual([]);
+  });
 });

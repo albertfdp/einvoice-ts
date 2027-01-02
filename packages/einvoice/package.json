@@ -26,6 +26,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./codelists": "./src/codelists.ts",
+    "./oioubl": "./src/oioubl.ts",
     "./schema": "./src/schema.ts",
     "./ubl": "./src/ubl.ts",
     "./package.json": "./package.json"
@@ -51,6 +52,7 @@
     "exports": {
       ".": "./dist/index.js",
       "./codelists": "./dist/codelists.js",
+      "./oioubl": "./dist/oioubl.js",
       "./schema": "./dist/schema.js",
       "./ubl": "./dist/ubl.js",
       "./package.json": "./package.json"

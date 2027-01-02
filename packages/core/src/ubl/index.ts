@@ -1,15 +1,21 @@
 /**
- * `@einvoice-ts/core/ubl`: a parsed document, read whole into the UBL 2.1 model.
+ * `@einvoice-ts/core/ubl`: UBL 2.1 itself, generated from the pinned OASIS UBL 2.1 schemas.
  *
- * `parse()` maps a document into the Peppol BIS model and drops the elements it has no place
- * for. `readUbl()` puts the two back together, typed as UBL 2.1, so that a document in another
- * UBL customization, such as Danish OIOUBL, can be read whole. The `Ubl*` types are generated from
- * the UBL 2.1 schemas, one per complex type, named as the schemas name it.
+ * - The view: a document read whole into the UBL 2.1 model, typed by the `Ubl*` types, one per
+ *   complex type, named as the schemas name it. `parse()` maps a document into the Peppol BIS
+ *   model and drops the elements it has no place for; `readUbl()` puts the two back together, so
+ *   that a document in another UBL customization, such as Danish OIOUBL, can be read whole.
+ *   `parse()` of `@einvoice-ts/parser/oioubl` reads the XML into the view directly, and returns a
+ *   `UblParseResult`.
+ * - `childrenOf()`: the grammar `readUbl()` and the parser's UBL 2.1 structure step walk, exported
+ *   because the parser calls it.
  */
 import type { DroppedAttribute, DroppedRoot } from '../dropped';
 import type { UncheckedDocument } from '../model';
 import type { UblCreditNote, UblInvoice } from './ubl.types.generated';
 
+export { childrenOf } from './grammar';
+export type { UblParseResult } from './parsed';
 export { readUbl } from './read';
 export type * from './ubl.types.generated';
 

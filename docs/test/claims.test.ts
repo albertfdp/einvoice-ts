@@ -13,6 +13,7 @@ import * as subpaths from '../snippets/installation/subpaths.ts';
 import * as issues from '../snippets/issues/issues.ts';
 import * as lines from '../snippets/lines/lines.ts';
 import * as oioubl from '../snippets/oioubl/oioubl.ts';
+import * as oioublValidate from '../snippets/oioubl/validate.ts';
 import * as otherCius from '../snippets/other-cius/other-cius.ts';
 import * as payment from '../snippets/payment/payment.ts';
 import * as parsing from '../snippets/read-validate-write/parse.ts';
@@ -141,5 +142,19 @@ describe('recipe snippets say what the libraries do', () => {
     expect(oioubl.ok).toBe(false);
     expect(oioubl.fatal).toEqual(['EINV-XML-CARDINALITY', 'UBL-SR-05', 'UBL-SR-48']);
     expect(oioubl.taxExclusive).toBe('1262.50');
+  });
+
+  it('oioubl: the OIOUBL 2.1 verdict, issues and view of einvoice-ts/oioubl', () => {
+    expect(oioublValidate.ok).toBe(true);
+    expect(oioublValidate.count).toBe(0);
+    expect(oioublValidate.release).toBe('oioubl@1.17.2');
+    expect(oioublValidate.failed).toEqual([
+      'F-INV133',
+      'fatal',
+      '/Invoice[1]/cac:LegalMonetaryTotal[1]',
+    ]);
+    expect(oioublValidate.path).toEqual(['legalMonetaryTotal']);
+    expect(oioublValidate.structure).toEqual(['EINV-XML-ORDER /Invoice[1]/cbc:DueDate[1]']);
+    expect(oioublValidate.payable).toEqual({ currencyId: 'DKK', value: '1000.00' });
   });
 });

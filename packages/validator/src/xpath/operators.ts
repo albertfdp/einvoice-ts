@@ -29,6 +29,7 @@ import {
   toDate,
   toDouble,
   truncate,
+  withoutTrailing,
 } from './values';
 
 /**
@@ -615,8 +616,8 @@ function significantScale(value: Decimal): number {
     return 0;
   }
   const [whole = '', fraction = ''] = value.abs().toString().split('.');
-  const digits = fraction.replace(/0+$/u, '');
-  return digits === '' ? whole.replace(/0+$/u, '').length - whole.length : digits.length;
+  const digits = withoutTrailing(fraction, '0');
+  return digits === '' ? withoutTrailing(whole, '0').length - whole.length : digits.length;
 }
 
 /**

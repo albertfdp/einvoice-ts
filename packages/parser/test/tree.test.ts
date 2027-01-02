@@ -1,9 +1,10 @@
 import { NS, XmlSyntaxError } from '@einvoice-ts/core';
 import { describe, expect, it } from 'vitest';
 
-import type { UblChild, UblElement, UblNode } from '../../core/src/tree.ts';
+import type { UblChildNode, UblElement, UblNode } from '../../core/src/tree.ts';
 
 import { readSpecFile } from '../../../scripts/lib/spec-files.ts';
+import { XML_NAMESPACE } from '../src/namespaces.ts';
 import { parseTree } from '../src/tree.ts';
 
 /**
@@ -13,7 +14,7 @@ import { parseTree } from '../src/tree.ts';
  * @param node.children - Its child nodes.
  * @returns Its child elements.
  */
-const elements = (node: { readonly children: readonly UblChild[] }): UblElement[] =>
+const elements = (node: { readonly children: readonly UblChildNode[] }): UblElement[] =>
   node.children.filter((child): child is UblElement => child.kind === 'element');
 
 /**
@@ -84,13 +85,127 @@ describe('parseTree', () => {
     ]);
   });
 
-  it('puts an element with an unbound prefix, or without a default namespace, in no namespace', () => {
-    const { root } = parseTree('<a><x:b/></a>');
+  it('puts an element without a default namespace in no namespace, and refuses an unbound prefix', () => {
+    const { root } = parseTree('<a><b xmlns=""/></a>');
     expect([root.namespace, elements(root)[0]?.namespace, elements(root)[0]?.local]).toEqual([
       '',
       '',
       'b',
     ]);
+    expect(() => parseTree('<a><x:b/></a>')).toThrow(XmlSyntaxError);
+  });
+
+  it(
+    'reads 20,000 elements that each declare a prefix, under 20,000 declarations, in linear time',
+    { timeout: 60_000 },
+    () => {
+      const declarations = Array.from(
+        { length: 20_000 },
+        (_value, i) => `xmlns:p${String(i)}="urn:p${String(i)}"`,
+      );
+      const notes = Array.from(
+        { length: 20_000 },
+        (_value, i) => `<q${String(i)}:n xmlns:q${String(i)}="urn:q"/>`,
+      );
+      const xml = `<a ${declarations.join(' ')}>${notes.join('')}<p19999:b/></a>`;
+      const start = performance.now();
+      const tree = parseTree(xml);
+
+      // Copying the outer declarations into each scope took 20 s here, and ran out of memory.
+      expect(performance.now() - start).toBeLessThan(10_000);
+      expect(elements(tree.root).at(-1)?.namespace).toBe('urn:p19999');
+      expect(tree.scopes.get(tree.root)?.get('p7')).toBe('urn:p7');
+      expect(tree.scopes.get(elements(tree.root)[3]!)?.get('q3')).toBe('urn:q');
+      expect(tree.scopes.get(elements(tree.root)[3]!)?.get('q4')).toBeUndefined();
+    },
+  );
+
+  it('keeps the declarations in scope on each element after the walk, as they were there', () => {
+    const tree = parseTree(
+      '<a xmlns="urn:a" xmlns:p="urn:1"><b xmlns:p="urn:2"><c xmlns=""/></b><d/><e xmlns:q="urn:q"/><f/></a>',
+    );
+    const [b, d, e, f] = elements(tree.root);
+    const c = b && elements(b)[0];
+    const scope = (element: UblElement | undefined) =>
+      element && ['', 'p', 'q', 'xml'].map((prefix) => tree.scopes.get(element)?.get(prefix));
+
+    expect([tree.root, b, c, d, e, f].map(scope)).toEqual([
+      ['urn:a', 'urn:1', undefined, XML_NAMESPACE],
+      ['urn:a', 'urn:2', undefined, XML_NAMESPACE],
+      ['', 'urn:2', undefined, XML_NAMESPACE],
+      ['urn:a', 'urn:1', undefined, XML_NAMESPACE],
+      ['urn:a', 'urn:1', 'urn:q', XML_NAMESPACE],
+      ['urn:a', 'urn:1', undefined, XML_NAMESPACE],
+    ]);
+  });
+
+  it(
+    'resolves a prefix declared above 985 declaring elements in time that does not grow with them',
+    { timeout: 60_000 },
+    () => {
+      /**
+       * Elements that use a prefix declared on the document element, under nested elements that
+       * each declare another prefix.
+       *
+       * @param depth - How many declaring elements are nested.
+       * @returns The time `parseTree()` takes, and the tree.
+       */
+      const timed = (depth: number) => {
+        const leaves = '<x:b x:c0="1" x:c1="1" x:c2="1" x:c3="1" x:c4="1"/>'.repeat(20_000);
+        const xml = `<x:r xmlns:x="urn:x">${'<x:a xmlns:p="urn:p">'.repeat(depth)}${leaves}${'</x:a>'.repeat(depth)}</x:r>`;
+        const start = performance.now();
+        const tree = parseTree(xml);
+        return { ms: performance.now() - start, tree };
+      };
+      timed(985);
+      const shallow = timed(1);
+      const deep = timed(985);
+      let inner = deep.tree.root;
+      while (elements(inner)[0]?.local === 'a') {
+        inner = elements(inner)[0]!;
+      }
+      const leaf = elements(inner)[0]!;
+
+      // Walking every declaring ancestor for each name took 24 times as long as at depth 1.
+      expect(deep.ms).toBeLessThan(3 * shallow.ms + 1000);
+      expect([leaf.namespace, leaf.attributes[4]?.namespace]).toEqual(['urn:x', 'urn:x']);
+      expect(deep.tree.scopes.get(leaf)?.get('x')).toBe('urn:x');
+      expect(deep.tree.scopes.get(leaf)?.get('p')).toBe('urn:p');
+    },
+  );
+
+  it.each([
+    ['in the prolog', '<?a:b c?><a/>'],
+    ['in an element', '<a><?a:b c?></a>'],
+  ])('refuses a processing instruction whose target holds a colon %s', (_where, xml) => {
+    expect(() => parseTree(xml)).toThrow(XmlSyntaxError);
+    expect(() => parseTree(xml)).toThrow('The processing instruction target a:b holds a colon');
+  });
+
+  it('takes a local name that starts as a name starts, and refuses one that starts with a combining mark', () => {
+    expect(parseTree('<a:Ωb xmlns:a="urn:a"/>').root.local).toBe('Ωb');
+    expect(() => parseTree('<a:\u0301b xmlns:a="urn:a"/>')).toThrow(
+      'a:\u0301b is not a qualified name.',
+    );
+  });
+
+  it('merges text and CDATA sections into one text node, drops an empty one, and keeps which elements hold CDATA', () => {
+    const tree = parseTree('<a><b>x<![CDATA[y]]>z</b><c><![CDATA[]]></c><d>t</d></a>');
+    const [b, c, d] = elements(tree.root);
+
+    expect(
+      b?.children.map((child) => [child.kind, child.kind === 'text' ? child.value : '']),
+    ).toEqual([['text', 'xyz']]);
+    expect(b?.children[0]).toMatchObject({ end: '<a><b>x<![CDATA[y]]>z'.length, start: 6 });
+    expect(c?.children).toEqual([]);
+    expect([b, c, d].map((element) => element !== undefined && tree.cdata.has(element))).toEqual([
+      true,
+      true,
+      false,
+    ]);
+    expect(walk(tree.document).map((node) => node.order)).toEqual(
+      walk(tree.document).map((_node, index) => index),
+    );
   });
 
   it('keeps text, whitespace, CDATA, comments and processing instructions', () => {

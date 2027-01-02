@@ -105,6 +105,57 @@ Leaf text is kept **verbatim** - no trimming, no collapsing - because the rules 
 empty string and an `EINV-XML-EMPTY` warning, which the validator unions with its own model walk
 for `PEPPOL-EN16931-R008`.
 
+## `@einvoice-ts/parser/oioubl`
+
+`parse(xml)` from `@einvoice-ts/parser/oioubl` reads a document as UBL 2.1, as the OIOUBL 2.1
+profile of `einvoice-ts/oioubl` reads it. The UBL 2.1 structure step checks the document's tree
+against the grammar of `@einvoice-ts/core/ubl`, which is generated from the pinned OASIS schemas,
+and reads it into the UBL 2.1 view in the same walk. It reports what the schemas reject, as
+xmllint rejects it on the same schemas, under the library's own ids: `EINV-XML-UNKNOWN-ELEMENT`,
+`EINV-XML-ORDER`, `EINV-XML-CARDINALITY` (past the one occurrence UBL 2.1 allows, or a required
+element or attribute missing), `EINV-XML-UNKNOWN-ATTRIBUTE`, `EINV-XML-MIXED-CONTENT` and
+`EINV-XSD-LEXICAL`. It reports no Peppol BIS diagnostic, and every element UBL 2.1 defines is in
+the view. Each issue's `xpath` is written as the OIOUBL Schematron writes a location
+(`/Invoice[1]/cac:InvoiceLine[2]/cbc:ID[1]`). XML that is not namespace-well-formed (an undeclared
+prefix, a prefix declared empty, a colon in a processing instruction's target) throws
+`XmlSyntaxError`, as the official pipeline cannot read it.
+
+An extension's content is read as the schema's lax processing reads it: an element the grammar
+declares is checked wherever it stands in the content, an element with an `xsi:type` is checked as
+the type it names when the grammar has that type or it is a built-in type of XML Schema, and any
+other element is passed through to its children. Every built-in type is checked as xmllint checks
+it: the numbers (the integer types within their bounds, `decimal`, `float`, `double`), the dates,
+times and durations (`date`, `time`, `dateTime`, `duration`, the `g` types), `boolean`,
+`base64Binary`, `hexBinary`, `anyURI`, `language`, the names and their lists (`Name`, `NCName`,
+`NMTOKEN`, `ID`, `IDREF`, with the name characters of XML 1.0's fourth edition) and `QName`, whose
+prefix must be declared. As in xmllint, `ENTITY` and `NOTATION` take no value there and `ENTITIES`
+only an empty list, an `ID` need not be unique and an `IDREF` need not match one, and the string
+types take any text.
+
+Three things are not checked: what the signature schemas UBL 2.1 imports declare
+(`sig:UBLDocumentSignatures`, `sac:SignatureInformation`, `ds:Signature`, XAdES), with its content;
+an element whose `xsi:type` names a type of the schemas that the grammar lacks (a data type such as
+`udt:AmountType`, a signature type, a type of the common libraries that no invoice uses), with its
+content; and a `cac:` or `cbc:` element of the common libraries that no invoice or credit note
+holds, beyond its children.
+
+Two kinds of document are read differently from the official pipeline, by the XML reader the Peppol
+entry shares. An `xml:space` attribute with a value other than `default` or `preserve` throws
+`XmlSyntaxError`, while the official pipeline reads the document. A name with a character that only
+XML 1.0's fifth edition allows in names, such as U+2160 in `<x:aⅠ/>`, is read, as xmllint reads it,
+while the XML parser of the official Schematron step reads names by the fourth edition and refuses
+the document.
+
+The result is plain data, which JSON and structured cloning keep whole. The tree it was read from
+travels with it, out of sight, for `validateParsed()` of `@einvoice-ts/validator/oioubl`.
+
+```ts
+import { parse } from '@einvoice-ts/parser/oioubl';
+
+const { document, issues, ok } = parse(xml);
+JSON.stringify(parse(xml)); // the view and the issues
+```
+
 ## Also exported
 
 The structural tables generated from the Schematron - `UBL_CR_TABLE`, `UBL_CR_ATTRIBUTE_TABLE`,
