@@ -155,7 +155,9 @@ export function resolveElement(scope: NamespaceScope, name: string): ResolvedNam
 /**
  * Resolves the qualified name of an attribute.
  *
- * Unlike an element, an unprefixed attribute is never in the default namespace.
+ * Unlike an element, an unprefixed attribute is never in the default namespace. An unbound prefix
+ * leaves the attribute in no namespace under its whole name, colon included, so it never matches
+ * the unprefixed attribute, the only one UBL declares and the rules name.
  *
  * @param scope - The declarations in force on the element carrying the attribute.
  * @param name - The qualified name, as written.
@@ -165,14 +167,14 @@ export function resolveElement(scope: NamespaceScope, name: string): ResolvedNam
  * import { resolveAttribute, ROOT_SCOPE } from '@einvoice-ts/parser';
  *
  * resolveAttribute(ROOT_SCOPE, 'schemeID'); // { local: 'schemeID', namespace: '' }
+ * resolveAttribute(ROOT_SCOPE, 'zz:schemeID'); // { local: 'zz:schemeID', namespace: '' }
  * ```
  */
 export function resolveAttribute(scope: NamespaceScope, name: string): ResolvedName {
   const colon = name.indexOf(':');
-  if (colon === -1) {
-    return { local: name, namespace: '' };
-  }
-  return { local: name.slice(colon + 1), namespace: scope.get(name.slice(0, colon)) ?? '' };
+  // A name that starts with a colon has no prefix to look up, and is not an unprefixed name either.
+  const namespace = colon < 1 ? '' : (scope.get(name.slice(0, colon)) ?? '');
+  return { local: namespace === '' ? name : name.slice(colon + 1), namespace };
 }
 
 /**
@@ -210,6 +212,33 @@ export function qualify(namespace: string, local: string, written: string): stri
   return written.length === prefix.length + 1 + local.length && written.startsWith(prefix)
     ? written
     : `${prefix}:${local}`;
+}
+
+/**
+ * The name an attribute is written with in a diagnostic, and after the `@` of its XPath step.
+ *
+ * An attribute in a namespace is written as the EQName `Q{uri}local`, as `qualify` writes a
+ * foreign element and the Schematron's SVRL writes the attribute. `xml:lang` keeps its prefix,
+ * which XML reserves for the one namespace. An attribute in no namespace is written by its name:
+ * `schemeID`, or `zz:schemeID` when its prefix is not declared. Only those two and `xml:` names
+ * have no `Q{`, so a prefix other than `xml` in an XPath is always an undeclared one.
+ *
+ * @param namespace - Namespace URI of the attribute, as `resolveAttribute` gives it.
+ * @param local - Its local name, as `resolveAttribute` gives it.
+ * @returns The name for a diagnostic.
+ * @example
+ * ```ts
+ * import { qualifyAttribute } from './namespaces';
+ *
+ * qualifyAttribute('urn:x', 'schemeID'); // 'Q{urn:x}schemeID'
+ * qualifyAttribute('', 'zz:schemeID'); // 'zz:schemeID'
+ * ```
+ */
+export function qualifyAttribute(namespace: string, local: string): string {
+  if (namespace === '') {
+    return local;
+  }
+  return namespace === XML_NAMESPACE ? `xml:${local}` : `Q{${namespace}}${local}`;
 }
 
 /**

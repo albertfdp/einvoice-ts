@@ -1,13 +1,13 @@
 {
   "corpus": {
-    "documents": 1892,
+    "documents": 1893,
     "excluded": 4,
     "parts": {
       "cen-testfile": 29,
       "example": 10,
       "fixture": 14,
       "national-example": 3,
-      "probe": 31,
+      "probe": 32,
       "testset": 1805
     }
   },
@@ -203,7 +203,7 @@
     "BR-AG-09": { "documents": 25, "knownDifferences": [], "reports": 28 },
     "BR-AG-10": { "documents": 3, "knownDifferences": [], "reports": 3 },
     "BR-CL-01": { "documents": 9, "knownDifferences": [], "reports": 9 },
-    "BR-CL-03": { "documents": 134, "knownDifferences": [], "reports": 329 },
+    "BR-CL-03": { "documents": 135, "knownDifferences": [], "reports": 330 },
     "BR-CL-04": { "documents": 4, "knownDifferences": [], "reports": 4 },
     "BR-CL-05": { "documents": 4, "knownDifferences": [], "reports": 4 },
     "BR-CL-06": {
@@ -811,9 +811,9 @@
       "reports": 3
     },
     "PEPPOL-EN16931-CL007": {
-      "documents": 1,
+      "documents": 2,
       "knownDifferences": [],
-      "reports": 4
+      "reports": 5
     },
     "PEPPOL-EN16931-CL008": {
       "documents": 53,
@@ -956,9 +956,9 @@
       "reports": 3
     },
     "PEPPOL-EN16931-R051": {
-      "documents": 84,
+      "documents": 85,
       "knownDifferences": [],
-      "reports": 196
+      "reports": 197
     },
     "PEPPOL-EN16931-R053": {
       "documents": 515,
@@ -1175,7 +1175,7 @@
   },
   "verdicts": {
     "bothAccept": 75,
-    "bothReject": 1803,
+    "bothReject": 1804,
     "libraryAcceptsOfficialRejects": 13,
     "libraryRejectsOfficialAccepts": 1,
     "rejectedOnlyByXsd": 1

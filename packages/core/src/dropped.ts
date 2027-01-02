@@ -29,7 +29,8 @@ import type { ModelPath } from './issue';
 export interface DroppedElement {
   /**
    * Its attributes in no namespace, by name (`schemeID`, `currencyID`). Namespace declarations
-   * and attributes in a namespace are left out.
+   * and attributes in a namespace are left out. One whose prefix the document does not declare
+   * keeps it (`zz:schemeID`).
    */
   readonly attributes: Readonly<Record<string, string>>;
   /** Its child elements, in document order, whatever their namespace. */
@@ -101,7 +102,7 @@ export interface DroppedRoot extends DroppedElement {
  * ```
  */
 export interface DroppedAttribute {
-  /** Its name: `schemeID`. */
+  /** Its name: `schemeID`, or `zz:schemeID` when the document does not declare the prefix. */
   readonly name: string;
   /** The model path of the element that carries it. */
   readonly path: ModelPath;

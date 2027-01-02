@@ -69,6 +69,8 @@ export interface ParseResult<T> {
    * model has no place for, such as OIOUBL's `schemeID="DK:SE"` on a `cbc:CompanyID`. Empty when
    * there is none. Namespace declarations, `xsi:` attributes and attributes in a namespace are
    * left out, and so are the attributes of a dropped element, which its record in `dropped` keeps.
+   * An attribute whose prefix the document does not declare is kept under its whole name, prefix
+   * included (`zz:schemeID`), so it is never taken for the unprefixed one.
    * The diagnostics report them as before; `readUbl()` reads them, and the validator does not.
    *
    * @example
