@@ -1007,7 +1007,9 @@ function isOuterStrings(expr: Expr): boolean {
  * Whether steps are child and attribute steps without predicates. Every reader then reads their
  * nodes in document order, where along another axis a comparison reads them as they come, so that
  * equal strings in document order may still raise different errors; and they stay within one
- * node, so reading them from each of many nodes reads each part of the document once.
+ * node, so nodes side by side each read their own part of the document. Nested nodes still share
+ * theirs, and a path within another predicate reads the strings of one `current()` again for each
+ * node that predicate tests. No rule of the official stylesheets does either.
  *
  * @param steps - The steps.
  * @returns `true` for `cac:TaxCategory/cbc:ID` and `cbc:Amount/@currencyID`.
