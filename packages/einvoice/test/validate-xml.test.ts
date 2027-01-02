@@ -138,6 +138,69 @@ describe('validateXml on the official examples', () => {
   });
 });
 
+describe('validateXml reads only an unprefixed attribute as the UBL one', () => {
+  const PRICE = '<cbc:PriceAmount currencyID="EUR">400</cbc:PriceAmount>';
+  const PRICE_XPATH = '/ubl:Invoice/cac:InvoiceLine[1]/cac:Price/cbc:PriceAmount';
+  const priced = (attributes: string) =>
+    validateXml(
+      edit(BASE, PRICE, `<cbc:PriceAmount xmlns:x="urn:x" ${attributes}>400</cbc:PriceAmount>`),
+    );
+
+  it.each([
+    ['x:currencyID', 'Q{urn:x}currencyID'],
+    ['zz:currencyID', 'zz:currencyID'],
+  ])('checks currencyID beside %s, in either order', (written, reported) => {
+    const unknown = `warning EINV-XML-UNKNOWN-ATTRIBUTE ${PRICE_XPATH}/@${reported}`;
+
+    for (const attributes of [
+      `currencyID="EUR" ${written}="USD"`,
+      `${written}="USD" currencyID="EUR"`,
+    ]) {
+      const result = priced(attributes);
+
+      expect(summary(result.issues)).toEqual([unknown]);
+      expect(result.ok).toBe(true);
+    }
+  });
+
+  it.each(['x:currencyID', 'zz:currencyID'])('rejects an amount with only %s', (written) => {
+    const result = priced(`${written}="EUR"`);
+
+    expect(summary(result.fatal)).toEqual(
+      ['BR-CL-03', 'PEPPOL-EN16931-R051', 'PEPPOL-EN16931-CL007'].map(
+        (id) => `fatal ${id} ${PRICE_XPATH}/@currencyID`,
+      ),
+    );
+    expect(result.ok).toBe(false);
+  });
+
+  it('takes no longer over attributes of a long namespace URI than over elements', () => {
+    const count = 500;
+    const fastest = (from: string, to: string): number => {
+      const xml = edit(
+        edit(BASE, '<Invoice ', `<Invoice xmlns:x="http://example.test/${'a/'.repeat(5000)}" `),
+        from,
+        to,
+      );
+      return Math.min(
+        ...Array.from({ length: 3 }, () => {
+          const start = performance.now();
+          expect(validateXml(xml).issues.length).toBeGreaterThanOrEqual(count);
+          return performance.now() - start;
+        }),
+      );
+    };
+    const names = Array.from({ length: count }, (_, index) => `x:a${String(index)}`);
+    const attributes = fastest(
+      '<cbc:ProfileID>',
+      `<cbc:ProfileID ${names.map((name) => `${name}="1"`).join(' ')}>`,
+    );
+    const elements = fastest(TYPE_CODE, TYPE_CODE + names.map((name) => `<${name}/>`).join(''));
+
+    expect(attributes).toBeLessThan(2 * elements + 50);
+  });
+});
+
 describe('validateXml on a CIUS-ES-FACE invoice', () => {
   // The base example sent through FACe: the CIUS id, the DIR3 units as FACe's own samples write
   // them (no closing `|`), and a delivery location identifier FacturaE can hold.

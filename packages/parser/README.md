@@ -70,6 +70,12 @@ as the Schematron's SVRL writes it, so `<cbc:Note xmlns:cbc="urn:x"/>` is
 in no namespace (`Q{}Note`) and one that forgets its prefix in a document whose default namespace
 is the invoice namespace (`Q{urn:oasis:names:specification:ubl:schema:xsd:Invoice-2}Note`).
 
+UBL attributes are in no namespace, so only an unprefixed attribute is read as one, and a prefixed
+one is reported as `EINV-XML-UNKNOWN-ATTRIBUTE` whatever its local name. In the `xpath` an
+attribute in a namespace is an EQName too, `cbc:Note[1]/@Q{urn:x}schemeName`, except that `xml:lang`
+stays `@xml:lang`. An attribute whose prefix the document does not declare has no namespace to
+name, so it keeps the prefix: `@zz:schemeName`. `xsi:` attributes are not reported.
+
 The EN 16931 UBL syntax rules that only the XML can show are reported under their own ids, with
 the specification's wording and severity, from the tables generated out of the Schematron:
 

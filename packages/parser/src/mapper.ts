@@ -43,6 +43,7 @@ import {
   isNamespaceDeclaration,
   isUblNamespace,
   qualify,
+  qualifyAttribute,
   resolveAttribute,
   resolveElement,
   XSI_NAMESPACE,
@@ -220,9 +221,9 @@ interface Counted extends Located {
 interface ResolvedAttribute {
   /** Its declaration, when the element's schema node declares it. */
   readonly declared: NonNullable<SchemaNode['attrs']>[number] | undefined;
-  /** Its local name. */
+  /** Its local name, or its whole name when its prefix is not declared. */
   readonly local: string;
-  /** Its name, as written. */
+  /** Its name in a diagnostic (see `qualifyAttribute`). */
   readonly name: string;
   /** Its namespace URI. */
   readonly namespace: string;
@@ -669,20 +670,26 @@ function resolveAttributeOf(
   if (namespace === XSI_NAMESPACE) {
     return undefined;
   }
-  const declared = context.node?.attrs?.find((attribute) => attribute.name === local);
+  // UBL declares its attributes in no namespace.
+  const declared =
+    namespace === ''
+      ? context.node?.attrs?.find((attribute) => attribute.name === local)
+      : undefined;
+  const qualified = qualifyAttribute(namespace, local);
   return {
     declared,
     local,
-    name,
+    name: qualified,
     namespace,
     path: declared === undefined ? context.path : [...context.path, declared.prop],
     value,
-    xpath: `${context.xpath}/@${name}`,
+    xpath: `${context.xpath}/@${qualified}`,
   };
 }
 
 /**
  * Checks an attribute against the rules that forbid or count it, and reports the ones that fire.
+ * The rules name attributes in no namespace (`@schemeName`), so no other matches one.
  *
  * @param context - Where the walk is.
  * @param state - The walk's state.
@@ -694,6 +701,9 @@ function checkAttribute(
   state: MapperState,
   attribute: ResolvedAttribute,
 ): boolean {
+  if (attribute.namespace !== '') {
+    return false;
+  }
   const match = matchForbiddenAttribute(context.segments, attribute.local, {
     documentTypeCode: (context.parentFrame?.facts ?? NO_FACTS).documentTypeCode,
     kind: state.kind,
@@ -760,9 +770,9 @@ function mapAttributes(
     }
     if (!checkAttribute(context, state, attribute) && attribute.declared === undefined) {
       emit(state, {
-        data: { attribute: name, value },
+        data: { attribute: attribute.name, value },
         id: CODES.unknownAttribute,
-        message: `Attribute ${name} of ${context.written} is not part of the Peppol BIS Billing 3.0 syntax.`,
+        message: `Attribute ${attribute.name} of ${context.written} is not part of the Peppol BIS Billing 3.0 syntax.`,
         offset: context.element.start,
         path: attribute.path,
         severity: 'warning',

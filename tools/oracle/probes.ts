@@ -414,6 +414,29 @@ export const PROBES: readonly Probe[] = [
         `${FIRST_PRICE_AMOUNT}<x:AllowanceCharge xmlns:x="urn:x"><cbc:Amount currencyID="EUR">1.234</cbc:Amount></x:AllowanceCharge>`,
       ),
   },
+  {
+    about:
+      'PEPPOL-EN16931-R051 and UBL-DT-08 (#77): an attribute in a namespace is never the UBL attribute of its local name. Only the line amount without an unprefixed currencyID fails R051, not the two that have one before or after the foreign one, and a foreign schemeName fails nothing',
+    name: 'attributes-in-foreign-namespace',
+    xml: (base) =>
+      replaceOnce(
+        replaceOnce(
+          replaceOnce(
+            replaceOnce(
+              base,
+              FIRST_PRICE_AMOUNT,
+              '<cbc:PriceAmount xmlns:x="urn:x" x:currencyID="EUR">400</cbc:PriceAmount>',
+            ),
+            '<cbc:PayableAmount currencyID="EUR">',
+            '<cbc:PayableAmount xmlns:x="urn:x" currencyID="EUR" x:currencyID="USD">',
+          ),
+          '<cbc:TaxInclusiveAmount currencyID="EUR">',
+          '<cbc:TaxInclusiveAmount xmlns:x="urn:x" x:currencyID="USD" currencyID="EUR">',
+        ),
+        '<cbc:AccountingCost>',
+        '<cbc:AccountingCost xmlns:x="urn:x" x:schemeName="s">',
+      ),
+  },
 ];
 
 /**
